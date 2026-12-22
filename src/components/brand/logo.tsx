@@ -7,7 +7,7 @@ export function LogoMark({ size = 36, className }: { size?: number; className?: 
 
 export function Wordmark({ className }: { className?: string }) {
   return (
-    <span className={cn("font-wordmark text-[22px] leading-none font-black tracking-tight", className)}>
+    <span className={cn("font-wordmark text-[1.375rem] leading-none font-black tracking-tight", className)}> {/* design-ok: logo lockup size */}
       <span className="text-primary">findyour</span>
       <span className="text-accent">homie</span>
     </span>

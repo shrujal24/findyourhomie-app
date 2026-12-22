@@ -10,13 +10,13 @@ const variants: Record<Variant, string> = {
   coral: "bg-accent text-on-accent shadow-sticker hover:bg-accent-press",
   ghost: "text-ink hover:bg-surface-soft",
 };
-const sizes: Record<Size, string> = { md: "min-h-12 px-5 text-base", lg: "min-h-14 px-7 text-lg" };
+const sizes: Record<Size, string> = { md: "min-h-12 px-6 text-body", lg: "min-h-14 px-8 text-lead" };
 
 /** Exported so a <Link> can look like a button without nesting one inside the other. */
 export function buttonClass({ variant = "primary", size = "md", full = false }: { variant?: Variant; size?: Size; full?: boolean } = {}) {
   return cn(
     "inline-flex items-center justify-center gap-2 rounded-full font-display font-semibold select-none",
-    "transition duration-200 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-45",
+    "transition duration-fast active:scale-[0.97] disabled:pointer-events-none disabled:opacity-45",
     variants[variant], sizes[size], full && "w-full",
   );
 }
@@ -52,7 +52,7 @@ export function IconButton({ label, badge = 0, tone = "surface", className, chil
       type={type}
       aria-label={badge ? `${label}, ${badge} active` : label}
       className={cn(
-        "relative inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink transition duration-200 active:scale-90 disabled:pointer-events-none disabled:opacity-45",
+        "relative inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink transition duration-fast active:scale-90 disabled:pointer-events-none disabled:opacity-45",
         tone === "surface" ? "bg-surface shadow-sticker hover:bg-surface-soft" : "bg-surface-soft hover:bg-mint",
         className,
       )}
@@ -60,7 +60,7 @@ export function IconButton({ label, badge = 0, tone = "surface", className, chil
     >
       {children}
       {badge > 0 && (
-        <span className="absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-xs font-bold text-on-accent">{badge}</span>
+        <span className="absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-caption font-bold text-on-accent">{badge}</span>
       )}
     </button>
   );
@@ -73,7 +73,7 @@ export function AddButton({ label, children, className, ...rest }: ButtonHTMLAtt
       type="button"
       aria-label={label}
       className={cn(
-        "grid size-12 shrink-0 place-items-center rounded-control bg-accent text-on-accent shadow-sticker transition duration-200 hover:bg-accent-press active:scale-90 disabled:pointer-events-none disabled:opacity-45",
+        "grid size-12 shrink-0 place-items-center rounded-control bg-accent text-on-accent shadow-sticker transition duration-fast hover:bg-accent-press active:scale-90 disabled:pointer-events-none disabled:opacity-45",
         className,
       )}
       {...rest}

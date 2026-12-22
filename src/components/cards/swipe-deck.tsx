@@ -3,6 +3,7 @@
 import { Undo2, X } from "lucide-react";
 import { useEffect, useRef, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { DURATION, EASE } from "@/lib/tokens";
 import type { Deck, SwipeDirection } from "./use-deck";
 
 type Props<T extends { id: string }> = {
@@ -34,7 +35,7 @@ export function SwipeDeck<T extends { id: string }>({ label, deck, renderCard, o
     const from = returning.direction === "right" ? 1 : -1;
     cardRef.current.animate(
       [{ transform: `translateX(${from * 120}%) rotate(${from * 14}deg)` }, { transform: "none" }],
-      { duration: 340, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+      { duration: DURATION.base, easing: EASE.out },
     );
   }, [returning]);
 
@@ -58,7 +59,7 @@ export function SwipeDeck<T extends { id: string }>({ label, deck, renderCard, o
       ? { transform: start, opacity: 0 }
       : { transform: `translateX(${sign * (window.innerWidth / 2 + el.offsetWidth)}px) rotate(${sign * 18}deg)`, opacity: 1 };
     try {
-      await el.animate([{ transform: start, opacity: 1 }, end], { duration: 300, easing: "ease-in", fill: "forwards" }).finished;
+      await el.animate([{ transform: start, opacity: 1 }, end], { duration: DURATION.base, easing: EASE.exit, fill: "forwards" }).finished;
     } catch {
       // The animation was cancelled; the decision still counts.
     }
@@ -99,7 +100,7 @@ export function SwipeDeck<T extends { id: string }>({ label, deck, renderCard, o
     const from = e.currentTarget.style.transform;
     paint(0);
     if (!reducedMotion())
-      e.currentTarget.animate([{ transform: from }, { transform: "none" }], { duration: 380, easing: "cubic-bezier(0.34, 1.5, 0.64, 1)" });
+      e.currentTarget.animate([{ transform: from }, { transform: "none" }], { duration: DURATION.slow, easing: EASE.spring });
   }
   // A drag ends with a click event; swallow it so it doesn't open the profile.
   function onClickCapture(e: MouseEvent) {
@@ -139,7 +140,7 @@ export function SwipeDeck<T extends { id: string }>({ label, deck, renderCard, o
               onDragStart={(e) => e.preventDefault()}
               className={cn(
                 "absolute inset-0 touch-pan-y select-none",
-                "transition-[scale,translate] duration-300 ease-(--ease-out)",
+                "transition-[scale,translate] duration-base ease-out",
                 top ? "z-10 cursor-grab active:cursor-grabbing" : "origin-bottom translate-y-2.5 scale-[0.94]",
               )}
             >
@@ -168,7 +169,7 @@ function Stamp({ side, children }: { side: "yes" | "no"; children: ReactNode }) 
       aria-hidden="true"
       style={{ opacity: `var(--${side}, 0)` }}
       className={cn(
-        "pointer-events-none absolute top-10 rounded-control border-4 border-surface px-5 py-2 font-display text-2xl font-bold shadow-float",
+        "pointer-events-none absolute top-10 rounded-control border-4 border-surface px-6 py-2 font-display text-heading font-bold shadow-float",
         side === "yes" ? "left-6 -rotate-12 bg-primary text-on-primary" : "right-6 rotate-12 bg-surface-warm text-ink",
       )}
     >
@@ -180,16 +181,16 @@ function Stamp({ side, children }: { side: "yes" | "no"; children: ReactNode }) 
 type ActionsProps = { yes: { label: string; icon: ReactNode }; disabled?: boolean; canUndo: boolean; onPass?: () => void; onYes?: () => void; onUndo?: () => void };
 
 export function SwipeActions({ yes, disabled = false, canUndo, onPass, onYes, onUndo }: ActionsProps) {
-  const base = "inline-flex items-center justify-center gap-2 rounded-full font-display font-semibold shadow-sticker transition duration-200 active:scale-95 disabled:pointer-events-none disabled:opacity-45";
+  const base = "inline-flex items-center justify-center gap-2 rounded-full font-display font-semibold shadow-sticker transition duration-fast active:scale-95 disabled:pointer-events-none disabled:opacity-45";
   return (
-    <div className="flex shrink-0 items-center justify-center gap-3 pt-6 pb-4 [@media(max-height:620px)]:pt-5 [@media(max-height:620px)]:pb-2">
+    <div className="flex shrink-0 items-center justify-center gap-3 pt-6 pb-4 max-xs:gap-2 [@media(max-height:620px)]:pb-2">
       <button type="button" aria-label="Undo last swipe" disabled={!canUndo} onClick={onUndo} className={cn(base, "size-12 shrink-0 border-2 border-line-strong bg-surface text-ink")}>
         <Undo2 size={21} aria-hidden="true" />
       </button>
-      <button type="button" disabled={disabled} onClick={onPass} className={cn(base, "h-14 border-2 border-ink bg-surface px-5 max-[359px]:px-4 min-[360px]:min-w-25 text-ink")}>
+      <button type="button" disabled={disabled} onClick={onPass} className={cn(base, "h-14 border-2 border-ink bg-surface px-6 max-xs:px-4 xs:min-w-25 text-ink")}>
         <X size={22} strokeWidth={2.6} aria-hidden="true" />Pass
       </button>
-      <button type="button" disabled={disabled} onClick={onYes} className={cn(base, "h-14 bg-primary px-5 min-[360px]:min-w-32 text-on-primary hover:bg-primary-press")}>
+      <button type="button" disabled={disabled} onClick={onYes} className={cn(base, "h-14 bg-primary px-6 max-xs:px-4 xs:min-w-32 text-on-primary hover:bg-primary-press")}>
         {yes.icon}{yes.label}
       </button>
     </div>

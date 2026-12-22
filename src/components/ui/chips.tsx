@@ -13,7 +13,7 @@ export function StickerChip({ icon, label, tilt, tone = "plain", size = "md" }: 
     <span
       className={cn(
         "inline-flex max-w-full items-center rounded-full border-[3px] border-surface font-display font-semibold whitespace-nowrap text-ink shadow-sticker",
-        size === "sm" ? "h-8 gap-1.5 px-2.5 text-[13px]" : "h-10 gap-2 px-3.5 text-[15px]",
+        size === "sm" ? "h-8 gap-2 px-2 text-small" : "h-10 gap-2 px-4 text-small",
         tone === "shared" ? "bg-[color-mix(in_srgb,var(--mint)_55%,var(--surface))]" : "bg-surface",
         tilt !== undefined && TILTS[tilt % TILTS.length],
       )}
@@ -24,7 +24,7 @@ export function StickerChip({ icon, label, tilt, tone = "plain", size = "md" }: 
   );
 }
 
-export function LifestyleChips({ ids, shared = false, size, tilted = true, max, className }: { ids: readonly LifestyleId[]; shared?: boolean; max?: number; size?: "sm" | "md"; tilted?: boolean; className?: string }) {
+export function LifestyleChips({ ids, shared = false, size, tilted = false, max, className }: { ids: readonly LifestyleId[]; shared?: boolean; max?: number; size?: "sm" | "md"; tilted?: boolean; className?: string }) {
   return (
     <ul className={cn("flex flex-wrap gap-2", className)}>
       {toChips(ids, max).map(({ key, icon, label }, i) => (
@@ -52,9 +52,9 @@ export function ChipSelect({ legend, hint, options, value, onChange, max, disabl
   const full = max !== undefined && value.length >= max;
   return (
     <fieldset disabled={disabled} className="min-w-0">
-      <legend className="font-display text-lg font-semibold">{legend}</legend>
-      {hint && <p className="mt-0.5 text-sm text-ink-soft">{hint}</p>}
-      <div className="mt-3 flex flex-wrap gap-2.5">
+      <legend className="font-display text-lead font-semibold">{legend}</legend>
+      {hint && <p className="mt-1 text-small text-ink-soft">{hint}</p>}
+      <div className="mt-3 flex flex-wrap gap-2">
         {options.map((id) => {
           const on = value.includes(id);
           return (
@@ -65,8 +65,8 @@ export function ChipSelect({ legend, hint, options, value, onChange, max, disabl
               disabled={!on && full}
               onClick={() => onChange(on ? value.filter((v) => v !== id) : [...value, id])}
               className={cn(
-                "inline-flex h-11 items-center gap-2 rounded-full border-2 px-4 font-display text-[15px] font-semibold transition duration-200 active:scale-95 disabled:pointer-events-none disabled:opacity-45",
-                on ? "-rotate-1 border-primary bg-primary text-on-primary shadow-sticker" : "border-line bg-surface text-ink hover:border-line-strong",
+                "inline-flex h-11 items-center gap-2 rounded-full border-2 px-4 font-display text-small font-semibold transition duration-fast active:scale-95 disabled:pointer-events-none disabled:opacity-45",
+                on ? "border-primary bg-primary text-on-primary shadow-sticker" : "border-line bg-surface text-ink hover:border-line-strong",
               )}
             >
               {on ? <Check size={18} strokeWidth={3} aria-hidden="true" /> : <LifestyleIcon name={LIFESTYLE[id].icon} size={21} />}

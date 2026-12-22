@@ -58,15 +58,15 @@ export function BottomSheet({ open, onClose, title, children, footer }: Props) {
       onClose={(e) => { if (e.target === e.currentTarget && open) onClose(); }}
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div className="shrink-0 cursor-grab touch-none px-5 pt-3 md:cursor-auto" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
+      <div className="shrink-0 cursor-grab touch-none px-6 pt-3 md:cursor-auto" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
         <div className="mx-auto h-1.5 w-11 rounded-full bg-line md:invisible" aria-hidden="true" />
         <div className="flex items-center justify-between gap-3 pt-2 pb-3">
-          <h2 id={titleId} className="text-2xl font-semibold">{title}</h2>
+          <h2 id={titleId} className="text-heading font-semibold">{title}</h2>
           <IconButton label="Close" tone="soft" onClick={onClose}><X size={20} aria-hidden="true" /></IconButton>
         </div>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-6">{children}</div>
-      <div className="shrink-0 bg-surface px-5 pb-[max(16px,env(safe-area-inset-bottom))] md:rounded-b-card">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-6">{children}</div>
+      <div className="shrink-0 bg-surface px-6 pb-[max(16px,env(safe-area-inset-bottom))] md:rounded-b-card">
         {footer && <div className="border-t border-line pt-4">{footer}</div>}
       </div>
     </dialog>

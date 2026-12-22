@@ -8,7 +8,13 @@ starting in the Brampton / Mississauga / west Toronto area.
 Builders: Shrujal and Ajay (both .NET developers, new to Next.js). Explain non-obvious
 Next.js / React / Supabase patterns briefly in PR descriptions or comments when you introduce them.
 
-The full page-by-page spec lives in `docs/blueprint.md`. Read it before building any screen.
+Read before building any screen:
+
+- `docs/blueprint.md`: every page and feature.
+- `design-system/DESIGN_SYSTEM.md`: Homie UI, the rules for how things look and move.
+- `design-system/BRAND_GUIDELINES.md`: logo, colour, characters, voice.
+- `design-system/COMPONENTS.md`: what already exists. Reuse it before making anything new.
+- `designs/README.md` and the screen's own folder in `designs/`: the approved mockup, spec and assets.
 
 ## Top priorities (most important rule in this file)
 
@@ -33,15 +39,31 @@ What this means in practice:
 
 ## How we work
 
-- **Claude designs the UI.** Shrujal describes what he wants and may drop inspiration images
-  (often generated with ChatGPT) in `design/inspiration/`. Treat those as mood references only:
-  borrow vibe, layout ideas and energy, never copy them pixel for pixel, and keep everything in
-  our brand system below.
-- **Design in code.** Every screen is built as a real page with mock data first, so it can be
-  reviewed on a phone. Wire up the backend only after a screen's design is approved.
+- **ChatGPT designs, Claude builds.** Shrujal approves a mockup, then hands it over as a folder in
+  `designs/`. Build only screens whose `spec.md` says `Status: approved`, one at a time.
+- **The approved mockup is the target.** Match its layout, hierarchy, type and colour closely, using
+  real responsive components. Never use the mockup itself as a background image. Images in
+  `design/inspiration/` are still mood references only.
+- **Missing artwork is reported, not replaced.** Never stand in for the 3D characters with CSS, SVG or
+  generated shapes. Leave the space, and list the missing file in the hand-back.
+- **Design values come from tokens.** Edit `design-system/design-tokens.json`, then run
+  `npm run tokens`. Never type a hex colour, off-scale spacing or a raw duration into a component.
+- **Mock data first.** Wire up the backend only after a screen's design is approved. Never present
+  mock people, rooms or numbers as real.
 - **Living style guide** at `/styleguide` shows every shared component and state. Add each new
-  component there.
-- Build one screen or feature per branch, keep commits small, and describe what to check on a phone.
+  component there and to `COMPONENTS.md`.
+
+### For each screen
+
+1. Read the files above, then the screen's mockup, spec and assets. Raise conflicts before building.
+2. Branch from the main branch, one branch per screen or related group.
+3. Build with existing components and architecture. Keep existing features working.
+4. Run `npm run screens -- <route>` and compare the 390 px shot with the mockup. Fix, then repeat
+   at least once.
+5. Run `npm run check`, `npm run build` and `npm run test:flows`. Add a flow for new behaviour.
+6. Push the branch for a Vercel preview. Report what differs from the mockup, what is missing and
+   what to check on a phone.
+7. Wait for Shrujal's approval before merging or releasing to production.
 
 ## Stack
 
@@ -68,13 +90,13 @@ What this means in practice:
 
 - Fonts: Outfit (headings, buttons), DM Sans (body), Nunito 900 (wordmark only).
 - Wordmark: "findyour" in teal + "homie" in coral. Logo files in `public/brand/`. Never redraw the logo.
-- Personality: warm, playful, trustworthy. Sticker-style lifestyle chips, soft shadows, rounded
-  shapes, friendly homie illustrations. Celebrate matches (confetti) but never feel like a dating app.
+- Personality: warm, playful, trustworthy, and calm. People first, rooms second. Generous space, few
+  elements, nothing added just to fill a gap. Celebrate matches (confetti) but never feel like a dating app.
 - Copy: short, friendly, plain English. Use "homie" sparingly and naturally.
 
 ## Mobile-first rules
 
-- Design at 390 px wide first, then check 320, 375, 430, 768, 1024, 1440. No horizontal scroll ever.
+- Design at 390 x 844 first, then check 320, 375, 430, 768, 1024, 1440. No horizontal scroll ever.
 - Five-tab bottom bar on phones (Homies, Rooms, Chats, Stories, Me); left sidebar from 1024 px up.
 - Tap targets at least 44 px; primary actions within thumb reach at the bottom of the screen.
 - Respect safe areas (`env(safe-area-inset-*)`) and the iPhone home indicator.

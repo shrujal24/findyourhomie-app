@@ -10,7 +10,12 @@
     "icons": "node scripts/generate-icons.mjs",
     "typecheck": "next typegen && tsc --noEmit",
     "dev:phone": "next dev -H 0.0.0.0",
-    "start:phone": "next start -H 0.0.0.0"
+    "start:phone": "next start -H 0.0.0.0",
+    "tokens": "node scripts/build-tokens.mjs",
+    "check:design": "node scripts/check-design.mjs",
+    "screens": "node tests/screens.mjs",
+    "test:flows": "node tests/flows.mjs",
+    "check": "npm run tokens -- --check && npm run check:design && npm run lint && npm run typecheck"
   },
   "dependencies": {
     "lucide-react": "^1.94.0",
@@ -25,6 +30,7 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "playwright-core": "^1.66.1",
     "sharp": "^0.35.6",
     "tailwindcss": "4.3.3",
     "typescript": "^5"

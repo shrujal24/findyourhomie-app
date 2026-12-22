@@ -14,10 +14,10 @@ export function TextField({ label, hint, error, success, icon, className, id, ..
   const message = error ?? success ?? hint;
   return (
     <div className={className}>
-      <label htmlFor={fieldId} className="mb-1.5 block font-display font-semibold">{label}</label>
+      <label htmlFor={fieldId} className="mb-2 block font-display font-semibold">{label}</label>
       <div
         className={cn(
-          "flex min-h-13 items-center gap-2.5 rounded-control border-2 bg-surface px-4 transition-colors",
+          "flex min-h-13 items-center gap-2 rounded-control border-2 bg-surface px-4 transition-colors",
           "focus-within:border-primary focus-within:ring-4 focus-within:ring-mint/50 has-disabled:bg-line/40 has-disabled:opacity-60",
           error ? "border-danger" : success ? "border-primary" : "border-line-strong",
         )}
@@ -28,13 +28,13 @@ export function TextField({ label, hint, error, success, icon, className, id, ..
           id={fieldId}
           aria-invalid={error ? true : undefined}
           aria-describedby={message ? `${fieldId}-msg` : undefined}
-          className="min-h-12 w-full min-w-0 bg-transparent text-base outline-none placeholder:text-ink-soft"
+          className="min-h-12 w-full min-w-0 bg-transparent text-body outline-none placeholder:text-ink-soft"
           {...rest}
         />
         {error && <CircleAlert size={20} className="shrink-0 text-danger" aria-hidden="true" />}
         {!error && success && <CircleCheck size={20} className="shrink-0 text-primary" aria-hidden="true" />}
       </div>
-      {message && <p id={`${fieldId}-msg`} className={cn("mt-1.5 text-sm", error ? "text-danger" : "text-ink-soft")}>{message}</p>}
+      {message && <p id={`${fieldId}-msg`} className={cn("mt-2 text-small", error ? "text-danger" : "text-ink-soft")}>{message}</p>}
     </div>
   );
 }
@@ -44,7 +44,7 @@ type SearchBarProps = { label: string; placeholder: string; value: string; onCha
 export function SearchBar({ label, placeholder, value, onChange, disabled, className }: SearchBarProps) {
   const ref = useRef<HTMLInputElement>(null);
   return (
-    <div className={cn("flex min-h-12 items-center gap-2.5 rounded-full bg-surface pl-4 shadow-sticker ring-primary focus-within:ring-3 has-disabled:opacity-50", className)}>
+    <div className={cn("flex min-h-12 items-center gap-2 rounded-full bg-surface pl-4 shadow-sticker ring-primary focus-within:ring-3 has-disabled:opacity-50", className)}>
       <Search size={20} className="shrink-0 text-ink-soft" aria-hidden="true" />
       <input
         ref={ref}
@@ -55,7 +55,7 @@ export function SearchBar({ label, placeholder, value, onChange, disabled, class
         value={value}
         disabled={disabled}
         onChange={(e) => onChange(e.target.value)}
-        className="min-h-12 w-full min-w-0 bg-transparent text-base outline-none placeholder:text-ink-soft [&::-webkit-search-cancel-button]:hidden"
+        className="min-h-12 w-full min-w-0 bg-transparent text-body outline-none placeholder:text-ink-soft [&::-webkit-search-cancel-button]:hidden"
       />
       <button
         type="button"
@@ -80,7 +80,7 @@ export function OtpInput({ label, value, onChange, length = 6, error, success, d
   const message = error ?? success;
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block font-display font-semibold">{label}</label>
+      <label htmlFor={id} className="mb-2 block font-display font-semibold">{label}</label>
       <div className={cn("group relative max-w-90", disabled && "opacity-45")}>
         <input
           id={id}
@@ -93,14 +93,14 @@ export function OtpInput({ label, value, onChange, length = 6, error, success, d
           aria-describedby={message ? `${id}-msg` : undefined}
           onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, length))}
           onSelect={(e) => { const el = e.currentTarget; el.setSelectionRange(el.value.length, el.value.length); }}
-          className="absolute inset-0 z-10 size-full cursor-text text-base opacity-0"
+          className="absolute inset-0 z-10 size-full cursor-text text-body opacity-0"
         />
         <div className="flex gap-2" aria-hidden="true">
           {Array.from({ length }, (_, i) => (
             <span
               key={i}
               className={cn(
-                "grid h-14 min-w-0 flex-1 place-items-center rounded-control border-2 bg-surface font-display text-2xl font-semibold transition",
+                "grid h-14 min-w-0 flex-1 place-items-center rounded-control border-2 bg-surface font-display text-heading font-semibold transition",
                 error ? "border-danger text-danger" : success ? "border-primary bg-surface-soft" : value[i] ? "border-primary" : "border-line-strong",
                 i === Math.min(value.length, length - 1) && "group-focus-within:border-primary group-focus-within:ring-4 group-focus-within:ring-mint/60",
               )}
@@ -110,7 +110,7 @@ export function OtpInput({ label, value, onChange, length = 6, error, success, d
           ))}
         </div>
       </div>
-      {message && <p id={`${id}-msg`} role="status" className={cn("mt-1.5 text-sm", error ? "text-danger" : "text-ink-soft")}>{message}</p>}
+      {message && <p id={`${id}-msg`} role="status" className={cn("mt-2 text-small", error ? "text-danger" : "text-ink-soft")}>{message}</p>}
     </div>
   );
 }
@@ -128,7 +128,7 @@ export function RangeSlider({ label, min, max, step = 50, value, onChange, forma
   return (
     <div role="group" aria-label={label} className={cn(disabled && "opacity-45")}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-        <span className="font-display text-lg font-semibold">{label}</span>
+        <span className="font-display text-lead font-semibold">{label}</span>
         <span className="font-display font-semibold tabular-nums">
           {format(low)} to {format(high)}{high === max && "+"}
         </span>

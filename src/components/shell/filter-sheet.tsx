@@ -36,7 +36,7 @@ export function FilterControl({ count, noun }: { count: (f: Filters) => number; 
           </div>
         }
       >
-        <div className="space-y-7">
+        <div className="space-y-8">
           <RangeSlider label="Budget" min={BUDGET_MIN} max={BUDGET_MAX} value={draft.budget} format={money} onChange={(budget) => setDraft({ ...draft, budget })} />
           <ChipSelect legend="Food" hint="Show anyone who fits at least one" options={FOOD} value={draft.food} onChange={(food) => setDraft({ ...draft, food })} />
           <ChipSelect legend="Languages" options={LANGUAGES} value={draft.languages} onChange={(languages) => setDraft({ ...draft, languages })} />

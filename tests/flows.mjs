@@ -1,0 +1,147 @@
+// Drives the app like a person would. Needs a production build, because the offline
+// page only works there: npm run build && npm start, then npm run test:flows
+import { chromium, devices } from "playwright-core";
+
+const base = process.env.BASE ?? "http://localhost:3000";
+const browser = await chromium.launch({ channel: "chrome" });
+let failed = 0;
+const check = (name, ok) => {
+  if (!ok) failed++;
+  console.log(`${ok ? "pass" : "FAIL"}  ${name}`);
+};
+
+async function open(route, options = {}) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", ...options });
+  const page = await context.newPage();
+  page.on("pageerror", (e) => check(`no page error (${e.message})`, false));
+  await page.goto(base + route);
+  await page.waitForTimeout(900);
+  return { page, context };
+}
+const pause = (page, ms = 600) => page.waitForTimeout(ms);
+const sheets = (page) => page.locator("dialog[open]").count();
+
+async function deck() {
+  const { page, context } = await open("/homies");
+  const top = () => page.locator("div:not([inert]) > article h2").first().innerText();
+  const drag = async (dx) => {
+    await page.mouse.move(195, 250);
+    await page.mouse.down();
+    for (let i = 1; i <= 10; i++) { await page.mouse.move(195 + (dx * i) / 10, 250); await page.waitForTimeout(16); }
+    await page.mouse.up();
+    await pause(page, 700);
+  };
+  const first = await top();
+  await drag(30);
+  check("a small drag springs back", (await top()) === first);
+  check("a drag does not open the profile", (await sheets(page)) === 0);
+  await drag(200);
+  const second = await top();
+  check("a full drag moves to the next homie", second !== first);
+  await page.getByRole("button", { name: "Undo last swipe" }).click();
+  await pause(page);
+  check("undo brings the card back", (await top()) === first);
+  await page.getByRole("button", { name: "Pass", exact: true }).click();
+  await pause(page);
+  check("the Pass button works", (await top()) === second);
+  await page.keyboard.press("ArrowLeft");
+  await pause(page);
+  const third = await top();
+  check("arrow keys work", third !== second);
+  await page.getByRole("link", { name: /^Chats/ }).click();
+  await page.waitForURL("**/chats");
+  await page.getByRole("link", { name: /^Homies/ }).click();
+  await page.waitForURL("**/homies");
+  await pause(page, 300);
+  check("the deck keeps its place across tabs", (await top()) === third);
+  await page.mouse.click(195, 250);
+  await pause(page);
+  check("a tap opens the profile", (await sheets(page)) === 1);
+  const box = await page.locator("dialog[open]").boundingBox();
+  await page.mouse.move(195, box.y + 14);
+  await page.mouse.down();
+  await page.mouse.move(195, box.y + 200, { steps: 8 });
+  await page.mouse.up();
+  await pause(page);
+  check("dragging the sheet down closes it", (await sheets(page)) === 0);
+  await context.close();
+}
+
+async function rooms() {
+  const { page, context } = await open("/rooms");
+  await page.getByRole("button", { name: /^Save Sunny/ }).click();
+  await pause(page);
+  check("the first save suggests installing", (await sheets(page)) === 1);
+  await page.keyboard.press("Escape");
+  await pause(page);
+  check("Escape closes the sheet", (await sheets(page)) === 0);
+  await page.getByRole("button", { name: "List", exact: true }).click();
+  await page.getByRole("button", { name: /^Filters/ }).click();
+  await pause(page);
+  await page.getByRole("button", { name: "Vegetarian" }).click();
+  await page.getByRole("button", { name: /^Show \d/ }).click();
+  await pause(page);
+  check("food filters keep whole units", (await page.locator("ul article h2", { hasText: "One bedroom" }).count()) === 1);
+  check("food filters hide other homes", (await page.locator("ul article").count()) === 2);
+  await context.close();
+}
+
+async function meAndRequests() {
+  const { page, context } = await open("/me");
+  await page.getByRole("button", { name: /^Looking status/ }).click();
+  await pause(page);
+  await page.getByRole("button", { name: /^Found my homie/ }).click();
+  await pause(page);
+  check("looking status updates", (await page.getByRole("button", { name: /^Looking status.*Found my homie/s }).count()) === 1);
+  await page.getByRole("button", { name: /^My listings/ }).click();
+  await pause(page);
+  await page.getByRole("link", { name: /requests to answer/ }).click();
+  await page.waitForURL("**/chats");
+  await pause(page);
+  check("My listings leads to room requests", await page.getByText("Waiting for your answer").isVisible());
+  check("open requests show a countdown", (await page.getByText(/\d+h \d+m left/).count()) === 3);
+  await page.getByRole("button", { name: "Accept Zain" }).click();
+  await pause(page, 300);
+  check("mock actions never claim success", await page.getByText("nothing was sent").isVisible());
+  await context.close();
+}
+
+async function inputs() {
+  const { page, context } = await open("/styleguide");
+  const code = page.getByLabel("Enter your code");
+  await code.fill("12ab34567");
+  check("the code field keeps six digits", (await code.inputValue()) === "123456");
+  const low = page.getByRole("slider", { name: "Budget, minimum", exact: true });
+  await low.focus();
+  await page.keyboard.press("End");
+  check("slider thumbs cannot cross", (await low.inputValue()) === "1150");
+  await context.close();
+}
+
+async function offline() {
+  const { page, context } = await open("/homies", { serviceWorkers: "allow" });
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+  await pause(page, 800);
+  await context.setOffline(true);
+  await page.goto(`${base}/me`).catch(() => {});
+  await pause(page, 1000);
+  check("the offline page shows, at the same address", (await page.getByText("You're offline").isVisible()) && page.url().endsWith("/me"));
+  await context.setOffline(false);
+  await page.getByRole("button", { name: "Try again" }).click();
+  await pause(page, 1200);
+  check("Try again recovers", await page.getByText("Profile strength").isVisible());
+  await context.close();
+}
+
+async function iphone() {
+  const { page, context } = await open("/me", devices["iPhone 14"]);
+  await page.getByRole("button", { name: "Add to home screen" }).click();
+  await pause(page);
+  check("iPhone sees the Add to Home Screen steps", await page.getByText("Scroll down and tap").isVisible());
+  await context.close();
+}
+
+await Promise.all([deck, rooms, meAndRequests, inputs, offline, iphone].map((run) => run().catch((e) => check(`${run.name} (${e.message.split("\n")[0]})`, false))));
+await browser.close();
+console.log(failed ? `\n${failed} failed` : "\nAll flows pass");
+process.exit(failed ? 1 : 0);

@@ -27,6 +27,7 @@ import { Segmented } from "@/components/ui/segmented";
 import { Toast, useToast } from "@/components/ui/toast";
 import { BUDGET_MAX, BUDGET_MIN, money } from "@/lib/filters";
 import { FOOD, type LifestyleId } from "@/lib/lifestyle";
+import { DURATION, EASE } from "@/lib/tokens";
 import { HOMIES, INCOMING_REQUESTS, ME, ROOMS, SENT_REQUESTS, STORIES } from "@/lib/mock-data";
 import type { HomieLook } from "@/lib/types";
 
@@ -34,24 +35,30 @@ const COLOURS = [
   ["Teal", "#007C7C", "primary"], ["Deep teal", "#064B4D", "ink"], ["Coral", "#FF6B5B", "accent"],
   ["Cream", "#FFF8EE", "canvas"], ["Muted teal", "#A4D4CF", "mint"], ["White", "#FFFFFF", "surface"],
 ];
+const TYPE = [
+  ["text-hero", "40, one per screen at most"], ["text-display", "32, onboarding headlines"], ["text-heading", "24, page and section titles"], ["text-title", "20, card titles"],
+  ["text-lead", "18, intro lines"], ["text-body", "16, reading text"], ["text-small", "14, supporting text"], ["text-caption", "12, tab labels and stamps"],
+];
+const SPACE = [["w-1", 4], ["w-2", 8], ["w-3", 12], ["w-4", 16], ["w-6", 24], ["w-8", 32], ["w-12", 48]] as const;
 const INSTALL: { mode: InstallMode; label: string }[] = [
   { mode: "ios", label: "iPhone" }, { mode: "native", label: "Android prompt" }, { mode: "manual", label: "Browser menu" },
   { mode: "in-app", label: "Inside Instagram" }, { mode: "installed", label: "Installed" },
 ];
-const SECTIONS = ["Brand", "Buttons", "Chips", "Inputs", "Overlays", "Feedback", "Photos", "Homie cards", "Room cards", "Requests", "Stories", "Navigation"];
+const SECTIONS = ["Brand", "Foundations", "Buttons", "Chips", "Inputs", "Overlays", "Feedback", "Photos", "Homie cards", "Room cards", "Requests", "Stories", "Navigation"];
 const slug = (s: string) => s.toLowerCase().replace(/\s/g, "-");
 const noop = () => {};
 
 export function Styleguide() {
   return (
-    <main className="mx-auto max-w-5xl px-(--gutter) pt-[calc(env(safe-area-inset-top)+16px)] pb-16">
-      <Link href="/homies" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-primary"><ArrowLeft size={18} aria-hidden="true" />Back to the app</Link>
-      <h1 className="mt-3 text-4xl font-semibold">Style guide</h1>
+    <main className="mx-auto max-w-5xl px-(--gutter) pt-[calc(env(safe-area-inset-top)+16px)] pb-12">
+      <Link href="/homies" className="inline-flex min-h-11 items-center gap-2 font-semibold text-primary"><ArrowLeft size={18} aria-hidden="true" />Back to the app</Link>
+      <h1 className="mt-3 text-hero font-semibold">Style guide</h1>
       <p className="mt-2 max-w-prose text-ink-soft">Every shared component and its states. Add new ones here first.</p>
-      <nav aria-label="Sections" className="no-scrollbar -mx-(--gutter) mt-5 flex gap-2 overflow-x-auto px-(--gutter) py-1">
+      <nav aria-label="Sections" className="no-scrollbar -mx-(--gutter) mt-6 flex gap-2 overflow-x-auto px-(--gutter) py-1">
         {SECTIONS.map((s) => <a key={s} href={`#${slug(s)}`} className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-surface px-4 font-display font-semibold shadow-sticker">{s}</a>)}
       </nav>
       <BrandSection />
+      <FoundationSection />
       <ButtonSection />
       <ChipSection />
       <InputSection />
@@ -69,8 +76,8 @@ export function Styleguide() {
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section id={slug(title)} className="mt-14 scroll-mt-4">
-      <h2 className="mb-5 text-[28px] font-semibold">{title}</h2>
+    <section id={slug(title)} className="mt-12 scroll-mt-4">
+      <h2 className="mb-6 text-heading font-semibold">{title}</h2>
       <div className="space-y-8">{children}</div>
     </section>
   );
@@ -79,7 +86,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 function Demo({ name, children, row = false }: { name: string; children: ReactNode; row?: boolean }) {
   return (
     <div className="min-w-0">
-      <h3 className="mb-3 font-sans text-[15px] font-semibold text-ink-soft">{name}</h3>
+      <h3 className="mb-3 font-sans text-small font-semibold text-ink-soft">{name}</h3>
       <div className={row ? "flex flex-wrap items-center gap-3" : ""}>{children}</div>
     </div>
   );
@@ -88,30 +95,69 @@ function Demo({ name, children, row = false }: { name: string; children: ReactNo
 function BrandSection() {
   return (
     <Section title="Brand">
-      <Demo name="Logo" row><LogoMark size={64} /><Logo /><Wordmark className="text-3xl" /></Demo>
+      <Demo name="Logo" row><LogoMark size={64} /><Logo /><Wordmark className="text-display" /></Demo>
       <Demo name="Colours">
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {COLOURS.map(([name, hex, role]) => (
             <li key={name} className="overflow-hidden rounded-panel bg-surface shadow-card">
               <div className="h-20 border-b border-line" style={{ background: `var(--${role})` }} />
-              <p className="px-3.5 pt-2.5 font-semibold">{name}</p>
-              <p className="px-3.5 pb-3 text-sm text-ink-soft">{hex}, {role}</p>
+              <p className="px-4 pt-2 font-semibold">{name}</p>
+              <p className="px-4 pb-3 text-small text-ink-soft">{hex}, {role}</p>
             </li>
           ))}
         </ul>
       </Demo>
       <Demo name="Type">
-        <p className="font-display text-4xl font-semibold">Outfit for headings</p>
-        <p className="mt-2 text-lg">DM Sans for everything you read.</p>
-        <p className="mt-2 font-wordmark text-2xl font-black">Nunito for the wordmark only</p>
+        <p className="font-display text-hero font-semibold">Outfit for headings</p>
+        <p className="mt-2 text-lead">DM Sans for everything you read.</p>
+        <p className="mt-2 font-wordmark text-heading font-black">Nunito for the wordmark only</p>
+      </Demo>
+    </Section>
+  );
+}
+
+function FoundationSection() {
+  return (
+    <Section title="Foundations">
+      <Demo name="Type scale">
+        <ul className="space-y-3">
+          {TYPE.map(([c, use]) => <li key={c}><p className={`font-display font-semibold ${c}`}>Better roommates</p><p className="text-small text-ink-soft">{c}: {use}</p></li>)}
+        </ul>
+      </Demo>
+      <Demo name="Spacing">
+        <ul className="space-y-2">
+          {SPACE.map(([w, px]) => <li key={px} className="flex items-center gap-3 text-small"><span className="w-8 text-ink-soft">{px}</span><span className={`h-4 bg-primary ${w}`} /></li>)}
+        </ul>
       </Demo>
       <Demo name="Radii: control, panel, card" row>
         {["rounded-control", "rounded-panel", "rounded-card"].map((r) => <div key={r} className={`size-24 bg-mint ${r}`} />)}
       </Demo>
-      <Demo name="Shadows: sticker, card, float" row>
-        {["shadow-sticker", "shadow-card", "shadow-float"].map((s) => <div key={s} className={`size-24 rounded-panel bg-surface ${s}`} />)}
+      <Demo name="Shadows: sticker, card, float, nav" row>
+        {["shadow-sticker", "shadow-card", "shadow-float", "shadow-nav"].map((s) => <div key={s} className={`size-24 rounded-panel bg-surface ${s}`} />)}
+      </Demo>
+      <Demo name="Motion: tap a button to play it"><MotionDemo /></Demo>
+      <Demo name="Glass: floating navigation and overlays only">
+        <div className="relative h-40 max-w-md overflow-hidden rounded-panel">
+          <Photo photo={ROOMS[0].photo} alt="" sizes="448px" className="size-full" fallback={null} />
+          <p className="glass absolute inset-x-4 bottom-4 rounded-control px-4 py-3 font-semibold">Readable over any photo</p>
+        </div>
       </Demo>
     </Section>
+  );
+}
+
+function MotionDemo() {
+  const [moved, setMoved] = useState(false);
+  const [name, setName] = useState<keyof typeof DURATION>("base");
+  return (
+    <div className="max-w-md">
+      <div className="[container-type:inline-size] rounded-full bg-surface-soft p-1">
+        <div className="size-11 rounded-full bg-primary transition-transform" style={{ transform: moved ? "translateX(calc(100cqw - 100%))" : "none", transitionDuration: `${DURATION[name]}ms`, transitionTimingFunction: name === "slow" ? EASE.spring : EASE.out }} />
+      </div>
+      <div className="mt-4 flex flex-wrap gap-2">
+        {(Object.keys(DURATION) as (keyof typeof DURATION)[]).map((d) => <Button key={d} variant="secondary" onClick={() => { setName(d); setMoved(!moved); }}>{d} {DURATION[d]}</Button>)}
+      </div>
+    </div>
   );
 }
 
@@ -147,7 +193,7 @@ function ChipSection() {
   return (
     <Section title="Chips">
       <Demo name="Icon set">
-        <ul className="flex flex-wrap gap-2.5">{ICON_NAMES.map((n) => <li key={n} title={n} className="grid size-14 place-items-center rounded-control bg-surface shadow-sticker"><LifestyleIcon name={n} size={32} /></li>)}</ul>
+        <ul className="flex flex-wrap gap-2">{ICON_NAMES.map((n) => <li key={n} title={n} className="grid size-14 place-items-center rounded-control bg-surface shadow-sticker"><LifestyleIcon name={n} size={32} /></li>)}</ul>
       </Demo>
       <Demo name="Languages merge into one chip"><LifestyleChips ids={["gujarati", "hindi", "english"]} /></Demo>
       <Demo name="Lifestyle stickers"><LifestyleChips ids={["wfh", "quiet", "veg", "early", "chai", "gujarati", "pets", "night"]} /></Demo>
@@ -228,7 +274,7 @@ function FeedbackSection() {
   return (
     <Section title="Feedback">
       <Demo name="Skeletons">
-        <div className="grid gap-5 sm:grid-cols-2"><div className="h-100"><SwipeCardSkeleton /></div><RoomCardSkeleton /></div>
+        <div className="grid gap-6 sm:grid-cols-2"><div className="h-100"><SwipeCardSkeleton /></div><RoomCardSkeleton /></div>
       </Demo>
       <Demo name="Empty state">
         <div className="rounded-card bg-surface shadow-card"><EmptyState title="No saved rooms yet" body="Tap the bookmark on a room to keep it here." action={<Button>Browse rooms</Button>} /></div>
@@ -255,7 +301,7 @@ function PhotoSection() {
           {frames.map(([name, src]) => (
             <li key={name}>
               <Photo photo={src ? { src } : undefined} alt={name} sizes="240px" className="aspect-[4/3] rounded-panel" fallback={<HomieArt look={ME.look} className="size-full" />} />
-              <p className="mt-1.5 text-sm font-semibold">{name}</p>
+              <p className="mt-2 text-small font-semibold">{name}</p>
             </li>
           ))}
         </ul>
@@ -318,7 +364,7 @@ function RoomSection() {
   return (
     <Section title="Room cards">
       <Demo name="Room card: default, saved, whole unit (no match score)">
-        <div className="grid gap-5 md:grid-cols-3">
+        <div className="grid gap-6 md:grid-cols-3">
           {[ROOMS[0], ROOMS[1], ROOMS[3]].map((r) => <RoomCard key={r.id} room={r} onOpen={noop} {...save(r.id)} />)}
         </div>
       </Demo>

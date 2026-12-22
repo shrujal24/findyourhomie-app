@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { DM_Sans, Nunito, Outfit } from "next/font/google";
 import { ServiceWorker } from "@/components/pwa/service-worker";
 import { ToastProvider } from "@/components/ui/toast";
+import { COLOR } from "@/lib/tokens";
 import "./globals.css";
 
 // next/font downloads the fonts at build time and serves them from our own domain.
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#FFF8EE",
+  themeColor: COLOR.canvas,
   // Lets the page draw behind the notch; we add safe-area padding ourselves.
   viewportFit: "cover",
 };

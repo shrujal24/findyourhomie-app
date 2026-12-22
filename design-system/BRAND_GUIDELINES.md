@@ -1,0 +1,63 @@
+# Brand guidelines
+
+findyourhomie helps people in Canada find roommates they'll get along with, and a room to share. It
+starts with South Asian students and new grads around Brampton, Mississauga and Toronto.
+
+It should feel warm, trustworthy and calm: like a friend who knows the city. Not a dating app, and
+not a rental board.
+
+## Logo
+
+- Files are in `public/brand/`: `logo-mark.png` for the app, `Findyourhomielogo.png` as the original.
+- Never redraw, recolour, stretch or add effects to it.
+- Wordmark: "findyour" in teal, "homie" in coral, Nunito 900, one word, lowercase.
+
+**Open question.** The files are a teal circle with an "h" and a heart. The Welcome mockup and
+`docs/design-brief.md` show a rounded square with a house outline and a heart. The app uses the files
+until Shrujal decides. If the square wins, we need it as an SVG or a 1024 px PNG.
+
+## Colour
+
+| Name | Hex | Role |
+| --- | --- | --- |
+| Teal | #007C7C | The colour you tap |
+| Deep teal | #064B4D | Headings and text |
+| Coral | #FF6B5B | The spark: matches, hearts, one highlight |
+| Cream | #FFF8EE | The room everything sits in |
+| Muted teal | #A4D4CF | Quiet fills |
+| White | #FFFFFF | Cards and inputs |
+
+Teal leads. Coral is rare, so it means something: about one coral moment per screen. Avoid gradients.
+
+## Characters
+
+Three friends in their twenties, South Asian, in a soft 3D style with warm light:
+
+- a man in a teal hoodie, cream headphones round his neck
+- a woman with long wavy hair, a cream sweater, sunglasses on her head
+- a man with curly hair, round glasses and a coral hoodie
+
+They appear on Welcome, onboarding, empty, success and error screens. Use supplied files only. Never
+imitate them with CSS, SVG or generated 3D. They are illustrations, never shown as real members.
+
+The drawn avatars in the app are a separate thing: a fallback for people without a photo.
+
+**Not supplied yet.** Needed, as PNG or WebP with a transparent background, at least 1600 px wide:
+
+1. The three together, for Welcome.
+2. Each one alone, waist up, for onboarding and empty states.
+
+## Photos
+
+Real people use real photos. Test photos in `public/mock/` are placeholders and never ship as
+members. Rooms are shown as they are: natural light, no heavy filters.
+
+## Voice
+
+Short, friendly, plain English. Say what happened and what to do next.
+
+- "You're offline. Check your Wi-Fi or data, then try again."
+- "No rooms fit yet. Try a wider budget or fewer filters."
+
+Use "homie" once on a screen at most, outside tab names. No slang that dates quickly, no guilt, no
+false urgency. Never claim something worked until it did.

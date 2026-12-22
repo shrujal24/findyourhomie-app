@@ -1,0 +1,60 @@
+# Components
+
+Look here before building anything. All of these are live, in every state, at `/styleguide`.
+
+## Basics: `src/components/ui`
+
+| Component | Use | Variants and states |
+| --- | --- | --- |
+| `Button`, `buttonClass` | Actions; `buttonClass` styles a link | primary, secondary, coral, ghost; md, lg; full; icon; loading; disabled |
+| `IconButton` | Icon-only actions, always with a `label` | surface, soft; badge; disabled |
+| `AddButton` | The coral post button, one per screen | |
+| `StickerChip`, `LifestyleChips` | Lifestyle traits | plain, shared; sm, md; `tilted` for hero moments only |
+| `ChipSelect` | Choosing traits | multi-select, max, disabled |
+| `TextField`, `SearchBar`, `OtpInput`, `RangeSlider` | Input | hint, error, success, disabled |
+| `Segmented` | Two or three views of one page | |
+| `BottomSheet` | Filters, details, actions. Sheet on phones, dialog on desktop | drag, Escape or tap outside to close |
+| `useToast` | Short confirmations | info, success, error; one action |
+| `EmptyState` | Empty, error and offline | `icon` now, `art` for supplied characters |
+| `Skeleton`, `SwipeCardSkeleton`, `RoomCardSkeleton` | Loading | |
+| `Photo` | Every photo. Reserves space, fades in, falls back | |
+| `Avatar` | People, with a drawn fallback | any size |
+| `Countdown` | Time left on a room request | |
+| `MenuGroup`, `MenuRow` | Settings-style lists | note, badge |
+
+## Cards: `src/components/cards`
+
+| Component | Use |
+| --- | --- |
+| `SwipeDeck`, `SwipeActions`, `useDeck` | Swiping: drag, buttons, arrow keys, undo |
+| `HomieSwipeCard`, `HomieRow`, `HomieDetails` | A person: in the deck, in a list, in full |
+| `RoomSwipeCard`, `RoomCard`, `RoomDetails` | A room: in the deck, in a list, in full |
+| `IncomingRequestCard`, `RoomRequests`, `SentRequestRow`, `SentRequests` | Room requests, both sides |
+| `StoryCard` | A story |
+| `MatchBadge` | The match score in its house shape |
+| `Fact`, `Verified` | Icon and text pair; verified mark |
+
+## Shell: `src/components/shell` and `src/components/pwa`
+
+| Component | Use |
+| --- | --- |
+| `AppNav` (`TabBar`, `Sidebar`) | Five tabs, or a sidebar from 1024 px |
+| `TopBar` | Page title and actions |
+| `FilterControl`, `PostSheet`, `InstallSheet` | Shared sheets |
+| `AppStateProvider`, `useAppState` | Mock state shared by the tabs |
+
+## Brand: `src/components/brand`
+
+`Logo`, `LogoMark`, `Wordmark`, `LifestyleIcon`. `HomieArt` and `RoomArt` are fallbacks for missing
+photos only, never illustration.
+
+## Not built yet
+
+Confetti, progress steps, page dots, choice cards and chat bubbles. Each arrives with the first
+approved screen that needs it.
+
+## Adding one
+
+1. Check nothing above fits, or could with one more variant.
+2. Build it with tokens and every state.
+3. Add it to `/styleguide` and to this file.
