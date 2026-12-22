@@ -1,5 +1,5 @@
 // Made-up people and homes for the design phase. Replaced by Supabase later.
-import type { Chat, Homie, Room, Story } from "./types";
+import type { Chat, Homie, IncomingRequest, Room, SentRequest, Story } from "./types";
 
 export const ME: Homie = {
   id: "me",
@@ -11,81 +11,93 @@ export const ME: Homie = {
   moveIn: "Feb 1",
   match: 100,
   verified: true,
+  headline: "Chai's always on. Dishes never wait.",
   bio: "I'm the roommate who always has chai going and never leaves dishes in the sink.",
   lifestyle: ["veg", "gujarati", "hindi", "english", "early", "tidy", "wfh", "smokefree", "chai"],
-  look: { skin: "#c98a5e", hair: "short", hairColor: "#2a1c18", top: "#007c7c", backdrop: "#ffd9cc", eyes: "open", smile: "soft", headphones: true },
+  look: { face: "oval", expression: "smile", skin: "#c68b62", hair: "short", hairColor: "#2a1c18", outfit: "hoodie", top: "#007c7c", backdrop: "#ffd9cc", turn: 5, beard: "stubble" },
 };
 
 export const HOMIES: Homie[] = [
   {
     id: "diya", name: "Diya", age: 23, role: "Nursing student, Humber", area: "Etobicoke",
     budget: [750, 900], moveIn: "Feb 1", match: 94, verified: true,
+    headline: "Dal dhokli Sundays and a clean kitchen.",
+    photo: { src: "/mock/homie-meadow.jpg", focus: "50% 25%" },
     bio: "My perfect Sunday is dal dhokli, a clean kitchen and a long call with my nani.",
     lifestyle: ["veg", "gujarati", "hindi", "english", "early", "tidy", "chai", "cooks", "smokefree"],
-    look: { skin: "#d49a6a", hair: "long", hairColor: "#2b1a17", top: "#ff8a78", backdrop: "#a4d4cf", earrings: true },
+    look: { face: "heart", expression: "grin", skin: "#d3a077", hair: "long", hairColor: "#33201a", outfit: "kurta", top: "#d9584a", backdrop: "#a4d4cf", turn: -4, earrings: true, softBrows: true },
   },
   {
     id: "harman", name: "Harman", age: 25, role: "Civil engineer in training", area: "Brampton",
     budget: [800, 1000], moveIn: "Jan 15", match: 88, verified: true,
+    headline: "First to shovel, first to make paratha.",
     bio: "I'm the roommate who shovels the driveway first and makes paratha after.",
     lifestyle: ["veg", "punjabi", "hindi", "english", "early", "gym", "chai", "smokefree"],
-    look: { skin: "#c68a5c", hair: "turban", hairColor: "#e0523f", top: "#064b4d", backdrop: "#ffe1a8", eyes: "open", beard: true },
+    look: { face: "square", expression: "grin", skin: "#bd8259", hair: "turban", hairColor: "#c94a3b", outfit: "collar", top: "#2f6f8f", backdrop: "#ffe1a8", turn: 5, beard: "full" },
   },
   {
     id: "meera", name: "Meera", age: 26, role: "UX designer, hybrid", area: "Port Credit",
     budget: [900, 1200], moveIn: "Mar 1", match: 82, verified: false,
+    headline: "Plants, quiet mornings, board game nights.",
+    photo: { src: "/mock/homie-straw-hat.jpg", focus: "72% 70%" },
     bio: "Plants on every windowsill. Quiet mornings, loud board game nights.",
     lifestyle: ["eggetarian", "tamil", "english", "wfh", "quiet", "tidy", "smokefree", "pets"],
-    look: { skin: "#a86f48", hair: "curly", hairColor: "#241614", top: "#f3c34f", backdrop: "#cfe8e4", eyes: "open", smile: "soft", glasses: true },
+    look: { face: "round", expression: "calm", skin: "#8f5b3a", hair: "curly", hairColor: "#1f1412", outfit: "crew", top: "#e9b949", backdrop: "#cfe8e4", turn: 4, glasses: "#7b3f2a", softBrows: true },
   },
   {
     id: "zain", name: "Zain", age: 22, role: "Computer science, Sheridan", area: "Mississauga",
     budget: [650, 850], moveIn: "Feb 1", match: 76, verified: true,
+    headline: "Biryani Fridays. Everyone gets a plate.",
+    photo: { src: "/mock/homie-beanie.jpg", focus: "10% 60%" },
     bio: "Biryani on Fridays, everyone gets a plate. Headphones on after ten.",
-    lifestyle: ["halal", "urdu", "hindi", "english", "night", "relaxed", "cooks", "chai"],
-    look: { skin: "#dba67a", hair: "curly", hairColor: "#33211b", top: "#3f7fb5", backdrop: "#ffe4d6", eyes: "open", headphones: true },
+    lifestyle: ["halal", "urdu", "hindi", "english", "night", "relaxed", "cooks", "chai", "smokefree"],
+    look: { face: "long", expression: "smirk", skin: "#e0b48c", hair: "fade", hairColor: "#2d1d17", outfit: "crew", top: "#4d7ea8", backdrop: "#ffe4d6", turn: -6, beard: "stubble" },
   },
   {
     id: "ananya", name: "Ananya", age: 24, role: "Data analyst, downtown", area: "High Park",
     budget: [950, 1300], moveIn: "Feb 15", match: 71, verified: true,
+    headline: "I label leftovers and love lake walks.",
     bio: "Looking for a homie who labels leftovers and is up for a walk by the lake.",
-    lifestyle: ["nonveg", "bengali", "hindi", "english", "social", "relaxed", "cooks", "pets"],
-    look: { skin: "#c98d62", hair: "bob", hairColor: "#3b221b", top: "#8c5a9e", backdrop: "#ffd9cc", glasses: true, earrings: true },
+    lifestyle: ["nonveg", "bengali", "hindi", "english", "social", "relaxed", "cooks", "chai", "smokefree"],
+    look: { face: "round", expression: "laugh", skin: "#b97a4f", hair: "wavy", hairColor: "#4a2a1e", outfit: "crew", top: "#8c5a9e", backdrop: "#ffd9cc", turn: 6, earrings: true, softBrows: true },
   },
   {
     id: "rohit", name: "Rohit", age: 27, role: "Pharmacist", area: "Erin Mills",
     budget: [800, 1100], moveIn: "Mar 1", match: 67, verified: false,
+    headline: "Early shifts and a grocery spreadsheet.",
     bio: "Early shifts, early dinners. I keep a spreadsheet for shared groceries and I'm proud of it.",
     lifestyle: ["eggetarian", "telugu", "english", "early", "quiet", "gym", "smokefree"],
-    look: { skin: "#9c6641", hair: "short", hairColor: "#1f1513", top: "#e0523f", backdrop: "#bfe0db", smile: "soft", beard: true, glasses: true },
+    look: { face: "long", expression: "calm", skin: "#7d4e31", hair: "short", hairColor: "#191110", outfit: "collar", top: "#3f7a5c", backdrop: "#bfe0db", turn: -5, glasses: "#2b1d1a", beard: "full" },
   },
 ];
 
-const look = (id: string) => HOMIES.find((h) => h.id === id)!.look;
 
 export const ROOMS: Room[] = [
   {
     id: "r1", title: "Sunny room, veg kitchen", type: "Private room", area: "Bramalea, Brampton",
     price: 850, utilities: true, moveIn: "Feb 1", lease: "8 months", transit: "6 min walk to Züm",
     features: ["Furnished", "Laundry in unit", "Parking"],
-    household: [{ name: "Diya", look: look("diya") }, { name: "Harman", look: look("harman") }],
+    household: ["diya", "harman"],
     lifestyle: ["veg", "gujarati", "hindi", "tidy", "smokefree"], match: 93,
+    photo: { src: "/mock/room-sunny.jpg", focus: "50% 60%" },
     look: { wall: "#ffe3d6", floor: "#e2b98f", blanket: "#007c7c", accent: "#ff6b5b", extra: "lights" },
   },
   {
     id: "r2", title: "Quiet room by Square One", type: "Private room", area: "City Centre, Mississauga",
     price: 950, utilities: true, moveIn: "Jan 15", lease: "12 months", transit: "4 min walk to terminal",
     features: ["Private bath", "Gym", "Desk"],
-    household: [{ name: "Meera", look: look("meera") }],
-    lifestyle: ["eggetarian", "english", "tamil", "quiet", "wfh"], match: 86,
+    household: ["meera"],
+    lifestyle: ["eggetarian", "english", "tamil", "quiet", "wfh", "tidy", "smokefree"], match: 86,
+    photo: { src: "/mock/room-desk.jpg", focus: "50% 60%" },
     look: { wall: "#cfe8e4", floor: "#d9b48a", blanket: "#ff8a78", accent: "#f3c34f", extra: "desk" },
   },
   {
     id: "r3", title: "Basement near Sheridan", type: "Basement unit", area: "Fletcher's Creek, Brampton",
     price: 720, utilities: true, moveIn: "Feb 1", lease: "4 months", transit: "10 min bus to campus",
     features: ["Own entrance", "Furnished", "Wi-Fi"],
-    household: [{ name: "Zain", look: look("zain") }, { name: "Harman", look: look("harman") }],
-    lifestyle: ["halal", "urdu", "punjabi", "relaxed", "cooks"], match: 78,
+    household: ["zain", "harman"],
+    lifestyle: ["halal", "hindi", "urdu", "punjabi", "relaxed", "cooks", "chai", "smokefree"], match: 78,
+    photo: { src: "/mock/room-basement.jpg", focus: "50% 60%" },
     look: { wall: "#ffe9bd", floor: "#c99b72", blanket: "#3f7fb5", accent: "#007c7c", extra: "plant" },
   },
   {
@@ -93,14 +105,16 @@ export const ROOMS: Room[] = [
     price: 1950, utilities: false, moveIn: "Mar 1", lease: "12 months", transit: "7 min walk to subway",
     features: ["Balcony", "Dishwasher", "Locker"],
     household: [], lifestyle: [], match: null,
+    photo: { src: "/mock/apartment.jpg", focus: "50% 60%" },
     look: { wall: "#e3efe9", floor: "#d6ae84", blanket: "#8c5a9e", accent: "#ff6b5b", extra: "sofa" },
   },
   {
     id: "r5", title: "Shared room, big kitchen", type: "Shared room", area: "Malton, Mississauga",
     price: 550, utilities: true, moveIn: "Jan 15", lease: "Month to month", transit: "5 min walk to GO",
     features: ["Meals together", "Laundry", "Wi-Fi"],
-    household: [{ name: "Harman", look: look("harman") }, { name: "Rohit", look: look("rohit") }, { name: "Zain", look: look("zain") }],
-    lifestyle: ["nonveg", "punjabi", "hindi", "social", "cooks"], match: 64,
+    household: ["harman", "rohit", "zain"],
+    lifestyle: ["nonveg", "punjabi", "hindi", "english", "social", "cooks", "chai", "smokefree"], match: 64,
+    photo: { src: "/mock/room-shared.jpg", focus: "50% 60%" },
     look: { wall: "#ffd9cc", floor: "#dcb288", blanket: "#f3c34f", accent: "#007c7c", extra: "plant" },
   },
 ];
@@ -119,17 +133,37 @@ export const STORIES: Story[] = [
     id: "s1", homieIds: ["diya", "ananya"], title: "Two strangers, one pressure cooker", city: "Etobicoke",
     body: "We matched over veg kitchens. Eight months later we host Sunday thali for the whole floor.",
     tags: ["Chai buddies", "Veg kitchen"], likes: 128,
+    photo: { src: "/mock/story-kitchen.jpg", alt: "A bright shared kitchen", focus: "50% 55%" },
   },
   {
     id: "s2", homieIds: ["harman", "zain"], title: "Our first Diwali away from home", city: "Brampton",
     body: "Neither of us wanted to spend it alone. We ended up with nine people and forty diyas.",
     tags: ["Diwali at home", "Big table"], likes: 214,
+    photo: { src: "/mock/story-diya.jpg", alt: "A small lamp glowing in someone's hand", focus: "50% 80%" },
   },
   {
     id: "s3", homieIds: ["meera", "rohit"], title: "Quiet hours actually work", city: "Mississauga",
     body: "He starts at six, I log off at six. One shared calendar keeps the whole place calm.",
     tags: ["WFH homies"], likes: 76,
+    photo: { src: "/mock/story-desk.jpg", alt: "A tidy desk by a big window", focus: "50% 55%" },
   },
 ];
 
 export const homieById = (id: string) => HOMIES.find((h) => h.id === id)!;
+export const roomById = (id: string) => ROOMS.find((r) => r.id === id)!;
+
+/** My own listing, so the owner side of room requests can be designed too. */
+export const MY_LISTING = { title: "Spare room near Bramalea GO", price: 800, views: 46, photo: { src: "/mock/room-mine.jpg", focus: "50% 60%" } };
+
+const HOURS = 60;
+
+export const INCOMING_REQUESTS: IncomingRequest[] = [
+  { id: "q1", homieId: "zain", listing: MY_LISTING.title, note: "Co-op at Sheridan from February. Happy to cook!", minutesLeft: 3 * HOURS + 20 },
+  { id: "q2", homieId: "ananya", listing: MY_LISTING.title, note: "New job downtown, home most evenings.", minutesLeft: 41 * HOURS + 5 },
+];
+
+export const SENT_REQUESTS: SentRequest[] = [
+  { id: "t1", roomId: "r2", status: "accepted", minutesLeft: 0 },
+  { id: "t2", roomId: "r1", status: "pending", minutesLeft: 26 * HOURS + 40 },
+  { id: "t3", roomId: "r5", status: "closed", minutesLeft: 0 },
+];

@@ -3,26 +3,32 @@
 import { ArrowLeft, Bell, Hand, Mail, Plus, Send, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { Avatar } from "@/components/brand/homie-art";
+import { HomieArt } from "@/components/brand/homie-art";
+import { ICON_NAMES, LifestyleIcon } from "@/components/brand/lifestyle-icon";
 import { Logo, LogoMark, Wordmark } from "@/components/brand/logo";
 import { HomieRow, HomieSwipeCard } from "@/components/cards/homie-cards";
 import { MatchBadge } from "@/components/cards/match-badge";
+import { IncomingRequestCard, SentRequestRow } from "@/components/cards/request-cards";
 import { RoomCard, RoomSwipeCard } from "@/components/cards/room-cards";
+import { StoryCard } from "@/components/cards/story-card";
 import { SwipeActions, SwipeDeck } from "@/components/cards/swipe-deck";
 import { useDeck } from "@/components/cards/use-deck";
 import type { InstallMode } from "@/components/pwa/install";
 import { InstallSheet } from "@/components/pwa/install-sheet";
 import { Sidebar, TabBar } from "@/components/shell/app-nav";
+import { Avatar } from "@/components/ui/avatar";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
-import { Button, Fab, IconButton } from "@/components/ui/button";
+import { AddButton, Button, IconButton } from "@/components/ui/button";
 import { ChipSelect, LifestyleChips } from "@/components/ui/chips";
 import { EmptyState, RoomCardSkeleton, SwipeCardSkeleton } from "@/components/ui/feedback";
 import { OtpInput, RangeSlider, SearchBar, TextField } from "@/components/ui/fields";
+import { Photo } from "@/components/ui/photo";
 import { Segmented } from "@/components/ui/segmented";
 import { Toast, useToast } from "@/components/ui/toast";
 import { BUDGET_MAX, BUDGET_MIN, money } from "@/lib/filters";
 import { FOOD, type LifestyleId } from "@/lib/lifestyle";
-import { HOMIES, ROOMS } from "@/lib/mock-data";
+import { HOMIES, INCOMING_REQUESTS, ME, ROOMS, SENT_REQUESTS, STORIES } from "@/lib/mock-data";
+import type { HomieLook } from "@/lib/types";
 
 const COLOURS = [
   ["Teal", "#007C7C", "primary"], ["Deep teal", "#064B4D", "ink"], ["Coral", "#FF6B5B", "accent"],
@@ -32,7 +38,7 @@ const INSTALL: { mode: InstallMode; label: string }[] = [
   { mode: "ios", label: "iPhone" }, { mode: "native", label: "Android prompt" }, { mode: "manual", label: "Browser menu" },
   { mode: "in-app", label: "Inside Instagram" }, { mode: "installed", label: "Installed" },
 ];
-const SECTIONS = ["Brand", "Buttons", "Chips", "Inputs", "Overlays", "Feedback", "Homie cards", "Room cards", "Navigation"];
+const SECTIONS = ["Brand", "Buttons", "Chips", "Inputs", "Overlays", "Feedback", "Photos", "Homie cards", "Room cards", "Requests", "Stories", "Navigation"];
 const slug = (s: string) => s.toLowerCase().replace(/\s/g, "-");
 const noop = () => {};
 
@@ -51,8 +57,11 @@ export function Styleguide() {
       <InputSection />
       <OverlaySection />
       <FeedbackSection />
+      <PhotoSection />
       <HomieSection />
       <RoomSection />
+      <RequestSection />
+      <StorySection />
       <NavSection />
     </main>
   );
@@ -124,9 +133,9 @@ function ButtonSection() {
         <IconButton label="Filters" badge={3}><SlidersHorizontal size={21} aria-hidden="true" /></IconButton>
         <IconButton label="Notifications" disabled><Bell size={21} aria-hidden="true" /></IconButton>
       </Demo>
-      <Demo name="Floating + button: default, disabled" row>
-        <Fab inline label="Post"><Plus size={28} strokeWidth={2.6} aria-hidden="true" /></Fab>
-        <Fab inline label="Post" disabled><Plus size={28} strokeWidth={2.6} aria-hidden="true" /></Fab>
+      <Demo name="Add button: default, disabled" row>
+        <AddButton label="Post"><Plus size={28} strokeWidth={2.6} aria-hidden="true" /></AddButton>
+        <AddButton label="Post" disabled><Plus size={28} strokeWidth={2.6} aria-hidden="true" /></AddButton>
       </Demo>
     </Section>
   );
@@ -137,6 +146,10 @@ function ChipSection() {
   const [musts, setMusts] = useState<LifestyleId[]>(["veg", "smokefree", "quiet"]);
   return (
     <Section title="Chips">
+      <Demo name="Icon set">
+        <ul className="flex flex-wrap gap-2.5">{ICON_NAMES.map((n) => <li key={n} title={n} className="grid size-14 place-items-center rounded-control bg-surface shadow-sticker"><LifestyleIcon name={n} size={32} /></li>)}</ul>
+      </Demo>
+      <Demo name="Languages merge into one chip"><LifestyleChips ids={["gujarati", "hindi", "english"]} /></Demo>
       <Demo name="Lifestyle stickers"><LifestyleChips ids={["wfh", "quiet", "veg", "early", "chai", "gujarati", "pets", "night"]} /></Demo>
       <Demo name="Shared with you"><LifestyleChips shared ids={["veg", "gujarati", "early"]} /></Demo>
       <Demo name="Small"><LifestyleChips size="sm" ids={["tidy", "cooks", "social"]} /></Demo>
@@ -224,6 +237,54 @@ function FeedbackSection() {
   );
 }
 
+const EXTRA_LOOKS: HomieLook[] = [
+  { face: "oval", expression: "smile", skin: "#dcae86", hair: "hijab", hairColor: "#5a8f8a", outfit: "crew", top: "#46726e", backdrop: "#ffe4d6", turn: 4, softBrows: true },
+  { face: "heart", expression: "smirk", skin: "#6f452c", hair: "braid", hairColor: "#1a1210", outfit: "kurta", top: "#c7803b", backdrop: "#cfe8e4", turn: -5, earrings: true, softBrows: true },
+  { face: "square", expression: "calm", skin: "#e6be98", hair: "bob", hairColor: "#5b3524", outfit: "collar", top: "#b4573f", backdrop: "#a4d4cf", turn: 5, glasses: "#064b4d", softBrows: true },
+];
+
+function PhotoSection() {
+  const frames: [string, string | undefined][] = [
+    ["Normal", "/mock/room-desk.jpg"], ["Tall photo", "/mock/homie-meadow.jpg"], ["Very tall", "/mock/test-tall.jpg"],
+    ["Very wide", "/mock/test-wide.jpg"], ["Tiny", "/mock/test-tiny.jpg"], ["Broken link", "/mock/missing.jpg"], ["No photo", undefined],
+  ];
+  return (
+    <Section title="Photos">
+      <Demo name="Any size, same frame. Extreme shapes show whole on a blurred copy">
+        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          {frames.map(([name, src]) => (
+            <li key={name}>
+              <Photo photo={src ? { src } : undefined} alt={name} sizes="240px" className="aspect-[4/3] rounded-panel" fallback={<HomieArt look={ME.look} className="size-full" />} />
+              <p className="mt-1.5 text-sm font-semibold">{name}</p>
+            </li>
+          ))}
+        </ul>
+      </Demo>
+      <Demo name="Illustrated fallbacks">
+        <ul className="grid grid-cols-3 gap-3 sm:grid-cols-5">
+          {[ME.look, ...HOMIES.map((h) => h.look), ...EXTRA_LOOKS].map((look, i) => <li key={i}><HomieArt look={look} className="aspect-square w-full rounded-panel" /></li>)}
+        </ul>
+      </Demo>
+    </Section>
+  );
+}
+
+function RequestSection() {
+  return (
+    <Section title="Requests">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <Demo name="To answer: ending soon"><IncomingRequestCard request={INCOMING_REQUESTS[0]} /></Demo>
+        <Demo name="To answer: plenty of time"><IncomingRequestCard request={INCOMING_REQUESTS[1]} /></Demo>
+        {SENT_REQUESTS.map((r) => <Demo key={r.id} name={`Sent: ${r.status}`}><SentRequestRow request={r} /></Demo>)}
+      </div>
+    </Section>
+  );
+}
+
+function StorySection() {
+  return <Section title="Stories"><div className="max-w-107"><StoryCard story={STORIES[0]} /></div></Section>;
+}
+
 function HomieSection() {
   const deck = useDeck(HOMIES);
   const yes = { label: "Homie", icon: <Hand size={22} aria-hidden="true" /> };
@@ -232,7 +293,7 @@ function HomieSection() {
       <Demo name="Match badge: great, good, low, small" row>
         <MatchBadge value={94} /><MatchBadge value={71} /><MatchBadge value={48} /><MatchBadge value={94} size="sm" />
       </Demo>
-      <Demo name="Avatars" row>{HOMIES.map((h) => <Avatar key={h.id} look={h.look} name={h.name} size={64} />)}</Demo>
+      <Demo name="Avatars: photo, or illustration if there is none" row>{HOMIES.map((h) => <Avatar key={h.id} person={h} size={64} />)}</Demo>
       <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
         <Demo name="Live deck: drag, tap or use arrow keys">
           <div className="h-150 overflow-x-clip px-1">

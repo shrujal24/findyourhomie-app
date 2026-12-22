@@ -66,15 +66,14 @@ export function IconButton({ label, badge = 0, tone = "surface", className, chil
   );
 }
 
-/** Floating + button. Pass `inline` to show it in normal flow (style guide). */
-export function Fab({ label, inline = false, children, className, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { label: string; inline?: boolean }) {
+/** Coral + button. Sits in the page header or beside search, so it never covers content. */
+export function AddButton({ label, children, className, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { label: string }) {
   return (
     <button
       type="button"
       aria-label={label}
       className={cn(
-        "grid size-15 place-items-center rounded-[22px] bg-accent text-on-accent shadow-float transition duration-200 hover:bg-accent-press active:scale-90 disabled:pointer-events-none disabled:opacity-45",
-        !inline && "fixed right-5 bottom-[calc(var(--nav-h)+env(safe-area-inset-bottom)+16px)] z-30 lg:hidden",
+        "grid size-12 shrink-0 place-items-center rounded-control bg-accent text-on-accent shadow-sticker transition duration-200 hover:bg-accent-press active:scale-90 disabled:pointer-events-none disabled:opacity-45",
         className,
       )}
       {...rest}

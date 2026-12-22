@@ -1,33 +1,52 @@
-/** Every lifestyle chip in the app. `both` is the label used when two people share it. */
+import type { LifestyleIconName } from "@/components/brand/lifestyle-icon";
+
+type Entry = { icon: LifestyleIconName; label: string };
+
+/** Every lifestyle option in the app. */
 export const LIFESTYLE = {
-  veg: { emoji: "🥗", label: "Vegetarian", both: "Both veg" },
-  eggetarian: { emoji: "🍳", label: "Eggetarian", both: "Both eggetarian" },
-  jain: { emoji: "🌱", label: "Jain food", both: "Both eat Jain food" },
-  halal: { emoji: "🍽️", label: "Halal", both: "Both eat halal" },
-  nonveg: { emoji: "🍗", label: "Non-veg", both: "Both non-veg" },
-  english: { emoji: "💬", label: "English", both: "Both speak English" },
-  hindi: { emoji: "💬", label: "Hindi", both: "Both speak Hindi" },
-  gujarati: { emoji: "💬", label: "Gujarati", both: "Both speak Gujarati" },
-  punjabi: { emoji: "💬", label: "Punjabi", both: "Both speak Punjabi" },
-  tamil: { emoji: "💬", label: "Tamil", both: "Both speak Tamil" },
-  telugu: { emoji: "💬", label: "Telugu", both: "Both speak Telugu" },
-  urdu: { emoji: "💬", label: "Urdu", both: "Both speak Urdu" },
-  bengali: { emoji: "💬", label: "Bengali", both: "Both speak Bengali" },
-  early: { emoji: "🌅", label: "Early bird", both: "Both early birds" },
-  night: { emoji: "🌙", label: "Night owl", both: "Both night owls" },
-  tidy: { emoji: "🧼", label: "Super tidy", both: "Both super tidy" },
-  relaxed: { emoji: "🧺", label: "Easygoing tidy", both: "Both easygoing" },
-  quiet: { emoji: "🎧", label: "Quiet", both: "Both like quiet" },
-  social: { emoji: "🎉", label: "Loves guests", both: "Both love guests" },
-  wfh: { emoji: "💻", label: "WFH", both: "Both WFH" },
-  smokefree: { emoji: "🚭", label: "Smoke-free", both: "Both smoke-free" },
-  pets: { emoji: "🐶", label: "Pet friendly", both: "Both pet friendly" },
-  chai: { emoji: "☕", label: "Chai lover", both: "Both chai lovers" },
-  cooks: { emoji: "🍛", label: "Loves cooking", both: "Both love cooking" },
-  gym: { emoji: "🏋️", label: "Gym regular", both: "Both hit the gym" },
-} as const satisfies Record<string, { emoji: string; label: string; both: string }>;
+  veg: { icon: "salad", label: "Vegetarian" },
+  eggetarian: { icon: "egg", label: "Eggetarian" },
+  jain: { icon: "sprout", label: "Jain food" },
+  halal: { icon: "plate", label: "Halal" },
+  nonveg: { icon: "drumstick", label: "Non-veg" },
+  english: { icon: "speech", label: "English" },
+  hindi: { icon: "speech", label: "Hindi" },
+  gujarati: { icon: "speech", label: "Gujarati" },
+  punjabi: { icon: "speech", label: "Punjabi" },
+  tamil: { icon: "speech", label: "Tamil" },
+  telugu: { icon: "speech", label: "Telugu" },
+  urdu: { icon: "speech", label: "Urdu" },
+  bengali: { icon: "speech", label: "Bengali" },
+  early: { icon: "sunrise", label: "Early bird" },
+  night: { icon: "moon", label: "Night owl" },
+  tidy: { icon: "spray", label: "Super tidy" },
+  relaxed: { icon: "basket", label: "Easygoing tidy" },
+  quiet: { icon: "headphones", label: "Quiet" },
+  social: { icon: "guests", label: "Loves guests" },
+  wfh: { icon: "laptop", label: "WFH" },
+  smokefree: { icon: "smokefree", label: "Smoke-free" },
+  pets: { icon: "paw", label: "Pet friendly" },
+  chai: { icon: "chai", label: "Chai lover" },
+  cooks: { icon: "pot", label: "Loves cooking" },
+  gym: { icon: "dumbbell", label: "Gym regular" },
+} as const satisfies Record<string, Entry>;
 
 export type LifestyleId = keyof typeof LIFESTYLE;
 
 export const FOOD: LifestyleId[] = ["veg", "eggetarian", "jain", "halal", "nonveg"];
 export const LANGUAGES: LifestyleId[] = ["english", "hindi", "gujarati", "punjabi", "tamil", "telugu", "urdu", "bengali"];
+
+export type Chip = Entry & { key: string };
+
+/**
+ * Turns lifestyle ids into chips, merging all languages into one:
+ * "Speaks Gujarati · Hindi · English". Pass `max` to keep the first few.
+ * The language chip is the widest, so it goes last, but it never gets cut by `max`.
+ */
+export function toChips(ids: readonly LifestyleId[], max = Infinity): Chip[] {
+  const spoken = ids.filter((id) => LANGUAGES.includes(id));
+  const chips: Chip[] = ids.filter((id) => !LANGUAGES.includes(id)).map((id) => ({ key: id, ...LIFESTYLE[id] }));
+  if (spoken.length === 0) return chips.slice(0, max);
+  const language: Chip = { key: "languages", icon: "speech", label: `Speaks ${spoken.map((id) => LIFESTYLE[id].label).join(" · ")}` };
+  return [...chips.slice(0, max - 1), language];
+}

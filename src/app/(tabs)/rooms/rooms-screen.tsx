@@ -9,7 +9,7 @@ import { useAppState } from "@/components/shell/app-state";
 import { FilterControl } from "@/components/shell/filter-sheet";
 import { TopBar } from "@/components/shell/top-bar";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
-import { Button, Fab } from "@/components/ui/button";
+import { AddButton, Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/feedback";
 import { SearchBar } from "@/components/ui/fields";
 import { Segmented } from "@/components/ui/segmented";
@@ -72,8 +72,11 @@ export function RoomsScreen() {
           )}
         </div>
       ) : (
-        <div className="px-(--gutter) pt-1 pb-24 lg:pb-8">
-          <SearchBar label="Search rooms" placeholder="Area, type or keyword" value={search} onChange={setSearch} className="mb-4 max-w-xl" />
+        <div className="px-(--gutter) pt-1 pb-8">
+          <div className="mb-4 flex max-w-xl items-center gap-2.5">
+            <SearchBar label="Search rooms" placeholder="Area, type or keyword" value={search} onChange={setSearch} className="min-w-0 flex-1" />
+            <AddButton label="Post a room" onClick={openPost} className="lg:hidden"><Plus size={25} strokeWidth={2.6} aria-hidden="true" /></AddButton>
+          </div>
           {found.length === 0 ? (
             <EmptyState title="No rooms fit yet" body="Try another area or fewer filters." action={reset} />
           ) : (
@@ -81,7 +84,6 @@ export function RoomsScreen() {
               {found.map((r) => <li key={r.id} className="min-w-0 animate-rise"><RoomCard room={r} onOpen={() => setOpen(r)} {...saveProps(r)} /></li>)}
             </ul>
           )}
-          <Fab label="Post something" onClick={openPost}><Plus size={28} strokeWidth={2.6} aria-hidden="true" /></Fab>
         </div>
       )}
 

@@ -1,0 +1,21 @@
+# Placeholder photos
+
+Public domain (CC0) photos for the design phase. Replace them with real uploads before launch.
+None show a clear face, because the profiles they stand in for are made up.
+
+| File | Photographer | Link |
+| --- | --- | --- |
+| apartment.jpg | Kristin Hardwick | [source](https://stocksnap.io/photo/couch-furniture-TQNWBTLHLY) |
+| homie-beanie.jpg | Cristina Gottardi cristina_gottardi | [source](https://commons.wikimedia.org/wiki/File:Silhouette_person_on_Monte_Stivo_(Unsplash).jpg) |
+| homie-meadow.jpg | Eli DeFaria elidefaria | [source](https://commons.wikimedia.org/wiki/File:Field_of_Flowers_(Unsplash_qKXnwCIaULI).jpg) |
+| homie-straw-hat.jpg | Suhyeon Choi choisyeon | [source](https://commons.wikimedia.org/wiki/File:Girl_(Unsplash).jpg) |
+| room-basement.jpg | Juhele_CZ | [source](https://www.flickr.com/photos/96541566@N06/51527891684) |
+| room-desk.jpg | Gabriel Beaudry | [source](https://stocksnap.io/photo/office-work-4ALWT6KXM0) |
+| room-mine.jpg | Kelly Ishmael | [source](https://stocksnap.io/photo/bed-bedroom-UJCTKDCTXC) |
+| room-shared.jpg | Juhele_CZ | [source](https://www.flickr.com/photos/96541566@N06/51526366822) |
+| room-sunny.jpg | Mary Whitney | [source](https://stocksnap.io/photo/bedroom-bed-XWI13131WH) |
+| story-desk.jpg | Kristin Hardwick | [source](https://stocksnap.io/photo/home-office-D3OTBIDS9X) |
+| story-diya.jpg | Ansh patanker | [source](https://commons.wikimedia.org/wiki/File:Diwali_picture.jpg) |
+| story-kitchen.jpg | Matt Bango | [source](https://stocksnap.io/photo/kitchen-interior-3ZX53UFU8B) |
+
+The `test-*` files are crops of these, used on /styleguide to check extreme sizes.

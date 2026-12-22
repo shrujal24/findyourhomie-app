@@ -183,10 +183,10 @@ export function SwipeActions({ yes, disabled = false, canUndo, onPass, onYes, on
   const base = "inline-flex items-center justify-center gap-2 rounded-full font-display font-semibold shadow-sticker transition duration-200 active:scale-95 disabled:pointer-events-none disabled:opacity-45";
   return (
     <div className="flex shrink-0 items-center justify-center gap-3 pt-6 pb-4 [@media(max-height:620px)]:pt-5 [@media(max-height:620px)]:pb-2">
-      <button type="button" aria-label="Undo last swipe" disabled={!canUndo} onClick={onUndo} className={cn(base, "size-12 shrink-0 bg-surface text-ink")}>
+      <button type="button" aria-label="Undo last swipe" disabled={!canUndo} onClick={onUndo} className={cn(base, "size-12 shrink-0 border-2 border-line-strong bg-surface text-ink")}>
         <Undo2 size={21} aria-hidden="true" />
       </button>
-      <button type="button" disabled={disabled} onClick={onPass} className={cn(base, "h-14 bg-surface px-5 max-[359px]:px-4 min-[360px]:min-w-25 text-ink")}>
+      <button type="button" disabled={disabled} onClick={onPass} className={cn(base, "h-14 border-2 border-ink bg-surface px-5 max-[359px]:px-4 min-[360px]:min-w-25 text-ink")}>
         <X size={22} strokeWidth={2.6} aria-hidden="true" />Pass
       </button>
       <button type="button" disabled={disabled} onClick={onYes} className={cn(base, "h-14 bg-primary px-5 min-[360px]:min-w-32 text-on-primary hover:bg-primary-press")}>

@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Avatar } from "@/components/brand/homie-art";
+import { Avatar } from "@/components/ui/avatar";
+import { RoomRequests } from "@/components/cards/request-cards";
+import { useAppState } from "@/components/shell/app-state";
 import { TopBar } from "@/components/shell/top-bar";
 import { EmptyState } from "@/components/ui/feedback";
 import { SearchBar } from "@/components/ui/fields";
@@ -12,7 +14,7 @@ import { CHATS, homieById, NEW_MATCHES } from "@/lib/mock-data";
 
 export function ChatsScreen() {
   const toast = useToast();
-  const [kind, setKind] = useState<"homie" | "room">("homie");
+  const { chatTab: kind, setChatTab: setKind } = useAppState();
   const [search, setSearch] = useState("");
   const soon = () => toast({ text: "Conversations are coming in a later build." });
   const chats = CHATS.filter((c) => c.kind === kind && homieById(c.homieId).name.toLowerCase().includes(search.trim().toLowerCase()));
@@ -33,7 +35,7 @@ export function ChatsScreen() {
                 return (
                   <li key={id}>
                     <button type="button" onClick={soon} aria-label={`Say hi to ${h.name}`} className="flex flex-col items-center gap-1.5 rounded-panel">
-                      <span className="rounded-full border-3 border-accent p-0.5"><Avatar look={h.look} size={64} /></span>
+                      <span className="rounded-full border-3 border-accent p-0.5"><Avatar person={h} size={64} /></span>
                       <span className="text-sm font-semibold">{h.name}</span>
                     </button>
                   </li>
@@ -42,16 +44,18 @@ export function ChatsScreen() {
             </ul>
           </section>
         )}
+        {kind === "room" && !search && <RoomRequests />}
+        {kind === "room" && !search && <h2 className="mt-8 text-lg font-semibold">Room chats</h2>}
         {chats.length === 0 ? (
           <EmptyState title="No chats here" body="Try another name. Chats open once you both say yes." />
         ) : (
-          <ul className="mt-6 overflow-hidden rounded-card bg-surface shadow-card">
+          <ul className={cn("overflow-hidden rounded-card bg-surface shadow-card", kind === "room" && !search ? "mt-3" : "mt-6")}>
             {chats.map((c) => {
               const h = homieById(c.homieId);
               return (
                 <li key={c.id} className="border-line not-last:border-b">
                   <button type="button" onClick={soon} className="flex w-full items-center gap-3.5 p-4 text-left transition hover:bg-surface-soft focus-visible:-outline-offset-3">
-                    <Avatar look={h.look} size={54} />
+                    <Avatar person={h} size={54} />
                     <span className="min-w-0 flex-1">
                       <span className="flex items-baseline justify-between gap-2">
                         <span className="font-display text-[17px] font-semibold">{h.name}</span>

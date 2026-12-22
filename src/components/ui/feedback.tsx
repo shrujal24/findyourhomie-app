@@ -15,11 +15,12 @@ export function Skeleton({ className }: { className?: string }) {
 export function SwipeCardSkeleton() {
   return (
     <div role="status" aria-label="Loading" className="flex h-full flex-col rounded-card bg-surface p-3 shadow-card">
-      <Skeleton className="min-h-0 flex-1 rounded-panel" />
-      <div className="space-y-3 p-3">
+      <Skeleton className="h-[41%] rounded-panel" />
+      <div className="flex-1 space-y-3.5 p-3">
         <Skeleton className="h-7 w-1/2" />
         <Skeleton className="h-4 w-3/4" />
         <div className="flex gap-2"><Skeleton className="h-8 w-24 rounded-full" /><Skeleton className="h-8 w-28 rounded-full" /></div>
+        <Skeleton className="h-8 w-3/4 rounded-full" />
       </div>
     </div>
   );
@@ -34,7 +35,7 @@ export function RoomCardSkeleton() {
   );
 }
 
-const DEFAULT_LOOK: HomieLook = { skin: "#c98a5e", hair: "bun", hairColor: "#2a1c18", top: "#007c7c", backdrop: "#ffd9cc" };
+const DEFAULT_LOOK: HomieLook = { face: "oval", expression: "smile", skin: "#c08257", hair: "bun", hairColor: "#2a1c18", outfit: "crew", top: "#007c7c", backdrop: "#ffd9cc", turn: 5, earrings: true, softBrows: true };
 
 export function EmptyState({ title, body, action, look = DEFAULT_LOOK }: { title: string; body: string; action?: ReactNode; look?: HomieLook }) {
   return (

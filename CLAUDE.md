@@ -10,6 +10,27 @@ Next.js / React / Supabase patterns briefly in PR descriptions or comments when 
 
 The full page-by-page spec lives in `docs/blueprint.md`. Read it before building any screen.
 
+## Top priorities (most important rule in this file)
+
+1. **User experience comes first. Zero glitches.** Every tap responds instantly, nothing jumps,
+   flickers, double-fires or breaks. No layout shift while loading, no dead buttons, no lost input,
+   no confusing states. A screen is not done until it works smoothly on a real phone.
+2. **User interface comes second, and it must be best in class.** The best designs and the best
+   animations: polished, delightful, consistent, so people want to come back.
+
+What this means in practice:
+
+- Test every change on a phone-sized viewport (and ideally a real phone) before calling it done.
+- Every action shows feedback within 100 ms (pressed state, optimistic update, skeleton or toast).
+- Animations are smooth (60 fps, transform and opacity only), purposeful and short (150–400 ms),
+  with spring easing for playful moments; respect `prefers-reduced-motion`.
+- Handle every state for every screen: loading, empty, error, offline, slow network, success.
+- Reserve space for images and async content so nothing shifts (CLS near 0).
+- Gestures (swipe, pull to refresh, bottom sheets) feel native: follow the finger, snap cleanly,
+  never get stuck.
+- Never trade UX for a shortcut. If something can't be done smoothly yet, say so instead of
+  shipping a glitchy version.
+
 ## How we work
 
 - **Claude designs the UI.** Shrujal describes what he wants and may drop inspiration images

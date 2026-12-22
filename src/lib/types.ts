@@ -1,20 +1,25 @@
 import type { LifestyleId } from "./lifestyle";
 
-export type HairStyle = "short" | "curly" | "long" | "bun" | "bob" | "turban";
+/** Any size or shape works. `focus` is the CSS position to keep in view, e.g. "50% 20%". */
+export type PhotoSource = { src: string; focus?: string };
 
-/** Describes an illustrated homie. Stands in for a photo until uploads exist. */
+/** Describes an illustrated homie, used when someone has no photo. */
 export type HomieLook = {
+  face: "oval" | "round" | "square" | "long" | "heart";
+  expression: "smile" | "grin" | "laugh" | "calm" | "smirk";
   skin: string;
-  hair: HairStyle;
+  hair: "short" | "fade" | "curly" | "long" | "wavy" | "bun" | "bob" | "braid" | "turban" | "hijab";
   hairColor: string;
+  outfit: "crew" | "hoodie" | "collar" | "kurta";
   top: string;
   backdrop: string;
-  eyes?: "happy" | "open";
-  smile?: "big" | "soft";
-  glasses?: boolean;
-  beard?: boolean;
-  headphones?: boolean;
+  /** Shifts the features sideways so the head looks turned. About -8 to 8. */
+  turn?: number;
+  beard?: "full" | "stubble";
+  /** Frame colour. */
+  glasses?: string;
   earrings?: boolean;
+  softBrows?: boolean;
 };
 
 export type Homie = {
@@ -27,8 +32,11 @@ export type Homie = {
   moveIn: string;
   match: number;
   verified: boolean;
+  /** One short line for the swipe card. */
+  headline: string;
   bio: string;
   lifestyle: LifestyleId[];
+  photo?: PhotoSource;
   look: HomieLook;
 };
 
@@ -51,11 +59,12 @@ export type Room = {
   lease: string;
   transit: string;
   features: string[];
-  /** People already living there. Empty for whole-unit listings. */
-  household: { name: string; look: HomieLook }[];
+  /** Homie ids of people already living there. Empty for whole-unit listings. */
+  household: string[];
   lifestyle: LifestyleId[];
   /** Whole units have no housemates to match with, so there is no score. */
   match: number | null;
+  photo?: PhotoSource;
   look: RoomLook;
 };
 
@@ -68,6 +77,12 @@ export type Chat = {
   unread: number;
 };
 
+/** A request someone sent to join my place. */
+export type IncomingRequest = { id: string; homieId: string; listing: string; note?: string; minutesLeft: number };
+
+/** A request I sent to a room owner. */
+export type SentRequest = { id: string; roomId: string; status: "pending" | "accepted" | "closed"; minutesLeft: number };
+
 export type Story = {
   id: string;
   homieIds: [string, string];
@@ -76,6 +91,7 @@ export type Story = {
   city: string;
   tags: string[];
   likes: number;
+  photo: PhotoSource & { alt: string };
 };
 
 export type Filters = {

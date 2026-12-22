@@ -31,6 +31,9 @@
   --on-accent: #032b2c;
   --mint: var(--brand-mint);
   --danger: #c23a2b;
+  --icon-line: var(--ink);
+  --icon-fill: var(--mint);
+  --icon-pop: var(--accent);
   --scrim: rgb(6 75 77 / 0.45);
 
   --shadow-tint: 6 75 77;

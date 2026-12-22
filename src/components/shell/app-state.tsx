@@ -14,6 +14,9 @@ type AppState = {
   setFilters: (f: Filters) => void;
   savedRooms: string[];
   toggleSaved: (id: string) => void;
+  /** Which side of Chats is open. Shared so Me can link straight to room requests. */
+  chatTab: "homie" | "room";
+  setChatTab: (tab: "homie" | "room") => void;
   openInstall: () => void;
   openPost: () => void;
 };
@@ -31,6 +34,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const toast = useToast();
   const [filters, setFilters] = useState(NO_FILTERS);
   const [savedRooms, setSavedRooms] = useState<string[]>([]);
+  const [chatTab, setChatTab] = useState<"homie" | "room">("homie");
   const [sheet, setSheet] = useState<"install" | "post" | null>(null);
 
   const value = useMemo<AppState>(
@@ -45,10 +49,12 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         if (!saved && shouldSuggestInstall()) setSheet("install");
         else toast({ text: saved ? "Removed from saved" : "Saved for this visit" });
       },
+      chatTab,
+      setChatTab,
       openInstall: () => setSheet("install"),
       openPost: () => setSheet("post"),
     }),
-    [filters, savedRooms, toast],
+    [filters, savedRooms, chatTab, toast],
   );
 
   return (
