@@ -1,0 +1,282 @@
+"use client";
+
+import { ArrowLeft, Bell, Hand, Mail, Plus, Send, SlidersHorizontal } from "lucide-react";
+import Link from "next/link";
+import { useState, type ReactNode } from "react";
+import { Avatar } from "@/components/brand/homie-art";
+import { Logo, LogoMark, Wordmark } from "@/components/brand/logo";
+import { HomieRow, HomieSwipeCard } from "@/components/cards/homie-cards";
+import { MatchBadge } from "@/components/cards/match-badge";
+import { RoomCard, RoomSwipeCard } from "@/components/cards/room-cards";
+import { SwipeActions, SwipeDeck } from "@/components/cards/swipe-deck";
+import { useDeck } from "@/components/cards/use-deck";
+import type { InstallMode } from "@/components/pwa/install";
+import { InstallSheet } from "@/components/pwa/install-sheet";
+import { Sidebar, TabBar } from "@/components/shell/app-nav";
+import { BottomSheet } from "@/components/ui/bottom-sheet";
+import { Button, Fab, IconButton } from "@/components/ui/button";
+import { ChipSelect, LifestyleChips } from "@/components/ui/chips";
+import { EmptyState, RoomCardSkeleton, SwipeCardSkeleton } from "@/components/ui/feedback";
+import { OtpInput, RangeSlider, SearchBar, TextField } from "@/components/ui/fields";
+import { Segmented } from "@/components/ui/segmented";
+import { Toast, useToast } from "@/components/ui/toast";
+import { BUDGET_MAX, BUDGET_MIN, money } from "@/lib/filters";
+import { FOOD, type LifestyleId } from "@/lib/lifestyle";
+import { HOMIES, ROOMS } from "@/lib/mock-data";
+
+const COLOURS = [
+  ["Teal", "#007C7C", "primary"], ["Deep teal", "#064B4D", "ink"], ["Coral", "#FF6B5B", "accent"],
+  ["Cream", "#FFF8EE", "canvas"], ["Muted teal", "#A4D4CF", "mint"], ["White", "#FFFFFF", "surface"],
+];
+const INSTALL: { mode: InstallMode; label: string }[] = [
+  { mode: "ios", label: "iPhone" }, { mode: "native", label: "Android prompt" }, { mode: "manual", label: "Browser menu" },
+  { mode: "in-app", label: "Inside Instagram" }, { mode: "installed", label: "Installed" },
+];
+const SECTIONS = ["Brand", "Buttons", "Chips", "Inputs", "Overlays", "Feedback", "Homie cards", "Room cards", "Navigation"];
+const slug = (s: string) => s.toLowerCase().replace(/\s/g, "-");
+const noop = () => {};
+
+export function Styleguide() {
+  return (
+    <main className="mx-auto max-w-5xl px-(--gutter) pt-[calc(env(safe-area-inset-top)+16px)] pb-16">
+      <Link href="/homies" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-primary"><ArrowLeft size={18} aria-hidden="true" />Back to the app</Link>
+      <h1 className="mt-3 text-4xl font-semibold">Style guide</h1>
+      <p className="mt-2 max-w-prose text-ink-soft">Every shared component and its states. Add new ones here first.</p>
+      <nav aria-label="Sections" className="no-scrollbar -mx-(--gutter) mt-5 flex gap-2 overflow-x-auto px-(--gutter) py-1">
+        {SECTIONS.map((s) => <a key={s} href={`#${slug(s)}`} className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-surface px-4 font-display font-semibold shadow-sticker">{s}</a>)}
+      </nav>
+      <BrandSection />
+      <ButtonSection />
+      <ChipSection />
+      <InputSection />
+      <OverlaySection />
+      <FeedbackSection />
+      <HomieSection />
+      <RoomSection />
+      <NavSection />
+    </main>
+  );
+}
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section id={slug(title)} className="mt-14 scroll-mt-4">
+      <h2 className="mb-5 text-[28px] font-semibold">{title}</h2>
+      <div className="space-y-8">{children}</div>
+    </section>
+  );
+}
+
+function Demo({ name, children, row = false }: { name: string; children: ReactNode; row?: boolean }) {
+  return (
+    <div className="min-w-0">
+      <h3 className="mb-3 font-sans text-[15px] font-semibold text-ink-soft">{name}</h3>
+      <div className={row ? "flex flex-wrap items-center gap-3" : ""}>{children}</div>
+    </div>
+  );
+}
+
+function BrandSection() {
+  return (
+    <Section title="Brand">
+      <Demo name="Logo" row><LogoMark size={64} /><Logo /><Wordmark className="text-3xl" /></Demo>
+      <Demo name="Colours">
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {COLOURS.map(([name, hex, role]) => (
+            <li key={name} className="overflow-hidden rounded-panel bg-surface shadow-card">
+              <div className="h-20 border-b border-line" style={{ background: `var(--${role})` }} />
+              <p className="px-3.5 pt-2.5 font-semibold">{name}</p>
+              <p className="px-3.5 pb-3 text-sm text-ink-soft">{hex}, {role}</p>
+            </li>
+          ))}
+        </ul>
+      </Demo>
+      <Demo name="Type">
+        <p className="font-display text-4xl font-semibold">Outfit for headings</p>
+        <p className="mt-2 text-lg">DM Sans for everything you read.</p>
+        <p className="mt-2 font-wordmark text-2xl font-black">Nunito for the wordmark only</p>
+      </Demo>
+      <Demo name="Radii: control, panel, card" row>
+        {["rounded-control", "rounded-panel", "rounded-card"].map((r) => <div key={r} className={`size-24 bg-mint ${r}`} />)}
+      </Demo>
+      <Demo name="Shadows: sticker, card, float" row>
+        {["shadow-sticker", "shadow-card", "shadow-float"].map((s) => <div key={s} className={`size-24 rounded-panel bg-surface ${s}`} />)}
+      </Demo>
+    </Section>
+  );
+}
+
+function ButtonSection() {
+  return (
+    <Section title="Buttons">
+      {(["primary", "secondary", "coral", "ghost"] as const).map((v) => (
+        <Demo key={v} name={`${v[0].toUpperCase()}${v.slice(1)}: default, icon, loading, disabled`} row>
+          <Button variant={v}>Find rooms</Button>
+          <Button variant={v} icon={<Send size={18} aria-hidden="true" />}>Send</Button>
+          <Button variant={v} loading>Saving</Button>
+          <Button variant={v} disabled>Find rooms</Button>
+        </Demo>
+      ))}
+      <Demo name="Large, full width"><Button size="lg" full className="max-w-md">Get started</Button></Demo>
+      <Demo name="Icon button: surface, soft, badge, disabled" row>
+        <IconButton label="Notifications"><Bell size={21} aria-hidden="true" /></IconButton>
+        <IconButton label="Notifications" tone="soft"><Bell size={21} aria-hidden="true" /></IconButton>
+        <IconButton label="Filters" badge={3}><SlidersHorizontal size={21} aria-hidden="true" /></IconButton>
+        <IconButton label="Notifications" disabled><Bell size={21} aria-hidden="true" /></IconButton>
+      </Demo>
+      <Demo name="Floating + button: default, disabled" row>
+        <Fab inline label="Post"><Plus size={28} strokeWidth={2.6} aria-hidden="true" /></Fab>
+        <Fab inline label="Post" disabled><Plus size={28} strokeWidth={2.6} aria-hidden="true" /></Fab>
+      </Demo>
+    </Section>
+  );
+}
+
+function ChipSection() {
+  const [food, setFood] = useState<LifestyleId[]>(["veg"]);
+  const [musts, setMusts] = useState<LifestyleId[]>(["veg", "smokefree", "quiet"]);
+  return (
+    <Section title="Chips">
+      <Demo name="Lifestyle stickers"><LifestyleChips ids={["wfh", "quiet", "veg", "early", "chai", "gujarati", "pets", "night"]} /></Demo>
+      <Demo name="Shared with you"><LifestyleChips shared ids={["veg", "gujarati", "early"]} /></Demo>
+      <Demo name="Small"><LifestyleChips size="sm" ids={["tidy", "cooks", "social"]} /></Demo>
+      <Demo name="Multi-select"><ChipSelect legend="What do you eat?" hint="Pick all that fit" options={FOOD} value={food} onChange={setFood} /></Demo>
+      <Demo name="Multi-select with a limit"><ChipSelect legend="Your must-haves" hint={`${musts.length} of 3 picked`} options={["veg", "smokefree", "quiet", "tidy", "pets"]} value={musts} onChange={setMusts} max={3} /></Demo>
+      <Demo name="Disabled"><ChipSelect legend="Sleep" options={["early", "night"]} value={["early"]} onChange={noop} disabled /></Demo>
+    </Section>
+  );
+}
+
+function InputSection() {
+  const [search, setSearch] = useState("");
+  const [code, setCode] = useState("");
+  const [budget, setBudget] = useState<[number, number]>([700, 1200]);
+  const [view, setView] = useState("swipe");
+  return (
+    <Section title="Inputs">
+      <div className="grid gap-6 md:grid-cols-2">
+        <TextField label="First name" placeholder="What should homies call you?" hint="Shown on your profile" autoComplete="off" />
+        <TextField label="Email" type="email" icon={<Mail size={20} />} placeholder="you@example.com" autoComplete="off" />
+        <TextField label="Email" type="email" defaultValue="aarav@" error="Add the rest of your email" autoComplete="off" />
+        <TextField label="School email" type="email" defaultValue="aarav@example.com" success="Looks good" autoComplete="off" />
+        <TextField label="City" defaultValue="Brampton" disabled />
+      </div>
+      <Demo name="Search bar: live, filled, disabled">
+        <div className="grid gap-3 md:grid-cols-2">
+          <SearchBar label="Search rooms" placeholder="Area, type or keyword" value={search} onChange={setSearch} />
+          <SearchBar label="Search rooms, filled example" placeholder="" value="Brampton" onChange={noop} />
+          <SearchBar label="Search rooms, disabled example" placeholder="Area, type or keyword" value="" onChange={noop} disabled />
+        </div>
+      </Demo>
+      <div className="grid gap-6 md:grid-cols-2">
+        <OtpInput label="Enter your code" value={code} onChange={setCode} />
+        <OtpInput label="Wrong code" value="482910" onChange={noop} error="That code didn't work. Check it and try again." />
+        <OtpInput label="Right code" value="482913" onChange={noop} success="Code accepted" />
+        <OtpInput label="Disabled" value="48" onChange={noop} disabled />
+      </div>
+      <div className="grid gap-6 md:grid-cols-2">
+        <RangeSlider label="Budget" min={BUDGET_MIN} max={BUDGET_MAX} value={budget} onChange={setBudget} format={money} />
+        <RangeSlider label="Budget, disabled" min={BUDGET_MIN} max={BUDGET_MAX} value={[600, 1500]} onChange={noop} format={money} disabled />
+      </div>
+      <Demo name="Segmented control"><Segmented label="View" value={view} onChange={setView} options={[{ value: "swipe", label: "Swipe" }, { value: "list", label: "List" }]} /></Demo>
+    </Section>
+  );
+}
+
+function OverlaySection() {
+  const toast = useToast();
+  const [sheet, setSheet] = useState(false);
+  const [install, setInstall] = useState(false);
+  const [mode, setMode] = useState<InstallMode>("ios");
+  return (
+    <Section title="Overlays">
+      <Demo name="Bottom sheet (dialog from 768px)" row><Button variant="secondary" onClick={() => setSheet(true)}>Open sheet</Button></Demo>
+      <Demo name="Add to Home Screen sheet" row>
+        {INSTALL.map((i) => <Button key={i.mode} variant="secondary" onClick={() => { setMode(i.mode); setInstall(true); }}>{i.label}</Button>)}
+      </Demo>
+      <Demo name="Toast: info, success, error, with action">
+        <div className="grid gap-3">
+          <Toast text="New homies near you tomorrow" />
+          <Toast tone="success" text="Profile updated" />
+          <Toast tone="error" text="That didn't save. Try again." />
+          <Toast text="Passed on Rohit" action={{ label: "Undo", onClick: noop }} />
+        </div>
+        <Button variant="secondary" className="mt-4" onClick={() => toast({ text: "Hello from the style guide", action: { label: "Nice", onClick: noop } })}>Show a live toast</Button>
+      </Demo>
+      <BottomSheet open={sheet} onClose={() => setSheet(false)} title="House rules" footer={<Button full onClick={() => setSheet(false)}>Sounds good</Button>}>
+        <p>Drag the handle down, tap outside or press Escape to close. The page behind stays still.</p>
+      </BottomSheet>
+      <InstallSheet open={install} onClose={() => setInstall(false)} preview={mode} />
+    </Section>
+  );
+}
+
+function FeedbackSection() {
+  return (
+    <Section title="Feedback">
+      <Demo name="Skeletons">
+        <div className="grid gap-5 sm:grid-cols-2"><div className="h-100"><SwipeCardSkeleton /></div><RoomCardSkeleton /></div>
+      </Demo>
+      <Demo name="Empty state">
+        <div className="rounded-card bg-surface shadow-card"><EmptyState title="No saved rooms yet" body="Tap the bookmark on a room to keep it here." action={<Button>Browse rooms</Button>} /></div>
+      </Demo>
+    </Section>
+  );
+}
+
+function HomieSection() {
+  const deck = useDeck(HOMIES);
+  const yes = { label: "Homie", icon: <Hand size={22} aria-hidden="true" /> };
+  return (
+    <Section title="Homie cards">
+      <Demo name="Match badge: great, good, low, small" row>
+        <MatchBadge value={94} /><MatchBadge value={71} /><MatchBadge value={48} /><MatchBadge value={94} size="sm" />
+      </Demo>
+      <Demo name="Avatars" row>{HOMIES.map((h) => <Avatar key={h.id} look={h.look} name={h.name} size={64} />)}</Demo>
+      <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+        <Demo name="Live deck: drag, tap or use arrow keys">
+          <div className="h-150 overflow-x-clip px-1">
+            <SwipeDeck label="Example homies" deck={deck} yes={yes} onSwiped={noop} renderCard={(h) => <HomieSwipeCard homie={h} />}
+              empty={<EmptyState title="Deck finished" body="Undo, or start again." action={<Button onClick={deck.reset}>Start again</Button>} />} />
+          </div>
+        </Demo>
+        <div className="space-y-8">
+          <Demo name="List row"><HomieRow homie={HOMIES[2]} onOpen={noop} /></Demo>
+          <Demo name="Actions: nothing to undo"><SwipeActions yes={yes} canUndo={false} /></Demo>
+          <Demo name="Actions: deck finished"><SwipeActions yes={yes} canUndo disabled /></Demo>
+        </div>
+      </div>
+    </Section>
+  );
+}
+
+function RoomSection() {
+  const [saved, setSaved] = useState(["r2"]);
+  const deck = useDeck(ROOMS);
+  const save = (id: string) => ({ saved: saved.includes(id), onSave: () => setSaved(saved.includes(id) ? saved.filter((s) => s !== id) : [...saved, id]) });
+  return (
+    <Section title="Room cards">
+      <Demo name="Room card: default, saved, whole unit (no match score)">
+        <div className="grid gap-5 md:grid-cols-3">
+          {[ROOMS[0], ROOMS[1], ROOMS[3]].map((r) => <RoomCard key={r.id} room={r} onOpen={noop} {...save(r.id)} />)}
+        </div>
+      </Demo>
+      <Demo name="Room swipe card">
+        <div className="h-150 max-w-105 overflow-x-clip px-1">
+          <SwipeDeck label="Example rooms" deck={deck} yes={{ label: "Request", icon: <Send size={20} aria-hidden="true" /> }} onSwiped={noop}
+            renderCard={(r) => <RoomSwipeCard room={r} {...save(r.id)} />}
+            empty={<EmptyState title="Deck finished" body="Undo, or start again." action={<Button onClick={deck.reset}>Start again</Button>} />} />
+        </div>
+      </Demo>
+    </Section>
+  );
+}
+
+function NavSection() {
+  return (
+    <Section title="Navigation">
+      <Demo name="Bottom tab bar, up to 1023px"><div className="max-w-107"><TabBar inline active="/homies" /></div></Demo>
+      <Demo name="Sidebar, from 1024px"><Sidebar inline active="/rooms" onPost={noop} /></Demo>
+    </Section>
+  );
+}

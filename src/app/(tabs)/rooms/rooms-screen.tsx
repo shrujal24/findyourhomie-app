@@ -1,0 +1,93 @@
+"use client";
+
+import { Layers, List, Plus, Send } from "lucide-react";
+import { useState } from "react";
+import { RoomCard, RoomDetails, RoomSwipeCard } from "@/components/cards/room-cards";
+import { SwipeDeck } from "@/components/cards/swipe-deck";
+import { useDeck } from "@/components/cards/use-deck";
+import { useAppState } from "@/components/shell/app-state";
+import { FilterControl } from "@/components/shell/filter-sheet";
+import { TopBar } from "@/components/shell/top-bar";
+import { BottomSheet } from "@/components/ui/bottom-sheet";
+import { Button, Fab } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/feedback";
+import { SearchBar } from "@/components/ui/fields";
+import { Segmented } from "@/components/ui/segmented";
+import { useToast } from "@/components/ui/toast";
+import { filterRooms, NO_FILTERS } from "@/lib/filters";
+import { ROOMS } from "@/lib/mock-data";
+import type { Room } from "@/lib/types";
+
+export function RoomsScreen() {
+  const { filters, setFilters, savedRooms, toggleSaved, openPost } = useAppState();
+  const toast = useToast();
+  const [view, setView] = useState<"swipe" | "list">("swipe");
+  const [search, setSearch] = useState("");
+  const [open, setOpen] = useState<Room | null>(null);
+  const rooms = filterRooms(ROOMS, filters);
+  const deck = useDeck(rooms);
+  const term = search.trim().toLowerCase();
+  const found = rooms.filter((r) => `${r.title} ${r.area} ${r.type}`.toLowerCase().includes(term));
+
+  const saveProps = (r: Room) => ({ saved: savedRooms.includes(r.id), onSave: () => toggleSaved(r.id) });
+  const reset = <Button onClick={() => { setFilters(NO_FILTERS); setSearch(""); }}>Clear search and filters</Button>;
+
+  return (
+    <div className={view === "swipe" ? "flex h-[calc(100dvh-var(--nav-h)-env(safe-area-inset-bottom))] flex-col overflow-x-clip lg:h-dvh" : ""}>
+      <TopBar title="Rooms">
+        <Segmented
+          label="View"
+          value={view}
+          onChange={setView}
+          options={[
+            { value: "swipe", label: "Swipe", icon: <Layers size={17} className="max-sm:hidden" aria-hidden="true" /> },
+            { value: "list", label: "List", icon: <List size={17} className="max-sm:hidden" aria-hidden="true" /> },
+          ]}
+        />
+        <FilterControl count={(f) => filterRooms(ROOMS, f).length} noun={["room", "rooms"]} />
+      </TopBar>
+
+      {view === "swipe" ? (
+        <div className="flex min-h-0 flex-1 justify-center gap-10 px-(--gutter) pt-1 lg:pb-6">
+          <div className="min-h-0 w-full max-w-105 lg:max-h-190">
+            <SwipeDeck
+              label="Rooms for you"
+              deck={deck}
+              yes={{ label: "Request", icon: <Send size={20} aria-hidden="true" /> }}
+              renderCard={(r) => <RoomSwipeCard room={r} onOpen={() => setOpen(r)} {...saveProps(r)} />}
+              onSwiped={(_, direction) => {
+                if (direction === "right") toast({ text: "This is a preview, so no request was sent.", action: { label: "Undo", onClick: deck.undo } });
+              }}
+              empty={
+                rooms.length === 0
+                  ? <EmptyState title="No rooms fit yet" body="Try a wider budget or fewer filters." action={reset} />
+                  : <EmptyState title="That's every room for now" body="New places show up often. Check back tomorrow." action={<Button onClick={deck.reset}>Start again</Button>} />
+              }
+            />
+          </div>
+          {deck.current && (
+            <aside key={deck.current.id} aria-label={`About ${deck.current.title}`} className="hidden w-85 shrink-0 animate-rise self-start overflow-y-auto rounded-card bg-surface p-6 shadow-card lg:block lg:max-h-full">
+              <RoomDetails room={deck.current} />
+            </aside>
+          )}
+        </div>
+      ) : (
+        <div className="px-(--gutter) pt-1 pb-24 lg:pb-8">
+          <SearchBar label="Search rooms" placeholder="Area, type or keyword" value={search} onChange={setSearch} className="mb-4 max-w-xl" />
+          {found.length === 0 ? (
+            <EmptyState title="No rooms fit yet" body="Try another area or fewer filters." action={reset} />
+          ) : (
+            <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {found.map((r) => <li key={r.id} className="min-w-0 animate-rise"><RoomCard room={r} onOpen={() => setOpen(r)} {...saveProps(r)} /></li>)}
+            </ul>
+          )}
+          <Fab label="Post something" onClick={openPost}><Plus size={28} strokeWidth={2.6} aria-hidden="true" /></Fab>
+        </div>
+      )}
+
+      <BottomSheet open={open !== null} onClose={() => setOpen(null)} title={open?.title ?? "Room"}>
+        {open && <RoomDetails room={open} />}
+      </BottomSheet>
+    </div>
+  );
+}
