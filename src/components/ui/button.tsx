@@ -34,7 +34,7 @@ export function Button({ variant, size, full, loading = false, icon, className, 
   );
 }
 
-function Dots() {
+export function Dots() {
   return (
     <span className="flex gap-1" aria-hidden="true">
       {[0, 1, 2].map((i) => (

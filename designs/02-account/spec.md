@@ -1,62 +1,45 @@
 # Account screens
 
-Status: draft, waiting for designs
-Tier: functional, with a soothing Gen Z feel. Solid surfaces, clear headings, no stickers, no glass.
+Status: approved direction, built, waiting for visual approval
+Tier: functional
+
+The source of truth is [FYH-final-auth/README.md](FYH-final-auth/README.md). It replaces every earlier visual
+direction for these screens. Screenshots and recordings are in `review/`.
 
 ## Decisions (22 December 2026)
 
-- Launch with Google and email only.
-- No Apple and no phone codes for now. Leave room to add them as extra buttons later.
-- Email accounts have a password, email verification and password recovery.
-- Six-digit codes by email for verification and password recovery. No links.
-- People stay signed in until they log out.
-- Original "h" logo and existing brand colours.
+- Google and email only. No Apple and no phone codes for now.
+- Email, then a six-digit code, then a password, then onboarding.
+- Six-digit codes for verification and recovery. No links.
+- One message for a wrong or expired code, and one for a wrong email or password.
+- Original "h" logo, existing colours, existing artwork.
 
-## Screens to design, at 390 x 844
+## Screens
 
-| Screen | Route | What it needs |
+| Screen | Route | Heading |
 | --- | --- | --- |
-| Sign up | `/sign-up` | Continue with Google; email; password with show/hide; terms and privacy links; link to Log in |
-| Log in | `/log-in` | Continue with Google; email; password; Forgot password; link to Sign up |
-| Email verification | `/verify-email` | The email address; six-digit code; resend with a timer; change email |
-| Forgot password | `/forgot-password` | Email; one message after sending, the same whether or not the account exists |
-| Reset password | `/reset-password` | Six-digit code, then a new password with show/hide and its rules |
-| Results | on the screens above | See below |
+| Sign up | `/sign-up` | Find your people. |
+| Email code | `/verify-email` | Check your email. |
+| Create password | `/create-password` | Make it yours. |
+| Log in | `/log-in` | Welcome back. |
+| Forgot password | `/forgot-password` | Reset your password. |
+| Reset password | `/reset-password` | Check your email. Then: Choose a new password. |
 
-## States to show
+Every state is at `/account-preview` on a Vercel preview, or locally with `ACCOUNT_PREVIEW=1`.
 
-| State | Where |
-| --- | --- |
-| Loading | On the button that was tapped |
-| Wrong email or password (one message for both) | Log in |
-| No code arrived | Email verification. See the note below |
-| Weak password | Sign up, Reset password |
-| Wrong or expired code (one message for both), too many tries | Email verification, Reset password |
-| Google cancelled or failed | Sign up, Log in |
-| Took too long, start again | Email verification, Reset password |
-| No connection, or a fault on our side | All |
-| Success: email verified, password changed | Then straight into the app |
+## Where the build differs from the handoff
 
-Draft wording for every error is in `src/lib/auth/problems.ts`. Change it freely in the designs.
+| Handoff | Built | Why |
+| --- | --- | --- |
+| Focus 180 ms, press 120 to 150, step 350 | 200, 100, 400 | The nearest motion tokens. Pressing must answer within 100 ms |
+| Field border #789D99 | #7A9695 | The existing token, almost the same colour |
+| Google button | Soft glass with Google's own mark | Google's guide shows a solid button. Check this before launch |
 
-## Decision needed before designing Sign up
+Wording added because the handoff had none: "Pick up where you left off.", "Choose a password for your
+account.", "Choose a new password.", "You'll be signed out on your other devices." and the "Let's try that
+again." screen for steps that time out.
 
-Ask for the password **after** the email code, not before (recommended).
+## Still needed
 
-If a stranger signs up first with your email, Supabase keeps the stranger's password, even when you sign up
-again later. You enter the code, your account opens, and the stranger can log in to it. Choosing the
-password after the code closes that hole. It also makes Sign up shorter: Google or email, then the code,
-then a password. The code currently asks for the password first. This must be settled before accounts open.
-
-## Two things to design for
-
-- **Signing up with an email that already has an account.** Supabase sends no email, and we don't say so on
-  screen, because that would let anyone check who has an account. The person would wait for a code that
-  never comes. So Email verification needs a line for everyone, such as "No code? Check spam. If you already
-  have an account, log in or reset your password."
-- **Reset password has two steps on one screen:** the code, then the new password.
-
-## Ready behind the screens
-
-All of it is built and tested against a stand-in for Supabase. See `docs/auth-setup.md` for how it works
-and what to set up. Terms and privacy pages are still needed to link to.
+- Onboarding, terms and privacy. Each has a page that says it isn't ready.
+- Supabase, an email sender and Google. See `docs/auth-setup.md`.

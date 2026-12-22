@@ -11,7 +11,7 @@ Look here before building anything. All of these are live, in every state, at `/
 | `AddButton` | The coral post button, one per screen | |
 | `StickerChip`, `LifestyleChips` | Lifestyle traits | plain, shared; sm, md, lg; `tilted` for hero moments only |
 | `ChipSelect` | Choosing traits | multi-select, max, disabled |
-| `TextField`, `SearchBar`, `OtpInput`, `RangeSlider` | Input | hint, error, success, disabled |
+| `TextField`, `PasswordField`, `SearchBar`, `OtpInput`, `RangeSlider` | Input | hint, error, success, disabled; `reserve` keeps room for a message |
 | `Segmented` | Two or three views of one page | |
 | `BottomSheet` | Filters, details, actions. Sheet on phones, dialog on desktop | drag, Escape or tap outside to close |
 | `useToast` | Short confirmations | info, success, error; one action |
@@ -54,7 +54,21 @@ photos only, never illustration.
 | --- | --- |
 | `WelcomeArt` | The space for the three friends |
 | `CornerShapes`, `Underline`, `Sparks`, `Wave`, `Tree`, `Tower` | Simple shapes for emotional screens |
-| `ComingNext` | Stands in for account screens until they are designed |
+| `TopCorner` | The soft teal corner, shared with the account screens |
+| `ComingNext` | Holds the place of onboarding, terms and privacy until they exist |
+
+## Accounts: `src/components/account`
+
+| Component | Use |
+| --- | --- |
+| `AccountShell` | Logo, desktop artwork panel and form column around every account screen |
+| `AccountSwitch` | The sliding Sign up / Log in control |
+| `SubmitButton` | A form's button: working, tick, stays focusable. `glass` for the Google button |
+| `FormError` | A problem with the whole request, with an optional way out |
+| `ScreenHeading`, `BackLink`, `ResendCode`, `StartAgain`, `ScreenSkeleton` | Parts of an account screen |
+| `LogOutButton` | On Me, only when someone is signed in |
+
+`GoogleMark` is in `src/components/brand`. It is Google's logo: never recolour it.
 
 ## Not built yet
 

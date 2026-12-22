@@ -53,8 +53,9 @@ From Supabase > Project Settings > API Keys, copy the values named in `.env.exam
 
 `npm run test:auth` uses a stand-in for Supabase, so go through these once by hand:
 
-- [ ] Sign up, get the code by email, and land in the app
-- [ ] Sign up twice with the same unverified email and different passwords. The first password must not work
+- [ ] Sign up, get the code by email, choose a password, and land on onboarding
+- [ ] Enter the code, then close the page before choosing a password. The app must not treat you as signed in
+- [ ] After that, "Forgot password" lets you finish
 - [ ] Sign up with an email that already has an account
 - [ ] A wrong code, and one older than 10 minutes
 - [ ] Reset a password. Another signed-in device is signed out, within an hour at most
@@ -73,7 +74,16 @@ From Supabase > Project Settings > API Keys, copy the values named in `.env.exam
 | `src/lib/auth/client.ts` | Connects to Supabase, for signing in only |
 | `src/proxy.ts` | Renews the session before each page |
 | `src/app/auth/callback/route.ts` | Where Google sends people back |
-| `src/app/auth-bench/` | Plain test page, only with `AUTH_BENCH=1`. Delete once the real screens exist |
+| `src/components/account/` | The screens themselves |
+| `src/app/account-preview/` | Every screen and state with sample answers, for design approval. Only on Vercel previews, or locally with `ACCOUNT_PREVIEW=1`. Delete once approved |
+
+**Why the password comes after the code:** if a stranger signs up first with your email, Supabase keeps the
+stranger's password. So we give Supabase a random password nobody sees, and people choose their own once
+the code proves the email is theirs.
+
+**Unfinished accounts are not signed in.** After the code, the session waits in a separate cookie for up to
+15 minutes. Only setting a password turns it into a real one. Resetting a password works the same way, so
+being signed in on a borrowed phone isn't enough to change the password.
 
 **Why our server signs people in, not the browser:** Safari deletes cookies made by page scripts after
 seven days, which would log iPhone users out. Cookies from a server last over a year, and page scripts
@@ -81,6 +91,10 @@ can't read them.
 
 **Not decided yet:**
 
-- Whether sign-up asks for the password after the code. See `designs/02-account/spec.md`. Settle this
-  before accounts open.
 - Which pages need an account. Today everything stays open with sample data.
+- How new Google accounts reach onboarding. They go to Homies for now, because onboarding doesn't exist
+  yet to remember who has finished it.
+- Whether to add a "prove you're human" check. Supabase supports one, and it slows down code guessing.
+
+**A known limit:** the screens and messages never reveal who has an account, but Supabase can answer a little
+faster when it sends no email. Measure this on the real project before launch.

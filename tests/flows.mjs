@@ -137,13 +137,14 @@ async function welcome() {
   const { page, context } = await open("/");
   await page.getByRole("link", { name: "Get started" }).click();
   await page.waitForURL("**/sign-up");
-  check("Get started opens sign up", await page.getByText("Sign up is coming soon").isVisible());
+  check("Get started opens sign up", await page.getByRole("heading", { name: "Find your people." }).isVisible());
   await page.goBack();
   await page.getByRole("link", { name: /Log in/ }).click();
   await page.waitForURL("**/log-in");
-  await page.getByRole("link", { name: "Look around" }).click();
-  await page.waitForURL("**/homies");
-  check("Log in leads somewhere useful", await page.locator("article h2").first().isVisible());
+  check("Log in opens", await page.getByRole("heading", { name: "Welcome back." }).isVisible());
+  await page.getByRole("link", { name: "Sign up" }).click();
+  await page.waitForURL("**/sign-up");
+  check("the switch moves between Log in and Sign up", await page.getByRole("heading", { name: "Find your people." }).isVisible());
   await context.close();
 }
 

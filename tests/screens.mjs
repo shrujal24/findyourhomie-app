@@ -7,7 +7,7 @@ import { chromium } from "playwright-core";
 const args = process.argv.slice(2);
 const outAt = args.indexOf("--out");
 const out = outAt >= 0 ? args.splice(outAt, 2)[1] : ".screens";
-const routes = args.length ? args : ["/", "/sign-up", "/log-in", "/homies", "/rooms", "/chats", "/stories", "/me", "/styleguide", "/offline", "/no-such-page"];
+const routes = args.length ? args : ["/", "/sign-up", "/log-in", "/forgot-password", "/verify-email", "/create-password", "/reset-password", "/onboarding", "/terms", "/privacy", "/homies", "/rooms", "/chats", "/stories", "/me", "/styleguide", "/offline", "/no-such-page"];
 const base = process.env.BASE ?? "http://localhost:3000";
 const SIZES = [[320, 568], [375, 667], [390, 844], [430, 932], [768, 1024], [1024, 768], [1280, 720], [1440, 900], [1920, 1080], [2560, 1440]];
 
@@ -40,8 +40,10 @@ await Promise.all(
           if (!r.width || el.closest("[inert]")) continue;
           // Some controls grow their touch area with an ::after element.
           const grow = getComputedStyle(el, "::after");
-          const extra = grow.content !== "none" && grow.position === "absolute" ? -2 * parseFloat(grow.top || "0") : 0;
-          if (Math.round(r.height + extra) < 44 || Math.round(r.width) < 44) issues.push(`small target: "${(el.getAttribute("aria-label") ?? el.textContent).trim().slice(0, 30)}" ${Math.round(r.width)}x${Math.round(r.height + extra)}`);
+          const grows = grow.content !== "none" && grow.position === "absolute";
+          const extra = grows ? -2 * parseFloat(grow.top || "0") : 0;
+          const extraWidth = grows ? -2 * parseFloat(grow.left || "0") : 0;
+          if (Math.round(r.height + extra) < 44 || Math.round(r.width + extraWidth) < 44) issues.push(`small target: "${(el.getAttribute("aria-label") ?? el.textContent).trim().slice(0, 30)}" ${Math.round(r.width)}x${Math.round(r.height + extra)}`);
         }
         for (const img of document.images) {
           const r = img.getBoundingClientRect();

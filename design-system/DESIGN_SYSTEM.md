@@ -5,6 +5,21 @@ simplicity.
 
 See it live at `/styleguide`. Values live in [design-tokens.json](design-tokens.json).
 
+## Direction: the hybrid (final, December 2026)
+
+A soothing, premium Gen Z lifestyle brand. Never a SaaS dashboard.
+
+| Share | Ingredient | How it shows up |
+| --- | --- | --- |
+| About 60% | Editorial minimalism | Expressive headings, one idea per screen, lots of space |
+| About 15% | Selective glass | Secondary buttons, segmented controls, floating elements |
+| About 15% | Organic and clay | Hand-cut edges, soft shapes, the supplied 3D friends |
+| About 10% | Expressive motion | Short, springy, and then still |
+
+The shares describe a balance, not screen area. Page backgrounds, forms, inputs, errors and the main
+button are always solid. No full-page glass, neon, dark gradients or heavy blur. The source is
+`designs/02-account/FYH-final-auth/README.md`.
+
 ## Philosophy: three tiers
 
 Every screen belongs to one tier. Pick it before designing or building, and note it in the screen's
@@ -12,7 +27,7 @@ Every screen belongs to one tier. Pick it before designing or building, and note
 
 | Tier | Screens | Look and feel | Allowed techniques |
 | --- | --- | --- | --- |
-| Functional | Sign-up, onboarding questions, chat, settings, lists, post a room, filters | Premium minimalism: generous breathing space, clean typography, intuitive interactions | Solid surfaces, minimal shadow, no stickers, no glass |
+| Functional | Accounts, onboarding questions, chat, settings, lists, post a room, filters | Editorial minimalism: generous breathing space, expressive headings, intuitive interactions | Solid forms and surfaces, minimal shadow, `glass-soft` on secondary controls. Artwork only beside a form on desktop, never on phones |
 | Discovery | Homies and Rooms decks, profiles, listing details, map | Real profile photography, layered depth, subtle motion | Selective liquid glass over photos, layered depth, soft bento for compatibility |
 | Emotional | Welcome, it's a match, request accepted, listing filled, empty, success and error states | Warmth and delight | Premium 3D characters, claymorphism, playful lifestyle stickers, celebration animation |
 
@@ -96,7 +111,7 @@ below 360 px.
 
 ### Shape and depth
 
-- Radius: `control` 16 (inputs, tiles), `panel` 24 (groups, photos), `card` 32 (cards, sheets), and
+- Radius: `field` 14 (text inputs, code boxes, inline errors), `control` 16 (tiles), `panel` 24 (groups, photos), `card` 32 (cards, sheets), and
   `full` (buttons, chips). Nested corners: a 32 card with 8 padding holds a 24 photo.
 - Shadow: `sticker` (chips, small controls), `card` (cards), `float` (above content), `nav` (tab bar).
   One shadow per layer. No borders on things that already have a shadow.
@@ -125,6 +140,7 @@ deck gains a details panel. Desktop is laid out on purpose, not a stretched phon
 | Technique | Use it for | Not for |
 | --- | --- | --- |
 | Liquid glass (`glass`) | The tab bar, controls floating over photos | Cards, forms, page sections |
+| Soft glass (`glass-soft`) | Secondary buttons and segmented controls on cream or sage | Anything over a photo, the main button, inputs, errors |
 | Soft bento | Compatibility summaries | Settings, lists |
 | Clay | Supplied illustrations, celebrations | Buttons, inputs |
 | Editorial minimalism | Welcome and onboarding | Dense lists |
@@ -132,7 +148,20 @@ deck gains a details panel. Desktop is laid out on purpose, not a stretched phon
 | Tilted stickers | Hero moments, if the mockup shows them | Cards and lists |
 
 `glass` turns solid when someone asks for reduced transparency. It is 92% opaque so tab labels stay
-readable (4.64) over a black photo. Don't lower it.
+readable (4.64) over a black photo. Don't lower it. `glass-soft` is 72% opaque with a hairline border, which is
+only safe because it always sits on a light, plain background. It turns solid in the same way.
+
+## Forms
+
+The account screens set the pattern.
+
+- Inputs and the main button are 56 px tall. A form is at most 440 px wide, with a heading of 32 to 36 px.
+- The heading's full stop is coral (`accent-text`). That is the one coral touch on the screen.
+- A field keeps a line free for its message, so an error never pushes the form down.
+- An error about one field sits under that field, and the cursor goes there. An error about the whole
+  request sits under the button that caused it, so the button doesn't move. Both clear on typing.
+- The tapped button shows it is working, then a tick, while the next page opens. Never wait for the tick.
+- Desktop: artwork panel left, form right. The form starts at the same height on related screens.
 
 ## Interaction states
 

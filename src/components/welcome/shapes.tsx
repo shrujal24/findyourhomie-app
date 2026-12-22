@@ -1,14 +1,21 @@
 import { cn } from "@/lib/cn";
 
+/** The soft teal corner at the top right of Welcome and the account screens. */
+export function TopCorner() {
+  return (
+    <svg viewBox="0 0 150 130" aria-hidden="true" className="pointer-events-none absolute top-0 right-0 w-36 text-mint [@media(max-height:700px)]:w-24">
+      <path fill="currentColor" opacity="0.4" d="M52 20c26 10 42 28 52 56 8 24 24 40 46 48V0H52Z" />
+      <path className="text-canvas" fill="currentColor" d="M0 0c16 26 42 34 78 40 34 6 56 26 72 62V0Z" />
+      <path fill="currentColor" opacity="0.8" d="M0 0c16 26 42 34 78 40 34 6 56 26 72 62V0Z" />
+    </svg>
+  );
+}
+
 /** Soft colour in two corners on phones and tablets. The coral one steps aside on short phones. */
 export function CornerShapes() {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden lg:hidden">
-      <svg viewBox="0 0 150 130" className="absolute top-0 right-0 w-36 text-mint [@media(max-height:700px)]:w-24">
-        <path fill="currentColor" opacity="0.4" d="M52 20c26 10 42 28 52 56 8 24 24 40 46 48V0H52Z" />
-        <path className="text-canvas" fill="currentColor" d="M0 0c16 26 42 34 78 40 34 6 56 26 72 62V0Z" />
-        <path fill="currentColor" opacity="0.8" d="M0 0c16 26 42 34 78 40 34 6 56 26 72 62V0Z" />
-      </svg>
+      <TopCorner />
       <svg viewBox="0 0 169 60" className="absolute bottom-0 left-0 w-36 text-accent opacity-75 [@media(max-height:700px)]:hidden">
         <path fill="currentColor" d="M0 0c34 2 50 18 70 30 22 12 40 8 62 10 16 2 28 10 37 20H0Z" />
       </svg>

@@ -10,7 +10,8 @@ not a rental board.
 
 - **Tagline:** "Good rooms. Better roommates." Used on the website, the welcome screen and all
   marketing. Not repeated on functional screens, which get clear, context-specific headings.
-- **Philosophy:** people first, properties second. Elegance through simplicity.
+- **Philosophy:** people first, properties second. Minimal by default, playful by purpose.
+- **Feel:** a soothing, premium Gen Z lifestyle brand, not a software dashboard.
 
 ## Logo
 

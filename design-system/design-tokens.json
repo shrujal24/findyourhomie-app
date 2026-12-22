@@ -42,7 +42,7 @@
     "hero": { "size": 40, "line": 44 }
   },
   "spacing": [4, 8, 12, 16, 24, 32, 48],
-  "radius": { "control": 16, "panel": 24, "card": 32 },
+  "radius": { "field": 14, "control": 16, "panel": 24, "card": 32 },
   "shadow": {
     "sticker": "0 1px 2px rgb(6 75 77 / 0.14), 0 4px 10px rgb(6 75 77 / 0.1)",
     "card": "0 2px 4px rgb(6 75 77 / 0.05), 0 14px 34px rgb(6 75 77 / 0.12)",

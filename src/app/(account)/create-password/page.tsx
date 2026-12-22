@@ -1,0 +1,18 @@
+import type { Metadata } from "next";
+import { cookies } from "next/headers";
+import { Suspense } from "react";
+import { ScreenSkeleton } from "@/components/account/parts";
+import { CreatePassword } from "@/components/account/screens";
+import { hasPending } from "@/lib/auth/client";
+import { EMAIL_COOKIE } from "@/lib/auth/cookies";
+
+export const metadata: Metadata = { title: "Create a password", robots: { index: false } };
+
+export default function CreatePasswordPage() {
+  return <Suspense fallback={<ScreenSkeleton title="Make it yours." />}><Screen /></Suspense>;
+}
+
+async function Screen() {
+  const email = (await cookies()).get(EMAIL_COOKIE)?.value ?? null;
+  return <CreatePassword email={email} ready={await hasPending()} />;
+}

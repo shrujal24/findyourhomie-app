@@ -2,7 +2,7 @@
 
 import { Bell, Bookmark, ChevronRight, CircleHelp, Download, Eye, House, Palette, Pencil, Send, Settings, type LucideIcon } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { RoomArt } from "@/components/brand/room-art";
 import { Verified } from "@/components/cards/homie-cards";
 import { SentRequests } from "@/components/cards/request-cards";
@@ -28,7 +28,8 @@ type Sheet = "status" | "listings" | "requests" | "saved";
 const TITLES: Record<Sheet, string> = { status: "Looking status", listings: "My listings", requests: "My requests", saved: "Saved rooms" };
 const STRENGTH = 80;
 
-export function MeScreen() {
+/** `logOut` comes from the server, and is empty unless someone is really signed in. */
+export function MeScreen({ logOut }: { logOut?: ReactNode }) {
   const { savedRooms, openInstall } = useAppState();
   const toast = useToast();
   const [status, setStatus] = useState<Status>("looking");
@@ -78,6 +79,7 @@ export function MeScreen() {
           <Link href="/styleguide" className="mx-auto inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-small font-semibold text-ink-soft">
             <Palette size={18} aria-hidden="true" />Style guide
           </Link>
+          {logOut}
         </div>
       </div>
 

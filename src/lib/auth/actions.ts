@@ -1,19 +1,16 @@
 "use server";
 
 import { isAuthRetryableFetchError, isAuthSessionMissingError, type AuthError } from "@supabase/supabase-js";
+import { randomBytes } from "node:crypto";
 import { cookies, headers } from "next/headers";
-import { getAuth } from "./client";
-import { HOME } from "./config";
+import { clearPending, getAuth, getPendingAuth } from "./client";
+import { HOME, ONBOARDING } from "./config";
+import { EMAIL_COOKIE, FROM_COOKIE } from "./cookies";
 import type { AuthState, ProblemCode } from "./problems";
 import { checkCode, checkEmail, checkNewPassword, cleanCode, cleanEmail } from "./validate";
 
 // Server Actions: functions the browser calls like normal ones, but that run on our server. Each takes
 // the previous state and a form, and returns the new state, which is what React's useActionState wants.
-
-/** Remembers whose code we're waiting for, so the email never appears in a web address. */
-const EMAIL_COOKIE = "fyh-auth-email";
-/** Set once a reset code is accepted, so a new password can't be set without one. */
-const RESET_COOKIE = "fyh-auth-reset";
 
 const fail = (problem: ProblemCode): AuthState => ({ status: "error", problem });
 const go = (next: string): AuthState => ({ status: "success", next });
@@ -49,26 +46,32 @@ async function remember(name: string, value: string, minutes: number) {
 }
 const recall = async (name: string) => (await cookies()).get(name)?.value;
 async function forget() {
-  const store = await cookies();
-  store.delete(EMAIL_COOKIE);
-  store.delete(RESET_COOKIE);
+  (await cookies()).delete(EMAIL_COOKIE);
+  await clearPending();
 }
 
+/**
+ * Step 1 of signing up: email only. Supabase wants a password at this point, so it gets a random one
+ * that nobody ever sees. The person chooses theirs in createPassword, after proving the email is theirs.
+ * That way a stranger who signs up with someone else's email never has a password that works.
+ */
 export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
   const email = cleanEmail(form.get("email"));
-  const password = String(form.get("password") ?? "");
-  const problem = checkEmail(email) ?? checkNewPassword(password);
+  const problem = checkEmail(email);
   if (problem) return fail(problem);
-  const auth = await getAuth();
+  const auth = await getPendingAuth();
   if (!auth) return fail("not_ready");
+  await clearPending();
 
-  const { data, error } = await auth.signUp({ email, password });
+  // The ending covers projects that ask for upper case, lower case, a digit and a symbol.
+  const { data, error } = await auth.signUp({ email, password: `${randomBytes(32).toString("base64url")}aA1!` });
   // An email that already has an account gets the same answer as a new one.
   const known = error?.code === "user_already_exists" || error?.code === "email_exists";
   if (error && !known && !justSent(error)) return explain(error);
   if (data.session) {
     // Only happens if "Confirm email" is switched off in Supabase. Don't let unverified people in.
     await auth.signOut({ scope: "local" });
+    await clearPending();
     console.error("auth: 'Confirm email' is off in Supabase");
     return fail("unavailable");
   }
@@ -89,6 +92,7 @@ export async function logIn(_: AuthState, form: FormData): Promise<AuthState> {
     // Right password, but they never entered their code. Send a fresh one and pick up from there.
     const { error: resendError } = await auth.resend({ type: "signup", email });
     if (resendError && !justSent(resendError)) return explain(resendError);
+    await clearPending();
     await remember(EMAIL_COOKIE, email, 60);
     return go("/verify-email");
   }
@@ -97,19 +101,24 @@ export async function logIn(_: AuthState, form: FormData): Promise<AuthState> {
   return go(HOME);
 }
 
+/** Step 2 of signing up. The right code leads to choosing a password. It doesn't sign anyone in. */
 export async function verifyEmail(_: AuthState, form: FormData): Promise<AuthState> {
   const code = cleanCode(form.get("code"));
   const problem = checkCode(code);
   if (problem) return fail(problem);
-  const [auth, email] = await Promise.all([getAuth(), recall(EMAIL_COOKIE)]);
+  const [auth, email] = await Promise.all([getPendingAuth(), recall(EMAIL_COOKIE)]);
   if (!auth) return fail("not_ready");
   if (!email) return fail("start_again");
 
   const { data, error } = await auth.verifyOtp({ email, token: code, type: "email" });
   if (error) return explain(error);
   if (!data.session) return fail("unavailable");
-  await forget();
-  return go(HOME);
+  return go("/create-password");
+}
+
+/** Step 3 of signing up. */
+export async function createPassword(_: AuthState, form: FormData): Promise<AuthState> {
+  return finishWithPassword(form, ONBOARDING);
 }
 
 export async function resendEmailCode(): Promise<AuthState> {
@@ -129,6 +138,7 @@ export async function forgotPassword(_: AuthState, form: FormData): Promise<Auth
   if (!auth) return fail("not_ready");
   const { error } = await auth.resetPasswordForEmail(email);
   if (error && !justSent(error)) return explain(error);
+  await clearPending();
   await remember(EMAIL_COOKIE, email, 60);
   return go("/reset-password");
 }
@@ -146,37 +156,53 @@ export async function checkResetCode(_: AuthState, form: FormData): Promise<Auth
   const code = cleanCode(form.get("code"));
   const problem = checkCode(code);
   if (problem) return fail(problem);
-  const [auth, email] = await Promise.all([getAuth(), recall(EMAIL_COOKIE)]);
+  const [auth, email] = await Promise.all([getPendingAuth(), recall(EMAIL_COOKIE)]);
   if (!auth) return fail("not_ready");
   if (!email) return fail("start_again");
   const { data, error } = await auth.verifyOtp({ email, token: code, type: "recovery" });
   if (error) return explain(error);
   if (!data.session) return fail("unavailable");
-  await remember(RESET_COOKIE, "1", 15);
   return { status: "success" };
 }
 
 /** Step 2 of a reset. */
 export async function setNewPassword(_: AuthState, form: FormData): Promise<AuthState> {
+  return finishWithPassword(form, HOME);
+}
+
+/**
+ * Sets the password, then signs in for real. Only the session made by an accepted code can do this, so
+ * being signed in on a borrowed phone isn't enough to change the password.
+ */
+async function finishWithPassword(form: FormData, next: string): Promise<AuthState> {
   const password = String(form.get("password") ?? "");
   const problem = checkNewPassword(password);
   if (problem) return fail(problem);
-  const [auth, allowed] = await Promise.all([getAuth(), recall(RESET_COOKIE)]);
-  if (!auth) return fail("not_ready");
-  if (!allowed) return fail("start_again");
-  const { error } = await auth.updateUser({ password });
+  const [pending, auth] = await Promise.all([getPendingAuth(), getAuth()]);
+  if (!pending || !auth) return fail("not_ready");
+  const { error } = await pending.updateUser({ password });
   if (error) return explain(error);
-  // Anyone who got in with the old password is signed out. This device stays in.
+
+  const { data: { session } } = await pending.getSession();
+  const { error: sessionError } = session ? await auth.setSession(session) : { error: true };
+  if (sessionError) {
+    // The password is saved, so logging in with it works.
+    await forget();
+    return go("/log-in");
+  }
+  // Anyone who got in with an earlier password is signed out. This device stays in.
   const { error: othersError } = await auth.signOut({ scope: "others" });
   if (othersError) console.error("auth: other devices were not signed out", othersError.code);
   await forget();
-  return go(HOME);
+  return go(next);
 }
 
 /** Starts Google sign-in. Another provider later means another small action like this one. */
-export async function continueWithGoogle(): Promise<AuthState> {
+export async function continueWithGoogle(_: AuthState, form: FormData): Promise<AuthState> {
   const auth = await getAuth();
   if (!auth) return fail("not_ready");
+  // If Google is cancelled or fails, the callback returns people to the screen they came from.
+  await remember(FROM_COOKIE, form.get("from") === "/sign-up" ? "/sign-up" : "/log-in", 60);
   const origin = (await headers()).get("origin");
   if (!origin) return fail("google_failed");
   const { data, error } = await auth.signInWithOAuth({

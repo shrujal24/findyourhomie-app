@@ -6,7 +6,7 @@ import { HOME } from "@/lib/auth/config";
 // session when it's about to run out, which is what keeps people signed in.
 
 /** Signed-in people skip these. */
-const SIGNED_OUT_ONLY = ["/", "/sign-up", "/log-in", "/forgot-password"];
+const SIGNED_OUT_ONLY = ["/", "/sign-up", "/verify-email", "/create-password", "/log-in", "/forgot-password", "/reset-password"];
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });

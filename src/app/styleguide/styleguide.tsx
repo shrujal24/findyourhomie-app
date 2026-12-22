@@ -3,6 +3,8 @@
 import { ArrowLeft, Bell, Hand, Mail, Plus, Send, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
+import { FormError, ScreenHeading, SubmitButton } from "@/components/account/parts";
+import { GoogleMark } from "@/components/brand/google-mark";
 import { HomieArt } from "@/components/brand/homie-art";
 import { ICON_NAMES, LifestyleIcon } from "@/components/brand/lifestyle-icon";
 import { Logo, LogoMark, Wordmark } from "@/components/brand/logo";
@@ -21,7 +23,7 @@ import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { AddButton, Button, IconButton } from "@/components/ui/button";
 import { ChipSelect, LifestyleChips } from "@/components/ui/chips";
 import { EmptyState, RoomCardSkeleton, SwipeCardSkeleton } from "@/components/ui/feedback";
-import { OtpInput, RangeSlider, SearchBar, TextField } from "@/components/ui/fields";
+import { OtpInput, PasswordField, RangeSlider, SearchBar, TextField } from "@/components/ui/fields";
 import { Photo } from "@/components/ui/photo";
 import { Segmented } from "@/components/ui/segmented";
 import { Toast, useToast } from "@/components/ui/toast";
@@ -44,7 +46,7 @@ const INSTALL: { mode: InstallMode; label: string }[] = [
   { mode: "ios", label: "iPhone" }, { mode: "native", label: "Android prompt" }, { mode: "manual", label: "Browser menu" },
   { mode: "in-app", label: "Inside Instagram" }, { mode: "installed", label: "Installed" },
 ];
-const SECTIONS = ["Brand", "Foundations", "Buttons", "Chips", "Inputs", "Overlays", "Feedback", "Photos", "Homie cards", "Room cards", "Requests", "Stories", "Navigation"];
+const SECTIONS = ["Brand", "Foundations", "Buttons", "Chips", "Inputs", "Overlays", "Feedback", "Photos", "Homie cards", "Room cards", "Requests", "Stories", "Navigation", "Accounts"];
 const slug = (s: string) => s.toLowerCase().replace(/\s/g, "-");
 const noop = () => {};
 
@@ -70,6 +72,7 @@ export function Styleguide() {
       <RequestSection />
       <StorySection />
       <NavSection />
+      <AccountSection />
     </main>
   );
 }
@@ -89,6 +92,28 @@ function Demo({ name, children, row = false }: { name: string; children: ReactNo
       <h3 className="mb-3 font-sans text-small font-semibold text-ink-soft">{name}</h3>
       <div className={row ? "flex flex-wrap items-center gap-3" : ""}>{children}</div>
     </div>
+  );
+}
+
+function AccountSection() {
+  const [problem, setProblem] = useState(false);
+  return (
+    <Section title="Accounts">
+      <Demo name="Heading, with its coral full stop"><ScreenHeading title="Find your people.">A better roommate experience starts here.</ScreenHeading></Demo>
+      <Demo name="Submit button: ready, working, done, and glass for Google">
+        <div className="grid max-w-md gap-3">
+          <SubmitButton auth={{ loading: false, finished: false }} onClick={noop}>Continue</SubmitButton>
+          <SubmitButton auth={{ loading: true, finished: false }} onClick={noop}>Continue</SubmitButton>
+          <SubmitButton auth={{ loading: true, finished: true }} onClick={noop}>Continue</SubmitButton>
+          <SubmitButton auth={{ loading: false, finished: false }} onClick={noop} glass icon={<GoogleMark />}>Continue with Google</SubmitButton>
+        </div>
+      </Demo>
+      <Demo name="Problem with the whole request"><div className="max-w-md">
+        {/* Behind a button because it scrolls itself into view when it appears. */}
+        <Button variant="secondary" onClick={() => setProblem(!problem)}>{problem ? "Hide it" : "Show it"}</Button>
+        <FormError message={problem ? "Something went wrong on our side. Please try again." : undefined} />
+      </div></Demo>
+    </Section>
   );
 }
 
@@ -129,13 +154,16 @@ function FoundationSection() {
           {SPACE.map(([w, px]) => <li key={px} className="flex items-center gap-3 text-small"><span className="w-8 text-ink-soft">{px}</span><span className={`h-4 bg-primary ${w}`} /></li>)}
         </ul>
       </Demo>
-      <Demo name="Radii: control, panel, card" row>
-        {["rounded-control", "rounded-panel", "rounded-card"].map((r) => <div key={r} className={`size-24 bg-mint ${r}`} />)}
+      <Demo name="Radii: field, control, panel, card" row>
+        {["rounded-field", "rounded-control", "rounded-panel", "rounded-card"].map((r) => <div key={r} className={`size-24 bg-mint ${r}`} />)}
       </Demo>
       <Demo name="Shadows: sticker, card, float, nav" row>
         {["shadow-sticker", "shadow-card", "shadow-float", "shadow-nav"].map((s) => <div key={s} className={`size-24 rounded-panel bg-surface ${s}`} />)}
       </Demo>
       <Demo name="Motion: tap a button to play it"><MotionDemo /></Demo>
+      <Demo name="Soft glass: secondary controls on cream or sage">
+        <div className="flex max-w-md justify-center rounded-panel bg-sage p-6"><span className="glass-soft rounded-full px-6 py-3 font-display font-semibold">Secondary only</span></div>
+      </Demo>
       <Demo name="Glass: floating navigation and overlays only">
         <div className="relative h-40 max-w-md overflow-hidden rounded-panel">
           <Photo photo={ROOMS[0].photo} alt="" sizes="448px" className="size-full" fallback={null} />
@@ -219,6 +247,7 @@ function InputSection() {
         <TextField label="Email" type="email" defaultValue="aarav@" error="Add the rest of your email" autoComplete="off" />
         <TextField label="School email" type="email" defaultValue="aarav@example.com" success="Looks good" autoComplete="off" />
         <TextField label="City" defaultValue="Brampton" disabled />
+        <PasswordField label="Password" hint="At least 8 characters" autoComplete="off" />
       </div>
       <Demo name="Search bar: live, filled, disabled">
         <div className="grid gap-3 md:grid-cols-2">

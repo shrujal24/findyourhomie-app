@@ -1,14 +1,18 @@
 "use client";
 
-import { CircleAlert, CircleCheck, Search, X } from "lucide-react";
-import { useId, useRef, type InputHTMLAttributes, type ReactNode } from "react";
+import { CircleAlert, CircleCheck, Eye, EyeOff, Search, X } from "lucide-react";
+import { useId, useRef, useState, type ComponentProps, type ReactNode, type Ref } from "react";
 import { cn } from "@/lib/cn";
 
-type TextFieldProps = InputHTMLAttributes<HTMLInputElement> & {
+type TextFieldProps = ComponentProps<"input"> & {
   label: string; hint?: string; error?: string; success?: string; icon?: ReactNode;
+  /** A small control at the end of the field. */
+  trailing?: ReactNode;
+  /** Keeps a line free under the field, so a message never pushes the form down. */
+  reserve?: boolean;
 };
 
-export function TextField({ label, hint, error, success, icon, className, id, ...rest }: TextFieldProps) {
+export function TextField({ label, hint, error, success, icon, trailing, reserve, className, id, ...rest }: TextFieldProps) {
   const auto = useId();
   const fieldId = id ?? auto;
   const message = error ?? success ?? hint;
@@ -17,7 +21,8 @@ export function TextField({ label, hint, error, success, icon, className, id, ..
       <label htmlFor={fieldId} className="mb-2 block font-display font-semibold">{label}</label>
       <div
         className={cn(
-          "flex min-h-13 items-center gap-2 rounded-control border-2 bg-surface px-4 transition-colors",
+          "flex min-h-14 items-center gap-2 rounded-field border bg-surface pl-4 transition",
+          trailing ? "pr-1" : "pr-4",
           "focus-within:border-primary focus-within:ring-4 focus-within:ring-mint/50 has-disabled:bg-line/40 has-disabled:opacity-60",
           error ? "border-danger" : success ? "border-primary" : "border-line-strong",
         )}
@@ -28,14 +33,35 @@ export function TextField({ label, hint, error, success, icon, className, id, ..
           id={fieldId}
           aria-invalid={error ? true : undefined}
           aria-describedby={message ? `${fieldId}-msg` : undefined}
-          className="min-h-12 w-full min-w-0 bg-transparent text-body outline-none placeholder:text-ink-soft"
+          className="min-h-13 w-full min-w-0 bg-transparent text-body outline-none placeholder:text-ink-soft"
           {...rest}
         />
         {error && <CircleAlert size={20} className="shrink-0 text-danger" aria-hidden="true" />}
         {!error && success && <CircleCheck size={20} className="shrink-0 text-primary" aria-hidden="true" />}
+        {trailing}
       </div>
-      {message && <p id={`${fieldId}-msg`} className={cn("mt-2 text-small", error ? "text-danger" : "text-ink-soft")}>{message}</p>}
+      {(message || reserve) && <p id={`${fieldId}-msg`} className={cn("mt-2 text-small", reserve && "min-h-5", error ? "text-danger" : "text-ink-soft")}>{message}</p>}
     </div>
+  );
+}
+
+/** A password with a show/hide button. */
+export function PasswordField(props: Omit<TextFieldProps, "type" | "trailing">) {
+  const [shown, setShown] = useState(false);
+  const Icon = shown ? EyeOff : Eye;
+  return (
+    <TextField
+      {...props}
+      type={shown ? "text" : "password"}
+      autoCapitalize="none"
+      autoCorrect="off"
+      spellCheck={false}
+      trailing={
+        <button type="button" aria-label="Show password" aria-pressed={shown} onClick={() => setShown(!shown)} className="grid size-12 shrink-0 place-items-center rounded-field text-ink-soft transition-colors hover:text-ink">
+          <Icon size={20} aria-hidden="true" />
+        </button>
+      }
+    />
   );
 }
 
@@ -69,21 +95,28 @@ export function SearchBar({ label, placeholder, value, onChange, disabled, class
   );
 }
 
-type OtpProps = { label: string; value: string; onChange: (value: string) => void; length?: number; error?: string; success?: string; disabled?: boolean };
+type OtpProps = {
+  label: string; value: string; onChange: (value: string) => void; length?: number; error?: string; success?: string; disabled?: boolean;
+  name?: string; ref?: Ref<HTMLInputElement>;
+  /** As wide as its container, with room kept for a two-line message. */
+  full?: boolean;
+};
 
 /**
  * One real input sits invisibly over the boxes. That way pasting, backspace and the
  * iPhone "From Messages" code suggestion all work without moving focus between boxes.
  */
-export function OtpInput({ label, value, onChange, length = 6, error, success, disabled }: OtpProps) {
+export function OtpInput({ label, value, onChange, length = 6, error, success, disabled, name, ref, full }: OtpProps) {
   const id = useId();
   const message = error ?? success;
   return (
     <div>
       <label htmlFor={id} className="mb-2 block font-display font-semibold">{label}</label>
-      <div className={cn("group relative max-w-90", disabled && "opacity-45")}>
+      <div className={cn("group relative", !full && "max-w-90", disabled && "opacity-45")}>
         <input
           id={id}
+          ref={ref}
+          name={name}
           inputMode="numeric"
           autoComplete="one-time-code"
           pattern="[0-9]*"
@@ -91,7 +124,11 @@ export function OtpInput({ label, value, onChange, length = 6, error, success, d
           disabled={disabled}
           aria-invalid={error ? true : undefined}
           aria-describedby={message ? `${id}-msg` : undefined}
-          onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, length))}
+          onChange={(e) => {
+            const digits = e.target.value.replace(/\D/g, "");
+            // After a wrong code, typing starts a new one, so nobody has to delete six digits first.
+            onChange(error && digits.length > length && value.length === length ? digits.slice(length, length * 2) : digits.slice(0, length));
+          }}
           onSelect={(e) => { const el = e.currentTarget; el.setSelectionRange(el.value.length, el.value.length); }}
           className="absolute inset-0 z-10 size-full cursor-text text-body opacity-0"
         />
@@ -100,7 +137,7 @@ export function OtpInput({ label, value, onChange, length = 6, error, success, d
             <span
               key={i}
               className={cn(
-                "grid h-14 min-w-0 flex-1 place-items-center rounded-control border-2 bg-surface font-display text-heading font-semibold transition",
+                "grid h-14 min-w-0 flex-1 place-items-center rounded-field border bg-surface font-display text-heading font-semibold transition",
                 error ? "border-danger text-danger" : success ? "border-primary bg-surface-soft" : value[i] ? "border-primary" : "border-line-strong",
                 i === Math.min(value.length, length - 1) && "group-focus-within:border-primary group-focus-within:ring-4 group-focus-within:ring-mint/60",
               )}
@@ -110,7 +147,7 @@ export function OtpInput({ label, value, onChange, length = 6, error, success, d
           ))}
         </div>
       </div>
-      {message && <p id={`${id}-msg`} role="status" className={cn("mt-2 text-small", error ? "text-danger" : "text-ink-soft")}>{message}</p>}
+      {(message || full) && <p id={`${id}-msg`} role="status" className={cn("mt-2 text-small", full && "min-h-10", error ? "text-danger" : "text-ink-soft")}>{message}</p>}
     </div>
   );
 }

@@ -42,11 +42,20 @@ What this means in practice:
 People first, properties second. Whitespace is intentional. Priority order when anything conflicts:
 UX, accessibility, performance, responsiveness and reliability first; decoration last.
 
+**The hybrid direction (final, December 2026).** One soothing, premium Gen Z lifestyle brand, never a SaaS
+dashboard. Roughly 60% editorial minimalism, 15% selective glass, 15% organic and clay shapes, 10%
+expressive motion. This is a creative balance, not a measure of screen area.
+
+- **Glass is selective.** Only on secondary buttons, segmented controls and floating elements. Page
+  backgrounds, forms, inputs, errors and the main button are always solid. No full-page glass.
+- **Organic, not boxy.** Soft hand-cut edges and generous space instead of cards around everything.
+- **Motion is short and ends.** Nothing keeps moving on a form.
+
 Three tiers, chosen per screen (details in `design-system/DESIGN_SYSTEM.md`):
 
 | Tier | Screens | Style |
 | --- | --- | --- |
-| Functional | Forms, onboarding questions, chat, settings, lists, posting a room | Premium minimalism: generous space, clean type, obvious interactions |
+| Functional | Accounts, forms, onboarding questions, chat, settings, lists, posting a room | Editorial minimalism: generous space, expressive headings, solid forms, soft glass on secondary controls only |
 | Discovery | Homies and Rooms decks, profiles, listing details, map | Selective liquid glass, layered depth, real profile photos, subtle motion |
 | Emotional | Welcome, match, request accepted, listing filled, empty and success states | Premium 3D characters, claymorphism, playful lifestyle stickers, delightful animation |
 
