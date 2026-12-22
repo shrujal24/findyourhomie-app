@@ -58,7 +58,7 @@ From Supabase > Project Settings > API Keys, copy the values named in `.env.exam
 - [x] Enter the code, then close the page before choosing a password. Not signed in
 - [x] After that, "Forgot password" finishes the account
 - [x] Sign up with an email that already has an account. Same screen, no new code, account unchanged
-- [x] A wrong code
+- [x] A wrong code, and one older than 10 minutes
 - [x] Reset a password. The old one stops working and another device can't renew its session
 
 Still to do by hand, because they need a real inbox, phone or Google account:
