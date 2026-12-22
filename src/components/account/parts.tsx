@@ -14,12 +14,12 @@ export const LINK = `${EASY_TAP} text-primary`;
 
 type Running = ReturnType<typeof useAuthAction>;
 
-/** The full stop is the one coral touch on each account screen. */
-export function ScreenHeading({ title, children }: { title: string; children?: ReactNode }) {
+/** `expressive` adds the coral full stop. Only for emotional headings, never for functional ones. */
+export function ScreenHeading({ title, expressive = false, children }: { title: string; expressive?: boolean; children?: ReactNode }) {
   return (
     <div className="mb-6 animate-lift">
       <h1 className="text-[clamp(var(--text-display),9.2vw,2.25rem)] leading-[1.1] font-bold tracking-tight">
-        {title.replace(/\.$/, "")}<span className="text-accent-text">.</span>
+        {title}{expressive && <span className="text-accent-text">.</span>}
       </h1>
       {children && <p className="mt-3 text-pretty text-ink-soft">{children}</p>}
     </div>
@@ -86,7 +86,7 @@ export function FormError({ message, action }: { message?: string; action?: { hr
 export function StartAgain({ children, href, label }: { children: ReactNode; href: string; label: string }) {
   return (
     <div className="animate-rise">
-      <ScreenHeading title="Let's try that again.">{children}</ScreenHeading>
+      <ScreenHeading title="Let's try that again">{children}</ScreenHeading>
       <Link href={href} className={buttonClass({ size: "lg", full: true })}>{label}</Link>
     </div>
   );

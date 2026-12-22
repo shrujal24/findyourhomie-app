@@ -99,7 +99,8 @@ function AccountSection() {
   const [problem, setProblem] = useState(false);
   return (
     <Section title="Accounts">
-      <Demo name="Heading, with its coral full stop"><ScreenHeading title="Find your people.">A better roommate experience starts here.</ScreenHeading></Demo>
+      <Demo name="Expressive heading: emotional moments only"><ScreenHeading expressive title="Find your people">A better roommate experience starts here.</ScreenHeading></Demo>
+      <Demo name="Functional heading"><ScreenHeading title="Check your email">Look for a six-digit code.</ScreenHeading></Demo>
       <Demo name="Submit button: ready, working, done, and glass for Google">
         <div className="grid max-w-md gap-3">
           <SubmitButton auth={{ loading: false, finished: false }} onClick={noop}>Continue</SubmitButton>

@@ -50,6 +50,12 @@ expressive motion. This is a creative balance, not a measure of screen area.
   backgrounds, forms, inputs, errors and the main button are always solid. No full-page glass.
 - **Organic, not boxy.** Soft hand-cut edges and generous space instead of cards around everything.
 - **Motion is short and ends.** Nothing keeps moving on a form.
+- **Coral full stop: emotional headings only,** such as "Find your people.", "Welcome back.", "You're in." and
+  "It's a match." Functional headings (codes, passwords, recovery, settings) are one colour with no
+  decorative punctuation.
+- **Keep the brand's personality.** The skyline, lifestyle chips, original logo, brand colours, selective
+  glass, organic shapes and fluid motion are approved. Never remove one because a design checker calls it
+  decorative.
 
 Three tiers, chosen per screen (details in `design-system/DESIGN_SYSTEM.md`):
 
@@ -100,6 +106,8 @@ Three tiers, chosen per screen (details in `design-system/DESIGN_SYSTEM.md`):
 ## Design and writing tools (skills in `.claude/skills`)
 
 Each tool has one job. Homie UI, the brand tokens and the approved mockups always win over any tool's own taste.
+These skills are quality control, not rules: fix real problems they find (access, consistency, speed), and
+report the rest.
 
 | Tool | Use it for | Never |
 | --- | --- | --- |
@@ -161,5 +169,7 @@ Each tool has one job. Homie UI, the brand tokens and the approved mockups alway
 ## Never
 
 - Commit secrets. Keys go in `.env.local` (git-ignored) and Vercel environment variables.
+- Print a secret's value in a report, log, test or chat. Say whether it is there, and where.
+- Give `SUPABASE_SECRET_KEY` a `NEXT_PUBLIC_` name, or read it anywhere but `src/lib/auth/config.ts`.
 - Touch the landing-page repo or its Google Apps Script waitlist from here.
 - Change DNS or the domain settings in Vercel; Shrujal does the domain switch at launch.

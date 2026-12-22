@@ -22,7 +22,7 @@ export function SignUp({ actions = server, initial }: ScreenProps) {
   const google = useAuthAction(actions.continueWithGoogle);
   return (
     <>
-      <ScreenHeading title="Find your people.">A better roommate experience starts here.</ScreenHeading>
+      <ScreenHeading expressive title="Find your people">A better roommate experience starts here.</ScreenHeading>
       <div className="animate-rise">
         <Google from="/sign-up" google={google} blocked={auth.loading} />
         <form {...auth.form} aria-label="Sign up">
@@ -43,7 +43,7 @@ export function LogIn({ actions = server, initial }: ScreenProps) {
   const google = useAuthAction(actions.continueWithGoogle);
   return (
     <>
-      <ScreenHeading title="Welcome back.">Pick up where you left off.</ScreenHeading>
+      <ScreenHeading expressive title="Welcome back">Pick up where you left off.</ScreenHeading>
       <div className="animate-rise">
         <Google from="/log-in" google={google} blocked={auth.loading} />
         <form {...auth.form} aria-label="Log in">
@@ -91,7 +91,7 @@ function VerifyEmailForm({ email, actions = server, initial, code }: ScreenProps
   return (
     <>
       <BackLink href="/sign-up">Change email</BackLink>
-      <ScreenHeading title="Check your email.">Look for a six-digit code at <Address>{email}</Address>.</ScreenHeading>
+      <ScreenHeading title="Check your email">Look for a six-digit code at <Address>{email}</Address>.</ScreenHeading>
       <CodeForm auth={auth} restart="/sign-up" initialCode={code} />
       <ResendCode auth={resend} />
       <p className="mt-4 text-center text-small text-balance text-ink-soft">
@@ -110,7 +110,7 @@ function CreatePasswordForm({ ready, email, actions = server, initial }: ScreenP
   if (!ready && !auth.loading) return <StartAgain href="/forgot-password" label="Get a new code">For your security, this step times out. Get a new code to choose your password.</StartAgain>;
   return (
     <>
-      <ScreenHeading title="Make it yours.">Choose a password for your account.</ScreenHeading>
+      <ScreenHeading title="Make it yours">Choose a password for your account.</ScreenHeading>
       <PasswordForm auth={auth} email={email} label="Password" name="Create password">Create account</PasswordForm>
     </>
   );
@@ -121,7 +121,7 @@ export function ForgotPassword({ actions = server, initial }: ScreenProps) {
   return (
     <>
       <BackLink href="/log-in">Back to log in</BackLink>
-      <ScreenHeading title="Reset your password.">Enter your email and we&apos;ll send a code if it has an account.</ScreenHeading>
+      <ScreenHeading title="Reset your password">Enter your email and we&apos;ll send a code if it has an account.</ScreenHeading>
       <form {...auth.form} aria-label="Forgot password" className="animate-rise">
         <TextField {...EMAIL} autoComplete="username" enterKeyHint="send" error={auth.errorFor("email")} />
         <div className="mt-2"><SubmitButton auth={auth}>Send code</SubmitButton></div>
@@ -144,7 +144,7 @@ function ResetPasswordSteps({ ready, email, actions = server, initial, code }: S
   if (ready || check.done || save.loading) {
     return (
       <div key="password">
-        <ScreenHeading title="Choose a new password.">You&apos;ll be signed out on your other devices.</ScreenHeading>
+        <ScreenHeading title="Choose a new password">You&apos;ll be signed out on your other devices.</ScreenHeading>
         <PasswordForm auth={save} email={email} label="New password" name="Choose a password">Save password</PasswordForm>
       </div>
     );
@@ -153,7 +153,7 @@ function ResetPasswordSteps({ ready, email, actions = server, initial, code }: S
   return (
     <div key="code">
       <BackLink href="/forgot-password">Change email</BackLink>
-      <ScreenHeading title="Check your email.">If there&apos;s an account for <Address>{email}</Address>, a six-digit code is on its way.</ScreenHeading>
+      <ScreenHeading title="Check your email">If there&apos;s an account for <Address>{email}</Address>, a six-digit code is on its way.</ScreenHeading>
       <CodeForm auth={check} restart="/forgot-password" initialCode={code} />
       <ResendCode auth={resend} />
     </div>

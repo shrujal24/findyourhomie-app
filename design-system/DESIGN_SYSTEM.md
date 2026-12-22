@@ -20,6 +20,11 @@ The shares describe a balance, not screen area. Page backgrounds, forms, inputs,
 button are always solid. No full-page glass, neon, dark gradients or heavy blur. The source is
 `designs/02-account/FYH-final-auth/README.md`.
 
+**Approved and here to stay (22 December 2026):** the Toronto skyline, the lifestyle chips, the original logo,
+the brand colours, selective glass, organic shapes and fluid motion. Design skills such as Hallmark and
+Hairline check quality; they don't set rules. A checker calling something decorative is not a reason to
+remove it. When a skill and this document disagree, this document wins.
+
 ## Philosophy: three tiers
 
 Every screen belongs to one tier. Pick it before designing or building, and note it in the screen's
@@ -151,12 +156,22 @@ deck gains a details panel. Desktop is laid out on purpose, not a stretched phon
 readable (4.64) over a black photo. Don't lower it. `glass-soft` is 72% opaque with a hairline border, which is
 only safe because it always sits on a light, plain background. It turns solid in the same way.
 
+## Expressive and functional headings
+
+| Kind | For | Look |
+| --- | --- | --- |
+| Expressive | Emotional moments: "Find your people.", "Welcome back.", "You're in.", "It's a match." | Ends in a coral full stop (`accent-text`) |
+| Functional | Tasks: email codes, passwords, recovery, settings | One colour, no full stop, no decoration |
+
+If a heading tells someone what to do, it is functional. `ScreenHeading` is functional unless it is given
+`expressive`.
+
 ## Forms
 
 The account screens set the pattern.
 
 - Inputs and the main button are 56 px tall. A form is at most 440 px wide, with a heading of 32 to 36 px.
-- The heading's full stop is coral (`accent-text`). That is the one coral touch on the screen.
+- Headings follow "Expressive and functional headings" below.
 - A field keeps a line free for its message, so an error never pushes the form down.
 - An error about one field sits under that field, and the cursor goes there. An error about the whole
   request sits under the button that caused it, so the button doesn't move. Both clear on typing.

@@ -19,13 +19,21 @@ direction for these screens. Screenshots and recordings are in `review/`.
 | Screen | Route | Heading |
 | --- | --- | --- |
 | Sign up | `/sign-up` | Find your people. |
-| Email code | `/verify-email` | Check your email. |
-| Create password | `/create-password` | Make it yours. |
+| Email code | `/verify-email` | Check your email |
+| Create password | `/create-password` | Make it yours |
 | Log in | `/log-in` | Welcome back. |
-| Forgot password | `/forgot-password` | Reset your password. |
-| Reset password | `/reset-password` | Check your email. Then: Choose a new password. |
+| Forgot password | `/forgot-password` | Reset your password |
+| Reset password | `/reset-password` | Check your email, then Choose a new password |
+
+Only the two emotional headings, Sign up and Log in, end in a coral full stop.
 
 Every state is at `/account-preview` on a Vercel preview, or locally with `ACCOUNT_PREVIEW=1`.
+
+## Approved after the build (22 December 2026)
+
+- The five refinements from the Hallmark audit: steady button labels, a clear focus edge, a faded waiting
+  button, calmer loading dots, and our colours for selected text.
+- The coral full stop on emotional headings only.
 
 ## Where the build differs from the handoff
 
@@ -36,8 +44,8 @@ Every state is at `/account-preview` on a Vercel preview, or locally with `ACCOU
 | Google button | Soft glass with Google's own mark | Google's guide shows a solid button. Check this before launch |
 
 Wording added because the handoff had none: "Pick up where you left off.", "Choose a password for your
-account.", "Choose a new password.", "You'll be signed out on your other devices." and the "Let's try that
-again." screen for steps that time out.
+account.", "Choose a new password", "You'll be signed out on your other devices." and the "Let's try that
+again" screen for steps that time out.
 
 ## Still needed
 

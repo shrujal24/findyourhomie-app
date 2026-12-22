@@ -9,7 +9,7 @@ import { EMAIL_COOKIE } from "@/lib/auth/cookies";
 export const metadata: Metadata = { title: "Create a password", robots: { index: false } };
 
 export default function CreatePasswordPage() {
-  return <Suspense fallback={<ScreenSkeleton title="Make it yours." />}><Screen /></Suspense>;
+  return <Suspense fallback={<ScreenSkeleton title="Make it yours" />}><Screen /></Suspense>;
 }
 
 async function Screen() {

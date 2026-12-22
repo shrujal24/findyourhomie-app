@@ -29,6 +29,9 @@ async function world(env = {}) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
   const page = await context.newPage();
   page.on("pageerror", (e) => check(`no page error (${e.message})`, false));
+  // Everything the browser receives, to prove the secret key is never in it.
+  const received = [];
+  page.on("response", (response) => received.push(Promise.all([response.allHeaders(), response.text().catch(() => "")]).then(([head, body]) => JSON.stringify(head) + body, () => "")));
 
   // Opens a screen and waits until React has taken over, so nothing is typed or tapped too early.
   const open = async (path) => {
@@ -44,7 +47,11 @@ async function world(env = {}) {
   const signedIn = async () => (await context.cookies()).some((c) => /^sb-.*-auth-token(\.\d+)?$/.test(c.name) && c.value);
   const addUser = (email, confirmed = true, password = PASSWORD) => supabase.users.set(email, { password, confirmed });
   const count = (path) => supabase.log.filter((l) => l.path === path).length;
-  const close = async () => { await context.close(); app.kill(); supabase.close(); };
+  const close = async () => {
+    const all = (await Promise.all(received)).join("\n") + JSON.stringify(await context.cookies()) + output;
+    check(`secrets: the secret key never reaches the browser or the log (${received.length} responses)`, received.length > 0 && !all.includes("sb_secret_"));
+    await context.close(); app.kill(); supabase.close();
+  };
   return { base, supabase, context, page, open, fill, tap, send, says, lands, signedIn, addUser, count, close, output: () => output };
 }
 

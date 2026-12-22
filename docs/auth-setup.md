@@ -49,6 +49,14 @@ From Supabase > Project Settings > API Keys, copy the values named in `.env.exam
 - Vercel > Settings > Environment Variables, ticking **Preview only** for now. Add Production when
   accounts are approved to launch.
 
+**The secret key is server only.** It skips every database rule, so treat it like a master password. Only
+`src/lib/auth/config.ts` reads it, that file can't be imported by browser code, and `npm run test:auth` fails
+if the key ever reaches the browser or the log.
+
+**Replacing it:** create a new secret key in Supabase, put it in `.env.local` and Vercel (Preview), redeploy
+the preview because Vercel only uses new values in new deployments, check that log in works, then delete
+the old key in Supabase. Until it is deleted, the old key still works.
+
 ## 6. Check with the real project
 
 `npm run test:auth` uses a stand-in for Supabase. These were checked against the real project on

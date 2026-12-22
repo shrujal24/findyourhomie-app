@@ -65,7 +65,8 @@ photos only, never illustration.
 | `AccountSwitch` | The sliding Sign up / Log in control |
 | `SubmitButton` | A form's button: working, tick, stays focusable. `glass` for the Google button |
 | `FormError` | A problem with the whole request, with an optional way out |
-| `ScreenHeading`, `BackLink`, `ResendCode`, `StartAgain`, `ScreenSkeleton` | Parts of an account screen |
+| `ScreenHeading` | Functional by default. `expressive` adds the coral full stop, for emotional moments only |
+| `BackLink`, `ResendCode`, `StartAgain`, `ScreenSkeleton` | Parts of an account screen |
 | `LogOutButton` | On Me, only when someone is signed in |
 
 `GoogleMark` is in `src/components/brand`. It is Google's logo: never recolour it.

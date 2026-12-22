@@ -8,7 +8,7 @@ import { EMAIL_COOKIE } from "@/lib/auth/cookies";
 export const metadata: Metadata = { title: "Check your email", robots: { index: false } };
 
 export default function VerifyEmailPage() {
-  return <Suspense fallback={<ScreenSkeleton title="Check your email." back />}><Screen /></Suspense>;
+  return <Suspense fallback={<ScreenSkeleton title="Check your email" back />}><Screen /></Suspense>;
 }
 
 async function Screen() {

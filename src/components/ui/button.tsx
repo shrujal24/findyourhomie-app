@@ -28,9 +28,19 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 export function Button({ variant, size, full, loading = false, icon, className, children, disabled, type = "button", ...rest }: ButtonProps) {
   return (
     <button type={type} disabled={disabled || loading} aria-busy={loading || undefined} className={cn(buttonClass({ variant, size, full }), className)} {...rest}>
-      {loading ? <Dots /> : icon}
-      {children}
+      {/* The dots cover the icon, or the label when there is no icon, so the button never changes width. */}
+      {icon && <Working on={loading}>{icon}</Working>}
+      {icon ? children : <Working on={loading}>{children}</Working>}
     </button>
+  );
+}
+
+function Working({ on, children }: { on: boolean; children: ReactNode }) {
+  return (
+    <span className="relative inline-grid place-items-center">
+      <span className={cn("inline-flex items-center gap-2", on && "opacity-0")}>{children}</span>
+      {on && <span className="absolute"><Dots /></span>}
+    </span>
   );
 }
 
