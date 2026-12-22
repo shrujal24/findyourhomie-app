@@ -97,6 +97,17 @@ Three tiers, chosen per screen (details in `design-system/DESIGN_SYSTEM.md`):
    what to check on a phone.
 7. Wait for Shrujal's approval before merging or releasing to production.
 
+## Design and writing tools (skills in `.claude/skills`)
+
+Each tool has one job. Homie UI, the brand tokens and the approved mockups always win over any tool's own taste.
+
+| Tool | Use it for | Never |
+| --- | --- | --- |
+| **Hallmark** | `hallmark audit <route or file>` after building each screen, to catch generic AI-looking patterns. Fix what fits Homie UI, report the rest. | Build, redesign or re-theme screens. Its themes, fonts and colours are not ours. Don't run its install or hook scripts, or its image generator. |
+| **Hairline** (`hairline-create`, `hairline-adopt`) | Small isometric line animations in empty states, "how it works" icons and desktop-only accents on the landing page. On touch screens give them a tap or a gentle loop, since there is no hover. Respect reduced motion. | Replace the 3D homie characters, or add motion to functional screens (forms, chat, settings). |
+| **Unslop** | A review pass on all user-facing English copy: buttons, onboarding, errors, emails, store text. Plain, warm, short. | Rewrite copy Shrujal wrote or approved without asking. |
+| **Astryx** | Not used. We keep our own Tailwind-based Homie UI. | Install it or import its packages. |
+
 ## Stack
 
 - Next.js (latest, App Router) + TypeScript (strict) + Tailwind CSS
