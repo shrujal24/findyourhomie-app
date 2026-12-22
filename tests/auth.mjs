@@ -177,6 +177,7 @@ async function loggingIn() {
   await w.page.waitForTimeout(500);
   await w.tap("Log out");
   check("log out: back to Welcome, session gone", (await w.lands("/")) && !(await w.signedIn()));
+  check("server: no errors in the log", !/blocking-prerender|⨯|Error:/.test(w.output()), w.output().match(/.*(blocking-prerender|⨯|Error:).*/)?.[0]);
   check("privacy: no email or password in the server log", !/example\.com|chai-and|wrong-password/.test(w.output()));
   check("limits: Supabase is told the visitor's address", w.supabase.log.some((l) => l.path === "/token" && l.ip && l.key === "sb_secret_test"));
   await w.close();

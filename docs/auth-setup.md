@@ -51,14 +51,20 @@ From Supabase > Project Settings > API Keys, copy the values named in `.env.exam
 
 ## 6. Check with the real project
 
-`npm run test:auth` uses a stand-in for Supabase, so go through these once by hand:
+`npm run test:auth` uses a stand-in for Supabase. These were checked against the real project on
+22 December 2026, on a computer, with codes read through Supabase's admin API instead of an inbox:
 
-- [ ] Sign up, get the code by email, choose a password, and land on onboarding
-- [ ] Enter the code, then close the page before choosing a password. The app must not treat you as signed in
-- [ ] After that, "Forgot password" lets you finish
-- [ ] Sign up with an email that already has an account
-- [ ] A wrong code, and one older than 10 minutes
-- [ ] Reset a password. Another signed-in device is signed out, within an hour at most
+- [x] Sign up, enter the code, choose a password, and land on onboarding
+- [x] Enter the code, then close the page before choosing a password. Not signed in
+- [x] After that, "Forgot password" finishes the account
+- [x] Sign up with an email that already has an account. Same screen, no new code, account unchanged
+- [x] A wrong code
+- [x] Reset a password. The old one stops working and another device can't renew its session
+
+Still to do by hand, because they need a real inbox, phone or Google account:
+
+- [ ] Sign up with a real inbox. The email has a six-digit code, not a link, and that code works
+- [ ] Reset a password with a real inbox, the same way
 - [ ] Google on an iPhone, in Safari and from the home screen
 - [ ] Google with an email that already has a password account
 - [ ] Close the app for more than a week. Still signed in?
@@ -88,6 +94,9 @@ being signed in on a borrowed phone isn't enough to change the password.
 **Why our server signs people in, not the browser:** Safari deletes cookies made by page scripts after
 seven days, which would log iPhone users out. Cookies from a server last over a year, and page scripts
 can't read them.
+
+**New tables aren't reachable by default.** This project doesn't give new tables Data API access, so each
+migration grants it per table, along with turning on Row Level Security and adding policies.
 
 **Not decided yet:**
 

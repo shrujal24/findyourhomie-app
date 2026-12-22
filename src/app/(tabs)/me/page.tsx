@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { LogOutButton } from "@/components/account/log-out-button";
 import { getAuth } from "@/lib/auth/client";
@@ -11,6 +12,8 @@ export default function MePage() {
 }
 
 async function LogOut() {
+  // Supabase checks the time to see if a session has run out, which Next only allows once a real visit begins.
+  await connection();
   const claims = await (await getAuth())?.getClaims().catch(() => null);
   return claims?.data ? <LogOutButton /> : null;
 }
