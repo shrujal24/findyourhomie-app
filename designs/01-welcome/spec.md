@@ -14,6 +14,7 @@ Mockups: `handoff-v2.png` for phones (replaces v1) and `handoff-desktop.png`, wi
 - Desktop: words and actions on the left, artwork on the right.
 - Corner shapes, sparks and a Toronto skyline are back, as in v2, kept clear of the words.
 - Artwork comes from its own file, never cropped or redrawn.
+- Phones and tablets also get the "Roommates • Rooms • Community" label and the three chips, as on desktop.
 
 ## Purpose
 
@@ -24,7 +25,8 @@ Introduce findyourhomie and its value, then lead people to sign up. For new and 
 - Logo and wordmark
 - "Good rooms." in deep teal, "Better roommates." in coral, with a coral underline
 - "Find roommates who match your lifestyle, not just your budget."
-- The three friends
+- Label: "Roommates • Rooms • Community"
+- The three friends, with three chips: Chai lover, Gamer, Clean space. The chips hide on a phone held sideways, where there is no room.
 - Button: "Get started", with an arrow
 - Link: "I already have an account · Log in"
 
@@ -38,8 +40,8 @@ Introduce findyourhomie and its value, then lead people to sign up. For new and 
 ## Motion
 
 The logo is still. The rest moves up in turn: 400 ms each, 30 ms apart, all done in 600 ms. The
-description and actions also fade in. Nothing moves after that,
-except the chips on desktop. Off with reduced motion.
+label, description and actions also fade in. Nothing moves after that,
+except the chips. Off with reduced motion.
 
 ## Larger screens
 

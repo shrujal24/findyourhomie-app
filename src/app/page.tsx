@@ -28,7 +28,7 @@ export default function WelcomePage() {
   return (
     <main className="relative min-h-svh overflow-hidden lg:bg-[url(/welcome/desktop-waves.svg)] lg:bg-[length:100%_100%]">
       <CornerShapes />
-      <div className="relative mx-auto flex min-h-svh max-w-[96rem] flex-col items-center pt-[calc(env(safe-area-inset-top)+64px)] pb-[max(48px,calc(env(safe-area-inset-bottom)+16px))] [@media(max-height:700px)]:pt-[calc(env(safe-area-inset-top)+24px)] [@media(max-height:700px)]:pb-[calc(env(safe-area-inset-bottom)+8px)] lg:px-12 lg:pt-6 lg:pb-12 3xl:max-w-[106rem]">
+      <div className="relative mx-auto flex min-h-svh max-w-[96rem] flex-col items-center pt-[calc(env(safe-area-inset-top)+48px)] pb-[max(48px,calc(env(safe-area-inset-bottom)+16px))] [@media(max-height:700px)]:pt-[calc(env(safe-area-inset-top)+24px)] [@media(max-height:700px)]:pb-[calc(env(safe-area-inset-bottom)+8px)] lg:px-12 lg:pt-6 lg:pb-12 3xl:max-w-[106rem]">
         <header className="flex items-center justify-center lg:w-full lg:justify-between">
           <div className="flex items-center gap-2">
             <LogoMark size={48} className="size-11 xs:size-12" />
@@ -42,10 +42,10 @@ export default function WelcomePage() {
 
         <div className="flex w-full flex-1 flex-col items-center lg:grid lg:grid-cols-[9fr_11fr] lg:grid-rows-[1fr_auto_auto_auto_auto_1fr] lg:justify-items-start">
           <div className="lg:row-start-2">
-            <p className="mb-6 hidden w-fit animate-rise items-center gap-3 rounded-full bg-sage px-4 py-2 text-small font-medium lg:flex" style={after(0)}>
+            <p className="mx-auto mt-6 flex w-fit animate-rise items-center gap-2 rounded-full bg-sage px-3 py-1 text-caption font-medium md:gap-3 md:px-4 md:py-2 md:text-small [@media(max-height:700px)]:mt-3 lg:mx-0 lg:mt-0 lg:mb-6" style={after(0)}>
               Roommates<Dot />Rooms<Dot />Community
             </p>
-            <h1 className="relative mt-8 animate-lift px-(--gutter) text-[clamp(var(--text-display),10.25vw,var(--text-hero))] leading-[1.1] font-bold tracking-tight md:text-[clamp(3rem,7vw,3.5rem)] [@media(max-height:700px)]:mt-4 lg:mt-0 lg:px-0 lg:text-[clamp(3rem,5vw,5rem)] lg:leading-[1.05] lg:tracking-[-0.035em] 3xl:text-[min(5vw,5.5rem)]" style={after(1)}>
+            <h1 className="relative mt-4 animate-lift px-(--gutter) text-[clamp(var(--text-display),10.25vw,var(--text-hero))] leading-[1.1] font-bold tracking-tight max-md:[@media(max-height:600px)]:text-display md:text-[clamp(3rem,7vw,3.5rem)] [@media(max-height:700px)]:mt-2 lg:mt-0 lg:px-0 lg:text-[clamp(3rem,5vw,5rem)] lg:leading-[1.05] lg:tracking-[-0.035em] 3xl:text-[min(5vw,5.5rem)]" style={after(1)}>
               Good rooms.
               <span className="block whitespace-nowrap text-accent-text">Better roommates.</span>
               <Sparks className="absolute top-[0.35em] right-(--gutter) w-[0.8em] text-accent lg:top-[0.2em] lg:right-0" />
