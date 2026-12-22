@@ -14,13 +14,13 @@ not a rental board.
 
 ## Logo
 
+- The logo is the lowercase "h" shaped like a house, with a coral heart, in a teal circle.
 - Files are in `public/brand/`: `logo-mark.png` for the app, `Findyourhomielogo.png` as the original.
 - Never redraw, recolour, stretch or add effects to it.
 - Wordmark: "findyour" in teal, "homie" in coral, Nunito 900, one word, lowercase.
 
-**Open question.** The files are a teal circle with an "h" and a heart. The Welcome mockup and
-`docs/design-brief.md` show a rounded square with a house outline and a heart. The app uses the files
-until Shrujal decides. If the square wins, we need it as an SVG or a 1024 px PNG.
+Some mockups, including the Welcome handoff, show a rounded square with a house outline. That was a
+mistake in the generated image, not a brand change. Ignore it wherever it appears.
 
 ## Colour
 
@@ -34,6 +34,9 @@ until Shrujal decides. If the square wins, we need it as an SVG or a 1024 px PNG
 | White | #FFFFFF | Cards and inputs |
 
 Teal leads. Coral is rare, so it means something: about one coral moment per screen. Avoid gradients.
+
+#FF6B5B stays the brand coral. Large coral text on cream uses the `accent-text` role, #F65441, so it
+can be read.
 
 ## Characters
 

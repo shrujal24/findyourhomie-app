@@ -26,11 +26,17 @@
   --animate-pop: pop var(--motion-base) var(--ease-spring) both;
   --animate-rise: rise var(--motion-slow) var(--ease-out) both;
 
+  --animate-lift: lift var(--motion-slow) var(--ease-out) both;
+
   @keyframes shimmer {
     to { background-position: -200% 0; }
   }
   @keyframes pop {
     from { opacity: 0; transform: translateY(14px) scale(0.94); }
+  }
+  /* Moves without fading, for the first things on a page, so they show straight away. */
+  @keyframes lift {
+    from { transform: translateY(16px); }
   }
   @keyframes rise {
     from { opacity: 0; transform: translateY(10px); }
