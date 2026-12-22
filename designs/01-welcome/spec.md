@@ -46,11 +46,7 @@ From 1024 px: words on the left, artwork on the right.
 
 ## Assets
 
-Still to come. The handoff only shows it inside a flat picture.
-
-| File for `assets/` | Until then |
-| --- | --- |
-| `characters-welcome.png`, transparent, 2000 x 1200 | A labelled space, already the right size |
+`assets/characters-welcome.png`, transparent, 1619 x 972. Used as supplied.
 
 ## Differences from the mockup
 

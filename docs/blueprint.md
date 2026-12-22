@@ -62,9 +62,9 @@ Onboarding should take under two minutes and end with a complete, matchable prof
 | Page | What's on it |
 | --- | --- |
 | Welcome / splash | One screen: logo, tagline, the three friends, Get started, Log in |
-| Sign up | Continue with Google, Apple, phone number (OTP) or email; terms and privacy links |
-| Log in | Same methods; magic link for email |
-| OTP / email verify | 6-digit code entry, resend timer, change number |
+| Sign up | Continue with Google or email (Apple and phone later); terms and privacy links |
+| Log in | Google, or email and password; forgot password |
+| OTP / email verify | 6-digit email code, resend timer, change email (phone codes later) |
 | Forgot / reset access | For email accounts only |
 | What brings you here? | The three intents: need a room, have a room, rent together |
 | Basics | Name, photo, age, gender, student or working, school or workplace (optional) |

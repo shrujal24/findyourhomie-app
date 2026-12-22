@@ -95,10 +95,10 @@ compatible roommates in Canada.
 1. **Welcome:** logo, 3D homies, "Good rooms. / Better roommates." headline (second line in cream
    text on a coral brush swipe), tagline, one screen with no slides, big "Get started" button,
    "I already have an account · Log in" link.
-2. **Sign up:** Continue with Google, Apple, phone, email; terms and privacy links.
-3. **Phone number:** +1 country code, number field.
-4. **OTP code:** six code boxes, resend timer, "change number".
-5. **Log in.**
+2. **Sign up:** Continue with Google or email (Apple and phone later); terms and privacy links.
+3. **Log in:** Google, or email and password.
+4. **Email verification:** six code boxes, resend timer, "change email".
+5. **Forgot password** and **Reset password.** Details in `designs/02-account/spec.md`.
 
 ### 5.2 Onboarding (one question per screen, progress bar at top, under 2 minutes)
 

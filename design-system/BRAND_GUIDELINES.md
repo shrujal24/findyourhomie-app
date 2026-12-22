@@ -51,10 +51,10 @@ imitate them with CSS, SVG or generated 3D. They are illustrations, never shown 
 
 The drawn avatars in the app are a separate thing: a fallback for people without a photo.
 
-**Not supplied yet.** Needed, as PNG or WebP with a transparent background, at least 1600 px wide:
+The three together: `designs/01-welcome/assets/characters-welcome.png`.
 
-1. The three together, for Welcome.
-2. Each one alone, waist up, for onboarding and empty states.
+**Still needed:** each one alone, waist up, for onboarding and empty states. PNG or WebP with a
+transparent background, at least 1200 px tall.
 
 ## Photos
 

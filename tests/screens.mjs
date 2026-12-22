@@ -27,6 +27,10 @@ await Promise.all(
       await page.goto(base + route);
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(700);
+      // Give images on screen up to 8 seconds, then report any that never appear.
+      await page
+        .waitForFunction(() => [...document.images].every((i) => i.complete || i.getBoundingClientRect().top > innerHeight), null, { timeout: 8000 })
+        .catch(() => {});
       const found = await page.evaluate(() => {
         const limit = document.documentElement.clientWidth;
         const issues = [];
@@ -38,6 +42,11 @@ await Promise.all(
           const grow = getComputedStyle(el, "::after");
           const extra = grow.content !== "none" && grow.position === "absolute" ? -2 * parseFloat(grow.top || "0") : 0;
           if (Math.round(r.height + extra) < 44 || Math.round(r.width) < 44) issues.push(`small target: "${(el.getAttribute("aria-label") ?? el.textContent).trim().slice(0, 30)}" ${Math.round(r.width)}x${Math.round(r.height + extra)}`);
+        }
+        for (const img of document.images) {
+          const r = img.getBoundingClientRect();
+          if (!img.checkVisibility() || img.closest("[inert]") || r.top > innerHeight) continue;
+          if (!r.width || !r.height || !img.naturalWidth) issues.push(`image not showing: "${img.alt || img.currentSrc.slice(-40)}"`);
         }
         return issues;
       });
