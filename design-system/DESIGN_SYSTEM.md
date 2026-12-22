@@ -5,6 +5,27 @@ simplicity.
 
 See it live at `/styleguide`. Values live in [design-tokens.json](design-tokens.json).
 
+## Philosophy: three tiers
+
+Every screen belongs to one tier. Pick it before designing or building, and note it in the screen's
+`spec.md`.
+
+| Tier | Screens | Look and feel | Allowed techniques |
+| --- | --- | --- | --- |
+| Functional | Sign-up, onboarding questions, chat, settings, lists, post a room, filters | Premium minimalism: generous breathing space, clean typography, intuitive interactions | Solid surfaces, minimal shadow, no stickers, no glass |
+| Discovery | Homies and Rooms decks, profiles, listing details, map | Real profile photography, layered depth, subtle motion | Selective liquid glass over photos, layered depth, soft bento for compatibility |
+| Emotional | Welcome, it's a match, request accepted, listing filled, empty, success and error states | Warmth and delight | Premium 3D characters, claymorphism, playful lifestyle stickers, celebration animation |
+
+Rules that hold in every tier:
+
+- Teal #007C7C, coral #FF6B5B and cream #FFF8EE are the brand palette everywhere.
+- Whitespace is intentional. Avoid excessive cards, stickers, shadows, gradients, glass effects and
+  decorative elements. Add decoration only when it helps someone understand or enjoy the moment.
+- UX, accessibility, performance, responsiveness and reliability outrank decoration. If an effect
+  costs smoothness or readability, drop it.
+- The tagline "Good rooms. Better roommates." appears on the welcome screen (and the website and
+  marketing). Functional screens use clear, context-specific headings.
+
 ## Principles
 
 1. **One job per screen.** One clear primary action. If something can go, it goes.

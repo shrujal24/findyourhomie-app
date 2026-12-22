@@ -37,10 +37,33 @@ What this means in practice:
 - Never trade UX for a shortcut. If something can't be done smoothly yet, say so instead of
   shipping a glitchy version.
 
+## Design philosophy: Homie UI (permanent)
+
+People first, properties second. Whitespace is intentional. Priority order when anything conflicts:
+UX, accessibility, performance, responsiveness and reliability first; decoration last.
+
+Three tiers, chosen per screen (details in `design-system/DESIGN_SYSTEM.md`):
+
+| Tier | Screens | Style |
+| --- | --- | --- |
+| Functional | Forms, onboarding questions, chat, settings, lists, posting a room | Premium minimalism: generous space, clean type, obvious interactions |
+| Discovery | Homies and Rooms decks, profiles, listing details, map | Selective liquid glass, layered depth, real profile photos, subtle motion |
+| Emotional | Welcome, match, request accepted, listing filled, empty and success states | Premium 3D characters, claymorphism, playful lifestyle stickers, delightful animation |
+
+- Palette everywhere: teal #007C7C, coral #FF6B5B, cream #FFF8EE (plus deep teal and muted teal).
+- "Good rooms. Better roommates." is the brand tagline on the website, the welcome screen and
+  marketing. Functional screens use clear, context-specific headings instead.
+- Avoid excess: no extra cards, stickers, shadows, gradients, glass or decoration that doesn't help
+  the user. If in doubt, leave it out.
+
 ## How we work
 
 - **ChatGPT designs, Claude builds.** Shrujal approves a mockup, then hands it over as a folder in
-  `designs/`. Build only screens whose `spec.md` says `Status: approved`, one at a time.
+  `designs/` (approved mockup, individual visual assets, screen handoff notes). That package is the
+  source of truth for the screen's look. Build only screens whose `spec.md` says `Status: approved`,
+  one at a time, with visual approval and testing before anything is deployed to production.
+- **When a handoff conflicts with the system,** brand tokens, accessibility (contrast, tap size) and
+  existing functionality win. Match the mockup as closely as those allow and report the difference.
 - **The approved mockup is the target.** Match its layout, hierarchy, type and colour closely, using
   real responsive components. Never use the mockup itself as a background image. Images in
   `design/inspiration/` are still mood references only.

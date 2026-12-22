@@ -6,6 +6,12 @@ starts with South Asian students and new grads around Brampton, Mississauga and 
 It should feel warm, trustworthy and calm: like a friend who knows the city. Not a dating app, and
 not a rental board.
 
+## Tagline and philosophy
+
+- **Tagline:** "Good rooms. Better roommates." Used on the website, the welcome screen and all
+  marketing. Not repeated on functional screens, which get clear, context-specific headings.
+- **Philosophy:** people first, properties second. Elegance through simplicity.
+
 ## Logo
 
 - Files are in `public/brand/`: `logo-mark.png` for the app, `Findyourhomielogo.png` as the original.
