@@ -19,8 +19,8 @@ not a rental board.
 - Never redraw, recolour, stretch or add effects to it.
 - Wordmark: "findyour" in teal, "homie" in coral, Nunito 900, one word, lowercase.
 
-Some mockups, including the Welcome handoff, show a rounded square with a house outline. That was a
-mistake in the generated image, not a brand change. Ignore it wherever it appears.
+Generated mockups often change the logo: the first Welcome handoff has a house in a square, the second
+a loose "h" with no circle. Those are mistakes, not brand changes. Always use the files.
 
 ## Colour
 

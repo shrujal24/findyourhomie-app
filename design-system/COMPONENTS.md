@@ -53,7 +53,7 @@ photos only, never illustration.
 | Component | Use |
 | --- | --- |
 | `WelcomeArt` | The space for the three friends |
-| `Underline`, `Wave` | Simple shapes for emotional screens |
+| `CornerShapes`, `Underline`, `Sparks`, `Wave`, `Skyline` | Simple shapes for emotional screens |
 | `ComingNext` | Stands in for account screens until they are designed |
 
 ## Not built yet
