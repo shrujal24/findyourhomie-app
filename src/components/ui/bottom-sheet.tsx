@@ -21,6 +21,8 @@ export function BottomSheet({ open, onClose, title, children, footer }: Props) {
     if (open && !dialog.open) {
       dialog.style.removeProperty("--drag");
       dialog.showModal();
+      // Start on the title. Otherwise the close button gets focus, and Safari draws a ring around it.
+      dialog.querySelector("h2")?.focus();
     }
     if (!open && dialog.open) dialog.close();
   }, [open]);
@@ -61,11 +63,12 @@ export function BottomSheet({ open, onClose, title, children, footer }: Props) {
       <div className="shrink-0 cursor-grab touch-none px-6 pt-3 md:cursor-auto" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
         <div className="mx-auto h-1.5 w-11 rounded-full bg-line md:invisible" aria-hidden="true" />
         <div className="flex items-center justify-between gap-3 pt-2 pb-3">
-          <h2 id={titleId} className="text-heading font-semibold">{title}</h2>
+          <h2 id={titleId} tabIndex={-1} className="text-heading font-semibold outline-none">{title}</h2>
           <IconButton label="Close" tone="soft" onClick={onClose}><X size={20} aria-hidden="true" /></IconButton>
         </div>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-6">{children}</div>
+      {/* Not flex-1: the sheet has no fixed height, so Safari would start this at zero and leave it there. */}
+      <div className="min-h-0 shrink overflow-y-auto overscroll-contain px-6 pb-6">{children}</div>
       <div className="shrink-0 bg-surface px-6 pb-[max(16px,env(safe-area-inset-bottom))] md:rounded-b-card">
         {footer && <div className="border-t border-line pt-4">{footer}</div>}
       </div>
