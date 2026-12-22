@@ -161,6 +161,8 @@ The account screens set the pattern.
 - An error about one field sits under that field, and the cursor goes there. An error about the whole
   request sits under the button that caused it, so the button doesn't move. Both clear on typing.
 - The tapped button shows it is working, then a tick, while the next page opens. Never wait for the tick.
+- The dots and tick never move the button's label. A button that has to wait for another one fades to 45%.
+- A focused field has a 2 px teal edge and a soft mint halo. The halo alone is too faint to count as focus.
 - Desktop: artwork panel left, form right. The form starts at the same height on related screens.
 
 ## Interaction states

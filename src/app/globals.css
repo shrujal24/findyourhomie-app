@@ -62,6 +62,8 @@
     color: var(--ink);
     font-family: var(--font-dm-sans), system-ui, sans-serif;
   }
+  ::selection { background: var(--mint); color: var(--ink); }
+  input, textarea { caret-color: var(--primary); }
   h1, h2, h3 {
     font-family: var(--font-outfit), system-ui, sans-serif;
     text-wrap: balance;

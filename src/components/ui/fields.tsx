@@ -23,7 +23,7 @@ export function TextField({ label, hint, error, success, icon, trailing, reserve
         className={cn(
           "flex min-h-14 items-center gap-2 rounded-field border bg-surface pl-4 transition",
           trailing ? "pr-1" : "pr-4",
-          "focus-within:border-primary focus-within:ring-4 focus-within:ring-mint/50 has-disabled:bg-line/40 has-disabled:opacity-60",
+          "focus-within:border-primary focus-within:ring-1 focus-within:ring-primary focus-within:outline-4 focus-within:outline-offset-1 focus-within:outline-mint/50 has-disabled:bg-line/40 has-disabled:opacity-60",
           error ? "border-danger" : success ? "border-primary" : "border-line-strong",
         )}
       >
@@ -139,7 +139,7 @@ export function OtpInput({ label, value, onChange, length = 6, error, success, d
               className={cn(
                 "grid h-14 min-w-0 flex-1 place-items-center rounded-field border bg-surface font-display text-heading font-semibold transition",
                 error ? "border-danger text-danger" : success ? "border-primary bg-surface-soft" : value[i] ? "border-primary" : "border-line-strong",
-                i === Math.min(value.length, length - 1) && "group-focus-within:border-primary group-focus-within:ring-4 group-focus-within:ring-mint/60",
+                i === Math.min(value.length, length - 1) && "group-focus-within:border-primary group-focus-within:ring-1 group-focus-within:ring-primary group-focus-within:outline-4 group-focus-within:outline-offset-1 group-focus-within:outline-mint/50",
               )}
             >
               {value[i] ?? ""}

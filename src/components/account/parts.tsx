@@ -40,21 +40,27 @@ export function BackLink({ href, children }: { href: string; children: ReactNode
  */
 export function SubmitButton({ auth, blocked = false, glass = false, icon, children, ...rest }: { auth: Pick<Running, "loading" | "finished">; blocked?: boolean; glass?: boolean; icon?: ReactNode; children: ReactNode; onClick?: () => void }) {
   const busy = auth.loading;
+  const sign = auth.finished ? <Check size={22} strokeWidth={3} aria-hidden="true" className="animate-tick" /> : busy ? <Dots /> : null;
   return (
     <button
       type={rest.onClick ? "button" : "submit"}
       aria-busy={busy || undefined}
       aria-disabled={busy || blocked || undefined}
       className={cn(
-        "active:duration-instant aria-disabled:active:scale-100",
+        "active:duration-instant aria-disabled:cursor-not-allowed aria-disabled:active:scale-100",
+        blocked && !busy && "opacity-45",
         glass
           ? "glass-soft inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-full px-6 font-display font-semibold transition duration-fast select-none hover:bg-surface active:scale-[0.97]"
           : buttonClass({ size: "lg", full: true }),
       )}
       {...rest}
     >
-      {auth.finished ? <Check size={22} strokeWidth={3} aria-hidden="true" className="animate-tick" /> : busy ? <Dots /> : icon}
-      {children}
+      {/* The dots and tick take the icon's place, or sit beside the label without pushing it. */}
+      {icon && <span className="grid size-5 place-items-center">{sign ?? icon}</span>}
+      <span className="relative">
+        {!icon && sign && <span className="absolute inset-y-0 right-full mr-3 flex items-center">{sign}</span>}
+        {children}
+      </span>
       <span role="status" className="sr-only">{auth.finished ? "Done" : busy ? "Please wait" : ""}</span>
     </button>
   );
