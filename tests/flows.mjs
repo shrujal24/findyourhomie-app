@@ -133,6 +133,20 @@ async function offline() {
   await context.close();
 }
 
+async function welcome() {
+  const { page, context } = await open("/");
+  await page.getByRole("link", { name: "Get started" }).click();
+  await page.waitForURL("**/sign-up");
+  check("Get started opens sign up", await page.getByText("Sign up is coming soon").isVisible());
+  await page.goBack();
+  await page.getByRole("link", { name: /Log in/ }).click();
+  await page.waitForURL("**/log-in");
+  await page.getByRole("link", { name: "Look around" }).click();
+  await page.waitForURL("**/homies");
+  check("Log in leads somewhere useful", await page.locator("article h2").first().isVisible());
+  await context.close();
+}
+
 async function iphone() {
   const { page, context } = await open("/me", devices["iPhone 14"]);
   await page.getByRole("button", { name: "Add to home screen" }).click();
@@ -141,7 +155,7 @@ async function iphone() {
   await context.close();
 }
 
-await Promise.all([deck, rooms, meAndRequests, inputs, offline, iphone].map((run) => run().catch((e) => check(`${run.name} (${e.message.split("\n")[0]})`, false))));
+await Promise.all([deck, rooms, meAndRequests, inputs, offline, iphone, welcome].map((run) => run().catch((e) => check(`${run.name} (${e.message.split("\n")[0]})`, false))));
 await browser.close();
 console.log(failed ? `\n${failed} failed` : "\nAll flows pass");
 process.exit(failed ? 1 : 0);

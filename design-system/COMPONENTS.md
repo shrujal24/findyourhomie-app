@@ -48,9 +48,17 @@ Look here before building anything. All of these are live, in every state, at `/
 `Logo`, `LogoMark`, `Wordmark`, `LifestyleIcon`. `HomieArt` and `RoomArt` are fallbacks for missing
 photos only, never illustration.
 
+## Welcome: `src/components/welcome`
+
+| Component | Use |
+| --- | --- |
+| `WelcomeArt` | The space for the three friends |
+| `CornerBlobs`, `Underline`, `Sparks`, `Wave` | Simple shapes for emotional screens |
+| `ComingNext` | Stands in for account screens until they are designed |
+
 ## Not built yet
 
-Confetti, progress steps, page dots, choice cards and chat bubbles. Each arrives with the first
+Confetti, progress steps, working page dots, choice cards and chat bubbles. Each arrives with the first
 approved screen that needs it.
 
 ## Adding one

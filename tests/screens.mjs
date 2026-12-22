@@ -7,7 +7,7 @@ import { chromium } from "playwright-core";
 const args = process.argv.slice(2);
 const outAt = args.indexOf("--out");
 const out = outAt >= 0 ? args.splice(outAt, 2)[1] : ".screens";
-const routes = args.length ? args : ["/homies", "/rooms", "/chats", "/stories", "/me", "/styleguide", "/offline", "/no-such-page"];
+const routes = args.length ? args : ["/", "/sign-up", "/log-in", "/homies", "/rooms", "/chats", "/stories", "/me", "/styleguide", "/offline", "/no-such-page"];
 const base = process.env.BASE ?? "http://localhost:3000";
 const SIZES = [[320, 568], [375, 667], [390, 844], [430, 932], [768, 1024], [1024, 768], [1440, 900]];
 

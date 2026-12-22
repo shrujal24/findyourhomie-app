@@ -33,7 +33,7 @@ designs/
 
 | Folder | Screen | Status | Waiting for |
 | --- | --- | --- | --- |
-| `01-welcome` | Welcome | draft | Approval, character artwork, logo decision |
+| `01-welcome` | Welcome | in review | Character artwork, app icon, slides 2 and 3 |
 
 When the mockup and Homie UI disagree on a small value, such as 22 px against 24, the system wins.
 When they disagree on something you can see, Claude asks.

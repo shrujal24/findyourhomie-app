@@ -33,6 +33,7 @@ Components use roles, never brand names or hex codes. A dark theme will only nee
 | `line`, `line-strong` | Dividers; input borders |
 | `primary`, `on-primary` | Buttons, links, active states |
 | `accent`, `on-accent` | Matches, hearts, new counts, the post button |
+| `accent-text` | Large coral headlines on cream (3.18). Never small text |
 | `mint` | Shared traits, active tab |
 | `danger` | Errors and destructive actions |
 

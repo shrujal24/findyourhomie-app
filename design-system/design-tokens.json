@@ -25,6 +25,7 @@
       "accent-press": "#F2584A",
       "on-accent": "#032B2C",
       "mint": "{mint}",
+      "accent-text": "#F65441",
       "danger": "#C23A2B"
     }
   },
