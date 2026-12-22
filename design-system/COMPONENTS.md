@@ -9,7 +9,7 @@ Look here before building anything. All of these are live, in every state, at `/
 | `Button`, `buttonClass` | Actions; `buttonClass` styles a link | primary, secondary, coral, ghost; md, lg; full; icon; loading; disabled |
 | `IconButton` | Icon-only actions, always with a `label` | surface, soft; badge; disabled |
 | `AddButton` | The coral post button, one per screen | |
-| `StickerChip`, `LifestyleChips` | Lifestyle traits | plain, shared; sm, md; `tilted` for hero moments only |
+| `StickerChip`, `LifestyleChips` | Lifestyle traits | plain, shared; sm, md, lg; `tilted` for hero moments only |
 | `ChipSelect` | Choosing traits | multi-select, max, disabled |
 | `TextField`, `SearchBar`, `OtpInput`, `RangeSlider` | Input | hint, error, success, disabled |
 | `Segmented` | Two or three views of one page | |
@@ -53,7 +53,7 @@ photos only, never illustration.
 | Component | Use |
 | --- | --- |
 | `WelcomeArt` | The space for the three friends |
-| `CornerShapes`, `Underline`, `Sparks`, `Wave`, `Skyline` | Simple shapes for emotional screens |
+| `CornerShapes`, `Underline`, `Sparks`, `Wave`, `Tree`, `Tower` | Simple shapes for emotional screens |
 | `ComingNext` | Stands in for account screens until they are designed |
 
 ## Not built yet

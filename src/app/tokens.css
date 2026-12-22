@@ -5,6 +5,7 @@
   --brand-coral: #FF6B5B;
   --brand-cream: #FFF8EE;
   --brand-mint: #A4D4CF;
+  --brand-sage: #DCEEE8;
   --brand-white: #FFFFFF;
 
   --canvas: var(--brand-cream);
@@ -22,6 +23,7 @@
   --accent-press: #F2584A;
   --on-accent: #032B2C;
   --mint: var(--brand-mint);
+  --sage: var(--brand-sage);
   --accent-text: #F65441;
   --danger: #C23A2B;
 
@@ -51,6 +53,7 @@
   --color-accent-press: var(--accent-press);
   --color-on-accent: var(--on-accent);
   --color-mint: var(--mint);
+  --color-sage: var(--sage);
   --color-accent-text: var(--accent-text);
   --color-danger: var(--danger);
 }
@@ -92,6 +95,7 @@
   --breakpoint-md: 48rem;
   --breakpoint-lg: 64rem;
   --breakpoint-xl: 80rem;
+  --breakpoint-3xl: 120rem;
 }
 
 @utility duration-instant {

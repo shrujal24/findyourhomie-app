@@ -3,7 +3,7 @@
 Status: in review
 Tier: emotional
 Route: `/`
-Mockup: `handoff-v2.png` (replaces v1), with the decisions below, which win over the picture
+Mockups: `handoff-v2.png` for phones (replaces v1) and `handoff-desktop.png`, with the decisions below, which win over the picture
 
 ## Decisions (22 December 2026)
 
@@ -37,14 +37,24 @@ Introduce findyourhomie and its value, then lead people to sign up. For new and 
 
 ## Motion
 
-The logo is still. The rest moves up in turn: 400 ms each, 25 ms apart, all done in 500 ms. The
-description and actions also fade in. Nothing moves after that. Off with reduced motion.
+The logo is still. The rest moves up in turn: 400 ms each, 30 ms apart, all done in 600 ms. The
+description and actions also fade in. Nothing moves after that,
+except the chips on desktop. Off with reduced motion.
 
 ## Larger screens
 
-From 1024 px: words on the left, artwork on the right.
+Tablets use the phone layout with bigger type and artwork. From 1024 px, desktop is its own layout:
+
+- Header with the logo, Log in and Get started.
+- Words 45%, artwork 55%, in a 1440 px container (1600 px on screens 1920 px and wider).
+- Headline grows from 51 px at 1024 to 64 at 1280 and 88 at 1920.
+- Layers: sage blob, Toronto skyline, friends (trimmed to the blob), three floating chips.
+- A row of three benefits. Waves frame the corners.
+- Chips float by 8 px over 3 seconds. Off with reduced motion.
 
 ## Assets
+
+`public/welcome/hero-blob.svg` and `public/welcome/desktop-waves.svg`: used as supplied.
 
 `assets/characters-welcome.png`, transparent, 1619 x 972. Used as supplied.
 
@@ -57,4 +67,6 @@ The skyline had no file, so it is drawn as flat shapes in `src/components/welcom
 | "Better roommates." in #FF6B5B | #F65441 (`accent-text`) | The brand coral has 2.65 contrast on cream. Large text needs 3; this has 3.18. |
 | A loose "h" logo with no circle | The original logo | Brand rule |
 | A small scribble by the curly-haired friend | Left out | Looks like a stray mark |
+| Desktop: How it works, Features, Community links | Left out | Those pages don't exist |
+| Desktop: emoji on the chips and label | Our own icons | Brand rule: custom icons, not emoji |
 | 28 px corners, 40 px gaps | Homie UI values | Same look: a 56 px button with 28 px corners is a full pill |

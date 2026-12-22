@@ -5,7 +5,7 @@ import { LIFESTYLE, toChips, type LifestyleId } from "@/lib/lifestyle";
 
 const TILTS = ["-rotate-2", "rotate-1", "-rotate-1", "rotate-2"];
 
-type StickerProps = { icon?: LifestyleIconName; label: string; tilt?: number; tone?: "plain" | "shared"; size?: "sm" | "md" };
+type StickerProps = { icon?: LifestyleIconName; label: string; tilt?: number; tone?: "plain" | "shared"; size?: "sm" | "md" | "lg" };
 
 /** Read-only lifestyle sticker: a white die-cut pill, slightly tilted. */
 export function StickerChip({ icon, label, tilt, tone = "plain", size = "md" }: StickerProps) {
@@ -13,12 +13,14 @@ export function StickerChip({ icon, label, tilt, tone = "plain", size = "md" }: 
     <span
       className={cn(
         "inline-flex max-w-full items-center rounded-full border-[3px] border-surface font-display font-semibold whitespace-nowrap text-ink shadow-sticker",
-        size === "sm" ? "h-8 gap-2 px-2 text-small" : "h-10 gap-2 px-4 text-small",
+        size === "sm" && "h-8 gap-2 px-2 text-small",
+        size === "md" && "h-10 gap-2 px-4 text-small",
+        size === "lg" && "h-12 gap-2 px-4 text-body",
         tone === "shared" ? "bg-[color-mix(in_srgb,var(--mint)_55%,var(--surface))]" : "bg-surface",
         tilt !== undefined && TILTS[tilt % TILTS.length],
       )}
     >
-      {icon && <LifestyleIcon name={icon} size={size === "sm" ? 19 : 23} />}
+      {icon && <LifestyleIcon name={icon} size={size === "sm" ? 19 : size === "md" ? 23 : 26} />}
       <span className="truncate">{label}</span>
     </span>
   );

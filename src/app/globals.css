@@ -28,6 +28,12 @@
 
   --animate-lift: lift var(--motion-slow) var(--ease-out) both;
 
+  --animate-float: float 3s ease-in-out infinite alternate;
+
+  @keyframes float {
+    from { transform: translateY(3px); }
+    to { transform: translateY(-5px); }
+  }
   @keyframes shimmer {
     to { background-position: -200% 0; }
   }

@@ -7,6 +7,7 @@
       "coral": "#FF6B5B",
       "cream": "#FFF8EE",
       "mint": "#A4D4CF",
+      "sage": "#DCEEE8",
       "white": "#FFFFFF"
     },
     "role": {
@@ -25,6 +26,7 @@
       "accent-press": "#F2584A",
       "on-accent": "#032B2C",
       "mint": "{mint}",
+      "sage": "{sage}",
       "accent-text": "#F65441",
       "danger": "#C23A2B"
     }
@@ -53,6 +55,6 @@
     "exit": "cubic-bezier(0.5, 0, 0.9, 0.4)",
     "spring": "cubic-bezier(0.34, 1.5, 0.64, 1)"
   },
-  "breakpoint": { "xs": 360, "sm": 640, "md": 768, "lg": 1024, "xl": 1280 },
+  "breakpoint": { "xs": 360, "sm": 640, "md": 768, "lg": 1024, "xl": 1280, "3xl": 1920 },
   "layout": { "nav-h": 68, "sidebar-w": 264, "tap": 44 }
 }

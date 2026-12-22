@@ -56,6 +56,7 @@ Components use roles, never brand names or hex codes. A dark theme will only nee
 | `accent`, `on-accent` | Matches, hearts, new counts, the post button |
 | `accent-text` | Large coral headlines on cream (3.18). Never small text |
 | `mint` | Shared traits, active tab |
+| `sage` | Soft sage #DCEEE8, a calm fill for hero areas |
 | `danger` | Errors and destructive actions |
 
 Contrast on our main pairs (AA needs 4.5, or 3 for large text):
@@ -110,12 +111,13 @@ below 360 px.
 | `slow` | 400 ms | Springs and celebrations |
 
 Easing: `out` for arriving, `exit` for leaving, `spring` for playful moments. Animate `transform` and
-`opacity` only. Nothing loops except loading skeletons. Everything respects reduced motion.
+`opacity` only. Nothing loops except loading skeletons and
+the gently floating chips on desktop Welcome. Everything respects reduced motion.
 Start with CSS. Ask before adding an animation library.
 
 ### Breakpoints
 
-`xs` 360, `sm` 640, `md` 768, `lg` 1024, `xl` 1280. At `lg` the tab bar becomes a sidebar and the
+`xs` 360, `sm` 640, `md` 768, `lg` 1024, `xl` 1280, `3xl` 1920. At `lg` the tab bar becomes a sidebar and the
 deck gains a details panel. Desktop is laid out on purpose, not a stretched phone.
 
 ## Techniques, and where each belongs
