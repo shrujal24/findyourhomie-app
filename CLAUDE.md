@@ -73,7 +73,9 @@ Three tiers, chosen per screen (details in `design-system/DESIGN_SYSTEM.md`):
 | Emotional | Welcome, match, request accepted, listing filled, empty and success states | Premium 3D characters, claymorphism, playful lifestyle stickers, delightful animation |
 
 - Palette everywhere: teal #007C7C, coral #FF6B5B, cream #FFF8EE (plus deep teal and muted teal).
-- "Good rooms. Better roommates." is the brand tagline on the website, the welcome screen and
+- "People who live like you do" is the line under the logo: wherever the full logo shows, and on the splash. In the
+  app it is live text (`Tagline` in `logo.tsx`); outside it, use the `logo-*-tagline*` files in `public/brand/`. Not beside the round mark alone.
+- "Good rooms. Better roommates." is the headline on the website, the welcome screen and
   marketing. Functional screens use clear, context-specific headings instead.
 - Avoid excess: no extra cards, stickers, shadows, gradients, glass or decoration that doesn't help
   the user. If in doubt, leave it out.

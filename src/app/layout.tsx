@@ -14,7 +14,7 @@ const nunito = Nunito({ variable: "--font-nunito", subsets: ["latin"], weight: "
 
 export const metadata: Metadata = {
   title: { default: "findyourhomie", template: "%s | findyourhomie" },
-  description: "Find rooms and roommates who fit how you live.",
+  description: "Find rooms, and people who live like you do.",
   applicationName: "findyourhomie",
   appleWebApp: { capable: true, title: "findyourhomie", statusBarStyle: "default", startupImage: STARTUP_IMAGES },
   formatDetection: { telephone: false },

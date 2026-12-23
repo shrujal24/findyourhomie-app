@@ -43,7 +43,8 @@ Rules that hold in every tier:
   decorative elements. Add decoration only when it helps someone understand or enjoy the moment.
 - UX, accessibility, performance, responsiveness and reliability outrank decoration. If an effect
   costs smoothness or readability, drop it.
-- The tagline "Good rooms. Better roommates." appears on the welcome screen (and the website and
+- "People who live like you do" sits under the wordmark, as part of `Logo`.
+- The headline "Good rooms. Better roommates." appears on the welcome screen (and the website and
   marketing). Functional screens use clear, context-specific headings.
 
 ## Principles

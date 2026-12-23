@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/",
     name: "findyourhomie",
     short_name: "findyourhomie",
-    description: "Find rooms and roommates who fit how you live.",
+    description: "Find rooms, and people who live like you do.",
     // Welcome for visitors. src/proxy.ts sends signed-in people straight on to the app.
     start_url: "/",
     scope: "/",
