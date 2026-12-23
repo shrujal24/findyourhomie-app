@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { cn } from "@/lib/cn";
 
 // Hand-drawn 24px icons in three brand colours: ink lines, mint fills, one coral accent.
 const LINE = { stroke: "var(--icon-line)", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round" } as const;
@@ -7,6 +8,28 @@ const POP = "var(--icon-pop)";
 const PAPER = "var(--surface)";
 
 const ICONS = {
+  house: (
+    <>
+      <path d="M5.5 10.5V19a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5v-8.5L12 5z" fill={PAPER} />
+      <path d="M2.8 11.6 11 4.4a1.5 1.5 0 0 1 2 0l8.2 7.2" fill="none" />
+      <path d="M10 20.5V16a2 2 0 0 1 4 0v4.5z" fill={MINT} />
+      <circle cx="12" cy="10.6" r="1.4" fill={POP} />
+    </>
+  ),
+  key: (
+    <>
+      <path d="m11.2 12.8-7 7v1.7h3.2v-2.2h2.2v-2.2h2l1.4-1.4" fill={PAPER} />
+      <circle cx="15.3" cy="8.7" r="5.7" fill={MINT} />
+      <circle cx="16.9" cy="7.1" r="1.7" fill={POP} />
+    </>
+  ),
+  carrot: (
+    <>
+      <path d="M13.5 8.5c2 .3 2.7 1 3 3-2 4-6.5 7.3-12 9 1.7-5.5 5-10 9-12z" fill={POP} />
+      <path d="M14.5 9.5c-.8-2.5 0-4.5 2-6 .8 1.2 1 2.2.8 3.3 1.2-.2 2.2 0 3.4.8-1.5 2-3.5 2.8-6.2 1.9z" fill={MINT} />
+      <path d="m10 12.5 1.7 1.7M8.5 16l1.3 1.3" fill="none" />
+    </>
+  ),
   salad: (
     <>
       <path d="M7.5 11C6 7.5 8 4.5 11.5 4c1.2 3 .3 5.8-1.5 7" fill={MINT} />
@@ -157,9 +180,9 @@ const ICONS = {
 export type LifestyleIconName = keyof typeof ICONS;
 export const ICON_NAMES = Object.keys(ICONS) as LifestyleIconName[];
 
-export function LifestyleIcon({ name, size = 22 }: { name: LifestyleIconName; size?: number }) {
+export function LifestyleIcon({ name, size = 22, className }: { name: LifestyleIconName; size?: number; className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" width={size} height={size} className="shrink-0" aria-hidden="true" {...LINE}>
+    <svg viewBox="0 0 24 24" width={size} height={size} className={cn("shrink-0", className)} aria-hidden="true" {...LINE}>
       {ICONS[name]}
     </svg>
   );

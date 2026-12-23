@@ -80,6 +80,8 @@ Three tiers, chosen per screen (details in `design-system/DESIGN_SYSTEM.md`):
 
 ## How we work
 
+- **Onboarding (`designs/04-onboarding/`): Claude designs it too,** in working code on a preview, and Shrujal approves it there
+  before it goes any further. ChatGPT supplies 3D artwork only.
 - **ChatGPT designs, Claude builds.** Shrujal approves a mockup, then hands it over as a folder in
   `designs/` (approved mockup, individual visual assets, screen handoff notes). That package is the
   source of truth for the screen's look. Build only screens whose `spec.md` says `Status: approved`,

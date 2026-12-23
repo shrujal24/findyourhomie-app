@@ -9,6 +9,7 @@ export const LIFESTYLE = {
   jain: { icon: "sprout", label: "Jain food" },
   halal: { icon: "plate", label: "Halal" },
   nonveg: { icon: "drumstick", label: "Non-veg" },
+  vegan: { icon: "carrot", label: "Vegan" },
   english: { icon: "speech", label: "English" },
   hindi: { icon: "speech", label: "Hindi" },
   gujarati: { icon: "speech", label: "Gujarati" },
@@ -33,7 +34,7 @@ export const LIFESTYLE = {
 
 export type LifestyleId = keyof typeof LIFESTYLE;
 
-export const FOOD: LifestyleId[] = ["veg", "eggetarian", "jain", "halal", "nonveg"];
+export const FOOD: LifestyleId[] = ["veg", "eggetarian", "jain", "halal", "nonveg", "vegan"];
 export const LANGUAGES: LifestyleId[] = ["english", "hindi", "gujarati", "punjabi", "tamil", "telugu", "urdu", "bengali"];
 
 export type Chip = Entry & { key: string };
