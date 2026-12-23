@@ -73,7 +73,7 @@
   user-select: none;
 }
 .splash[data-phase] { display: block; }
-.splash[data-pace="quick"] { --k: 0.6; }
+.splash[data-pace="quick"] { --k: 0.8; }
 .splash .pulse { --k: inherit; }
 /* Until the logo has downloaded, the screen is calm teal and the clock hasn't started. */
 .splash[data-phase="wait"] * { animation-play-state: paused; }

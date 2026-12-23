@@ -10,17 +10,17 @@ export const DURATION = {
 
 /** Homie Pulse, the launch animation, in milliseconds. */
 export const LAUNCH = {
-  "awaken": 250,
-  "beat": 650,
-  "heart": 450,
-  "gap": 130,
-  "ripple": 700,
-  "word": 850,
-  "reveal": 500,
-  "stay": 1400,
-  "leave": 400,
+  "awaken": 300,
+  "beat": 800,
+  "heart": 550,
+  "gap": 160,
+  "ripple": 900,
+  "word": 1050,
+  "reveal": 600,
+  "stay": 2700,
+  "leave": 500,
   "logo": 600,
-  "max": 4000
+  "max": 5000
 } as const;
 
 export const EASE = {

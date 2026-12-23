@@ -13,6 +13,7 @@ const check = (name, ok, detail = "") => { if (!ok) failed++; console.log(`${ok 
 // Records from inside the page, so the times don't include the test's own delays.
 const watch = () => {
   addEventListener("pointerdown", () => (window.__log.tapped = performance.now()), true);
+  addEventListener("animationend", (e) => { if (e.animationName.includes("unveil")) window.__log.named = performance.now(); }, true);
   window.__log = { shown: false, inert: false, cls: 0 };
   new PerformanceObserver((l) => l.getEntries().forEach((e) => (window.__log.cls += e.value))).observe({ type: "layout-shift", buffered: true });
   new MutationObserver(() => {
@@ -31,7 +32,7 @@ async function phone(options = {}) {
   const open = async (path) => { const page = await context.newPage(); page.on("pageerror", (e) => errors.push(e.message)); page.on("console", (m) => m.type() === "error" && errors.push(m.text())); await page.goto(base + path, { waitUntil: "commit" }); return page; };
   return { context, open, errors };
 }
-const gone = (page, timeout = 6000) => page.waitForFunction(() => window.__log.gone && !document.getElementById("splash").checkVisibility(), null, { timeout }).then(() => page.evaluate(() => window.__log), () => null);
+const gone = (page, timeout = 9000) => page.waitForFunction(() => window.__log.gone && !document.getElementById("splash").checkVisibility(), null, { timeout }).then(() => page.evaluate(() => window.__log), () => null);
 const shown = (page) => page.evaluate(() => window.__log.shown);
 
 const tests = [
@@ -42,7 +43,8 @@ const tests = [
     check("first launch: shows and leaves", !!log);
     check("first launch: starts in brand teal", log?.coloured === "rgb(0, 124, 124)", log?.coloured);
     const took = Math.round(log.gone - log.play);
-    check("first launch: about 1.8 seconds", took > 1650 && took < 2100, `${took} ms`);
+    check("first launch: about 3.2 seconds", took > 3000 && took < 3600, `${took} ms`);
+    check("first launch: time to read the name", log.out - log.named > 800, `${Math.round(log.out - log.named)} ms`);
     check("first launch: the page can't be used underneath, then can", log.inert && log.freed);
     check("first launch: nothing shifts", log.cls < 0.01, log.cls.toFixed(4));
     check("first launch: the phone's bars go back to cream", await page.evaluate(() => document.querySelector("meta[name=theme-color]").content.toLowerCase() === "#fff8ee"));
@@ -60,7 +62,8 @@ const tests = [
     const again = await open("/rooms");
     const second = await gone(again);
     const quick = Math.round(second.gone - second.play);
-    check("later launch: faster", quick < 1450, `${quick} ms`);
+    check("later launch: a little faster", quick < took - 300, `${quick} ms`);
+    check("later launch: still time to read the name", second.out - second.named > 600, `${Math.round(second.out - second.named)} ms`);
     check("later launch: a deep link opens its own page", new URL(again.url()).pathname === "/rooms");
     check("no errors or hydration warnings", errors.length === 0, errors[0] ?? "");
   },
@@ -69,7 +72,7 @@ const tests = [
     await page.waitForFunction(() => window.__log.play);
     await page.touchscreen.tap(200, 700);
     const log = await gone(page);
-    check("a tap skips it", log.out - log.tapped < 100 && log.gone - log.tapped < 700, `${Math.round(log.gone - log.tapped)} ms after the tap`);
+    check("a tap skips it", log.out - log.tapped < 100 && log.gone - log.tapped < 800, `${Math.round(log.gone - log.tapped)} ms after the tap`);
     check("the tap doesn't press anything underneath", new URL(page.url()).pathname === "/");
   },
   async () => {
@@ -82,7 +85,7 @@ const tests = [
     await context.route(/\/_next\/static\/.*\.js/, (route) => route.abort());
     const page = await open("/");
     const log = await gone(page);
-    check("the app's code never arrives: it still leaves", !!log && log.freed && log.gone - log.from < 4800, log ? `${Math.round(log.gone - log.from)} ms` : "stuck");
+    check("the app's code never arrives: it still leaves", !!log && log.freed && log.gone - log.from < 5900, log ? `${Math.round(log.gone - log.from)} ms` : "stuck");
   },
   async () => {
     const { context, open } = await phone();

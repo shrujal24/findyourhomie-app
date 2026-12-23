@@ -4,7 +4,7 @@
  *
  * - Shows once per launch. The browser forgets sessionStorage when the tab or installed app is closed, but
  *   keeps it through page changes, reloads, the trip to Google and a short time in the background.
- * - The first launch on a device plays in full. Later ones play the same thing faster.
+ * - The first launch on a device plays in full. Later ones play the same thing a little faster.
  * - Leaves when the app is ready and the brand has been seen, on any tap or key, or after `max` at the latest.
  */
 export const launch = `function (T) {
@@ -25,7 +25,7 @@ export const launch = `function (T) {
     if (started || gone) return;
     started = true;
     splash.dataset.phase = "play";
-    setTimeout(function () { seen = true; check(); }, still ? 0 : T.stay * (quick ? 0.6 : 1));
+    setTimeout(function () { seen = true; check(); }, still ? 0 : T.stay * (quick ? 0.8 : 1));
   }
   function check() { if (seen && ready && parsed) leave(); }
   function leave() {

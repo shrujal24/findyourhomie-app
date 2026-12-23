@@ -4,7 +4,7 @@ Status: approved brief, built, waiting for visual approval
 Tier: emotional
 
 Built from Shrujal's written brief and [storyboard.png](storyboard.png). Frames and recordings are in `review/`
-(`phone-620` is 620 ms in, `o150` is 150 ms into the exit). Replay it at `/styleguide`, under Homie Pulse.
+(`phone-750` is 750 ms in, `o150` is 150 ms into the exit). Replay it at `/styleguide`, under Homie Pulse.
 
 ## Decisions
 
@@ -19,7 +19,7 @@ Built from Shrujal's written brief and [storyboard.png](storyboard.png). Frames 
 
 | Brief | Built | Why |
 | --- | --- | --- |
-| Always about 1.8 seconds, but never delay a ready app | Full length on the first launch, about 1.2 seconds after that, and a tap skips it | The two rules pull against each other |
+| About 1.8 seconds, and never delay a ready app | About 3.2 seconds on the first launch and 2.7 after that. A tap skips it | Shrujal asked for it slower after trying it, so people can read the name |
 | Resume unfinished onboarding | Not yet | Onboarding doesn't exist, so nothing records whether it is finished |
 | Pulse around the heart | The warmth starts at the heart's position but shows around the logo | The logo must not be changed or covered |
 

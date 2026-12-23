@@ -143,15 +143,16 @@ The launch animation: a logo arrives, its heart beats once, and that beat travel
 
 | Time | What happens |
 | --- | --- |
-| 0 to 250 ms | Flat teal, a soft mint light, the logo from 70% |
-| 250 to 650 ms | One beat to 105% and back, with coral warmth behind the logo |
-| 450 to 1410 ms | Three glass rings, 130 ms apart, out to three times the logo |
-| 850 to 1400 ms | Logo lifts 26 px, wordmark comes up from behind an edge, two glass waves rise |
-| 1400 to 1800 ms | A cream bloom opens and the teal melts away. The page's own entrance plays now |
+| 0 to 300 ms | Flat teal, a soft mint light, the logo from 70% |
+| 300 to 800 ms | One beat to 105% and back, with coral warmth behind the logo |
+| 550 to 1770 ms | Three glass rings, 160 ms apart, out to three times the logo |
+| 1050 to 1700 ms | Logo lifts 26 px, wordmark comes up from behind an edge, two glass waves rise |
+| 1700 to 2700 ms | Everything holds still for about a second, so the name can be read |
+| 2700 to 3200 ms | A cream bloom opens and the teal melts away. The page's own entrance plays now |
 
 - Times are the `launch` tokens. The clock starts after the first teal frame is on screen.
-- The first launch on a device plays in full. Later ones run at 60% of the time. Any tap or key skips it.
-- It leaves when the app is ready, and after 4 seconds whatever happens.
+- The first launch on a device plays in full. Later ones run at 80% of the time. Any tap or key skips it.
+- It leaves when the name has been readable and the app is ready, and after 5 seconds whatever happens.
 - Once per launch: not on page changes, tabs, reloads or a short time in the background.
 - Reduced motion: the finished picture, gone as soon as the app is ready.
 - The logo file is only faded, moved and scaled. The glow and rings are separate layers behind it.
