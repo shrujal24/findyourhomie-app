@@ -1,0 +1,15 @@
+/* Starter only: scope to authentication, adapt to repository tokens. */
+.fyh-auth{--teal:#007c7c;--cream:#fff8ee;--ink:#064b4d;--sage:#dceee8;--coral:#ff6b5b;background:var(--cream);color:var(--ink);min-height:100dvh}
+.fyh-auth .auth-form{width:min(100%,440px);margin-inline:auto;padding:24px;box-sizing:border-box}
+.fyh-auth .auth-input{box-sizing:border-box;width:100%;min-height:56px;border:1px solid #789d99;border-radius:14px;background:white;color:var(--ink);padding:14px;font:inherit;transition:box-shadow 180ms,border-color 180ms}
+.fyh-auth .auth-primary{min-height:56px;border:0;border-radius:28px;background:var(--teal);color:white;font:inherit;font-weight:600;transition:transform 150ms ease,box-shadow 180ms}
+.fyh-auth .auth-primary:active:not(:disabled){transform:scale(.98)}
+.fyh-auth .auth-primary:disabled{opacity:.65;cursor:not-allowed}
+.fyh-auth .auth-glass{background:#f4faf7;border:1px solid #789d99;border-radius:28px;color:var(--ink)}
+@supports(backdrop-filter:blur(10px)){.fyh-auth .auth-glass{background:rgba(255,255,255,.72);backdrop-filter:blur(10px)}}
+.fyh-auth :focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+.fyh-auth .auth-input:focus{border-color:var(--teal);box-shadow:0 0 0 3px #007c7c22}
+.fyh-auth .auth-step{animation:fyh-enter 350ms cubic-bezier(.2,.8,.2,1) both}
+.fyh-auth .auth-segment-indicator{transition:transform 300ms cubic-bezier(.2,.8,.2,1)}
+@keyframes fyh-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.fyh-auth *,.fyh-auth *::before,.fyh-auth *::after{animation:none!important;transition:none!important}}

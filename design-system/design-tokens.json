@@ -1,0 +1,64 @@
+{
+  "$description": "Homie UI. The single source for design values. After editing, run: npm run tokens",
+  "color": {
+    "brand": {
+      "teal": "#007C7C",
+      "deep": "#064B4D",
+      "coral": "#FF6B5B",
+      "cream": "#FFF8EE",
+      "mint": "#A4D4CF",
+      "sage": "#DCEEE8",
+      "white": "#FFFFFF"
+    },
+    "role": {
+      "canvas": "{cream}",
+      "surface": "{white}",
+      "surface-soft": "#E3F2F0",
+      "surface-warm": "#FFEEE6",
+      "ink": "{deep}",
+      "ink-soft": "#4A6F70",
+      "line": "#E5E3D9",
+      "line-strong": "#7A9695",
+      "primary": "{teal}",
+      "primary-press": "#006464",
+      "on-primary": "{white}",
+      "accent": "{coral}",
+      "accent-press": "#F2584A",
+      "on-accent": "#032B2C",
+      "mint": "{mint}",
+      "sage": "{sage}",
+      "accent-text": "#F65441",
+      "danger": "#C23A2B"
+    }
+  },
+  "text": {
+    "caption": { "size": 12, "line": 16 },
+    "small": { "size": 14, "line": 20 },
+    "body": { "size": 16, "line": 24 },
+    "lead": { "size": 18, "line": 26 },
+    "title": { "size": 20, "line": 26 },
+    "heading": { "size": 24, "line": 30 },
+    "display": { "size": 32, "line": 38 },
+    "hero": { "size": 40, "line": 44 }
+  },
+  "spacing": [4, 8, 12, 16, 24, 32, 48],
+  "radius": { "field": 14, "control": 16, "panel": 24, "card": 32 },
+  "shadow": {
+    "sticker": "0 1px 2px rgb(6 75 77 / 0.14), 0 4px 10px rgb(6 75 77 / 0.1)",
+    "card": "0 2px 4px rgb(6 75 77 / 0.05), 0 14px 34px rgb(6 75 77 / 0.12)",
+    "float": "0 6px 18px rgb(6 75 77 / 0.24)",
+    "raised": "inset 0 1px 1px rgb(255 255 255 / 0.28), 0 1px 2px rgb(6 75 77 / 0.2), 0 6px 14px rgb(0 124 124 / 0.2)",
+    "coral": "inset 0 1px 2px rgb(255 255 255 / 0.65), inset 0 -3px 6px rgb(255 255 255 / 0.18), 0 3px 8px rgb(166 61 48 / 0.2)",
+    "well": "inset 0 1px 3px rgb(6 75 77 / 0.1)",
+    "nav": "0 -4px 24px rgb(6 75 77 / 0.1)"
+  },
+  "duration": { "instant": 100, "fast": 200, "base": 300, "slow": 400 },
+  "ease": {
+    "out": "cubic-bezier(0.22, 1, 0.36, 1)",
+    "exit": "cubic-bezier(0.5, 0, 0.9, 0.4)",
+    "spring": "cubic-bezier(0.34, 1.5, 0.64, 1)",
+    "glide": "cubic-bezier(0.3, 1.2, 0.4, 1)"
+  },
+  "breakpoint": { "xs": 360, "sm": 640, "md": 768, "split": 900, "lg": 1024, "xl": 1280, "3xl": 1920 },
+  "layout": { "nav-h": 68, "sidebar-w": 264, "tap": 44 }
+}

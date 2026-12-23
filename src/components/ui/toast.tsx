@@ -29,7 +29,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext value={show}>
       {children}
-      <div aria-live="polite" className="pointer-events-none fixed inset-x-4 top-[calc(env(safe-area-inset-top)+64px)] z-50 flex justify-center lg:left-[264px]">
+      <div aria-live="polite" className="pointer-events-none fixed inset-x-4 top-[calc(env(safe-area-inset-top)+64px)] z-50 flex justify-center lg:left-(--sidebar-w)">
         {view}
       </div>
     </ToastContext>
@@ -41,7 +41,7 @@ export function Toast({ text, tone = "info", action, onDone }: ToastMessage & { 
   return (
     <div className="pointer-events-auto flex min-h-13 w-full max-w-105 animate-pop items-center gap-3 rounded-panel bg-ink py-1 pr-2 pl-4 text-surface shadow-float">
       <Icon size={20} className={cn("shrink-0", tone === "error" ? "text-accent" : "text-mint")} aria-hidden="true" />
-      <p className="flex-1 py-2 text-[15px] leading-snug">{text}</p>
+      <p className="flex-1 py-2 text-small leading-snug">{text}</p>
       {action && (
         <button
           type="button"

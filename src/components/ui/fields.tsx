@@ -1,41 +1,70 @@
 "use client";
 
-import { CircleAlert, CircleCheck, Search, X } from "lucide-react";
-import { useId, useRef, type InputHTMLAttributes, type ReactNode } from "react";
+import { CircleAlert, CircleCheck, Eye, EyeOff, Search, X } from "lucide-react";
+import { useId, useRef, useState, type ComponentProps, type ReactNode, type Ref } from "react";
 import { cn } from "@/lib/cn";
 
-type TextFieldProps = InputHTMLAttributes<HTMLInputElement> & {
+type TextFieldProps = ComponentProps<"input"> & {
   label: string; hint?: string; error?: string; success?: string; icon?: ReactNode;
+  /** A small control at the end of the field. */
+  trailing?: ReactNode;
+  /** Keeps a line free under the field, so a message never pushes the form down. */
+  reserve?: boolean;
+  /** A small link that shares the message line, such as Forgot password. */
+  aside?: ReactNode;
 };
 
-export function TextField({ label, hint, error, success, icon, className, id, ...rest }: TextFieldProps) {
+export function TextField({ label, hint, error, success, icon, trailing, reserve, aside, className, id, ...rest }: TextFieldProps) {
   const auto = useId();
   const fieldId = id ?? auto;
   const message = error ?? success ?? hint;
+  const note = (message || reserve) && <p id={`${fieldId}-msg`} className={cn("text-small", !aside && "mt-2", reserve && "min-h-5", error ? "text-danger" : "text-ink-soft")}>{message}</p>;
   return (
     <div className={className}>
-      <label htmlFor={fieldId} className="mb-1.5 block font-display font-semibold">{label}</label>
+      <label htmlFor={fieldId} className="mb-2 block font-display font-semibold">{label}</label>
       <div
         className={cn(
-          "flex min-h-13 items-center gap-2.5 rounded-control border-2 bg-surface px-4 transition-colors",
-          "focus-within:border-primary focus-within:ring-4 focus-within:ring-mint/50 has-disabled:bg-line/40 has-disabled:opacity-60",
+          "flex min-h-14 items-center gap-2 rounded-field border bg-surface pl-4 transition",
+          trailing ? "pr-1" : "pr-4",
+          "focus-within:border-primary focus-within:ring-1 focus-within:ring-primary focus-within:outline-4 focus-within:outline-offset-1 focus-within:outline-mint/50 has-disabled:bg-line/40 has-disabled:opacity-60",
           error ? "border-danger" : success ? "border-primary" : "border-line-strong",
         )}
       >
-        {icon && <span className="text-ink-soft" aria-hidden="true">{icon}</span>}
+        {icon && <span className="mr-1 shrink-0 text-ink-soft" aria-hidden="true">{icon}</span>}
         {/* 16px text stops iPhone Safari from zooming in on focus */}
         <input
           id={fieldId}
           aria-invalid={error ? true : undefined}
           aria-describedby={message ? `${fieldId}-msg` : undefined}
-          className="min-h-12 w-full min-w-0 bg-transparent text-base outline-none placeholder:text-ink-soft"
+          className="min-h-13 w-full min-w-0 bg-transparent text-body outline-none placeholder:text-ink-soft"
           {...rest}
         />
         {error && <CircleAlert size={20} className="shrink-0 text-danger" aria-hidden="true" />}
         {!error && success && <CircleCheck size={20} className="shrink-0 text-primary" aria-hidden="true" />}
+        {trailing}
       </div>
-      {message && <p id={`${fieldId}-msg`} className={cn("mt-1.5 text-sm", error ? "text-danger" : "text-ink-soft")}>{message}</p>}
+      {aside ? <div className="flex min-h-11 items-center justify-between gap-3">{note || <span />}{aside}</div> : note}
     </div>
+  );
+}
+
+/** A password with a show/hide button. */
+export function PasswordField(props: Omit<TextFieldProps, "type" | "trailing">) {
+  const [shown, setShown] = useState(false);
+  const Icon = shown ? EyeOff : Eye;
+  return (
+    <TextField
+      {...props}
+      type={shown ? "text" : "password"}
+      autoCapitalize="none"
+      autoCorrect="off"
+      spellCheck={false}
+      trailing={
+        <button type="button" aria-label="Show password" aria-pressed={shown} onClick={() => setShown(!shown)} className="grid size-12 shrink-0 place-items-center rounded-field text-ink-soft transition-colors hover:text-ink">
+          <Icon size={20} aria-hidden="true" />
+        </button>
+      }
+    />
   );
 }
 
@@ -44,7 +73,7 @@ type SearchBarProps = { label: string; placeholder: string; value: string; onCha
 export function SearchBar({ label, placeholder, value, onChange, disabled, className }: SearchBarProps) {
   const ref = useRef<HTMLInputElement>(null);
   return (
-    <div className={cn("flex min-h-12 items-center gap-2.5 rounded-full bg-surface pl-4 shadow-sticker ring-primary focus-within:ring-3 has-disabled:opacity-50", className)}>
+    <div className={cn("flex min-h-12 items-center gap-2 rounded-full bg-surface pl-4 shadow-sticker ring-primary focus-within:ring-3 has-disabled:opacity-50", className)}>
       <Search size={20} className="shrink-0 text-ink-soft" aria-hidden="true" />
       <input
         ref={ref}
@@ -55,7 +84,7 @@ export function SearchBar({ label, placeholder, value, onChange, disabled, class
         value={value}
         disabled={disabled}
         onChange={(e) => onChange(e.target.value)}
-        className="min-h-12 w-full min-w-0 bg-transparent text-base outline-none placeholder:text-ink-soft [&::-webkit-search-cancel-button]:hidden"
+        className="min-h-12 w-full min-w-0 bg-transparent text-body outline-none placeholder:text-ink-soft [&::-webkit-search-cancel-button]:hidden"
       />
       <button
         type="button"
@@ -69,21 +98,28 @@ export function SearchBar({ label, placeholder, value, onChange, disabled, class
   );
 }
 
-type OtpProps = { label: string; value: string; onChange: (value: string) => void; length?: number; error?: string; success?: string; disabled?: boolean };
+type OtpProps = {
+  label: string; value: string; onChange: (value: string) => void; length?: number; error?: string; success?: string; disabled?: boolean;
+  name?: string; ref?: Ref<HTMLInputElement>;
+  /** As wide as its container, with room kept for a two-line message. */
+  full?: boolean;
+};
 
 /**
  * One real input sits invisibly over the boxes. That way pasting, backspace and the
  * iPhone "From Messages" code suggestion all work without moving focus between boxes.
  */
-export function OtpInput({ label, value, onChange, length = 6, error, success, disabled }: OtpProps) {
+export function OtpInput({ label, value, onChange, length = 6, error, success, disabled, name, ref, full }: OtpProps) {
   const id = useId();
   const message = error ?? success;
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block font-display font-semibold">{label}</label>
-      <div className={cn("group relative max-w-90", disabled && "opacity-45")}>
+      <label htmlFor={id} className="mb-2 block font-display font-semibold">{label}</label>
+      <div className={cn("group relative", !full && "max-w-90", disabled && "opacity-45")}>
         <input
           id={id}
+          ref={ref}
+          name={name}
           inputMode="numeric"
           autoComplete="one-time-code"
           pattern="[0-9]*"
@@ -91,18 +127,22 @@ export function OtpInput({ label, value, onChange, length = 6, error, success, d
           disabled={disabled}
           aria-invalid={error ? true : undefined}
           aria-describedby={message ? `${id}-msg` : undefined}
-          onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, length))}
+          onChange={(e) => {
+            const digits = e.target.value.replace(/\D/g, "");
+            // After a wrong code, typing starts a new one, so nobody has to delete six digits first.
+            onChange(error && digits.length > length && value.length === length ? digits.slice(length, length * 2) : digits.slice(0, length));
+          }}
           onSelect={(e) => { const el = e.currentTarget; el.setSelectionRange(el.value.length, el.value.length); }}
-          className="absolute inset-0 z-10 size-full cursor-text text-base opacity-0"
+          className="absolute inset-0 z-10 size-full cursor-text text-body opacity-0"
         />
         <div className="flex gap-2" aria-hidden="true">
           {Array.from({ length }, (_, i) => (
             <span
               key={i}
               className={cn(
-                "grid h-14 min-w-0 flex-1 place-items-center rounded-control border-2 bg-surface font-display text-2xl font-semibold transition",
+                "grid h-14 min-w-0 flex-1 place-items-center rounded-field border bg-surface font-display text-heading font-semibold transition",
                 error ? "border-danger text-danger" : success ? "border-primary bg-surface-soft" : value[i] ? "border-primary" : "border-line-strong",
-                i === Math.min(value.length, length - 1) && "group-focus-within:border-primary group-focus-within:ring-4 group-focus-within:ring-mint/60",
+                i === Math.min(value.length, length - 1) && "group-focus-within:border-primary group-focus-within:ring-1 group-focus-within:ring-primary group-focus-within:outline-4 group-focus-within:outline-offset-1 group-focus-within:outline-mint/50",
               )}
             >
               {value[i] ?? ""}
@@ -110,7 +150,7 @@ export function OtpInput({ label, value, onChange, length = 6, error, success, d
           ))}
         </div>
       </div>
-      {message && <p id={`${id}-msg`} role="status" className={cn("mt-1.5 text-sm", error ? "text-danger" : "text-ink-soft")}>{message}</p>}
+      {(message || full) && <p id={`${id}-msg`} role="status" className={cn("mt-2 text-small", full && "min-h-10", error ? "text-danger" : "text-ink-soft")}>{message}</p>}
     </div>
   );
 }
@@ -128,7 +168,7 @@ export function RangeSlider({ label, min, max, step = 50, value, onChange, forma
   return (
     <div role="group" aria-label={label} className={cn(disabled && "opacity-45")}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-        <span className="font-display text-lg font-semibold">{label}</span>
+        <span className="font-display text-lead font-semibold">{label}</span>
         <span className="font-display font-semibold tabular-nums">
           {format(low)} to {format(high)}{high === max && "+"}
         </span>

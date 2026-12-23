@@ -1,6 +1,6 @@
 "use client";
 
-import { Layers, List, Plus, Send } from "lucide-react";
+import { BedDouble, Layers, List, Plus, Send } from "lucide-react";
 import { useState } from "react";
 import { RoomCard, RoomDetails, RoomSwipeCard } from "@/components/cards/room-cards";
 import { SwipeDeck } from "@/components/cards/swipe-deck";
@@ -48,7 +48,7 @@ export function RoomsScreen() {
       </TopBar>
 
       {view === "swipe" ? (
-        <div className="flex min-h-0 flex-1 justify-center gap-10 px-(--gutter) pt-1 lg:pb-6">
+        <div className="flex min-h-0 flex-1 justify-center gap-8 px-(--gutter) pt-1 lg:pb-6">
           <div className="min-h-0 w-full max-w-105 lg:max-h-190">
             <SwipeDeck
               label="Rooms for you"
@@ -60,8 +60,8 @@ export function RoomsScreen() {
               }}
               empty={
                 rooms.length === 0
-                  ? <EmptyState title="No rooms fit yet" body="Try a wider budget or fewer filters." action={reset} />
-                  : <EmptyState title="That's every room for now" body="New places show up often. Check back tomorrow." action={<Button onClick={deck.reset}>Start again</Button>} />
+                  ? <EmptyState icon={BedDouble} title="No rooms fit yet" body="Try a wider budget or fewer filters." action={reset} />
+                  : <EmptyState icon={BedDouble} title="That's every room for now" body="New places show up often. Check back tomorrow." action={<Button onClick={deck.reset}>Start again</Button>} />
               }
             />
           </div>
@@ -73,12 +73,12 @@ export function RoomsScreen() {
         </div>
       ) : (
         <div className="px-(--gutter) pt-1 pb-8">
-          <div className="mb-4 flex max-w-xl items-center gap-2.5">
+          <div className="mb-4 flex max-w-xl items-center gap-2">
             <SearchBar label="Search rooms" placeholder="Area, type or keyword" value={search} onChange={setSearch} className="min-w-0 flex-1" />
             <AddButton label="Post a room" onClick={openPost} className="lg:hidden"><Plus size={25} strokeWidth={2.6} aria-hidden="true" /></AddButton>
           </div>
           {found.length === 0 ? (
-            <EmptyState title="No rooms fit yet" body="Try another area or fewer filters." action={reset} />
+            <EmptyState icon={BedDouble} title="No rooms fit yet" body="Try another area or fewer filters." action={reset} />
           ) : (
             <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {found.map((r) => <li key={r.id} className="min-w-0 animate-rise"><RoomCard room={r} onOpen={() => setOpen(r)} {...saveProps(r)} /></li>)}

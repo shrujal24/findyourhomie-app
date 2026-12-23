@@ -15,7 +15,7 @@ export function Segmented<T extends string>({ label, options, value, onChange }:
           aria-pressed={o.value === value}
           onClick={() => onChange(o.value)}
           className={cn(
-            "relative inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 font-display text-[15px] font-semibold transition duration-200",
+            "relative inline-flex min-h-9 items-center gap-2 rounded-full px-4 font-display text-small font-semibold transition duration-fast",
             // Extends the touch area to 44px without making the control taller.
             "after:absolute after:inset-x-0 after:-inset-y-1",
             o.value === value ? "bg-surface text-ink shadow-sticker" : "text-ink-soft",

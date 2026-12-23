@@ -43,7 +43,7 @@ export function HomiesScreen() {
       </TopBar>
 
       {view === "swipe" ? (
-        <div className="flex min-h-0 flex-1 justify-center gap-10 px-(--gutter) pt-1 lg:pb-6">
+        <div className="flex min-h-0 flex-1 justify-center gap-8 px-(--gutter) pt-1 lg:pb-6">
           <div className="min-h-0 w-full max-w-105 lg:max-h-190">
             <SwipeDeck
               label="Homies near you"
@@ -69,7 +69,7 @@ export function HomiesScreen() {
       ) : homies.length === 0 ? (
         <EmptyState title="No homies fit yet" body="Try a wider budget or fewer filters." action={clear} />
       ) : (
-        <ul className="grid gap-3.5 px-(--gutter) pt-2 pb-6 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid gap-4 px-(--gutter) pt-2 pb-6 md:grid-cols-2 xl:grid-cols-3">
           {homies.map((h) => <li key={h.id} className="min-w-0 animate-rise"><HomieRow homie={h} onOpen={() => setOpen(h)} /></li>)}
         </ul>
       )}

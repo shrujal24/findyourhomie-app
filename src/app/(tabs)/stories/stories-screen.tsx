@@ -14,7 +14,7 @@ export function StoriesScreen() {
       <TopBar title="Stories">
         <AddButton label="Share a story" onClick={openPost} className="lg:hidden"><Plus size={25} strokeWidth={2.6} aria-hidden="true" /></AddButton>
       </TopBar>
-      <ul className="grid gap-5 px-(--gutter) pt-1 pb-8 md:grid-cols-2 xl:grid-cols-3">
+      <ul className="grid gap-6 px-(--gutter) pt-1 pb-8 md:grid-cols-2 xl:grid-cols-3">
         {STORIES.map((s) => <li key={s.id} className="min-w-0 animate-rise"><StoryCard story={s} /></li>)}
       </ul>
     </>

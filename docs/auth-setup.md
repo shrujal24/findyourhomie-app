@@ -1,0 +1,139 @@
+# Setting up accounts
+
+For Shrujal and Ajay. The code is ready; these are the steps outside it. Until step 5 is done, the
+app runs as it does now and accounts stay closed.
+
+Never paste a key or password in chat or in the repo.
+
+## 1. Supabase project
+
+1. Create a free project at supabase.com. Choose the Canada (Central) region.
+2. Authentication > Sign In / Providers > Email: turn on **Confirm email**. Set the code length to
+   6, its expiry to 600 seconds, and the minimum password length to 8.
+3. Authentication > Rate Limits: turn on **Enable IP address forwarding**.
+4. Authentication > URL Configuration:
+   - Site URL: `https://findyourhomie-app.vercel.app` (change to the main domain at launch)
+   - Redirect URLs: `https://findyourhomie-app.vercel.app/auth/callback`,
+     `https://*-shrujal24.vercel.app/auth/callback` and `http://localhost:3000/auth/callback`
+
+## 2. Email sender
+
+Needed before codes work. Supabase's own sender only writes to people on your team, and on new free
+projects its emails can't be changed from a link to a code.
+
+1. Pick a sending service that supports SMTP, and verify your domain with it. That adds DNS
+   records, so it is Shrujal's step.
+2. Enter its details in Supabase under Authentication > Emails > SMTP Settings. Leave the minimum
+   interval per user at 60 seconds, because the app's resend timer matches it.
+
+## 3. Email designs
+
+In Authentication > Emails > Templates, paste in:
+
+| Template | File | Subject |
+| --- | --- | --- |
+| Confirm sign up | `supabase/templates/confirm-sign-up.html` | Your findyourhomie code |
+| Reset password | `supabase/templates/reset-password.html` | Reset your findyourhomie password |
+
+## 4. Google
+
+1. In Google Cloud, set up the consent screen and create an OAuth client of type "Web application".
+2. Its authorized redirect URI is `https://<project-ref>.supabase.co/auth/v1/callback`.
+3. Enter the client ID and secret in Supabase under Sign In / Providers > Google. Leave "Skip nonce checks" off.
+
+**Show our own address on Google's screen.** Without this step sign-in still works, but Google says "to continue
+to <project-ref>.supabase.co".
+
+1. In Google Cloud, open the same OAuth client and **add** these redirect URIs. Keep the Supabase one.
+   - `https://findyourhomie-app-git-screen-02-account-shrujal24.vercel.app/auth/callback/google`
+   - `https://findyourhomie-app-git-screen-03-splash-shrujal24.vercel.app/auth/callback/google`
+   - `http://localhost:3000/auth/callback/google`
+   - At launch: `https://findyourhomie.app/auth/callback/google`
+2. Put that client's ID and secret in `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, in `.env.local` and in Vercel
+   (Preview). Google may not show an old secret again. If so, add a new one, and use it in Supabase as well.
+3. Redeploy the preview. Do step 1 first: once the keys are live, an address missing from the list makes Google
+   show `redirect_uri_mismatch`.
+
+Each branch has its own preview address, so a new branch needs its own line in step 1. To go back to the old way,
+remove the two keys and redeploy.
+
+**Show the name "findyourhomie" and the logo** instead of an address: Google has to verify the brand first, under
+Google Auth Platform > Branding. It needs a home page and a privacy policy on `findyourhomie.app`, so do it at launch.
+
+## 5. Keys
+
+From Supabase > Project Settings > API Keys, copy the values named in `.env.example` into:
+
+- `.env.local` on your computer
+- Vercel > Settings > Environment Variables, ticking **Preview only** for now. Add Production when
+  accounts are approved to launch.
+
+**The Google secret is server only too.** The same file reads it and the same test guards it.
+
+**The secret key is server only.** It skips every database rule, so treat it like a master password. Only
+`src/lib/auth/config.ts` reads it, that file can't be imported by browser code, and `npm run test:auth` fails
+if the key ever reaches the browser or the log.
+
+**Replacing it:** create a new secret key in Supabase, put it in `.env.local` and Vercel (Preview), redeploy
+the preview because Vercel only uses new values in new deployments, check that log in works, then delete
+the old key in Supabase. Until it is deleted, the old key still works.
+
+## 6. Check with the real project
+
+`npm run test:auth` uses a stand-in for Supabase. These were checked against the real project on
+22 December 2026, on a computer, with codes read through Supabase's admin API instead of an inbox:
+
+- [x] Sign up, enter the code, choose a password, and land on onboarding
+- [x] Enter the code, then close the page before choosing a password. Not signed in
+- [x] After that, "Forgot password" finishes the account
+- [x] Sign up with an email that already has an account. Same screen, no new code, account unchanged
+- [x] A wrong code, and one older than 10 minutes
+- [x] Reset a password. The old one stops working and another device can't renew its session
+
+Still to do by hand, because they need a real inbox, phone or Google account:
+
+- [ ] Sign up with a real inbox. The email has a six-digit code, not a link, and that code works
+- [ ] Reset a password with a real inbox, the same way
+- [ ] Google on an iPhone, in Safari and from the home screen
+- [ ] Google with an email that already has a password account
+- [ ] Close the app for more than a week. Still signed in?
+
+## How it works
+
+| File | Job |
+| --- | --- |
+| `src/lib/auth/actions.ts` | Sign up, log in, codes, resets, Google and log out. Runs on our server |
+| `src/lib/auth/problems.ts` | Every error and its wording |
+| `src/lib/auth/validate.ts` | Rules for emails, passwords and codes |
+| `src/lib/auth/use-auth-action.ts` | What screens use: loading, errors, success and the resend timer |
+| `src/lib/auth/client.ts` | Connects to Supabase, for signing in only |
+| `src/proxy.ts` | Renews the session before each page |
+| `src/lib/auth/google.ts`, `src/app/auth/callback/google/route.ts` | Google sign-in through our own address |
+| `src/app/auth/callback/route.ts` | The way back when the Google keys aren't set, through Supabase's address |
+| `src/components/account/` | The screens themselves |
+| `src/app/account-preview/` | Every screen and state with sample answers, for design approval. Only on Vercel previews, or locally with `ACCOUNT_PREVIEW=1`. Delete once approved |
+
+**Why the password comes after the code:** if a stranger signs up first with your email, Supabase keeps the
+stranger's password. So we give Supabase a random password nobody sees, and people choose their own once
+the code proves the email is theirs.
+
+**Unfinished accounts are not signed in.** After the code, the session waits in a separate cookie for up to
+15 minutes. Only setting a password turns it into a real one. Resetting a password works the same way, so
+being signed in on a borrowed phone isn't enough to change the password.
+
+**Why our server signs people in, not the browser:** Safari deletes cookies made by page scripts after
+seven days, which would log iPhone users out. Cookies from a server last over a year, and page scripts
+can't read them.
+
+**New tables aren't reachable by default.** This project doesn't give new tables Data API access, so each
+migration grants it per table, along with turning on Row Level Security and adding policies.
+
+**Not decided yet:**
+
+- Which pages need an account. Today everything stays open with sample data.
+- How new Google accounts reach onboarding. They go to Homies for now, because onboarding doesn't exist
+  yet to remember who has finished it.
+- Whether to add a "prove you're human" check. Supabase supports one, and it slows down code guessing.
+
+**A known limit:** the screens and messages never reveal who has an account, but Supabase can answer a little
+faster when it sends no email. Measure this on the real project before launch.

@@ -44,8 +44,8 @@ compatible roommates in Canada.
 
 **Logo**
 
-- A teal rounded square with a white house outline and a small coral heart inside, next to the
-  wordmark. Keep the logo simple and exactly like this; don't invent a new logo.
+- The original logo: a teal circle with a white lowercase "h" shaped like a house and a small coral
+  heart inside, next to the wordmark. Use the files in `public/brand/`; don't invent a new logo.
 
 **Illustration style**
 
@@ -93,13 +93,12 @@ compatible roommates in Canada.
 ### 5.1 Welcome and account
 
 1. **Welcome:** logo, 3D homies, "Good rooms. / Better roommates." headline (second line in cream
-   text on a coral brush swipe), tagline, three swipeable intro cards (Rooms that fit you, Homies
-   who get you, Safe verified people) with page dots, big "Get started" button, "I already have an
-   account · Log in" link.
-2. **Sign up:** Continue with Google, Apple, phone, email; terms and privacy links.
-3. **Phone number:** +1 country code, number field.
-4. **OTP code:** six code boxes, resend timer, "change number".
-5. **Log in.**
+   text on a coral brush swipe), tagline, one screen with no slides, big "Get started" button,
+   "I already have an account · Log in" link.
+2. **Sign up:** Continue with Google or email (Apple and phone later); terms and privacy links.
+3. **Log in:** Google, or email and password.
+4. **Email verification:** six code boxes, resend timer, "change email".
+5. **Forgot password** and **Reset password.** Details in `designs/02-account/spec.md`.
 
 ### 5.2 Onboarding (one question per screen, progress bar at top, under 2 minutes)
 

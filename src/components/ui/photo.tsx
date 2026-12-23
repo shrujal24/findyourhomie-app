@@ -46,7 +46,7 @@ export function Photo({ photo, alt, fallback, sizes, className, priority, always
         priority={priority}
         draggable={false}
         style={{ objectPosition: photo.focus ?? "50% 40%" }}
-        className={cn("transition-opacity duration-300", whole ? "object-contain" : "object-cover", current ? "opacity-100" : "opacity-0")}
+        className={cn("transition-opacity duration-base", whole ? "object-contain" : "object-cover", current ? "opacity-100" : "opacity-0")}
         onLoad={(e) => {
           const img = e.currentTarget;
           const ratio = img.naturalWidth / Math.max(1, img.naturalHeight);

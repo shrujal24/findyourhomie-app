@@ -24,8 +24,8 @@ export function InstallSheet({ open, onClose, preview }: { open: boolean; onClos
 
   return (
     <BottomSheet open={open} onClose={onClose} title={title} footer={footer}>
-      <div className="mb-5 flex items-center gap-4">
-        <Image src="/icons/maskable-192.png" alt="" width={64} height={64} className="rounded-[15px] shadow-sticker" />
+      <div className="mb-6 flex items-center gap-4">
+        <Image src="/icons/maskable-192.png" alt="" width={64} height={64} className="rounded-control shadow-sticker" />
         <p className="text-ink-soft">
           {mode === "installed" ? "findyourhomie is on your home screen." : "Add findyourhomie to your home screen. It opens full screen, like any other app."}
         </p>
@@ -70,7 +70,7 @@ function Steps({ children }: { children: ReactNode }) {
 
 function Step({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   return (
-    <li className="flex items-center gap-3.5 rounded-panel bg-surface-soft p-3.5">
+    <li className="flex items-center gap-4 rounded-panel bg-surface-soft p-4">
       <span className="grid size-11 shrink-0 place-items-center rounded-control bg-surface text-primary shadow-sticker" aria-hidden="true">{icon}</span>
       <span className="leading-snug">{children}</span>
     </li>

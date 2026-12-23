@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { COLOR } from "@/lib/tokens";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -9,8 +10,8 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/homies",
     scope: "/",
     display: "standalone",
-    background_color: "#FFF8EE",
-    theme_color: "#FFF8EE",
+    background_color: COLOR.canvas,
+    theme_color: COLOR.canvas,
     categories: ["lifestyle", "social"],
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
