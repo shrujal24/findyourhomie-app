@@ -30,6 +30,8 @@ import { Photo } from "@/components/ui/photo";
 import { Segmented } from "@/components/ui/segmented";
 import { Toast, useToast } from "@/components/ui/toast";
 import { BUDGET_MAX, BUDGET_MIN, money } from "@/lib/filters";
+import { FOOD_OPTIONS } from "@/components/onboarding/food";
+import { LifestyleTiles } from "@/components/onboarding/lifestyle-question";
 import { FOOD, type LifestyleId } from "@/lib/lifestyle";
 import { DURATION, EASE } from "@/lib/tokens";
 import { HOMIES, INCOMING_REQUESTS, ME, ROOMS, SENT_REQUESTS, STORIES } from "@/lib/mock-data";
@@ -248,6 +250,8 @@ function ChipSection() {
       <Demo name="Lifestyle stickers"><LifestyleChips ids={["wfh", "quiet", "veg", "early", "chai", "gujarati", "pets", "night"]} /></Demo>
       <Demo name="Shared with you"><LifestyleChips shared ids={["veg", "gujarati", "early"]} /></Demo>
       <Demo name="Small"><LifestyleChips size="sm" ids={["tidy", "cooks", "social"]} /></Demo>
+      <Demo name="Lifestyle tiles: several answers"><h3 id="tiles-many" className="sr-only">What do you eat?</h3><div className="max-w-86"><LifestyleTiles labelledBy="tiles-many" mode="multiple" options={FOOD_OPTIONS} value={food} onChange={setFood} /></div></Demo>
+      <Demo name="Lifestyle tiles: one answer"><h3 id="tiles-one" className="sr-only">Pick one</h3><div className="max-w-86"><LifestyleTiles labelledBy="tiles-one" mode="single" options={FOOD_OPTIONS.slice(0, 2)} value={food.slice(0, 1)} onChange={setFood} /></div></Demo>
       <Demo name="Multi-select"><ChipSelect legend="What do you eat?" hint="Pick all that fit" options={FOOD} value={food} onChange={setFood} /></Demo>
       <Demo name="Multi-select with a limit"><ChipSelect legend="Your must-haves" hint={`${musts.length} of 3 picked`} options={["veg", "smokefree", "quiet", "tidy", "pets"]} value={musts} onChange={setMusts} max={3} /></Demo>
       <Demo name="Disabled"><ChipSelect legend="Sleep" options={["early", "night"]} value={["early"]} onChange={noop} disabled /></Demo>

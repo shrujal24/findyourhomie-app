@@ -35,6 +35,8 @@ designs/
 | --- | --- | --- | --- |
 | `01-welcome` | Welcome | in review | Final approval |
 | `02-account` | Sign up, log in, email verification, password recovery | draft | Designs |
+| `03-splash` | Homie Pulse splash | in review | Final approval |
+| `04-onboarding` | Onboarding | in review | A check on a phone, then the remaining questions |
 
 When the mockup and Homie UI disagree on a small value, such as 22 px against 24, the system wins.
 When they disagree on something you can see, Claude asks.

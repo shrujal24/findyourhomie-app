@@ -131,9 +131,15 @@ migration grants it per table, along with turning on Row Level Security and addi
 **Not decided yet:**
 
 - Which pages need an account. Today everything stays open with sample data.
-- How new Google accounts reach onboarding. They go to Homies for now, because onboarding doesn't exist
+- How new Google accounts reach onboarding. They go to Homies for now, until all of onboarding is built
   yet to remember who has finished it.
 - Whether to add a "prove you're human" check. Supabase supports one, and it slows down code guessing.
 
 **A known limit:** the screens and messages never reveal who has an account, but Supabase can answer a little
 faster when it sends no email. Measure this on the real project before launch.
+
+## Onboarding answers
+
+Answers are saved in the `profiles` table. Create it once per Supabase project: SQL Editor, paste
+`supabase/migrations/20261222230000_profiles.sql`, Run. Until then the questions can't load, and say so. People can
+only read and change their own row, and it is deleted with their account.

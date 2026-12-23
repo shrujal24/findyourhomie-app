@@ -1,0 +1,182 @@
+// Tests onboarding in a real browser, against a stand-in for Supabase (auth-server.mjs).
+// Needs a production build first: npm run build && npm run test:onboarding
+import { spawn } from "node:child_process";
+import { chromium } from "playwright-core";
+import { startAuthServer } from "./auth-server.mjs";
+
+const PORT = 3260, base = `http://localhost:${PORT}`;
+const supabase = await startAuthServer(PORT + 100);
+const app = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(PORT)], {
+  env: { ...process.env, SUPABASE_URL: `http://localhost:${PORT + 100}`, SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test", SUPABASE_SECRET_KEY: "sb_secret_test", VERCEL_ENV: "production", ACCOUNT_PREVIEW: "" },
+  stdio: "ignore",
+});
+const browser = await chromium.launch({ channel: "chrome" });
+let failed = 0;
+const check = (name, ok, detail = "") => { if (!ok) failed++; console.log(`${ok ? "pass" : "FAIL"}  ${name}${ok || detail === "" ? "" : ` (${detail})`}`); };
+
+async function person(email, options = {}) {
+  supabase.users.set(email, { password: "chai-and-samosa", confirmed: true });
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", hasTouch: true, ...options });
+  await context.addInitScript(() => {
+    sessionStorage.setItem("fyh-launched", "1");
+    window.shift = 0;
+    new PerformanceObserver((list) => list.getEntries().forEach((e) => { if (!e.hadRecentInput) window.shift += e.value; })).observe({ type: "layout-shift", buffered: true });
+  });
+  const page = await context.newPage();
+  page.on("pageerror", (e) => check(`no page error (${e.message})`, false));
+  const id = `id-${email}`;
+  const box = (name, role = "checkbox") => page.getByRole(role, { name, exact: true });
+  const picked = () => page.locator("input:checked:visible").evaluateAll((all) => all.map((el) => el.value).join());
+  const tap = (name) => page.getByRole("button", { name, exact: true }).click({ force: true });
+  const lands = (path) => page.waitForURL(base + path, { timeout: 6000 }).then(() => true, () => false);
+  const open = async (path) => { await page.goto(base + path); await page.locator("input:visible").first().waitFor({ timeout: 6000 }); await page.waitForTimeout(400); };
+  const says = (text) => page.getByText(text).first().waitFor({ timeout: 5000 }).then(() => true, () => false);
+  const saves = () => supabase.log.filter((l) => l.body?.user_id === id).length;
+  await page.goto(`${base}/log-in`);
+  await page.waitForTimeout(800);
+  await page.getByLabel("Email", { exact: true }).fill(email);
+  await page.getByLabel("Password", { exact: true }).fill("chai-and-samosa");
+  await page.getByRole("button", { name: "Log in", exact: true }).click();
+  await lands("/homies");
+  return { context, page, id, box, picked, tap, lands, open, says, saves, row: () => supabase.profiles.get(id) };
+}
+
+async function newPerson() {
+  const p = await person("new@example.com");
+  await p.open("/onboarding");
+  check("new: nothing is picked for them", (await p.picked()) === "");
+  await p.tap("Continue");
+  check("intent: Continue too early says why", (await p.says("Pick one to continue.")) && !p.saves());
+  await p.page.getByRole("radio", { name: /I need a room/ }).tap();
+  await p.tap("Continue");
+  check("intent: saved, then on to food", (await p.lands("/onboarding/food")) && p.row()?.intent === "need");
+  await p.box("Vegetarian").waitFor();
+  check("food: starts empty", (await p.picked()) === "" && p.row().food === null);
+
+  // Picture, words and ring each toggle the same checkbox, once.
+  const tile = p.page.locator("label", { hasText: "Vegetarian" });
+  const { x, y, width, height } = await tile.boundingBox();
+  for (const [part, dx, dy] of [["picture", width / 2, height * 0.35], ["words", width / 2, height * 0.8], ["ring", width - 20, 20], ["corner", 14, height - 14]]) {
+    const before = await p.box("Vegetarian").isChecked();
+    await p.page.touchscreen.tap(x + dx, y + dy);
+    check(`food: tapping the ${part} toggles once`, (await p.box("Vegetarian").isChecked()) !== before);
+  }
+  await p.box("Vegetarian").setChecked(true);
+  await p.box("Non-veg").tap();
+  await p.box("Halal").tap();
+  await p.box("Halal").tap();
+  check("food: each one toggles on its own", (await p.picked()) === "veg,nonveg");
+
+  await p.tap("Back");
+  await p.lands("/onboarding");
+  await p.page.waitForTimeout(400);
+  check("back: the first answer is still picked", (await p.picked()) === "need");
+  await p.tap("Continue");
+  await p.lands("/onboarding/food");
+  await p.page.waitForTimeout(400);
+  check("back: food picks that weren't saved yet are kept", (await p.picked()) === "veg,nonveg" && p.row().food === null);
+
+  supabase.control.dataDelay = 700;
+  const before = p.saves();
+  const button = p.page.locator("footer button:visible");
+  await button.dblclick();
+  check("saving: the button shows it is working", (await button.getAttribute("aria-busy")) === "true");
+  check("food: saved, then on", (await p.lands("/onboarding/next")) && p.row().food.join() === "veg,nonveg");
+  check("saving: a double tap saves once", p.saves() === before + 1, p.saves() - before);
+  supabase.control.dataDelay = 0;
+  check("food: saving it leaves the first answer alone", p.row().intent === "need");
+  check("no layout shift", (await p.page.evaluate(() => window.shift)) < 0.01, await p.page.evaluate(() => window.shift));
+
+  await p.open("/onboarding/food");
+  check("return: saved answers are restored", (await p.picked()) === "veg,nonveg");
+  await p.box("Vegan").tap();
+  await p.tap("Skip");
+  check("skip: moves on and keeps what was saved", (await p.lands("/onboarding/next")) && p.row().food.join() === "veg,nonveg");
+  await p.page.goBack();
+  await p.page.waitForTimeout(600);
+  check("skip: coming back shows what is saved", (await p.picked()) === "veg,nonveg");
+
+  await p.box("Vegetarian").tap();
+  await p.box("Non-veg").tap();
+  await p.tap("Continue");
+  check("clearing: Continue with none saves an empty answer, unlike Skip", (await p.lands("/onboarding/next")) && Array.isArray(p.row().food) && !p.row().food.length);
+  await p.context.close();
+}
+
+async function troubles() {
+  const p = await person("trouble@example.com");
+  supabase.profiles.set(p.id, { intent: "have", food: ["halal"] });
+  await p.open("/onboarding/food");
+  await p.box("Vegan").tap();
+  // Only this person's calls fail, because the other tests share the server.
+  await p.page.route("**/onboarding/food", (route) => (route.request().method() === "POST" ? route.abort() : route.continue()));
+  await p.tap("Continue");
+  check("save fails: says so and keeps the picks", (await p.says("couldn't save that")) && (await p.picked()) === "halal,vegan" && p.page.url().endsWith("/food"));
+  check("save fails: nothing was changed", p.row().food.join() === "halal");
+  await p.page.unroute("**/onboarding/food");
+  await p.context.setOffline(true);
+  await p.tap("Continue");
+  check("offline: says so", await p.says("You're offline"));
+  await p.context.setOffline(false);
+  await p.tap("Continue");
+  check("retry: works, with the same picks", (await p.lands("/onboarding/next")) && p.row().food.join() === "halal,vegan");
+
+  await p.open("/onboarding/food");
+  await p.context.clearCookies();
+  await p.tap("Continue");
+  check("signed out while answering: offers Log in", (await p.says("You've been signed out")) && (await p.page.locator("[role=alert]").getByRole("link", { name: "Log in" }).isVisible()));
+  await p.page.goto(`${base}/onboarding/food`);
+  check("signed out: onboarding asks to log in", await p.lands("/log-in"));
+  await p.context.close();
+}
+
+async function keyboard() {
+  const p = await person("keys@example.com", { reducedMotion: "reduce", hasTouch: false });
+  await p.open("/onboarding/food");
+  const order = [];
+  await p.page.locator("body").click({ position: { x: 2, y: 2 } });
+  for (let i = 0; i < 9; i++) { await p.page.keyboard.press("Tab"); order.push(await p.page.evaluate(() => { const el = document.activeElement; return el.getAttribute("aria-label") ?? (el.closest("label") ?? el).textContent.trim(); })); }
+  check("keyboard: Tab goes through in reading order", order.join() === "Back,Skip,Vegetarian,Eggetarian,Jain,Halal,Non-veg,Vegan,Continue", order.join());
+  await p.box("Jain").focus();
+  await p.page.keyboard.press("Space");
+  check("keyboard: Space picks", (await p.picked()) === "jain");
+  check("keyboard: the focused tile is outlined", await p.page.locator("label", { hasText: "Jain" }).evaluate((el) => getComputedStyle(el).outlineStyle === "solid"));
+  check("screen reader: the group is named and described", await p.page.getByRole("group", { name: "What do you eat?" }).evaluate((el) => document.getElementById(el.getAttribute("aria-describedby")).textContent === "Pick all that fit."));
+  check("screen reader: progress has a value", (await p.page.getByRole("progressbar").getAttribute("aria-valuenow")) === "50");
+  check("reduced motion: nothing animates", await p.page.evaluate(() => document.getAnimations().every((a) => a.effect.getTiming().duration < 1)));
+  await p.open("/onboarding");
+  await p.page.getByRole("radio", { name: /I need a room/ }).focus();
+  await p.page.keyboard.press("ArrowDown");
+  check("keyboard: arrows move between single answers", (await p.picked()) === "have");
+  await p.context.close();
+}
+
+/** Last and alone, because it breaks the database for everyone. */
+async function databaseDown() {
+  const p = await person("down@example.com");
+  supabase.profiles.set(p.id, { intent: "need", food: ["veg"] });
+  supabase.control.dataFail = true;
+  await p.page.goto(`${base}/onboarding/food`);
+  check("load fails: says so instead of showing an empty question", (await p.says("We couldn't load your answers")) && !(await p.page.locator("input:visible").count()));
+  supabase.control.dataFail = false;
+  await p.tap("Try again");
+  await p.box("Vegetarian").waitFor({ timeout: 6000 }).catch(() => {});
+  check("load fails: Try again brings the answers back", (await p.picked()) === "veg");
+  supabase.control.dataFail = true;
+  await p.tap("Continue");
+  check("database down: the save error shows", await p.says("couldn't save that"));
+  supabase.control.dataFail = false;
+  await p.page.goto(`${base}/onboarding-preview/food`);
+  check("production: the design preview is closed", await p.says("Nobody lives here"));
+  await p.context.close();
+}
+
+try {
+  for (let i = 0; i < 100 && !(await fetch(`${base}/offline`).then((r) => r.ok, () => false)); i++) await new Promise((r) => setTimeout(r, 200));
+  await Promise.all([newPerson(), troubles(), keyboard()]);
+  await databaseDown();
+} finally {
+  await browser.close(); app.kill(); supabase.close();
+}
+console.log(failed ? `\n${failed} failed` : "\nAll onboarding checks pass");
+process.exit(failed ? 1 : 0);

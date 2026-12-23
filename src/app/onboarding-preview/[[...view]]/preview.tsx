@@ -1,30 +1,36 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { AllSet } from "@/components/onboarding/all-set";
-import { AnswerTiles } from "@/components/onboarding/answer-tiles";
-import { IntentCards } from "@/components/onboarding/intent";
-import { Step } from "@/components/onboarding/step";
-import { FOOD } from "@/lib/lifestyle";
-import { useAnswers } from "../answers";
+import { useDraft } from "@/components/onboarding/drafts";
+import { FoodQuestion } from "@/components/onboarding/food";
+import { IntentQuestion } from "@/components/onboarding/intent";
+import { useSave } from "@/components/onboarding/use-save";
+import { SAVE_PROBLEMS, type SaveResult } from "@/lib/onboarding/questions";
 
 const BASE = "/onboarding-preview";
+// Pretends to save, so the waiting state can be seen. "food-error" fails the first time, then works.
+const pretend = (ok: boolean) => new Promise<SaveResult>((done) => setTimeout(() => done(ok ? { ok } : { ok, problem: "unavailable" }), 500));
 
 export function Preview({ view }: { view: string }) {
-  const { intent, setIntent, food, setFood } = useAnswers();
-  if (view === "intent") {
+  const router = useRouter();
+  const intent = useDraft("sample", "intent", null);
+  const food = useDraft("sample", "food", view === "food-picked" ? ["veg", "nonveg"] : null);
+  const save = useSave(view === "intent" ? `${BASE}/food` : `${BASE}/all-set`);
+  const [early, setEarly] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const shared = { saving: save.saving, problem: save.problem && { message: SAVE_PROBLEMS[save.problem] } };
+
+  if (view === "intent") return <IntentQuestion {...shared} early={early} value={intent.value} onChange={intent.set} onBack={() => router.push(BASE)} onContinue={() => (intent.value ? save.run(() => pretend(true)) : setEarly(true))} />;
+  if (view.startsWith("food")) {
+    const fails = view === "food-error" && !failed;
     return (
-      <Step title="What brings you here?" hint="You can change this later." progress={{ from: 0, to: 0.2 }} back={BASE} next={`${BASE}/food`} ready={intent !== null} nudge="Pick one to continue." skyline>
-        <IntentCards value={intent} onChange={setIntent} />
-      </Step>
+      <FoodQuestion {...shared} value={food.value ?? []} onChange={(value) => { food.set(value); save.clear(); }}
+        onBack={() => router.push(`${BASE}/intent`)} onSkip={() => { food.drop(); router.push(`${BASE}/all-set`); }}
+        onContinue={() => save.run(async () => { const result = await pretend(!fails); setFailed(true); return result; })} />
     );
   }
-  if (view === "food") {
-    return (
-      <Step title="What do you eat?" hint="Pick all that fit." progress={{ from: 0.2, to: 0.5 }} back={`${BASE}/intent`} next={`${BASE}/all-set`} skip ready={food.length > 0} nudge="Pick at least one, or skip.">
-        <AnswerTiles legend="What do you eat?" options={FOOD} value={food} onChange={setFood} />
-      </Step>
-    );
-  }
-  const eats = food.length ? food.slice(0, 2) : (["veg"] as const);
+  const eats = food.value?.length ? food.value.slice(0, 2) : (["veg"] as const);
   return <AllSet profile={{ name: "Your name", age: 24, area: "Brampton", budget: "$800 to $1,000", lifestyle: [...eats, ...(["chai", "early", "tidy"] as const)].slice(0, 4) }} home="/homies" edit={BASE} />;
 }

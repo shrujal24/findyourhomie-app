@@ -8,10 +8,11 @@ const b64 = (v) => Buffer.from(JSON.stringify(v)).toString("base64url");
 
 export function startAuthServer(port) {
   const users = new Map(); // email -> { password, confirmed }
+  const profiles = new Map(); // user id -> { intent, food }
   const log = []; // { path, scope, ip, key }
   const refreshed = [];
   let sessions = 0;
-  const control = { fail: null, delay: 0, tokenLife: 3600 };
+  const control = { fail: null, delay: 0, tokenLife: 3600, dataFail: false, dataDelay: 0 };
 
   const userOf = (email) => ({ id: `id-${email}`, aud: "authenticated", role: "authenticated", email, app_metadata: {}, user_metadata: {}, identities: [], created_at: new Date().toISOString() });
   const session = (email) => {
@@ -37,6 +38,19 @@ export function startAuthServer(port) {
     log.push({ path, scope: url.searchParams.get("scope"), ip: req.headers["sb-forwarded-for"], key: req.headers.apikey });
     const send = (status, value) => { res.writeHead(status, { "Content-Type": "application/json", "X-Supabase-Api-Version": "2024-01-01" }); res.end(value === undefined ? "" : JSON.stringify(value)); };
     const error = (status, code, message = code) => send(status, { code, message });
+    if (path === "/rest/v1/profiles") {
+      // The profiles table, reachable only with your own session and the public key, as its policies say.
+      const me = emailFrom(req) && `id-${emailFrom(req)}`;
+      if (control.dataDelay) await new Promise((r) => setTimeout(r, control.dataDelay));
+      if (control.dataFail) return error(503, "PGRST000", "Could not connect with the database");
+      if (!me || req.headers.apikey !== "sb_publishable_test") return error(401, "42501", "permission denied for table profiles");
+      if (req.method === "GET") return send(200, url.searchParams.get("user_id") === `eq.${me}` && profiles.has(me) ? [profiles.get(me)] : []);
+      if (body.user_id !== me) return error(403, "42501", "new row violates row-level security policy");
+      log.at(-1).body = body;
+      const { user_id, ...answers } = body;
+      profiles.set(user_id, { intent: null, food: null, ...profiles.get(user_id), ...answers });
+      return send(201);
+    }
     if (control.delay) await new Promise((r) => setTimeout(r, control.delay));
     if (control.fail) return error(...control.fail);
     const user = users.get(body.email);
@@ -76,5 +90,5 @@ export function startAuthServer(port) {
     if (path === "/authorize") { res.writeHead(302, { Location: `${url.searchParams.get("redirect_to")}?${control.google}` }); return res.end(); }
     return error(404, "not_found");
   });
-  return new Promise((done) => server.listen(port, () => done({ users, log, refreshed, control, close: () => { server.closeAllConnections(); server.close(); } })));
+  return new Promise((done) => server.listen(port, () => done({ users, profiles, log, refreshed, control, close: () => { server.closeAllConnections(); server.close(); } })));
 }

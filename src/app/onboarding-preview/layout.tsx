@@ -1,5 +1,5 @@
-import { SampleAnswers } from "./answers";
+import { DraftProvider } from "@/components/onboarding/drafts";
 
 export default function OnboardingPreviewLayout({ children }: LayoutProps<"/onboarding-preview">) {
-  return <SampleAnswers>{children}</SampleAnswers>;
+  return <DraftProvider>{children}</DraftProvider>;
 }

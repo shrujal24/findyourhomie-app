@@ -73,6 +73,20 @@ photos only, never illustration.
 
 `GoogleMark` is in `src/components/brand`. It is Google's logo: never recolour it.
 
+## Onboarding: `src/components/onboarding`
+
+| Component | Use |
+| --- | --- |
+| `LifestyleQuestion` | A whole question from settings: words, options and their pictures, `mode` single or multiple, progress, `required`, saving, problem, and what Back, Skip and Continue do |
+| `LifestyleTiles` | Its picture tiles on their own |
+| `Step`, `Tick` | The frame around any question; the ring or tick on an answer |
+| `IntentQuestion`, `FoodQuestion` | The two questions so far. They only draw; `flow.tsx` loads and saves |
+| `useDraft`, `useSave` | Picks kept while moving between questions; one save at a time, leaving only when it is confirmed |
+| `AllSet` | The end of onboarding. On the design preview only, until profiles are real |
+
+To add a question: a column in a new file in `supabase/migrations`, its check in `src/lib/onboarding/questions.ts`, an
+action, a small component like `FoodQuestion`, and a page.
+
 ## Launch: `src/components/launch`
 
 | Component | Use |
