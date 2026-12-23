@@ -10,6 +10,13 @@
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(43%, 7.4rem)), 1fr)); gap: 12px; }
 .tile { min-height: clamp(112px, 15.5svh, 140px); box-shadow: 0 2px 6px color-mix(in srgb, var(--ink) 4%, transparent); }
 .tile[data-on] { box-shadow: inset 0 0 0 1px var(--primary); }
+/* Answers in words only: the ring at the top, the words at the foot. */
+.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(43%, 7.4rem)), 1fr)); gap: 12px; }
+/* Room at the top keeps long words clear of the ring on narrow phones. */
+.choice { min-height: clamp(72px, 9.6svh, 82px); padding-top: 36px; box-shadow: 0 2px 6px color-mix(in srgb, var(--ink) 4%, transparent); }
+.choice.tall { min-height: clamp(80px, 11.3svh, 96px); }
+.choice[data-on] { box-shadow: inset 0 0 0 1px var(--primary); }
+
 .art { width: clamp(54px, 8.1svh, 72px); height: auto; }
 
 /* The waving homie looks over the top edge of Continue. */

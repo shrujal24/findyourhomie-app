@@ -8,7 +8,7 @@ const b64 = (v) => Buffer.from(JSON.stringify(v)).toString("base64url");
 
 export function startAuthServer(port) {
   const users = new Map(); // email -> { password, confirmed }
-  const profiles = new Map(); // user id -> { intent, food }
+  const profiles = new Map(); // user id -> their answers
   const log = []; // { path, scope, ip, key }
   const refreshed = [];
   let sessions = 0;
@@ -48,7 +48,7 @@ export function startAuthServer(port) {
       if (body.user_id !== me) return error(403, "42501", "new row violates row-level security policy");
       log.at(-1).body = body;
       const { user_id, ...answers } = body;
-      profiles.set(user_id, { intent: null, food: null, ...profiles.get(user_id), ...answers });
+      profiles.set(user_id, { intent: null, food: null, name: null, born: null, gender: null, occupation: null, workplace: null, ...profiles.get(user_id), ...answers });
       return send(201);
     }
     if (control.delay) await new Promise((r) => setTimeout(r, control.delay));

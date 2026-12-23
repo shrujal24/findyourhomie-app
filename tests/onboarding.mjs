@@ -49,9 +49,11 @@ async function newPerson() {
   check("intent: Continue too early says why", (await p.says("Pick one to continue.")) && !p.saves());
   await p.page.getByRole("radio", { name: /I need a room/ }).tap();
   await p.tap("Continue");
-  check("intent: saved, then on to food", (await p.lands("/onboarding/food")) && p.row()?.intent === "need");
+  check("intent: saved, then on to basics", (await p.lands("/onboarding/about")) && p.row()?.intent === "need");
+  await basics(p);
   await p.box("Vegetarian").waitFor();
-  check("food: starts empty", (await p.picked()) === "" && p.row().food === null);
+  check("food: starts empty, and the earlier answers are untouched", p.row().intent === "need" && p.row().name === "Asha Rani" && p.row().workplace === "Humber Polytechnic");
+  check("food: nothing is picked", (await p.picked()) === "" && p.row().food === null);
 
   // Picture, words and ring each toggle the same checkbox, once.
   const tile = p.page.locator("label", { hasText: "Vegetarian" });
@@ -67,12 +69,17 @@ async function newPerson() {
   await p.box("Halal").tap();
   check("food: each one toggles on its own", (await p.picked()) === "veg,nonveg");
 
-  await p.tap("Back");
-  await p.lands("/onboarding");
-  await p.page.waitForTimeout(400);
-  check("back: the first answer is still picked", (await p.picked()) === "need");
-  await p.tap("Continue");
-  await p.lands("/onboarding/food");
+  for (const [path, picks] of [["/onboarding/work", "student"], ["/onboarding/about", "woman"], ["/onboarding", "need"]]) {
+    await p.tap("Back");
+    await p.lands(path);
+    await p.page.waitForTimeout(400);
+    check(`back: ${path} still has its answer`, (await p.picked()) === picks, await p.picked());
+  }
+  for (const path of ["/onboarding/about", "/onboarding/work", "/onboarding/food"]) {
+    await p.tap("Continue");
+    await p.lands(path);
+    await p.page.waitForTimeout(400);
+  }
   await p.page.waitForTimeout(400);
   check("back: food picks that weren't saved yet are kept", (await p.picked()) === "veg,nonveg" && p.row().food === null);
 
@@ -100,6 +107,62 @@ async function newPerson() {
   await p.box("Non-veg").tap();
   await p.tap("Continue");
   check("clearing: Continue with none saves an empty answer, unlike Skip", (await p.lands("/onboarding/next")) && Array.isArray(p.row().food) && !p.row().food.length);
+  await p.context.close();
+}
+
+/** Tell us about you, and What do you do? Leaves on the food question. */
+async function basics(p) {
+  const name = p.page.getByLabel("First name", { exact: true }), born = p.page.getByLabel("Date of birth", { exact: true });
+  const focused = () => p.page.evaluate(() => document.activeElement.labels?.[0]?.textContent);
+  await name.waitFor();
+  await p.page.waitForTimeout(400);
+  check("about: starts empty", (await name.inputValue()) === "" && (await born.inputValue()) === "" && (await p.picked()) === "");
+  const before = p.saves();
+  await p.tap("Continue");
+  check("about: Continue too early marks every gap", (await p.says("Add your first name.")) && (await p.says("Add your date of birth.")) && (await p.says("Pick one.")) && p.saves() === before);
+  check("about: and goes to the first one", (await focused()) === "First name");
+  await name.fill("   ");
+  check("about: spaces are not a name", await p.says("Add your first name."));
+  await name.fill("  Asha   Rani ");
+  await p.box("Woman", "radio").tap();
+  const year = new Date().getUTCFullYear();
+  await born.fill(`${year - 17}-01-01`);
+  check("about: under 18 is told why", await p.says("You need to be 18 or older"));
+  await p.tap("Continue");
+  check("about: and can't go on", (await focused()) === "Date of birth" && p.saves() === before);
+  await born.fill("0202-05-14");
+  check("about: a mistyped year is caught", await p.says("especially the year"));
+  await born.fill("2002-05-14");
+  check("about: the date reads the same on every phone", (await p.says("14 May 2002")) && (await p.says("We only show your age.")));
+  await p.tap("Continue");
+  check("about: saved, then on to work", (await p.lands("/onboarding/work")) && p.row().name === "Asha Rani" && p.row().born === "2002-05-14" && p.row().gender === "woman", JSON.stringify(p.row()));
+
+  await p.box("Student", "radio").waitFor();
+  await p.page.waitForTimeout(400);
+  await p.tap("Continue");
+  check("work: Continue too early says why", (await p.says("Pick one to continue.")) && !p.row().occupation);
+  await p.page.locator("label", { hasText: "Student" }).tap({ position: { x: 20, y: 20 } });
+  await p.page.getByLabel("School or workplace").fill("  Humber Polytechnic ");
+  await p.page.keyboard.press("Enter");
+  check("work: Enter saves, then on to food", (await p.lands("/onboarding/food")) && p.row().occupation === "student" && p.row().workplace === "Humber Polytechnic", JSON.stringify(p.row()));
+}
+
+/** Someone who skips, comes back, and clears what they no longer want to share. */
+async function skipping() {
+  const p = await person("skip@example.com");
+  supabase.profiles.set(p.id, { intent: "need", food: null, name: "Dev", born: "1999-12-31", gender: "unsaid", occupation: "working", workplace: "A bakery" });
+  await p.open("/onboarding/about");
+  const name = p.page.getByLabel("First name", { exact: true });
+  check("return: basics are restored", (await name.inputValue()) === "Dev" && (await p.says("31 December 1999")) && (await p.picked()) === "unsaid");
+  await name.fill("Someone else");
+  await p.tap("Skip");
+  check("skip: basics keep what was saved", (await p.lands("/onboarding/work")) && p.row().name === "Dev");
+  await p.page.waitForTimeout(400);
+  const place = p.page.getByLabel("School or workplace");
+  check("return: work is restored", (await place.inputValue()) === "A bakery" && (await p.picked()) === "working");
+  await place.fill("");
+  await p.tap("Continue");
+  check("work: an emptied workplace is removed", (await p.lands("/onboarding/food")) && p.row().workplace === null && p.row().occupation === "working");
   await p.context.close();
 }
 
@@ -173,7 +236,7 @@ async function databaseDown() {
 
 try {
   for (let i = 0; i < 100 && !(await fetch(`${base}/offline`).then((r) => r.ok, () => false)); i++) await new Promise((r) => setTimeout(r, 200));
-  await Promise.all([newPerson(), troubles(), keyboard()]);
+  await Promise.all([newPerson(), skipping(), troubles(), keyboard()]);
   await databaseDown();
 } finally {
   await browser.close(); app.kill(); supabase.close();

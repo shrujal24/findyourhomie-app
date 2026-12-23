@@ -9,6 +9,10 @@ export const metadata: Metadata = { title: "Onboarding preview", robots: { index
 
 const VIEWS = [
   { path: "intent", name: "What brings you here?", text: "The first question" },
+  { path: "about", name: "Tell us about you", text: "Empty, as a new person sees it. Tap Continue to see what is missing" },
+  { path: "about-filled", name: "Tell us about you, filled in", text: "The same as the mockup" },
+  { path: "work", name: "What do you do?", text: "Nothing picked" },
+  { path: "work-filled", name: "What do you do? Filled in", text: "The same as the mockup" },
   { path: "food", name: "What do you eat?", text: "Nothing picked, as a new person sees it" },
   { path: "food-picked", name: "What do you eat? Two picked", text: "The same as the reference picture" },
   { path: "food-error", name: "What do you eat? Save fails once", text: "Continue shows the error, then works" },

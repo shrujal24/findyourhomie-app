@@ -131,6 +131,15 @@
   }
 }
 
+/* DateField. The real input lies unseen under our own wording of the date. With a mouse or keyboard it shows
+   while in use, since the day, month and year are typed there. */
+.date-field input { opacity: 0; appearance: none; }
+.date-field input::-webkit-calendar-picker-indicator { position: absolute; inset: 0 0 0 auto; width: 48px; height: 100%; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
+@media (pointer: fine) {
+  .date-field input:focus { opacity: 1; }
+  .date-field input:focus ~ .date-cover { display: none; }
+}
+
 /* Two native range inputs stacked on one track. Only the thumbs take touches. */
 .range-thumb {
   position: absolute;

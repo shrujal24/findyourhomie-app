@@ -40,7 +40,7 @@ function City() {
 }
 
 /** Real radio buttons lie over each row, so the whole row is one target, and arrow keys work as people expect. */
-function IntentCards({ value, onChange, labelledBy, describedBy }: Pick<Props, "value" | "onChange"> & { labelledBy: string; describedBy: string }) {
+function IntentCards({ value, onChange, labelledBy, describedBy }: Pick<Props, "value" | "onChange"> & { labelledBy: string; describedBy?: string }) {
   return (
     <div role="radiogroup" aria-labelledby={labelledBy} aria-describedby={describedBy} className="grid gap-4 [@media(max-height:740px)]:gap-3">
       {INTENTS.map(({ id, art, title, text }) => {

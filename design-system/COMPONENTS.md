@@ -11,7 +11,7 @@ Look here before building anything. All of these are live, in every state, at `/
 | `AddButton` | The coral post button, one per screen | |
 | `StickerChip`, `LifestyleChips` | Lifestyle traits | plain, shared; sm, md, lg; `tilted` for hero moments only |
 | `ChipSelect` | Choosing traits | multi-select, max, disabled |
-| `TextField`, `PasswordField`, `SearchBar`, `OtpInput`, `RangeSlider` | Input | hint, error, success, disabled; `reserve` keeps room for a message; `aside` puts a link on the message line |
+| `TextField`, `PasswordField`, `SearchBar`, `DateField`, `OtpInput`, `RangeSlider` | Input | hint, error, success, disabled; `optional` after a label; `reserve` keeps room for a message; `aside` puts a link on the message line |
 | `Segmented` | Two or three views of one page | |
 | `BottomSheet` | Filters, details, actions. Sheet on phones, dialog on desktop | drag, Escape or tap outside to close |
 | `useToast` | Short confirmations | info, success, error; one action |
@@ -79,8 +79,9 @@ photos only, never illustration.
 | --- | --- |
 | `LifestyleQuestion` | A whole question from settings: words, options and their pictures, `mode` single or multiple, progress, `required`, saving, problem, and what Back, Skip and Continue do |
 | `LifestyleTiles` | Its picture tiles on their own |
+| `ChoiceTiles` | One answer from a few, in words only |
 | `Step`, `Tick` | The frame around any question; the ring or tick on an answer |
-| `IntentQuestion`, `FoodQuestion` | The two questions so far. They only draw; `flow.tsx` loads and saves |
+| `IntentQuestion`, `AboutQuestion`, `WorkQuestion`, `FoodQuestion` | The questions so far. They only draw; `flow.tsx` loads and saves |
 | `useDraft`, `useSave` | Picks kept while moving between questions; one save at a time, leaving only when it is confirmed |
 | `AllSet` | The end of onboarding. On the design preview only, until profiles are real |
 

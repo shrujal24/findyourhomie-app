@@ -6,5 +6,5 @@ import { Question } from "./question";
 export const metadata: Metadata = { title: "What brings you here?", robots: { index: false } };
 
 export default function IntentPage() {
-  return <Suspense fallback={<StepSkeleton rows={1} />}><Question step={IntentStep} /></Suspense>;
+  return <Suspense fallback={<StepSkeleton kind="cards" />}><Question step={IntentStep} /></Suspense>;
 }

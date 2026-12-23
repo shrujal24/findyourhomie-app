@@ -10,7 +10,7 @@ import css from "./onboarding.module.css";
 
 export type StepProps = {
   title: string;
-  hint: string;
+  hint?: string;
   /** How far through onboarding this question is, from 0 to 100. */
   progress: number;
   onBack: () => void;
@@ -29,9 +29,9 @@ export type StepProps = {
 };
 
 /** The frame around every onboarding question: progress on top, one question, Continue at the foot. */
-export function Step({ title, hint, progress, onBack, onSkip, onContinue, ready = true, nudge, saving = false, problem, wide = false, foot, children }: StepProps & { children: (ids: { labelledBy: string; describedBy: string }) => ReactNode }) {
+export function Step({ title, hint, progress, onBack, onSkip, onContinue, ready = true, nudge, saving = false, problem, wide = false, foot, children }: StepProps & { children: (ids: { labelledBy: string; describedBy?: string }) => ReactNode }) {
   const id = useId();
-  const ids = { labelledBy: `${id}q`, describedBy: `${id}h` };
+  const ids = { labelledBy: `${id}q`, describedBy: hint && `${id}h` };
   const reach = wide && "-mx-1 xs:-mx-3 md:mx-0";
   const go = (action?: () => void) => () => { if (!saving) action?.(); };
   return (
@@ -43,7 +43,7 @@ export function Step({ title, hint, progress, onBack, onSkip, onContinue, ready 
       </header>
       <div className={css.question}>
         <h1 id={ids.labelledBy} className={cn("leading-[1.08] font-bold tracking-tight text-wrap", title.length > 18 ? "text-[clamp(1.75rem,9vw,2.25rem)]" : "text-[clamp(1.875rem,10.1vw,2.5rem)]")}>{title}</h1>
-        <p id={ids.describedBy} className="mt-3 text-lead">{hint}</p>
+        {hint && <p id={ids.describedBy} className="mt-3 text-lead">{hint}</p>}
       </div>
       <div className={cn(reach)}>{children(ids)}</div>
       <footer className={cn("mt-auto pt-4", reach)}>

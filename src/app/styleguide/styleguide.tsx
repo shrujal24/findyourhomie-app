@@ -25,11 +25,12 @@ import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { AddButton, Button, IconButton } from "@/components/ui/button";
 import { ChipSelect, LifestyleChips } from "@/components/ui/chips";
 import { EmptyState, RoomCardSkeleton, SwipeCardSkeleton } from "@/components/ui/feedback";
-import { OtpInput, PasswordField, RangeSlider, SearchBar, TextField } from "@/components/ui/fields";
+import { DateField, OtpInput, PasswordField, RangeSlider, SearchBar, TextField } from "@/components/ui/fields";
 import { Photo } from "@/components/ui/photo";
 import { Segmented } from "@/components/ui/segmented";
 import { Toast, useToast } from "@/components/ui/toast";
 import { BUDGET_MAX, BUDGET_MIN, money } from "@/lib/filters";
+import { ChoiceTiles, OCCUPATIONS } from "@/components/onboarding/basics";
 import { FOOD_OPTIONS } from "@/components/onboarding/food";
 import { LifestyleTiles } from "@/components/onboarding/lifestyle-question";
 import { FOOD, type LifestyleId } from "@/lib/lifestyle";
@@ -252,6 +253,7 @@ function ChipSection() {
       <Demo name="Small"><LifestyleChips size="sm" ids={["tidy", "cooks", "social"]} /></Demo>
       <Demo name="Lifestyle tiles: several answers"><h3 id="tiles-many" className="sr-only">What do you eat?</h3><div className="max-w-86"><LifestyleTiles labelledBy="tiles-many" mode="multiple" options={FOOD_OPTIONS} value={food} onChange={setFood} /></div></Demo>
       <Demo name="Lifestyle tiles: one answer"><h3 id="tiles-one" className="sr-only">Pick one</h3><div className="max-w-86"><LifestyleTiles labelledBy="tiles-one" mode="single" options={FOOD_OPTIONS.slice(0, 2)} value={food.slice(0, 1)} onChange={setFood} /></div></Demo>
+      <Demo name="Choice tiles: one answer, words only"><OccupationDemo /></Demo>
       <Demo name="Multi-select"><ChipSelect legend="What do you eat?" hint="Pick all that fit" options={FOOD} value={food} onChange={setFood} /></Demo>
       <Demo name="Multi-select with a limit"><ChipSelect legend="Your must-haves" hint={`${musts.length} of 3 picked`} options={["veg", "smokefree", "quiet", "tidy", "pets"]} value={musts} onChange={setMusts} max={3} /></Demo>
       <Demo name="Disabled"><ChipSelect legend="Sleep" options={["early", "night"]} value={["early"]} onChange={noop} disabled /></Demo>
@@ -272,6 +274,9 @@ function InputSection() {
         <TextField label="Email" type="email" defaultValue="aarav@" error="Add the rest of your email" autoComplete="off" />
         <TextField label="School email" type="email" defaultValue="aarav@example.com" success="Looks good" autoComplete="off" />
         <TextField label="City" defaultValue="Brampton" disabled />
+        <TextField label="School or workplace" optional autoComplete="off" />
+        <BirthdayDemo />
+        <DateField label="Date with an error" value="2002-05-14" onChange={noop} error="Check the date, especially the year." />
         <PasswordField label="Password" hint="At least 8 characters" autoComplete="off" />
         <PasswordField label="Password with a link" reserve autoComplete="off" aside={<Link href="/forgot-password" className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-2">Forgot password?</Link>} />
       </div>
@@ -441,4 +446,14 @@ function NavSection() {
       <Demo name="Sidebar, from 1024px"><Sidebar inline active="/rooms" onPost={noop} /></Demo>
     </Section>
   );
+}
+
+function OccupationDemo() {
+  const [value, setValue] = useState<(typeof OCCUPATIONS)[number]["id"] | null>("student");
+  return <><h3 id="tiles-words" className="sr-only">What do you do?</h3><div className="max-w-86"><ChoiceTiles labelledBy="tiles-words" options={OCCUPATIONS} value={value} onChange={setValue} /></div></>;
+}
+
+function BirthdayDemo() {
+  const [value, setValue] = useState("");
+  return <DateField label="Date of birth" value={value} onChange={setValue} hint="We only show your age." />;
 }

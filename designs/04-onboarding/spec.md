@@ -1,8 +1,8 @@
 # Onboarding
 
-Status: first two questions built, waiting for Shrujal's check on a phone. You're all set is a design preview
-Route: `/onboarding`, `/onboarding/food`. Designs with sample answers: `/onboarding-preview` (previews only)
-Mockup: `mockup-1-intent.png` for the first question, `FYH-food/` for food. Claude designs the rest in working code, at Shrujal's request (22 December 2026).
+Status: first four questions built, waiting for Shrujal's check on a phone. You're all set is a design preview
+Route: `/onboarding`, `/onboarding/about`, `/onboarding/work`, `/onboarding/food`. Designs with sample answers: `/onboarding-preview` (previews only)
+Mockup: `mockup-1-intent.png` for the first question, `mockup-2-basics.png` for the basics, `FYH-food/` for food. ChatGPT draws the rest in groups, from the prompt of 23 December 2026.
 
 ## Purpose
 
@@ -13,6 +13,8 @@ A new person ends with a matchable profile in under two minutes. It should feel 
 | Screen | Tier | Notes |
 | --- | --- | --- |
 | What brings you here? | Functional | Three solid choices with clay objects, a pale skyline above Continue |
+| Tell us about you | Functional | First name, date of birth, gender. All three, or Skip |
+| What do you do? | Functional | One answer. School or workplace is optional |
 | What do you eat? | Functional | From `FYH-food/`. The layout for every lifestyle question |
 | You're all set. | Emotional | Friends lean over the new profile, one burst of confetti |
 
@@ -20,6 +22,8 @@ A new person ends with a matchable profile in under two minutes. It should feel 
 
 - Nothing is picked in advance on the first question. Tapping Continue too early says what is missing.
 - One answer: real radio buttons. Several answers: toggle buttons. A tick marks each pick, never colour alone.
+- Date of birth is private. Other people only ever see an age. Under 18 can't continue, checked by the page, the server and the database.
+- Someone can skip the basics, so they may have no name or confirmed age. Ask again before they can appear to, or contact, anyone.
 - Food is what someone chooses to eat. Never use it to guess or ask about religion or caste.
 - Skip saves nothing and keeps earlier answers. Continue with nothing picked saves an empty answer.
 - A failed load never shows an empty question. A failed save keeps the picks, and Continue tries again.
@@ -57,7 +61,15 @@ Uses the approved `designs/01-welcome/assets/characters-welcome.png` and our own
 | Thin 1.6 px rings | 2 px | Matches the first question |
 | Own fonts and spark file | The app's Outfit, DM Sans and spark | Already loaded, same look |
 
+### Basics, against `mockup-2-basics.png`
+
+| Mockup | Built | Why |
+| --- | --- | --- |
+| 14 px gaps between tiles | 12 | Same as food |
+| Continue is solid | Faded until the answers are there, then solid | Same as the first question. Tapping it early shows what is missing |
+| One size of phone | Tiles get shorter on short phones | So more fits above Continue |
+
 ## Still to design
 
-Basics, where and when, the other lifestyle questions, deal-breakers, about me. The house-window
+Where and when, the other lifestyle questions, deal-breakers, about me. The house-window
 idea for the first question was not chosen; it is in the history at d91b622.

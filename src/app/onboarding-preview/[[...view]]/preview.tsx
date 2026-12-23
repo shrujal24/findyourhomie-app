@@ -1,8 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import { AllSet } from "@/components/onboarding/all-set";
+import { AboutQuestion, WorkQuestion } from "@/components/onboarding/basics";
 import { useDraft } from "@/components/onboarding/drafts";
 import { FoodQuestion } from "@/components/onboarding/food";
 import { IntentQuestion } from "@/components/onboarding/intent";
@@ -17,17 +18,23 @@ export function Preview({ view }: { view: string }) {
   const router = useRouter();
   const intent = useDraft("sample", "intent", null);
   const food = useDraft("sample", "food", view === "food-picked" ? ["veg", "nonveg"] : null);
-  const save = useSave(view === "intent" ? `${BASE}/food` : `${BASE}/all-set`);
+  const [about, setAbout] = useState<ComponentProps<typeof AboutQuestion>["value"]>(view === "about-filled" ? { name: "Sample", born: "2002-05-14", gender: "woman" } : { name: "", born: "", gender: null });
+  const [work, setWork] = useState<ComponentProps<typeof WorkQuestion>["value"]>(view === "work-filled" ? { occupation: "student", workplace: "Humber Polytechnic" } : { occupation: null, workplace: "" });
+  const next = view === "intent" ? "about" : view.startsWith("about") ? "work" : view.startsWith("work") ? "food" : "all-set";
+  const save = useSave(`${BASE}/${next}`);
   const [early, setEarly] = useState(false);
   const [failed, setFailed] = useState(false);
   const shared = { saving: save.saving, problem: save.problem && { message: SAVE_PROBLEMS[save.problem] } };
 
   if (view === "intent") return <IntentQuestion {...shared} early={early} value={intent.value} onChange={intent.set} onBack={() => router.push(BASE)} onContinue={() => (intent.value ? save.run(() => pretend(true)) : setEarly(true))} />;
+  const go = (to: string) => () => router.push(`${BASE}/${to}`);
+  if (view.startsWith("about")) return <AboutQuestion {...shared} value={about} onChange={setAbout} onBack={go("intent")} onSkip={go("work")} onContinue={() => save.run(() => pretend(true))} />;
+  if (view.startsWith("work")) return <WorkQuestion {...shared} value={work} onChange={setWork} onBack={go("about")} onSkip={go("food")} onContinue={() => save.run(() => pretend(true))} />;
   if (view.startsWith("food")) {
     const fails = view === "food-error" && !failed;
     return (
       <FoodQuestion {...shared} value={food.value ?? []} onChange={(value) => { food.set(value); save.clear(); }}
-        onBack={() => router.push(`${BASE}/intent`)} onSkip={() => { food.drop(); router.push(`${BASE}/all-set`); }}
+        onBack={go("work")} onSkip={() => { food.drop(); router.push(`${BASE}/all-set`); }}
         onContinue={() => save.run(async () => { const result = await pretend(!fails); setFailed(true); return result; })} />
     );
   }

@@ -32,7 +32,7 @@ export function FoodQuestion(props: Props) {
 }
 
 /** The waving homie, peeking over Continue. */
-function Homie() {
+export function Homie() {
   return (
     <div aria-hidden="true" className={css.homie}>
       <Image src={homie} alt="" loading="eager" sizes="160px" />

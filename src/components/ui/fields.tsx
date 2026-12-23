@@ -1,10 +1,14 @@
 "use client";
 
-import { CircleAlert, CircleCheck, Eye, EyeOff, Search, X } from "lucide-react";
+import { CalendarDays, CircleAlert, CircleCheck, Eye, EyeOff, Search, X } from "lucide-react";
 import { useId, useRef, useState, type ComponentProps, type ReactNode, type Ref } from "react";
 import { cn } from "@/lib/cn";
 
 type TextFieldProps = ComponentProps<"input"> & {
+  /** Adds "(optional)" after the label. */
+  optional?: boolean;
+  /** Drawn over the input, in the place of its own text. */
+  cover?: ReactNode;
   label: string; hint?: string; error?: string; success?: string; icon?: ReactNode;
   /** A small control at the end of the field. */
   trailing?: ReactNode;
@@ -14,17 +18,17 @@ type TextFieldProps = ComponentProps<"input"> & {
   aside?: ReactNode;
 };
 
-export function TextField({ label, hint, error, success, icon, trailing, reserve, aside, className, id, ...rest }: TextFieldProps) {
+export function TextField({ label, optional, cover, hint, error, success, icon, trailing, reserve, aside, className, id, ...rest }: TextFieldProps) {
   const auto = useId();
   const fieldId = id ?? auto;
   const message = error ?? success ?? hint;
   const note = (message || reserve) && <p id={`${fieldId}-msg`} className={cn("text-small", !aside && "mt-2", reserve && "min-h-5", error ? "text-danger" : "text-ink-soft")}>{message}</p>;
   return (
     <div className={className}>
-      <label htmlFor={fieldId} className="mb-2 block font-display font-semibold">{label}</label>
+      <label htmlFor={fieldId} className="mb-2 block font-display font-semibold">{label}{optional && <span className="text-small font-normal"> (optional)</span>}</label>
       <div
         className={cn(
-          "flex min-h-14 items-center gap-2 rounded-field border bg-surface pl-4 transition",
+          "relative flex min-h-14 items-center gap-2 rounded-field border bg-surface pl-4 transition",
           trailing ? "pr-1" : "pr-4",
           "focus-within:border-primary focus-within:ring-1 focus-within:ring-primary focus-within:outline-4 focus-within:outline-offset-1 focus-within:outline-mint/50 has-disabled:bg-line/40 has-disabled:opacity-60",
           error ? "border-danger" : success ? "border-primary" : "border-line-strong",
@@ -39,12 +43,38 @@ export function TextField({ label, hint, error, success, icon, trailing, reserve
           className="min-h-13 w-full min-w-0 bg-transparent text-body outline-none placeholder:text-ink-soft"
           {...rest}
         />
+        {cover}
         {error && <CircleAlert size={20} className="shrink-0 text-danger" aria-hidden="true" />}
         {!error && success && <CircleCheck size={20} className="shrink-0 text-primary" aria-hidden="true" />}
         {trailing}
       </div>
       {aside ? <div className="flex min-h-11 items-center justify-between gap-3">{note || <span />}{aside}</div> : note}
     </div>
+  );
+}
+
+const longDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+type DateFieldProps = Omit<TextFieldProps, "type" | "trailing" | "cover" | "value" | "onChange" | "placeholder"> & { value: string; onChange: (value: string) => void };
+
+/**
+ * The phone's own date picker, shown as "14 May 2002" everywhere instead of each phone's own format. The real
+ * input stays underneath, so the whole field opens the picker. With a mouse or keyboard it shows while in use,
+ * because there the day, month and year are typed one by one.
+ */
+export function DateField({ value, onChange, className, ...rest }: DateFieldProps) {
+  const date = new Date(`${value}T00:00:00Z`);
+  const shown = value && !Number.isNaN(date.getTime()) ? longDate.format(date) : "";
+  return (
+    <TextField
+      {...rest}
+      type="date"
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      className={cn("date-field", className)}
+      cover={<span aria-hidden="true" className={cn("date-cover pointer-events-none absolute left-4", !shown && "text-ink-soft")}>{shown || "Day, month, year"}</span>}
+      trailing={<span aria-hidden="true" className="pointer-events-none grid size-12 shrink-0 place-items-center"><CalendarDays size={22} /></span>}
+    />
   );
 }
 
