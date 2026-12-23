@@ -42,7 +42,7 @@ Look here before building anything. All of these are live, in every state, at `/
 | Component | Use |
 | --- | --- |
 | `HappeningCard` | Five newest items, in the right column from 1280 px. No `items` means loading |
-| `HappeningTicker` | One line of news below 1280 px. Changes every 4.5 seconds, and waits while in use. Opens the sheet |
+| `HappeningTicker` | One line of news below 1280 px. Changes every 7.5 seconds, and waits while in use. Opens the sheet |
 | `HappeningSheet`, `HappeningDetails` | The whole feed; the team or room behind an item |
 | `FeedStatus` | "Sample" for made-up data, "Live" for real data |
 | `SideRail`, `VerifyPromo`, `SearchSummary` | The right column, the blue tick offer, the search in words |

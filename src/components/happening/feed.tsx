@@ -96,10 +96,10 @@ export function HappeningCard({ items, sample, onOpen }: FeedProps) {
 
 const Quiet = () => <p className="border-t border-line py-4 text-small text-ink-soft">All quiet nearby. New rooms and teams will show up here.</p>;
 
-const READ_MS = 4500;
+const READ_MS = 7500;
 
 /**
- * One line of news on phones and tablets; a tap opens the whole feed. It moves to the next item every 4.5
+ * One line of news on phones and tablets; a tap opens the whole feed. It moves to the next item every 7.5
  * seconds, and waits while a mouse is over it, the keyboard is on it or a sheet is open. With reduced motion
  * the words still change, but nothing slides.
  */

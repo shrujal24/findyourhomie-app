@@ -226,7 +226,7 @@ async function happening() {
   const ticker = page.getByRole("button", { name: /^Happening near you/ });
   const first = await ticker.innerText();
   const place = await ticker.boundingBox();
-  await pause(page, 4700);
+  await pause(page, 7700);
   check("news: the ticker moves on by itself", (await ticker.innerText()) !== first);
   const after = await ticker.boundingBox();
   check("news: the ticker never changes size", place.height === after.height && place.width === after.width && place.y === after.y);
@@ -256,14 +256,14 @@ async function happening() {
   await pause(phone.page);
   await phone.page.locator("dialog[open]").getByRole("button", { name: "Close" }).tap();
   const seen = [await news.innerText()];
-  for (let i = 0; i < 6; i++) { await pause(phone.page, 4600); seen.push(await news.innerText()); }
+  for (let i = 0; i < 6; i++) { await pause(phone.page, 7600); seen.push(await news.innerText()); }
   check("news: it keeps changing after the feed was opened, round and round", seen.every((t, i) => i === 0 || t !== seen[i - 1]) && new Set(seen).size === 5);
   await phone.context.close();
 
   const still = await open("/homies", { reducedMotion: "reduce" });
   const line = still.page.getByRole("button", { name: /^Happening near you/ });
   const words = await line.innerText();
-  await pause(still.page, 4700);
+  await pause(still.page, 7700);
   check("news: the words still change with reduced motion", (await line.innerText()) !== words);
   await still.context.close();
 }
