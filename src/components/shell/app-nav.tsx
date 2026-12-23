@@ -66,30 +66,33 @@ export function TabBar({ active, inline = false }: { active: string; inline?: bo
 function Tip({ active }: { active: string }) {
   const tip = active.startsWith("/rooms") ? TIPS.rooms : TIPS.homies;
   return (
-    <aside aria-label="Tip" className="mt-auto rounded-panel bg-surface-warm p-4 [@media(max-height:720px)]:hidden">
+    <aside aria-label="Tip" className="mt-auto rounded-panel border border-surface bg-surface/60 p-4 [@media(max-height:720px)]:hidden">
       <p className="flex items-center gap-2 font-display font-semibold"><LifestyleIcon name={tip.icon} size={24} />{tip.title}</p>
       <p className="mt-1 text-small">{tip.text}</p>
     </aside>
   );
 }
 
-/** Left sidebar from 1024px. */
+/** Left sidebar from 1024px: a frosted pane that floats just inside the window. */
 export function Sidebar({ active, inline = false, onPost }: { active: string; inline?: boolean; onPost?: () => void }) {
   return (
-    <nav aria-label="Main" className={cn("w-(--sidebar-w) flex-col gap-2 bg-surface p-6", inline ? "flex rounded-card" : "sticky top-0 hidden h-dvh shrink-0 border-r border-line lg:flex")}>
-      <Link href="/homies" aria-label="findyourhomie home" className="mt-1 mb-6 flex min-h-11 w-fit items-center rounded-control"><Logo /></Link>
-      {TABS.map((tab) => {
-        const on = active.startsWith(tab.href);
-        return (
-          <Link key={tab.href} href={tab.href} aria-current={on ? "page" : undefined} className={cn("flex min-h-13 items-center gap-4 rounded-control px-4 font-display text-lead transition", on ? "bg-mint font-semibold" : "font-medium text-ink-soft hover:bg-surface-soft hover:text-ink")}>
-            <TabIcon tab={tab} active={on} />
-            {tab.label}<span className="sr-only">{srNote(tab)}</span>
-          </Link>
-        );
-      })}
-      <Button variant="coral" full className="mt-6" icon={<Plus size={20} strokeWidth={2.6} aria-hidden="true" />} onClick={onPost}>Post</Button>
-      <Tip active={active} />
-    </nav>
+    <div className={cn("w-(--sidebar-w)", inline ? "relative isolate overflow-hidden p-3" : "sticky top-0 hidden h-dvh shrink-0 py-3 pl-3 lg:block")}>
+      {inline && <div aria-hidden="true" className="sidebar-glow absolute inset-0 -z-10" />}
+      <nav aria-label="Main" className="glass-pane flex h-full flex-col gap-2 rounded-card p-4">
+        <Link href="/homies" aria-label="findyourhomie home" className="mt-2 mb-4 ml-1 flex min-h-11 w-fit items-center rounded-control"><Logo /></Link>
+        {TABS.map((tab) => {
+          const on = active.startsWith(tab.href);
+          return (
+            <Link key={tab.href} href={tab.href} aria-current={on ? "page" : undefined} className={cn("flex min-h-13 items-center gap-4 rounded-control px-4 font-display text-lead transition", on ? "glass-tab font-semibold" : "font-medium text-ink-soft hover:bg-surface/70 hover:text-ink")}>
+              <TabIcon tab={tab} active={on} />
+              {tab.label}<span className="sr-only">{srNote(tab)}</span>
+            </Link>
+          );
+        })}
+        <Button variant="coral" full className="mt-4" icon={<Plus size={20} strokeWidth={2.6} aria-hidden="true" />} onClick={onPost}>Post</Button>
+        <Tip active={active} />
+      </nav>
+    </div>
   );
 }
 
@@ -99,6 +102,8 @@ export function AppNav() {
   const { openPost } = useAppState();
   return (
     <>
+      {/* Outside the sidebar, which would lift it above the page. It is wider, so the light fades out softly. */}
+      <div aria-hidden="true" className="sidebar-glow pointer-events-none fixed inset-y-0 left-0 -z-10 hidden w-90 lg:block" />
       <Sidebar active={pathname} onPost={openPost} />
       <TabBar active={pathname} />
     </>

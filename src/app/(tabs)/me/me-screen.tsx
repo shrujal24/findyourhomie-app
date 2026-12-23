@@ -46,7 +46,7 @@ export function MeScreen({ logOut }: { logOut?: ReactNode }) {
           <div className="flex items-center gap-4">
             <Avatar person={ME} size={72} />
             <div className="min-w-0 flex-1">
-              <h2 className="flex items-center gap-2 text-heading leading-tight font-semibold">{ME.name}, {ME.age} <Verified /></h2>
+              <h2 className="flex items-center gap-2 text-heading leading-tight font-semibold">{ME.name}, {ME.age} {ME.verified && <Verified />}</h2>
               <p className="truncate text-small text-ink-soft">{ME.role}</p>
               <p className="truncate text-small">{ME.area}, {money(ME.budget[0])} to {money(ME.budget[1])}</p>
             </div>

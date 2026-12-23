@@ -13,7 +13,7 @@ export function Neighbourhood({ inline = false }: { inline?: boolean }) {
         "pointer-events-none text-mint opacity-60",
         inline
           ? "h-full w-full"
-          : "fixed top-0 left-0 -z-10 hidden h-[calc(100%-var(--nav-h)-env(safe-area-inset-bottom))] w-full md:block lg:left-(--sidebar-w) lg:h-full lg:w-[calc(100%-var(--sidebar-w))]",
+          : "fixed top-0 left-0 -z-10 hidden h-[calc(100%-var(--nav-h)-env(safe-area-inset-bottom))] w-full md:block lg:h-full",
       )} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
       <defs>
         <pattern id={`${id}sky`} width="620" height="520" patternTransform="translate(0 84)" patternUnits="userSpaceOnUse">{THINGS}</pattern>
