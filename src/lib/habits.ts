@@ -3,14 +3,16 @@ import type { LifestyleId } from "./lifestyle";
 /**
  * How someone lives day to day. One answer each, from the lifestyle quiz in onboarding, and the same answers
  * are the filters. No answer means we don't know: never treat it as a no.
+ * `label` is for lists of answers. `homie` and `home` are the filter headings, which must read as being about
+ * the other people, not the person searching.
  */
 export const HABITS = [
-  { id: "work", label: "Work or study", options: [{ id: "out", label: "Mostly out" }, { id: "mix", label: "A mix" }, { id: "home", label: "Mostly home" }] },
-  { id: "bedtime", label: "Bedtime", options: [{ id: "early", label: "Early" }, { id: "midnight", label: "Around midnight" }, { id: "late", label: "Late" }, { id: "varies", label: "It changes" }] },
-  { id: "tidiness", label: "Tidiness", options: [{ id: "super", label: "Super tidy" }, { id: "enough", label: "Tidy enough" }, { id: "relaxed", label: "Relaxed" }] },
-  { id: "guests", label: "Guests and parties", options: [{ id: "rarely", label: "Rarely" }, { id: "sometimes", label: "Sometimes" }, { id: "often", label: "Often" }, { id: "hosting", label: "Love hosting" }] },
-  { id: "smoking", label: "Smoking and drinking", options: [{ id: "neither", label: "Neither" }, { id: "smoke", label: "Smoke" }, { id: "drink", label: "Drink" }, { id: "both", label: "Both" }] },
-  { id: "pets", label: "Pets", options: [{ id: "have", label: "Have a pet" }, { id: "happy", label: "Happy with pets" }, { id: "none", label: "Prefer no pets" }] },
+  { id: "work", label: "Work or study", homie: "Where your homie works or studies", home: "Where your housemates work or study", options: [{ id: "out", label: "Mostly out" }, { id: "mix", label: "A mix" }, { id: "home", label: "Mostly home" }] },
+  { id: "bedtime", label: "Bedtime", homie: "Your homie's bedtime", home: "Your housemates' bedtime", options: [{ id: "early", label: "Early" }, { id: "midnight", label: "Around midnight" }, { id: "late", label: "Late" }, { id: "varies", label: "It changes" }] },
+  { id: "tidiness", label: "Tidiness", homie: "How tidy your homie is", home: "How tidy your housemates are", options: [{ id: "super", label: "Super tidy" }, { id: "enough", label: "Tidy enough" }, { id: "relaxed", label: "Relaxed" }] },
+  { id: "guests", label: "Guests and parties", homie: "How often your homie has guests or parties", home: "How often your housemates have guests or parties", options: [{ id: "rarely", label: "Rarely" }, { id: "sometimes", label: "Sometimes" }, { id: "often", label: "Often" }, { id: "hosting", label: "Love hosting" }] },
+  { id: "smoking", label: "Smoking and drinking", homie: "Whether your homie smokes or drinks", home: "Whether your housemates smoke or drink", options: [{ id: "neither", label: "Neither" }, { id: "smoke", label: "Smoke" }, { id: "drink", label: "Drink" }, { id: "both", label: "Both" }] },
+  { id: "pets", label: "Pets", homie: "How your homie feels about pets", home: "How your housemates feel about pets", options: [{ id: "have", label: "Have a pet" }, { id: "happy", label: "Happy with pets" }, { id: "none", label: "Prefer no pets" }] },
 ] as const;
 
 type Habit = (typeof HABITS)[number];

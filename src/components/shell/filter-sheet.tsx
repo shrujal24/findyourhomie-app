@@ -14,7 +14,13 @@ import { CITIES, cityOf, DISTANCES, PROVINCES, type PlaceId } from "@/lib/places
 import type { Filters } from "@/lib/types";
 import { useAppState } from "./app-state";
 
+// Every heading says whose habits these are, so nobody fills them in about themselves.
+const FOOD_ASK = { homie: "What your homie eats", home: "What your housemates eat" };
+const LANGUAGE_ASK = { homie: "Languages your homie speaks", home: "Languages your housemates speak" };
+
 type Props = {
+  /** Who the filters describe: one homie, or everyone living in a home. */
+  about: "homie" | "home";
   /** How many match. With `unknownFits`, also counts those who haven't answered that habit. */
   count: (f: Filters, unknownFits?: HabitId) => number;
   noun: [one: string, many: string];
@@ -23,7 +29,7 @@ type Props = {
 };
 
 /** The filter button plus its sheet. Changes only apply when you tap the main button. */
-export function FilterControl({ count, noun, hidden }: Props) {
+export function FilterControl({ about, count, noun, hidden }: Props) {
   const { filters, setFilters } = useAppState();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(filters);
@@ -72,19 +78,19 @@ export function FilterControl({ count, noun, hidden }: Props) {
             )}
           </div>
           <RangeSlider label="Budget" min={BUDGET_MIN} max={BUDGET_MAX} value={draft.budget} format={money} onChange={(budget) => setDraft({ ...draft, budget })} />
-          <ChipSelect legend="Food" hint="Show anyone who fits at least one" options={FOOD} value={draft.food} onChange={(food) => setDraft({ ...draft, food })} />
+          <ChipSelect legend={FOOD_ASK[about]} hint="Show anyone who fits at least one" options={FOOD} value={draft.food} onChange={(food) => setDraft({ ...draft, food })} />
           <div>
             <button type="button" aria-expanded={more} aria-controls={moreId} onClick={() => setMore(!more)} className="flex min-h-14 w-full items-center justify-between gap-3 border-t border-line font-display text-lead font-semibold transition active:opacity-70">
               <span>More filters{picked > 0 && <span className="text-primary"> ({picked})</span>}</span>
               <ChevronDown size={22} aria-hidden="true" className={cn("transition-transform duration-base", more && "rotate-180")} />
             </button>
             <div id={moreId} hidden={!more} className="animate-rise space-y-8 pt-4">
-              {HABITS.map(({ id, label, options }) => {
+              {HABITS.map(({ id, options, ...ask }) => {
                 const value = draft.habits[id] ?? [];
                 const unknown = value.length ? count(draft, id) - results : 0;
-                return <PillSelect key={id} legend={label} hint={unknown ? hidden(unknown) : "Pick any that suit you"} options={options} value={value} onChange={(v) => setDraft({ ...draft, habits: { ...draft.habits, [id]: v } })} />;
+                return <PillSelect key={id} legend={ask[about]} hint={unknown ? hidden(unknown) : "Pick any that suit you"} options={options} value={value} onChange={(v) => setDraft({ ...draft, habits: { ...draft.habits, [id]: v } })} />;
               })}
-              <ChipSelect legend="Languages" options={LANGUAGES} value={draft.languages} onChange={(languages) => setDraft({ ...draft, languages })} />
+              <ChipSelect legend={LANGUAGE_ASK[about]} options={LANGUAGES} value={draft.languages} onChange={(languages) => setDraft({ ...draft, languages })} />
             </div>
           </div>
         </div>

@@ -44,7 +44,7 @@ export function RoomsScreen() {
             { value: "list", label: "List", icon: <List size={17} className="max-sm:hidden" aria-hidden="true" /> },
           ]}
         />
-        <FilterControl count={(f, unknown) => filterRooms(ROOMS, f, unknown).length} noun={["room", "rooms"]} hidden={(n) => `In ${n === 1 ? "1 home" : `${n} homes`}, someone hasn't answered yet`} />
+        <FilterControl about="home" count={(f, unknown) => filterRooms(ROOMS, f, unknown).length} noun={["room", "rooms"]} hidden={(n) => `In ${n === 1 ? "1 home" : `${n} homes`}, someone hasn't answered yet`} />
       </TopBar>
 
       {view === "swipe" ? (

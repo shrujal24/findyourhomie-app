@@ -450,5 +450,5 @@ function DistanceDemo() {
 
 function WorkDemo() {
   const [value, setValue] = useState(["out"]);
-  return <PillSelect legend={HABITS[0].label} hint="Pick any that suit you" options={HABITS[0].options} value={value} onChange={setValue} />;
+  return <PillSelect legend={HABITS[0].homie} hint="Pick any that suit you" options={HABITS[0].options} value={value} onChange={setValue} />;
 }
