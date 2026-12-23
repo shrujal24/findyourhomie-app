@@ -88,6 +88,9 @@
   html:has(dialog[open]) { overflow: hidden; }
 }
 
+/* Clears the neighbourhood drawing behind words that sit straight on the page, with a soft edge. */
+.clear-space { background: radial-gradient(closest-side, var(--canvas) 78%, transparent); }
+
 /* Bottom sheet on phones, centred dialog from 768px. Uses the native <dialog>. */
 .sheet {
   position: fixed;

@@ -123,7 +123,7 @@ export function SwipeDeck<T extends { id: string }>({ label, deck, renderCard, o
   return (
     <div role="group" aria-label={label} onKeyDown={onKeyDown} className="mx-auto flex size-full min-h-0 max-w-105 flex-col">
       <div className="relative min-h-0 flex-1">
-        {!current && <div className="absolute inset-0 grid animate-rise overflow-y-auto">{empty}</div>}
+        {!current && <div className="absolute inset-0 grid animate-rise overflow-y-auto"><div className="clear-space self-start">{empty}</div></div>}
         {[next, current].map((item) => {
           if (!item) return null;
           const top = item === current;
@@ -182,17 +182,19 @@ type ActionsProps = { yes: { label: string; icon: ReactNode }; disabled?: boolea
 
 export function SwipeActions({ yes, disabled = false, canUndo, onPass, onYes, onUndo }: ActionsProps) {
   const base = "inline-flex items-center justify-center gap-2 rounded-full font-display font-semibold shadow-sticker transition duration-fast active:scale-95 disabled:pointer-events-none disabled:opacity-45";
+  // Page colour behind each button, so the drawing never shows through a faded one.
+  const solid = "flex rounded-full bg-canvas";
   return (
     <div className="flex shrink-0 items-center justify-center gap-3 pt-6 pb-4 max-xs:gap-2 [@media(max-height:620px)]:pb-2">
-      <button type="button" aria-label="Undo last swipe" disabled={!canUndo} onClick={onUndo} className={cn(base, "size-12 shrink-0 border-2 border-line-strong bg-surface text-ink")}>
+      <span className={solid}><button type="button" aria-label="Undo last swipe" disabled={!canUndo} onClick={onUndo} className={cn(base, "size-12 shrink-0 border-2 border-line-strong bg-surface text-ink")}>
         <Undo2 size={21} aria-hidden="true" />
-      </button>
-      <button type="button" disabled={disabled} onClick={onPass} className={cn(base, "h-14 border-2 border-ink bg-surface px-6 max-xs:px-4 xs:min-w-25 text-ink")}>
+      </button></span>
+      <span className={solid}><button type="button" disabled={disabled} onClick={onPass} className={cn(base, "h-14 border-2 border-ink bg-surface px-6 max-xs:px-4 xs:min-w-25 text-ink")}>
         <X size={22} strokeWidth={2.6} aria-hidden="true" />Pass
-      </button>
-      <button type="button" disabled={disabled} onClick={onYes} className={cn(base, "h-14 bg-primary px-6 max-xs:px-4 xs:min-w-32 text-on-primary hover:bg-primary-press")}>
+      </button></span>
+      <span className={solid}><button type="button" disabled={disabled} onClick={onYes} className={cn(base, "h-14 bg-primary px-6 max-xs:px-4 xs:min-w-32 text-on-primary hover:bg-primary-press")}>
         {yes.icon}{yes.label}
-      </button>
+      </button></span>
     </div>
   );
 }

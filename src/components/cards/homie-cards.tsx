@@ -20,7 +20,7 @@ export function HomieSwipeCard({ homie, onOpen }: { homie: Homie; onOpen?: () =>
   return (
     <article className="relative h-full rounded-card bg-surface shadow-card [container-type:size]">
       <div className="flex h-full flex-col p-2">
-        <div className="relative h-[41%] shrink-0 [@container(max-height:380px)]:h-[34%]">
+        <div className="relative h-[41%] shrink-0 [@container(min-height:560px)]:h-1/2 [@container(min-height:700px)]:h-[58%] [@container(max-height:380px)]:h-[34%]">
           <Photo photo={homie.photo} alt={`${homie.name}'s photo`} sizes="400px" priority className="size-full rounded-panel" fallback={<HomieArt look={homie.look} crop="card" className="size-full" />} />
           <MatchBadge value={homie.match} className="absolute top-2.5 right-2.5" />
         </div>

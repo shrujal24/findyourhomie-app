@@ -7,6 +7,7 @@ import { SwipeDeck } from "@/components/cards/swipe-deck";
 import { useDeck } from "@/components/cards/use-deck";
 import { useAppState } from "@/components/shell/app-state";
 import { FilterControl } from "@/components/shell/filter-sheet";
+import { Neighbourhood } from "@/components/shell/neighbourhood";
 import { TopBar } from "@/components/shell/top-bar";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Button } from "@/components/ui/button";
@@ -29,6 +30,7 @@ export function HomiesScreen() {
 
   return (
     <div className={view === "swipe" ? "flex h-[calc(100dvh-var(--nav-h)-env(safe-area-inset-bottom))] flex-col overflow-x-clip lg:h-dvh" : ""}>
+      <Neighbourhood />
       <TopBar title="Homies">
         <Segmented
           label="View"
@@ -67,7 +69,7 @@ export function HomiesScreen() {
           )}
         </div>
       ) : homies.length === 0 ? (
-        <EmptyState title="No homies fit yet" body="Try a wider area or budget, or fewer filters." action={clear} />
+        <div className="clear-space"><EmptyState title="No homies fit yet" body="Try a wider area or budget, or fewer filters." action={clear} /></div>
       ) : (
         <ul className="grid gap-4 px-(--gutter) pt-2 pb-6 md:grid-cols-2 xl:grid-cols-3">
           {homies.map((h) => <li key={h.id} className="min-w-0 animate-rise"><HomieRow homie={h} onOpen={() => setOpen(h)} /></li>)}
