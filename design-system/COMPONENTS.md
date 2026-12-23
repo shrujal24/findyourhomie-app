@@ -11,6 +11,7 @@ Look here before building anything. All of these are live, in every state, at `/
 | `AddButton` | The coral post button, one per screen | |
 | `StickerChip`, `LifestyleChips` | Lifestyle traits | plain, shared; sm, md, lg; `tilted` for hero moments only |
 | `ChipSelect` | Choosing traits | multi-select, max, disabled |
+| `PillSelect` | Any of a few short answers, in words only | real checkboxes; the hint can change |
 | `PillChoice` | One short answer, such as a distance | real radio buttons |
 | `TextField`, `PasswordField`, `SelectField`, `SearchBar`, `OtpInput`, `RangeSlider` | Input | hint, error, success, disabled; `reserve` keeps room for a message; `aside` puts a link on the message line |
 | `Segmented` | Two or three views of one page | |
@@ -30,6 +31,7 @@ Look here before building anything. All of these are live, in every state, at `/
 | `SwipeDeck`, `SwipeActions`, `useDeck` | Swiping: drag, buttons, arrow keys, undo |
 | `HomieSwipeCard`, `HomieRow`, `HomieDetails` | A person: in the deck, in a list, in full |
 | `RoomSwipeCard`, `RoomCard`, `RoomDetails` | A room: in the deck, in a list, in full |
+| `HabitList` | Quiz answers in full, for a person or a whole home |
 | `IncomingRequestCard`, `RoomRequests`, `SentRequestRow`, `SentRequests` | Room requests, both sides |
 | `StoryCard` | A story |
 | `MatchBadge` | The match score in its house shape |

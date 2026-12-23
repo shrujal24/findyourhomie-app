@@ -39,7 +39,7 @@ export function HomiesScreen() {
             { value: "list", label: "List", icon: <List size={17} className="max-sm:hidden" aria-hidden="true" /> },
           ]}
         />
-        <FilterControl count={(f) => filterHomies(HOMIES, f).length} noun={["homie", "homies"]} />
+        <FilterControl count={(f, unknown) => filterHomies(HOMIES, f, unknown).length} noun={["homie", "homies"]} hidden={(n) => `${n === 1 ? "1 person hasn't" : `${n} people haven't`} answered this yet`} />
       </TopBar>
 
       {view === "swipe" ? (

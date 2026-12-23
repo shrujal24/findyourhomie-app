@@ -152,6 +152,23 @@ const ICONS = {
       <rect x="19" y="9" width="2.7" height="6" rx="1" fill={POP} />
     </>
   ),
+  bag: (
+    <>
+      <path d="M8.5 8V6a1.8 1.8 0 0 1 1.8-1.8h3.4A1.8 1.8 0 0 1 15.5 6v2" fill="none" />
+      <rect x="3" y="8" width="18" height="11.5" rx="2.2" fill={MINT} />
+      <path d="M3.2 12.5c5.5 2.2 12.1 2.2 17.6 0" fill="none" />
+      <rect x="10.3" y="12" width="3.4" height="3.6" rx="1" fill={POP} />
+    </>
+  ),
+  bus: (
+    <>
+      <rect x="4.5" y="4" width="15" height="14" rx="2.5" fill={MINT} />
+      <path d="M4.5 12h15" fill="none" />
+      <path d="M7 6.8h10V12H7z" fill={PAPER} />
+      <path d="M8 15v.01M16 15v.01" fill="none" stroke={POP} strokeWidth="2.4" />
+      <path d="M7.5 18v2M16.5 18v2" fill="none" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 
 export type LifestyleIconName = keyof typeof ICONS;

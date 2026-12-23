@@ -1,3 +1,4 @@
+import type { HabitFilter, Habits } from "./habits";
 import type { LifestyleId } from "./lifestyle";
 import type { Distance, PlaceId, Spot } from "./places";
 
@@ -38,6 +39,8 @@ export type Homie = {
   headline: string;
   bio: string;
   lifestyle: LifestyleId[];
+  /** Quiz answers. A missing one means they haven't answered. */
+  habits: Habits;
   photo?: PhotoSource;
   look: HomieLook;
 };
@@ -98,6 +101,7 @@ export type Story = {
 };
 
 export type Filters = {
+  habits: HabitFilter;
   place: PlaceId;
   /** Only used when `place` is a city. */
   within: Distance;

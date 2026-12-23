@@ -23,13 +23,14 @@ import { Sidebar, TabBar } from "@/components/shell/app-nav";
 import { Avatar } from "@/components/ui/avatar";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { AddButton, Button, IconButton } from "@/components/ui/button";
-import { ChipSelect, PillChoice, LifestyleChips } from "@/components/ui/chips";
+import { ChipSelect, PillChoice, PillSelect, LifestyleChips } from "@/components/ui/chips";
 import { EmptyState, RoomCardSkeleton, SwipeCardSkeleton } from "@/components/ui/feedback";
 import { OtpInput, PasswordField, RangeSlider, SearchBar, SelectField, TextField } from "@/components/ui/fields";
 import { Photo } from "@/components/ui/photo";
 import { Segmented } from "@/components/ui/segmented";
 import { Toast, useToast } from "@/components/ui/toast";
 import { BUDGET_MAX, BUDGET_MIN, money } from "@/lib/filters";
+import { HABITS } from "@/lib/habits";
 import { FOOD, type LifestyleId } from "@/lib/lifestyle";
 import { DURATION, EASE } from "@/lib/tokens";
 import { HOMIES, INCOMING_REQUESTS, ME, ROOMS, SENT_REQUESTS, STORIES } from "@/lib/mock-data";
@@ -249,6 +250,7 @@ function ChipSection() {
       <Demo name="Shared with you"><LifestyleChips shared ids={["veg", "gujarati", "early"]} /></Demo>
       <Demo name="Small"><LifestyleChips size="sm" ids={["tidy", "cooks", "social"]} /></Demo>
       <Demo name="One short answer"><DistanceDemo /></Demo>
+      <Demo name="Any of a few short answers"><WorkDemo /></Demo>
       <Demo name="Multi-select"><ChipSelect legend="What do you eat?" hint="Pick all that fit" options={FOOD} value={food} onChange={setFood} /></Demo>
       <Demo name="Multi-select with a limit"><ChipSelect legend="Your must-haves" hint={`${musts.length} of 3 picked`} options={["veg", "smokefree", "quiet", "tidy", "pets"]} value={musts} onChange={setMusts} max={3} /></Demo>
       <Demo name="Disabled"><ChipSelect legend="Sleep" options={["early", "night"]} value={["early"]} onChange={noop} disabled /></Demo>
@@ -444,4 +446,9 @@ function NavSection() {
 function DistanceDemo() {
   const [km, setKm] = useState(10);
   return <PillChoice legend="Distance" hint="From the centre of Brampton" value={km} onChange={setKm} options={[{ value: 0, label: "Brampton only" }, { value: 10, label: "10 km" }, { value: 25, label: "25 km" }]} />;
+}
+
+function WorkDemo() {
+  const [value, setValue] = useState(["out"]);
+  return <PillSelect legend={HABITS[0].label} hint="Pick any that suit you" options={HABITS[0].options} value={value} onChange={setValue} />;
 }

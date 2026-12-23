@@ -4,10 +4,11 @@ import { Avatar } from "@/components/ui/avatar";
 import { LifestyleChips, StickerChip } from "@/components/ui/chips";
 import { Photo } from "@/components/ui/photo";
 import { cn } from "@/lib/cn";
-import { compare, money } from "@/lib/filters";
+import { compare, money, housemates } from "@/lib/filters";
 import { homieById } from "@/lib/mock-data";
 import type { Room } from "@/lib/types";
 import { Fact } from "./fact";
+import { HabitList } from "./habit-list";
 import { MatchBadge } from "./match-badge";
 
 type SaveProps = { saved: boolean; onSave: () => void };
@@ -148,6 +149,7 @@ export function RoomDetails({ room }: { room: Room }) {
           {different.length > 0 && <><h4 className="mt-4 mb-2 font-semibold">Also in this home</h4><LifestyleChips ids={different} size="sm" tilted={false} /></>}
         </section>
       )}
+      <HabitList people={housemates(room).map((h) => h.habits)} />
       <p className="text-small text-ink-soft">The exact address stays private until the owner shares it.</p>
     </div>
   );

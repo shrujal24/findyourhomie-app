@@ -112,6 +112,43 @@ async function rooms() {
   await context.close();
 }
 
+/** The six quiz-answer filters, under More filters. */
+async function habits() {
+  const { page, context } = await open("/rooms");
+  const sheet = page.locator("dialog[open]"), show = sheet.getByRole("button", { name: /^Show \d/ });
+  const shows = async (text) => { const now = (await show.textContent()).trim(); return now === text || console.log("  got", now); };
+  const group = (name) => sheet.getByRole("group", { name });
+  const start = async () => { await page.getByRole("button", { name: /^Filters/ }).filter({ visible: true }).click(); await pause(page); };
+  await start();
+  const more = sheet.getByRole("button", { name: /^More filters/ });
+  check("habits: tucked away at first", !(await group("Work or study").isVisible()));
+  await more.click();
+  check("habits: all six are there", (await Promise.all(["Work or study", "Bedtime", "Tidiness", "Guests and parties", "Smoking and drinking", "Pets"].map((n) => group(n).isVisible()))).every(Boolean));
+  await group("Work or study").getByRole("checkbox", { name: "Mostly out" }).check();
+  check("habits: everyone in a home has to fit, and whole units stay", await shows("Show 2 rooms"));
+  check("habits: says who hasn't answered", (await group("Work or study").getByRole("status").textContent()) === "In 2 homes, someone hasn't answered yet");
+  await group("Bedtime").getByRole("checkbox", { name: "Late" }).check();
+  check("habits: two filters work together", await shows("Show 1 room"));
+  await group("Bedtime").getByRole("checkbox", { name: "Late" }).uncheck();
+  await show.click();
+  await pause(page);
+  await page.getByRole("link", { name: "Homies" }).first().click();
+  await page.waitForURL("**/homies");
+  await start();
+  check("habits: Homies shares them, already open", (await group("Work or study").getByRole("checkbox", { name: "Mostly out" }).isChecked()) && (await shows("Show 4 homies")));
+  await group("Work or study").getByRole("checkbox", { name: "A mix" }).check();
+  check("habits: a second answer adds people", await shows("Show 5 homies"));
+  check("habits: one person hasn't answered", (await group("Work or study").getByRole("status").textContent()) === "1 person hasn't answered this yet");
+  await sheet.getByRole("button", { name: "Clear", exact: true }).click();
+  check("habits: Clear empties them", (await sheet.getByRole("checkbox", { checked: true }).count()) === 0 && (await shows("Show 6 homies")));
+  await show.click();
+  await pause(page);
+  await page.getByRole("button", { name: "See Diya's profile" }).first().click();
+  await pause(page);
+  check("habits: a profile shows the answers", await sheet.locator("dl div", { hasText: "Work or study" }).filter({ hasText: "Mostly out" }).isVisible());
+  await context.close();
+}
+
 async function meAndRequests() {
   const { page, context } = await open("/me");
   await page.getByRole("button", { name: /^Looking status/ }).click();
@@ -182,7 +219,7 @@ async function iphone() {
   await context.close();
 }
 
-await Promise.all([deck, rooms, meAndRequests, inputs, offline, iphone, welcome].map((run) => run().catch((e) => check(`${run.name} (${e.message.split("\n")[0]})`, false))));
+await Promise.all([deck, rooms, habits, meAndRequests, inputs, offline, iphone, welcome].map((run) => run().catch((e) => check(`${run.name} (${e.message.split("\n")[0]})`, false))));
 await browser.close();
 console.log(failed ? `\n${failed} failed` : "\nAll flows pass");
 process.exit(failed ? 1 : 0);
