@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import logo from "../../../public/brand/logo-mark.webp";
+import { TAGLINE } from "@/components/brand/logo";
 import { cn } from "@/lib/cn";
 import css from "./pulse.module.css";
 
@@ -40,7 +41,7 @@ export function SplashLayers() {
           </svg>
         ))}
         <div className={css.brand}><HomiePulse /></div>
-        <div className={css.word}><span>findyour<b>homie</b></span></div>
+        <div className={css.word}><span>findyour<b>homie</b></span><p>{TAGLINE}</p></div>
       </div>
       <i className={css.bloom} />
     </>

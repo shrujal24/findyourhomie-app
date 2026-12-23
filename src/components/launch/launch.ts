@@ -25,7 +25,7 @@ export const launch = `function (T) {
     if (started || gone) return;
     started = true;
     splash.dataset.phase = "play";
-    setTimeout(function () { seen = true; check(); }, still ? 0 : T.stay * (quick ? 0.8 : 1));
+    setTimeout(function () { seen = true; check(); }, still ? 0 : T.stay * (quick ? 0.88 : 1));
   }
   function check() { if (seen && ready && parsed) leave(); }
   function leave() {

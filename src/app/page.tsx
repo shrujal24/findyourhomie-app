@@ -2,7 +2,7 @@ import { ArrowRight, House, Sparkles, UsersRound } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { LogoMark, Wordmark } from "@/components/brand/logo";
+import { LogoMark, Tagline, Wordmark } from "@/components/brand/logo";
 import { buttonClass } from "@/components/ui/button";
 import { CornerShapes, Sparks, Underline } from "@/components/welcome/shapes";
 import { WelcomeArt } from "@/components/welcome/welcome-art";
@@ -32,7 +32,10 @@ export default function WelcomePage() {
         <header className="flex items-center justify-center lg:w-full lg:justify-between">
           <div className="flex items-center gap-2">
             <LogoMark size={48} className="size-11 xs:size-12" />
-            <Wordmark className="text-[clamp(1.375rem,6.9vw,1.6875rem)]" />
+            <div>
+              <Wordmark className="block text-[clamp(1.375rem,6.9vw,1.6875rem)]" />
+              <Tagline className="mt-1 xs:text-small xs:leading-tight" />
+            </div>
           </div>
           <nav aria-label="Account" className="hidden gap-3 lg:flex">
             <Link href="/log-in" className={buttonClass({ variant: "secondary" })}>Log in</Link>

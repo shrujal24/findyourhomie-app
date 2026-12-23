@@ -19,7 +19,7 @@ Built from Shrujal's written brief and [storyboard.png](storyboard.png). Frames 
 
 | Brief | Built | Why |
 | --- | --- | --- |
-| About 1.8 seconds, and never delay a ready app | About 3.2 seconds on the first launch and 2.7 after that. A tap skips it | Shrujal asked for it slower after trying it, so people can read the name |
+| About 1.8 seconds, and never delay a ready app | About 5.2 seconds on the first launch and 4.6 after that. A tap skips it | Shrujal asked for it slower twice, the second time by 2 seconds, so people can read the name and its line |
 | Resume unfinished onboarding | Not yet | Onboarding doesn't exist, so nothing records whether it is finished |
 | Pulse around the heart | The warmth starts at the heart's position but shows around the logo | The logo must not be changed or covered |
 

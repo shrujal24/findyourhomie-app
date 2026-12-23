@@ -8,7 +8,11 @@ not a rental board.
 
 ## Tagline and philosophy
 
-- **Tagline:** "Good rooms. Better roommates." Used on the website, the welcome screen and all
+- **Logo line:** "People who live like you do", no full stop. Under the wordmark wherever the full logo shows, and on the
+  splash. Outfit medium, deep teal on light, muted teal on deep teal, cream on teal. Left-aligned beside
+  the mark, centred when stacked. The app uses live text, at 12 px or more. For social posts and print, use the five
+  `logo-*-tagline*` files in `public/brand/`. Left off the app icon and the round mark alone, where it can't be read.
+- **Headline:** "Good rooms. Better roommates." Used on the website, the welcome screen and all
   marketing. Not repeated on functional screens, which get clear, context-specific headings.
 - **Philosophy:** people first, properties second. Minimal by default, playful by purpose.
 - **Feel:** a soothing, premium Gen Z lifestyle brand, not a software dashboard.

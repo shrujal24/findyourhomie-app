@@ -45,7 +45,7 @@ Look here before building anything. All of these are live, in every state, at `/
 
 ## Brand: `src/components/brand`
 
-`Logo`, `LogoMark`, `Wordmark`, `LifestyleIcon`. `HomieArt` and `RoomArt` are fallbacks for missing
+`Logo` (with its line), `LogoMark`, `Wordmark`, `Tagline`, `LifestyleIcon`. `HomieArt` and `RoomArt` are fallbacks for missing
 photos only, never illustration.
 
 ## Welcome: `src/components/welcome`
