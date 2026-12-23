@@ -1,6 +1,6 @@
 // Basic service worker: shows the offline page when there is no connection.
 // It never caches API data or logged-in pages. Bump VERSION to clear old caches.
-const VERSION = "v1";
+const VERSION = "v2";
 const CACHE = `homie-${VERSION}`;
 const OFFLINE_URL = "/offline";
 const MAX_ENTRIES = 160;

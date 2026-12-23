@@ -27,6 +27,8 @@ async function world(env = {}) {
   const base = `http://localhost:${port}`;
   for (let i = 0; i < 100 && !(await fetch(`${base}/offline`).then((r) => r.ok, () => false)); i++) await new Promise((r) => setTimeout(r, 200));
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+  // The splash screen has its own test (launch.mjs), so it counts as already seen here.
+  await context.addInitScript(() => sessionStorage.setItem("fyh-launched", "1"));
   const page = await context.newPage();
   page.on("pageerror", (e) => check(`no page error (${e.message})`, false));
   // Everything the browser receives, to prove the secret key is never in it.
@@ -319,11 +321,17 @@ async function stayingIn() {
   await w.open("/log-in");
   await w.send("Log in", { [EMAIL]: "a@example.com", Password: PASSWORD });
   await w.lands("/homies");
+  await w.page.waitForLoadState("networkidle");
   w.supabase.control.tokenLife = 3600;
   w.supabase.refreshed.length = 0;
-  const response = await w.page.goto(`${w.base}/rooms`);
+  // Either the page or one of the tabs loading in the background renews the session, so look at every response.
+  const renewals = [];
+  w.page.on("response", (response) => renewals.push(response.allHeaders().then((h) => (/(^|\n)sb-[^=]*=[^;]/.test(h["set-cookie"] ?? "") ? (h["cache-control"] ?? "none") : null), () => null)));
+  await w.page.goto(`${w.base}/rooms`);
+  await w.page.reload();
   check("staying in: an old session is renewed on the next page", w.supabase.refreshed.length > 0 && (await w.signedIn()));
-  check("staying in: a renewed session is never cached for others", /no-store/.test(response.headers()["cache-control"] ?? ""), response.headers()["cache-control"]);
+  const caching = (await Promise.all(renewals)).filter(Boolean);
+  check("staying in: a renewed session is never cached for others", caching.length > 0 && caching.every((c) => c.includes("no-store")), caching.join(" | ") || "no renewal seen");
   w.supabase.refreshed.length = 0;
   await w.page.goto(`${w.base}/chats`);
   check("staying in: a fresh session is left alone", w.supabase.refreshed.length === 0 && (await w.signedIn()));

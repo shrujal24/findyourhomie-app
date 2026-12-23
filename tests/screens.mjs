@@ -18,6 +18,8 @@ const problems = [];
 await Promise.all(
   SIZES.map(async ([width, height]) => {
     const context = await browser.newContext({ viewport: { width, height }, hasTouch: width < 1024, isMobile: width < 768, serviceWorkers: "block" });
+    // The splash screen has its own test (launch.mjs), so it counts as already seen here.
+    await context.addInitScript(() => sessionStorage.setItem("fyh-launched", "1"));
     const page = await context.newPage();
     page.on("pageerror", (e) => problems.push(`${width} ${page.url()} error: ${e.message}`));
     page.on("console", (m) => {

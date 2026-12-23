@@ -57,6 +57,9 @@ expressive motion. This is a creative balance, not a measure of screen area.
 - **Coral full stop: emotional headings only,** such as "Find your people.", "Welcome back.", "You're in." and
   "It's a match." Functional headings (codes, passwords, recovery, settings) are one colour with no
   decorative punctuation.
+- **Homie Pulse is our signature moment.** It plays at launch, and may be reused for a match, an accepted
+  request and finishing onboarding. Nowhere else, and never on a loop. It takes about 3 seconds, so the
+  name can be read. Later launches run a little faster and any tap skips it. Rules in `design-system/DESIGN_SYSTEM.md`.
 - **Keep the brand's personality.** The skyline, lifestyle chips, original logo, brand colours, selective
   glass, organic shapes and fluid motion are approved. Never remove one because a design checker calls it
   decorative.

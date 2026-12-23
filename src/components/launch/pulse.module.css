@@ -1,0 +1,168 @@
+/* Homie Pulse. Every layer rests in its final place, and the animations only describe how it gets there. So with
+   no animation at all (reduced motion) the finished picture is simply there.
+   Times come from the "launch" motion tokens. --k speeds the whole piece up or down. */
+
+/* ---- The pulse: logo, heartbeat and ripples. Works anywhere. ---- */
+.pulse {
+  --k: 1;
+  --edge: var(--canvas);
+  --lit: var(--sage);
+  --warm: color-mix(in srgb, var(--accent) 72%, var(--canvas)); /* plain coral turns brown over teal */
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+}
+.onLight { --edge: var(--primary); --lit: var(--mint); }
+.logo {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  animation: arrive calc(var(--launch-beat) * var(--k)) linear backwards;
+}
+@keyframes arrive {
+  0% { opacity: 0; transform: scale(0.7); animation-timing-function: cubic-bezier(0.22, 0.8, 0.36, 1); }
+  38% { opacity: 1; transform: scale(0.98); animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1); }
+  66% { transform: scale(1.05); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  100% { transform: scale(1); }
+}
+/* Coral warmth that starts at the heart, a little below the middle, and shows around the logo's edge. */
+.glow {
+  position: absolute;
+  inset: -45%;
+  opacity: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 51% 56%, color-mix(in srgb, var(--warm) 80%, transparent) 32%, color-mix(in srgb, var(--warm) 26%, transparent) 46%, transparent 66%);
+  animation: beat calc(var(--launch-ripple) * var(--k)) calc(var(--launch-awaken) * var(--k)) linear;
+}
+@keyframes beat {
+  0% { opacity: 0; transform: scale(0.72); animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1); }
+  38% { opacity: 0.8; transform: scale(1); animation-timing-function: cubic-bezier(0.3, 0, 0.6, 1); }
+  100% { opacity: 0; transform: scale(1.14); }
+}
+/* Three times the logo's size, drawn once and only scaled, so nothing is repainted while it moves. */
+.ring {
+  position: absolute;
+  inset: -100%;
+  opacity: 0;
+  border: 2px solid color-mix(in srgb, var(--edge) 62%, transparent);
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side, transparent 78%, color-mix(in srgb, var(--lit) 16%, transparent) 97%, color-mix(in srgb, var(--edge) 30%, transparent));
+  box-shadow: inset 0 3px 6px color-mix(in srgb, var(--edge) 30%, transparent);
+  animation: spread calc(var(--launch-ripple) * var(--k)) calc((var(--launch-heart) + var(--n) * var(--launch-gap)) * var(--k)) linear;
+}
+@keyframes spread {
+  0% { opacity: 0; transform: scale(0.32); animation-timing-function: linear; }
+  14% { opacity: 1; transform: scale(0.45); animation-timing-function: cubic-bezier(0.3, 0.45, 0.65, 0.95); }
+  100% { opacity: 0; transform: scale(1); }
+}
+
+/* ---- The full-screen splash around it ---- */
+.splash {
+  --k: 1;
+  --size: clamp(116px, 17vmin, 148px);
+  --lift: 26px;
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: none;
+  overflow: hidden;
+  background: var(--primary);
+  touch-action: none;
+  user-select: none;
+}
+.splash[data-phase] { display: block; }
+.splash[data-pace="quick"] { --k: 0.8; }
+.splash .pulse { --k: inherit; }
+/* Until the logo has downloaded, the screen is calm teal and the clock hasn't started. */
+.splash[data-phase="wait"] * { animation-play-state: paused; }
+
+/* Depth arrives with the light, so the very first frame is the same flat teal as the phone's launch screen. */
+.stage, .depth, .light { position: absolute; inset: 0; }
+.depth { animation: dim calc(var(--launch-beat) * var(--k)) linear backwards; }
+.light { animation: glow-in calc(var(--launch-beat) * var(--k)) var(--ease-out) backwards; }
+.depth { background: radial-gradient(ellipse 75% 60% at 50% 48%, transparent 20%, color-mix(in srgb, var(--ink) 78%, transparent) 135%); }
+.light {
+  inset: 50% auto auto 50%;
+  width: calc(var(--size) * 4.4);
+  height: calc(var(--size) * 4.4);
+  margin: calc(var(--size) * -2.2) 0 0 calc(var(--size) * -2.2);
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side, color-mix(in srgb, var(--mint) 22%, transparent), color-mix(in srgb, var(--mint) 7%, transparent) 55%, transparent);
+}
+@keyframes dim { from { opacity: 0; } }
+@keyframes glow-in { from { opacity: 0; transform: scale(0.8); } }
+
+.brand {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+  transform: translateY(calc(var(--lift) * -1));
+  animation: rise-up calc(var(--launch-reveal) * var(--k)) calc(var(--launch-word) * var(--k)) cubic-bezier(0.45, 0, 0.15, 1) backwards;
+}
+@keyframes rise-up { from { transform: none; } }
+
+/* The wordmark comes up from behind an invisible edge. */
+.word {
+  position: absolute;
+  top: calc(50% + var(--size) / 2 - var(--lift) + 18px);
+  right: 0;
+  left: 0;
+  overflow: clip;
+  padding-bottom: 8px;
+  text-align: center;
+}
+.word > span {
+  display: inline-block;
+  font-family: var(--font-nunito), system-ui, sans-serif;
+  font-size: calc(var(--size) * 0.25);
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--canvas);
+  animation: unveil calc(var(--launch-reveal) * var(--k)) calc((var(--launch-word) + 60ms) * var(--k)) var(--ease-out) backwards;
+}
+.word b { font-weight: inherit; color: var(--accent); }
+@keyframes unveil { from { opacity: 0; transform: translateY(105%); } }
+
+.wave {
+  position: absolute;
+  bottom: -2px;
+  left: -8%;
+  width: 116%;
+  height: clamp(110px, 21vh, 210px);
+  animation: swell calc(var(--launch-reveal) * 1.15 * var(--k)) calc((var(--launch-word) - 50ms + var(--n) * 90ms) * var(--k)) cubic-bezier(0.2, 0.7, 0.25, 1) backwards;
+}
+.wave path:first-child { fill: color-mix(in srgb, var(--mint) 24%, transparent); }
+.wave path:last-child { fill: none; stroke: color-mix(in srgb, var(--canvas) 38%, transparent); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+@keyframes swell { from { transform: translate(calc(5% - var(--n) * 10%), 104%); } }
+
+/* A cream bloom opens from the logo while the teal fades, so it melts into the cream app underneath. */
+.bloom {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 60vmax;
+  height: 60vmax;
+  margin: -30vmax 0 0 -30vmax;
+  transform: scale(0);
+  border-radius: 47% 53% 51% 49% / 52% 48% 53% 47%;
+  background: radial-gradient(circle closest-side, var(--canvas) 72%, transparent);
+}
+.splash[data-phase="out"] { animation: melt var(--launch-leave) linear forwards; }
+.splash[data-phase="out"] .bloom { animation: open var(--launch-leave) cubic-bezier(0.55, 0, 0.35, 1) forwards; }
+.splash[data-phase="out"] .stage { animation: let-go calc(var(--launch-leave) * 0.5) ease-in forwards; }
+@keyframes open { from { opacity: 0; } 45% { opacity: 1; } to { transform: scale(3.2) rotate(12deg); } }
+@keyframes let-go { to { opacity: 0; transform: scale(1.05); } }
+@keyframes melt { 35% { opacity: 1; } 100% { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse *, .splash *, .splash[data-phase="out"] .bloom, .splash[data-phase="out"] .stage { animation: none; }
+}
+
+/* ---- The page underneath ---- */
+:global(html[data-launch]) { background: var(--primary); }
+/* Its own entrance waits, then plays as the splash lifts, which joins the two into one movement. */
+:global(html[data-launch]) :global(#app *) { animation-play-state: paused !important; }

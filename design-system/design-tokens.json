@@ -53,6 +53,7 @@
     "nav": "0 -4px 24px rgb(6 75 77 / 0.1)"
   },
   "duration": { "instant": 100, "fast": 200, "base": 300, "slow": 400 },
+  "launch": { "awaken": 300, "beat": 800, "heart": 550, "gap": 160, "ripple": 900, "word": 1050, "reveal": 600, "stay": 2700, "leave": 500, "logo": 600, "max": 5000 },
   "ease": {
     "out": "cubic-bezier(0.22, 1, 0.36, 1)",
     "exit": "cubic-bezier(0.5, 0, 0.9, 0.4)",

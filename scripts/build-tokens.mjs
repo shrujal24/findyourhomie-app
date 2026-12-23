@@ -17,6 +17,7 @@ ${lines(t.color.brand, (k, v) => `--brand-${k}: ${v};`)}
 ${lines(t.color.role, (k, v) => `--${k}: ${role(v)};`)}
 
 ${lines(t.duration, (k, v) => `--motion-${k}: ${v}ms;`)}
+${lines(t.launch, (k, v) => `--launch-${k}: ${v}ms;`)}
 ${lines(t.layout, (k, v) => `--${k}: ${v}px;`)}
 }
 
@@ -45,6 +46,9 @@ const ts = `// ${NOTE}
 
 /** For animations started from JavaScript, where CSS variables can't be used. */
 export const DURATION = ${JSON.stringify(t.duration, null, 2)} as const;
+
+/** Homie Pulse, the launch animation, in milliseconds. */
+export const LAUNCH = ${JSON.stringify(t.launch, null, 2)} as const;
 
 export const EASE = ${JSON.stringify(t.ease, null, 2)} as const;
 

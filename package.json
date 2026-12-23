@@ -15,6 +15,7 @@
     "check:design": "node scripts/check-design.mjs",
     "screens": "node tests/screens.mjs",
     "test:flows": "node tests/flows.mjs",
+    "test:launch": "node tests/launch.mjs",
     "test:auth": "node tests/auth.mjs",
     "check": "npm run tokens -- --check && npm run check:design && npm run lint && npm run typecheck"
   },
