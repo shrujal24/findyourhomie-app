@@ -11,7 +11,8 @@ Look here before building anything. All of these are live, in every state, at `/
 | `AddButton` | The coral post button, one per screen | |
 | `StickerChip`, `LifestyleChips` | Lifestyle traits | plain, shared; sm, md, lg; `tilted` for hero moments only |
 | `ChipSelect` | Choosing traits | multi-select, max, disabled |
-| `TextField`, `PasswordField`, `SearchBar`, `OtpInput`, `RangeSlider` | Input | hint, error, success, disabled; `reserve` keeps room for a message; `aside` puts a link on the message line |
+| `PillChoice` | One short answer, such as a distance | real radio buttons |
+| `TextField`, `PasswordField`, `SelectField`, `SearchBar`, `OtpInput`, `RangeSlider` | Input | hint, error, success, disabled; `reserve` keeps room for a message; `aside` puts a link on the message line |
 | `Segmented` | Two or three views of one page | |
 | `BottomSheet` | Filters, details, actions. Sheet on phones, dialog on desktop | drag, Escape or tap outside to close |
 | `useToast` | Short confirmations | info, success, error; one action |

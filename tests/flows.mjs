@@ -85,6 +85,30 @@ async function rooms() {
   await pause(page);
   check("food filters keep whole units", (await page.locator("ul article h2", { hasText: "One bedroom" }).count()) === 1);
   check("food filters hide other homes", (await page.locator("ul article").count()) === 2);
+
+  const place = page.getByLabel("City or province"), show = page.getByRole("button", { name: /^Show \d/ });
+  const cards = () => page.locator("ul article").count();
+  await page.getByRole("button", { name: /^Filters/ }).click();
+  await pause(page);
+  await page.getByRole("button", { name: "Clear", exact: true }).click();
+  check("location: distance waits for a city", (await page.getByRole("radio").count()) === 0);
+  await place.selectOption({ label: "All of Ontario" });
+  check("location: a province counts every home in it", (await show.textContent()).trim() === "Show 5 rooms");
+  await place.selectOption({ label: "Calgary" });
+  check("location: a city with nothing says so", (await show.textContent()).trim() === "Show 0 rooms");
+  await place.selectOption({ label: "Brampton" });
+  check("location: a city on its own", (await show.textContent()).trim() === "Show 2 rooms");
+  await page.getByRole("radio", { name: "25 km" }).check();
+  check("location: a distance adds nearby cities", (await show.textContent()).trim() === "Show 5 rooms", await show.textContent());
+  await page.getByRole("radio", { name: "Brampton only" }).check();
+  await show.click();
+  await pause(page);
+  check("location: only homes there are listed", (await cards()) === 2 && (await page.locator("ul article", { hasText: "Brampton" }).count()) === 2);
+  await page.getByRole("link", { name: "Homies" }).first().click();
+  await page.waitForURL("**/homies");
+  await page.getByRole("button", { name: /^Filters/ }).click();
+  await pause(page);
+  check("location: Homies shares it", (await page.locator("dialog[open] select").inputValue()) === "brampton" && (await page.locator("dialog[open]").getByRole("button", { name: /^Show \d/ }).textContent()).trim() === "Show 1 homie");
   await context.close();
 }
 

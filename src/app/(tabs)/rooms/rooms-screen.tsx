@@ -60,7 +60,7 @@ export function RoomsScreen() {
               }}
               empty={
                 rooms.length === 0
-                  ? <EmptyState icon={BedDouble} title="No rooms fit yet" body="Try a wider budget or fewer filters." action={reset} />
+                  ? <EmptyState icon={BedDouble} title="No rooms fit yet" body="Try a wider area or budget, or fewer filters." action={reset} />
                   : <EmptyState icon={BedDouble} title="That's every room for now" body="New places show up often. Check back tomorrow." action={<Button onClick={deck.reset}>Start again</Button>} />
               }
             />

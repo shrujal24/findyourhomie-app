@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleAlert, CircleCheck, Eye, EyeOff, Search, X } from "lucide-react";
+import { CircleAlert, CircleCheck, ChevronDown, Eye, EyeOff, Search, X } from "lucide-react";
 import { useId, useRef, useState, type ComponentProps, type ReactNode, type Ref } from "react";
 import { cn } from "@/lib/cn";
 
@@ -65,6 +65,27 @@ export function PasswordField(props: Omit<TextFieldProps, "type" | "trailing">) 
         </button>
       }
     />
+  );
+}
+
+/** The phone's own list, in our clothes. Pass `option` and `optgroup` elements as children. */
+export function SelectField({ label, hint, className, id, ...rest }: ComponentProps<"select"> & { label: string; hint?: string }) {
+  const auto = useId();
+  const fieldId = id ?? auto;
+  return (
+    <div className={className}>
+      <label htmlFor={fieldId} className="mb-2 block font-display text-lead font-semibold">{label}</label>
+      <div className="relative">
+        <select
+          id={fieldId}
+          aria-describedby={hint ? `${fieldId}-msg` : undefined}
+          className="min-h-14 w-full cursor-pointer appearance-none truncate rounded-field border border-line-strong bg-surface pr-12 pl-4 text-body text-ink transition outline-none focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary focus-visible:outline-4 focus-visible:outline-offset-1 focus-visible:outline-mint/50 disabled:cursor-default disabled:opacity-60"
+          {...rest}
+        />
+        <ChevronDown size={20} aria-hidden="true" className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-ink-soft" />
+      </div>
+      {hint && <p id={`${fieldId}-msg`} className="mt-2 text-small text-ink-soft">{hint}</p>}
+    </div>
   );
 }
 

@@ -23,9 +23,9 @@ import { Sidebar, TabBar } from "@/components/shell/app-nav";
 import { Avatar } from "@/components/ui/avatar";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { AddButton, Button, IconButton } from "@/components/ui/button";
-import { ChipSelect, LifestyleChips } from "@/components/ui/chips";
+import { ChipSelect, PillChoice, LifestyleChips } from "@/components/ui/chips";
 import { EmptyState, RoomCardSkeleton, SwipeCardSkeleton } from "@/components/ui/feedback";
-import { OtpInput, PasswordField, RangeSlider, SearchBar, TextField } from "@/components/ui/fields";
+import { OtpInput, PasswordField, RangeSlider, SearchBar, SelectField, TextField } from "@/components/ui/fields";
 import { Photo } from "@/components/ui/photo";
 import { Segmented } from "@/components/ui/segmented";
 import { Toast, useToast } from "@/components/ui/toast";
@@ -248,6 +248,7 @@ function ChipSection() {
       <Demo name="Lifestyle stickers"><LifestyleChips ids={["wfh", "quiet", "veg", "early", "chai", "gujarati", "pets", "night"]} /></Demo>
       <Demo name="Shared with you"><LifestyleChips shared ids={["veg", "gujarati", "early"]} /></Demo>
       <Demo name="Small"><LifestyleChips size="sm" ids={["tidy", "cooks", "social"]} /></Demo>
+      <Demo name="One short answer"><DistanceDemo /></Demo>
       <Demo name="Multi-select"><ChipSelect legend="What do you eat?" hint="Pick all that fit" options={FOOD} value={food} onChange={setFood} /></Demo>
       <Demo name="Multi-select with a limit"><ChipSelect legend="Your must-haves" hint={`${musts.length} of 3 picked`} options={["veg", "smokefree", "quiet", "tidy", "pets"]} value={musts} onChange={setMusts} max={3} /></Demo>
       <Demo name="Disabled"><ChipSelect legend="Sleep" options={["early", "night"]} value={["early"]} onChange={noop} disabled /></Demo>
@@ -268,6 +269,7 @@ function InputSection() {
         <TextField label="Email" type="email" defaultValue="aarav@" error="Add the rest of your email" autoComplete="off" />
         <TextField label="School email" type="email" defaultValue="aarav@example.com" success="Looks good" autoComplete="off" />
         <TextField label="City" defaultValue="Brampton" disabled />
+        <SelectField label="City or province" defaultValue="brampton"><option value="brampton">Brampton</option><option value="toronto">Toronto</option></SelectField>
         <PasswordField label="Password" hint="At least 8 characters" autoComplete="off" />
         <PasswordField label="Password with a link" reserve autoComplete="off" aside={<Link href="/forgot-password" className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-2">Forgot password?</Link>} />
       </div>
@@ -437,4 +439,9 @@ function NavSection() {
       <Demo name="Sidebar, from 1024px"><Sidebar inline active="/rooms" onPost={noop} /></Demo>
     </Section>
   );
+}
+
+function DistanceDemo() {
+  const [km, setKm] = useState(10);
+  return <PillChoice legend="Distance" hint="From the centre of Brampton" value={km} onChange={setKm} options={[{ value: 0, label: "Brampton only" }, { value: 10, label: "10 km" }, { value: 25, label: "25 km" }]} />;
 }

@@ -1,4 +1,5 @@
 import type { LifestyleId } from "./lifestyle";
+import type { Distance, PlaceId, Spot } from "./places";
 
 /** Any size or shape works. `focus` is the CSS position to keep in view, e.g. "50% 20%". */
 export type PhotoSource = { src: string; focus?: string };
@@ -28,6 +29,7 @@ export type Homie = {
   age: number;
   role: string;
   area: string;
+  spot: Spot;
   budget: [number, number];
   moveIn: string;
   match: number;
@@ -53,6 +55,7 @@ export type Room = {
   title: string;
   type: "Private room" | "Shared room" | "Basement unit" | "Sublet" | "Whole apartment";
   area: string;
+  spot: Spot;
   price: number;
   utilities: boolean;
   moveIn: string;
@@ -95,6 +98,9 @@ export type Story = {
 };
 
 export type Filters = {
+  place: PlaceId;
+  /** Only used when `place` is a city. */
+  within: Distance;
   budget: [number, number];
   food: LifestyleId[];
   languages: LifestyleId[];

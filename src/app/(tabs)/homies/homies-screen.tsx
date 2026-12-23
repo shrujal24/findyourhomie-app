@@ -55,7 +55,7 @@ export function HomiesScreen() {
               }}
               empty={
                 homies.length === 0
-                  ? <EmptyState title="No homies fit yet" body="Try a wider budget or fewer filters." action={clear} />
+                  ? <EmptyState title="No homies fit yet" body="Try a wider area or budget, or fewer filters." action={clear} />
                   : <EmptyState title="You've seen everyone nearby" body="Widen your area or budget, or check back tomorrow." action={<Button onClick={deck.reset}>Start again</Button>} />
               }
             />
@@ -67,7 +67,7 @@ export function HomiesScreen() {
           )}
         </div>
       ) : homies.length === 0 ? (
-        <EmptyState title="No homies fit yet" body="Try a wider budget or fewer filters." action={clear} />
+        <EmptyState title="No homies fit yet" body="Try a wider area or budget, or fewer filters." action={clear} />
       ) : (
         <ul className="grid gap-4 px-(--gutter) pt-2 pb-6 md:grid-cols-2 xl:grid-cols-3">
           {homies.map((h) => <li key={h.id} className="min-w-0 animate-rise"><HomieRow homie={h} onOpen={() => setOpen(h)} /></li>)}
