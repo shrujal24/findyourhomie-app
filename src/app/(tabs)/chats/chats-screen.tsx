@@ -65,7 +65,7 @@ export function ChatsScreen() {
                       <span className="flex items-center gap-2">
                         <span className={cn("min-w-0 flex-1 truncate", c.unread ? "font-semibold" : "text-ink-soft")}>{c.last}</span>
                         {c.unread > 0 && (
-                          <span className="grid h-5.5 min-w-5.5 place-items-center rounded-full bg-accent px-2 text-caption font-bold text-on-accent">{c.unread}<span className="sr-only"> unread</span></span>
+                          <span className="grid h-5.5 min-w-5.5 place-items-center rounded-full bg-accent-fill px-2 text-caption font-bold text-on-accent">{c.unread}<span className="sr-only"> unread</span></span>
                         )}
                       </span>
                     </span>

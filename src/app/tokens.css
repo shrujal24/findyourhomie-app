@@ -20,8 +20,9 @@
   --primary-press: #006464;
   --on-primary: var(--brand-white);
   --accent: var(--brand-coral);
-  --accent-press: #F2584A;
-  --on-accent: #032B2C;
+  --accent-fill: #F65441;
+  --accent-press: #DF4331;
+  --on-accent: var(--brand-white);
   --mint: var(--brand-mint);
   --sage: var(--brand-sage);
   --accent-text: #F65441;
@@ -62,6 +63,7 @@
   --color-primary-press: var(--primary-press);
   --color-on-primary: var(--on-primary);
   --color-accent: var(--accent);
+  --color-accent-fill: var(--accent-fill);
   --color-accent-press: var(--accent-press);
   --color-on-accent: var(--on-accent);
   --color-mint: var(--mint);

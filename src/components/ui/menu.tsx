@@ -15,7 +15,7 @@ export function MenuRow({ icon, title, note, badge = 0, badgeLabel, onClick }: M
         <span className="block font-semibold">{title}</span>
         {note && <span className="block truncate text-small text-ink-soft">{note}</span>}
       </span>
-      {badge > 0 && <span className="grid h-6 min-w-6 place-items-center rounded-full bg-accent px-2 text-small font-bold text-on-accent">{badge}<span className="sr-only"> {badgeLabel}</span></span>}
+      {badge > 0 && <span className="grid h-6 min-w-6 place-items-center rounded-full bg-accent-fill px-2 text-small font-bold text-on-accent">{badge}<span className="sr-only"> {badgeLabel}</span></span>}
       <ChevronRight size={20} className="shrink-0 text-ink-soft" aria-hidden="true" />
     </button>
   );

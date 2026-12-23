@@ -40,7 +40,7 @@ export function Countdown({ minutesLeft }: { minutesLeft: number }) {
       <p className="flex items-center gap-2 text-small font-semibold tabular-nums">
         <Clock size={17} className={urgent ? "text-accent" : "text-primary"} aria-hidden="true" />
         {left === 0 ? "Time's up" : `${Math.floor(left / 60)}h ${left % 60}m left`}
-        {urgent && left > 0 && <span className="rounded-full bg-accent px-2 py-1 text-caption text-on-accent">Ending soon</span>}
+        {urgent && left > 0 && <span className="rounded-full bg-accent-fill px-2 py-1 text-caption font-bold text-on-accent">Ending soon</span>}
       </p>
       <div className="mt-2 h-2 overflow-hidden rounded-full bg-surface-soft" aria-hidden="true">
         <div className={cn("h-full rounded-full", urgent ? "bg-accent" : "bg-primary")} style={{ width: `${Math.max(2, (left / WINDOW) * 100)}%` }} />

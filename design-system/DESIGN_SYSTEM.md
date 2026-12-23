@@ -74,7 +74,8 @@ Components use roles, never brand names or hex codes. A dark theme will only nee
 | `ink`, `ink-soft` | Text; supporting text |
 | `line`, `line-strong` | Dividers; input borders |
 | `primary`, `on-primary` | Buttons, links, active states |
-| `accent`, `on-accent` | Matches, hearts, new counts, the post button |
+| `accent` | Hearts, dots and highlights with nothing written on them |
+| `accent-fill`, `on-accent` | Coral with a label or icon on it: the post button, counts. Always bold white |
 | `accent-text` | Large coral headlines on cream (3.18). Never small text |
 | `mint` | Shared traits, active tab |
 | `sage` | Soft sage #DCEEE8, a calm fill for hero areas |
@@ -88,13 +89,13 @@ Contrast on our main pairs (AA needs 4.5, or 3 for large text):
 | ink-soft on canvas | 5.24 |
 | primary on canvas | 4.77 |
 | on-primary on primary | 5.03 |
-| on-accent on accent | 5.42 |
+| on-accent on accent-fill | 3.35, below AA for small text |
 | white on coral | 2.80, fails |
 | cream on coral | 2.65, fails |
 
-Text on coral is dark ink. White or cream on coral fails even at large sizes. One exception, chosen by Shrujal:
-the selected side of the Sign up / Log in switch is bold white on the deeper coral (`accent-text`, 3.35). It is
-below AA for its size, so don't copy it elsewhere.
+Text and icons on coral are white, chosen by Shrujal for the whole app. Always use `accent-fill`, never plain
+coral, and a bold weight. At 3.35 it is below AA for small text, so keep it to short labels and counts that are
+also clear from their place or icon. Never put sentences on coral.
 
 ### Type
 

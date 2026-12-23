@@ -33,7 +33,7 @@ function TabIcon({ tab, active }: { tab: Tab; active: boolean }) {
     <span className="relative">
       <tab.icon size={24} strokeWidth={active ? 2.5 : 2} aria-hidden="true" />
       {tab.count > 0 && (
-        <span className="absolute -top-1.5 -right-2.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-accent px-1 text-caption leading-none font-bold text-on-accent" aria-hidden="true">{tab.count}</span>
+        <span className="absolute -top-1.5 -right-2.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-accent-fill px-1 text-caption leading-none font-bold text-on-accent" aria-hidden="true">{tab.count}</span>
       )}
       {tab.dot && <span className="absolute -top-0.5 -right-1 size-2.5 rounded-full border-2 border-surface bg-accent" aria-hidden="true" />}
     </span>
