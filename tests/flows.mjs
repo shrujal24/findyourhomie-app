@@ -220,7 +220,69 @@ async function iphone() {
   await context.close();
 }
 
-await Promise.all([deck, rooms, habits, meAndRequests, inputs, offline, iphone, welcome].map((run) => run().catch((e) => check(`${run.name} (${e.message.split("\n")[0]})`, false))));
+async function happening() {
+  const { page, context } = await open("/homies");
+  const sheet = page.locator("dialog[open]");
+  const ticker = page.getByRole("button", { name: /^Happening near you/ });
+  const first = await ticker.innerText();
+  const place = await ticker.boundingBox();
+  await pause(page, 4200);
+  check("news: the ticker moves on by itself", (await ticker.innerText()) !== first);
+  const after = await ticker.boundingBox();
+  check("news: the ticker never changes size", place.height === after.height && place.width === after.width && place.y === after.y);
+  await ticker.click();
+  await pause(page);
+  check("news: a tap opens the feed, marked as a sample", (await sheet.count()) === 1 && (await sheet.getByText("Sample", { exact: true }).isVisible()));
+  const tall = (await sheet.boundingBox()).height;
+  await sheet.getByRole("radio", { name: "Teams" }).check();
+  await pause(page, 300);
+  check("news: Teams shows only teams, and the sheet stays put", (await sheet.getByRole("listitem").count()) === 1 && (await sheet.boundingBox()).height === tall);
+  await sheet.getByRole("button", { name: /^See team/ }).click();
+  await pause(page);
+  check("news: See team opens the team", await page.getByRole("heading", { name: "Harman & Sagar" }).isVisible());
+  await page.keyboard.press("Escape");
+  await pause(page);
+  check("news: closing it goes back to the feed", (await sheets(page)) === 1);
+  await sheet.getByRole("radio", { name: "New rooms" }).check();
+  await sheet.getByRole("button", { name: /^See room/ }).click();
+  await pause(page);
+  check("news: See room opens the same room", await page.getByRole("heading", { name: "Sunny room, veg kitchen" }).isVisible());
+  await context.close();
+
+  const still = await open("/homies", { reducedMotion: "reduce" });
+  const line = still.page.getByRole("button", { name: /^Happening near you/ });
+  const words = await line.innerText();
+  await pause(still.page, 4500);
+  check("news: the ticker holds still with reduced motion", (await line.innerText()) === words);
+  await still.context.close();
+}
+
+async function rail() {
+  const { page, context } = await open("/homies", { viewport: { width: 1440, height: 900 } });
+  const side = page.getByRole("complementary", { name: "Around you" });
+  check("rail: five items beside the deck, and no ticker", (await side.getByRole("listitem").count()) === 5 && !(await page.getByRole("button", { name: /^Happening near you/ }).isVisible()));
+  await side.getByRole("button", { name: "Get verified" }).click();
+  check("rail: Get verified says it isn't open yet", await page.getByText("ID checks aren't open yet").isVisible());
+  await side.getByRole("button", { name: "Edit filters" }).click();
+  await pause(page);
+  const sheet = page.locator("dialog[open]");
+  await sheet.getByLabel("City or province").selectOption({ label: "Brampton" });
+  await sheet.getByRole("button", { name: /^Show \d/ }).click();
+  await pause(page);
+  check("rail: Edit filters changes the search in words", await side.getByText(/Brampton, any budget/).isVisible());
+  await side.getByRole("button", { name: "Hide for 7 days" }).click();
+  check("rail: the blue tick offer can be closed", !(await side.getByRole("button", { name: "Get verified" }).isVisible()));
+  await page.reload();
+  await pause(page, 900);
+  check("rail: and stays closed", !(await side.getByRole("button", { name: "Get verified" }).isVisible()));
+  await page.evaluate(() => localStorage.setItem("fyh-verify-hidden-until", String(Date.now() - 1)));
+  await page.reload();
+  await pause(page, 900);
+  check("rail: it comes back after 7 days", await side.getByRole("button", { name: "Get verified" }).isVisible());
+  await context.close();
+}
+
+await Promise.all([deck, happening, rail, rooms, habits, meAndRequests, inputs, offline, iphone, welcome].map((run) => run().catch((e) => check(`${run.name} (${e.message.split("\n")[0]})`, false))));
 await browser.close();
 console.log(failed ? `\n${failed} failed` : "\nAll flows pass");
 process.exit(failed ? 1 : 0);

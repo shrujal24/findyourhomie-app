@@ -9,8 +9,10 @@ import { Fact } from "./fact";
 import { HabitList } from "./habit-list";
 import { MatchBadge } from "./match-badge";
 
-export function Verified() {
-  return <BadgeCheck size={21} className="shrink-0 text-primary" role="img" aria-label="Verified" />;
+/** The blue tick. Blue is used for this and nothing else. */
+export function Verified({ decorative = false }: { decorative?: boolean }) {
+  const label = decorative ? { "aria-hidden": true } : { role: "img", "aria-label": "Verified" };
+  return <BadgeCheck size={23} className="shrink-0 fill-verified text-surface" {...label} />;
 }
 
 // The card is a "size container": the @container rules below react to the height of the

@@ -11,7 +11,7 @@ export const ME: Homie = {
   budget: [700, 950],
   moveIn: "Feb 1",
   match: 100,
-  verified: true,
+  verified: false, // So the blue tick offer shows. It hides for anyone verified.
   headline: "Chai's always on. Dishes never wait.",
   bio: "I'm the roommate who always has chai going and never leaves dishes in the sink.",
   lifestyle: ["veg", "gujarati", "hindi", "english", "early", "tidy", "smokefree", "chai", "wfh"],

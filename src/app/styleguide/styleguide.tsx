@@ -10,6 +10,10 @@ import { GoogleMark } from "@/components/brand/google-mark";
 import { HomieArt } from "@/components/brand/homie-art";
 import { ICON_NAMES, LifestyleIcon } from "@/components/brand/lifestyle-icon";
 import { Logo, LogoMark, Wordmark } from "@/components/brand/logo";
+import { HappeningCard, HappeningTicker } from "@/components/happening/feed";
+import { SearchSummary, VerifyPromo } from "@/components/happening/rail";
+import { NO_FILTERS } from "@/lib/filters";
+import { HAPPENINGS } from "@/lib/happening";
 import { HomieRow, HomieSwipeCard } from "@/components/cards/homie-cards";
 import { MatchBadge } from "@/components/cards/match-badge";
 import { IncomingRequestCard, SentRequestRow } from "@/components/cards/request-cards";
@@ -75,6 +79,7 @@ export function Styleguide() {
       <FeedbackSection />
       <PhotoSection />
       <HomieSection />
+      <HappeningSection />
       <RoomSection />
       <RequestSection />
       <StorySection />
@@ -438,6 +443,25 @@ function RoomSection() {
           <SwipeDeck label="Example rooms" deck={deck} yes={{ label: "Request", icon: <Send size={20} aria-hidden="true" /> }} onSwiped={noop}
             renderCard={(r) => <RoomSwipeCard room={r} {...save(r.id)} />}
             empty={<EmptyState title="Deck finished" body="Undo, or start again." action={<Button onClick={deck.reset}>Start again</Button>} />} />
+        </div>
+      </Demo>
+    </Section>
+  );
+}
+
+function HappeningSection() {
+  return (
+    <Section title="Happening near you">
+      <Demo name="Ticker: phones and tablets"><HappeningTicker items={HAPPENINGS} busy={false} onOpen={noop} className="flex w-full max-w-105" /></Demo>
+      <Demo name="Feed: sample, loading, empty">
+        <div className="grid items-start gap-6 md:grid-cols-3">
+          <HappeningCard items={HAPPENINGS} sample onOpen={noop} /><HappeningCard sample onOpen={noop} /><HappeningCard items={[]} sample={false} onOpen={noop} />
+        </div>
+      </Demo>
+      <Demo name="Blue tick offer, search summary">
+        <div className="grid items-start gap-6 md:grid-cols-2">
+          <VerifyPromo />
+          <SearchSummary filters={NO_FILTERS} moveIn="Feb 1" count={6} edit={<Button variant="ghost">Edit filters</Button>} />
         </div>
       </Demo>
     </Section>

@@ -1,6 +1,6 @@
 import { countHabits, fitsHabits, type HabitId } from "./habits";
 import { HOMIES, ME } from "./mock-data";
-import { isInPlace } from "./places";
+import { cityOf, isInPlace, PROVINCES } from "./places";
 import type { Filters, Homie, Room } from "./types";
 
 export const BUDGET_MIN = 400;
@@ -44,6 +44,14 @@ export function compare(lifestyle: Homie["lifestyle"]) {
     shared: lifestyle.filter((id) => ME.lifestyle.includes(id)),
     different: lifestyle.filter((id) => !ME.lifestyle.includes(id)),
   };
+}
+
+/** The place and budget in words, for the search summary. */
+export function describeSearch({ place, within, budget: [low, high] }: Filters) {
+  const city = cityOf(place);
+  const where = city ? (within ? `Within ${within} km of ${city.name}` : city.name) : (PROVINCES.find((p) => p.id === place)?.name ?? "Anywhere in Canada");
+  const budget = low === BUDGET_MIN && high === BUDGET_MAX ? "any budget" : `${money(low)} to ${money(high)}`;
+  return `${where}, ${budget}`;
 }
 
 export const money = (n: number) => `$${n.toLocaleString("en-CA")}`;

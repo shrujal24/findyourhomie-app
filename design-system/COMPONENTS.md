@@ -37,6 +37,16 @@ Look here before building anything. All of these are live, in every state, at `/
 | `MatchBadge` | The match score in its house shape |
 | `Fact`, `Verified` | Icon and text pair; verified mark |
 
+## Happening near you: `src/components/happening`
+
+| Component | Use |
+| --- | --- |
+| `HappeningCard` | Five newest items, in the right column from 1280 px. No `items` means loading |
+| `HappeningTicker` | One line of news below 1280 px. Plays once, then rests. Opens the sheet |
+| `HappeningSheet`, `HappeningDetails` | The whole feed; the team or room behind an item |
+| `FeedStatus` | "Sample" for made-up data, "Live" for real data |
+| `SideRail`, `VerifyPromo`, `SearchSummary` | The right column, the blue tick offer, the search in words |
+
 ## Shell: `src/components/shell` and `src/components/pwa`
 
 | Component | Use |

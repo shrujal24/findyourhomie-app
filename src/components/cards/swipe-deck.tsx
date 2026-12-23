@@ -121,7 +121,7 @@ export function SwipeDeck<T extends { id: string }>({ label, deck, renderCard, o
   }
 
   return (
-    <div role="group" aria-label={label} onKeyDown={onKeyDown} className="mx-auto flex size-full min-h-0 max-w-105 flex-col">
+    <div role="group" aria-label={label} onKeyDown={onKeyDown} className="mx-auto flex size-full min-h-0 max-w-105 flex-col xl:max-w-115">
       <div className="relative min-h-0 flex-1">
         {!current && <div className="absolute inset-0 grid animate-rise overflow-y-auto"><div className="clear-space self-start">{empty}</div></div>}
         {[next, current].map((item) => {

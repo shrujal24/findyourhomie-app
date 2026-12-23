@@ -30,6 +30,13 @@
 
   --animate-float: float 3s ease-in-out infinite alternate;
 
+  /* One soft ring around the news dot. */
+  --animate-ring: ring calc(var(--motion-slow) * 3) var(--ease-out) both;
+  @keyframes ring {
+    from { opacity: 0.6; }
+    to { opacity: 0; transform: scale(2.6); }
+  }
+
   /* The tick when a step is done. */
   --animate-tick: pop var(--motion-slow) var(--ease-spring) both;
 

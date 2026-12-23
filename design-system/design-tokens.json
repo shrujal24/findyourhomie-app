@@ -28,7 +28,8 @@
       "mint": "{mint}",
       "sage": "{sage}",
       "accent-text": "#F65441",
-      "danger": "#C23A2B"
+      "danger": "#C23A2B",
+      "verified": "#0B6FB8"
     }
   },
   "text": {

@@ -26,6 +26,7 @@
   --sage: var(--brand-sage);
   --accent-text: #F65441;
   --danger: #C23A2B;
+  --verified: #0B6FB8;
 
   --motion-instant: 100ms;
   --motion-fast: 200ms;
@@ -67,6 +68,7 @@
   --color-sage: var(--sage);
   --color-accent-text: var(--accent-text);
   --color-danger: var(--danger);
+  --color-verified: var(--verified);
 }
 
 @theme static {

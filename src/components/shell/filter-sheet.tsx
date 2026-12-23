@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronDown, SlidersHorizontal } from "lucide-react";
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Button, IconButton } from "@/components/ui/button";
 import { ChipSelect, PillChoice, PillSelect } from "@/components/ui/chips";
@@ -26,10 +26,12 @@ type Props = {
   noun: [one: string, many: string];
   /** Says how many a habit hides because nobody has answered it yet. */
   hidden: (n: number) => string;
+  /** Something else to open the sheet with, instead of the round button. */
+  trigger?: (open: () => void) => ReactNode;
 };
 
 /** The filter button plus its sheet. Changes only apply when you tap the main button. */
-export function FilterControl({ about, count, noun, hidden }: Props) {
+export function FilterControl({ about, count, noun, hidden, trigger }: Props) {
   const { filters, setFilters } = useAppState();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(filters);
@@ -38,12 +40,15 @@ export function FilterControl({ about, count, noun, hidden }: Props) {
   const picked = draft.languages.length + countHabits(draft.habits);
   const results = count(draft);
   const city = cityOf(draft.place);
+  const start = () => { setDraft(filters); setMore(filters.languages.length + countHabits(filters.habits) > 0); setOpen(true); };
 
   return (
     <>
-      <IconButton label="Filters" badge={countFilters(filters)} onClick={() => { setDraft(filters); setMore(filters.languages.length + countHabits(filters.habits) > 0); setOpen(true); }}>
-        <SlidersHorizontal size={21} aria-hidden="true" />
-      </IconButton>
+      {trigger ? trigger(start) : (
+        <IconButton label="Filters" badge={countFilters(filters)} onClick={start}>
+          <SlidersHorizontal size={21} aria-hidden="true" />
+        </IconButton>
+      )}
       <BottomSheet
         open={open}
         onClose={() => setOpen(false)}
