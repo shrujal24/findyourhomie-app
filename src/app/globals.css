@@ -192,15 +192,16 @@
   }
 }
 
-/* Coral liquid glass, only for the chosen side of the sign up / log in switch. It is lit from the top left
+/* Coral liquid glass, only for the chosen side of the sign up / log in switch. It is lit from above
    and has a thin bright rim. There is no backdrop blur: it slides over one flat colour, so blur would cost
-   frames and show nothing. Text on it is always on-accent. */
+   frames and show nothing. The label is white, so this uses the
+   deeper coral and the light stops above the letters. */
 @utility glass-coral {
   border: 1px solid color-mix(in srgb, var(--surface) 78%, transparent);
-  background: linear-gradient(155deg, color-mix(in srgb, var(--surface) 34%, transparent), transparent 58%), color-mix(in srgb, var(--accent) 92%, transparent);
+  background: linear-gradient(color-mix(in srgb, var(--surface) 30%, transparent), transparent 30%), var(--accent-text);
   box-shadow: var(--shadow-coral);
   @media (prefers-reduced-transparency: reduce) {
-    background: var(--accent);
+    background: var(--accent-text);
   }
 }
 
