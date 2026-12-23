@@ -23,9 +23,9 @@ import { Sidebar, TabBar } from "@/components/shell/app-nav";
 import { Avatar } from "@/components/ui/avatar";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { AddButton, Button, IconButton } from "@/components/ui/button";
-import { ChipSelect, LifestyleChips } from "@/components/ui/chips";
+import { ChipSelect, PillChoice, LifestyleChips } from "@/components/ui/chips";
 import { EmptyState, RoomCardSkeleton, SwipeCardSkeleton } from "@/components/ui/feedback";
-import { DateField, OtpInput, PasswordField, RangeSlider, SearchBar, TextField } from "@/components/ui/fields";
+import { DateField, OtpInput, PasswordField, RangeSlider, SearchBar, SelectField, TextField } from "@/components/ui/fields";
 import { Photo } from "@/components/ui/photo";
 import { Segmented } from "@/components/ui/segmented";
 import { Toast, useToast } from "@/components/ui/toast";
@@ -254,6 +254,7 @@ function ChipSection() {
       <Demo name="Lifestyle tiles: several answers"><h3 id="tiles-many" className="sr-only">What do you eat?</h3><div className="max-w-86"><LifestyleTiles labelledBy="tiles-many" mode="multiple" options={FOOD_OPTIONS} value={food} onChange={setFood} /></div></Demo>
       <Demo name="Lifestyle tiles: one answer"><h3 id="tiles-one" className="sr-only">Pick one</h3><div className="max-w-86"><LifestyleTiles labelledBy="tiles-one" mode="single" options={FOOD_OPTIONS.slice(0, 2)} value={food.slice(0, 1)} onChange={setFood} /></div></Demo>
       <Demo name="Choice tiles: one answer, words only"><OccupationDemo /></Demo>
+      <Demo name="One short answer"><DistanceDemo /></Demo>
       <Demo name="Multi-select"><ChipSelect legend="What do you eat?" hint="Pick all that fit" options={FOOD} value={food} onChange={setFood} /></Demo>
       <Demo name="Multi-select with a limit"><ChipSelect legend="Your must-haves" hint={`${musts.length} of 3 picked`} options={["veg", "smokefree", "quiet", "tidy", "pets"]} value={musts} onChange={setMusts} max={3} /></Demo>
       <Demo name="Disabled"><ChipSelect legend="Sleep" options={["early", "night"]} value={["early"]} onChange={noop} disabled /></Demo>
@@ -277,6 +278,7 @@ function InputSection() {
         <TextField label="School or workplace" optional autoComplete="off" />
         <BirthdayDemo />
         <DateField label="Date with an error" value="2002-05-14" onChange={noop} error="Check the date, especially the year." />
+        <SelectField label="City or province" defaultValue="brampton"><option value="brampton">Brampton</option><option value="toronto">Toronto</option></SelectField>
         <PasswordField label="Password" hint="At least 8 characters" autoComplete="off" />
         <PasswordField label="Password with a link" reserve autoComplete="off" aside={<Link href="/forgot-password" className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-2">Forgot password?</Link>} />
       </div>
@@ -456,4 +458,9 @@ function OccupationDemo() {
 function BirthdayDemo() {
   const [value, setValue] = useState("");
   return <DateField label="Date of birth" value={value} onChange={setValue} hint="We only show your age." />;
+}
+
+function DistanceDemo() {
+  const [km, setKm] = useState(10);
+  return <PillChoice legend="Distance" hint="From the centre of Brampton" value={km} onChange={setKm} options={[{ value: 0, label: "Brampton only" }, { value: 10, label: "10 km" }, { value: 25, label: "25 km" }]} />;
 }

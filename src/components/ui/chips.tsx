@@ -1,4 +1,5 @@
 import { Check } from "lucide-react";
+import { useId } from "react";
 import { cn } from "@/lib/cn";
 import { LifestyleIcon, type LifestyleIconName } from "@/components/brand/lifestyle-icon";
 import { LIFESTYLE, toChips, type LifestyleId } from "@/lib/lifestyle";
@@ -35,6 +36,31 @@ export function LifestyleChips({ ids, shared = false, size, tilted = false, max,
         </li>
       ))}
     </ul>
+  );
+}
+
+type PillChoiceProps<T extends string | number> = { legend: string; hint?: string; options: readonly { value: T; label: string }[]; value: T; onChange: (value: T) => void };
+
+/** One short answer from a few, such as a distance. Real radio buttons, so arrow keys work. */
+export function PillChoice<T extends string | number>({ legend, hint, options, value, onChange }: PillChoiceProps<T>) {
+  const name = useId();
+  return (
+    <fieldset className="min-w-0" aria-describedby={hint ? `${name}h` : undefined}>
+      <legend className="font-display font-semibold">{legend}</legend>
+      {hint && <p id={`${name}h`} className="mt-1 text-small text-ink-soft">{hint}</p>}
+      <div className="mt-3 flex flex-wrap gap-2">
+        {options.map((o) => {
+          const on = o.value === value;
+          return (
+            <label key={o.value} className={cn("relative inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border-2 px-4 font-display text-small font-semibold transition duration-fast has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary active:scale-95", on ? "border-primary bg-primary text-on-primary shadow-sticker" : "border-line bg-surface text-ink hover:border-line-strong")}>
+              <input type="radio" name={name} checked={on} onChange={() => onChange(o.value)} className="absolute inset-0 size-full cursor-pointer appearance-none rounded-full outline-none" />
+              {/* No tick: it would widen the pill and move its neighbours. Solid against outline shows the choice. */}
+              {o.label}
+            </label>
+          );
+        })}
+      </div>
+    </fieldset>
   );
 }
 

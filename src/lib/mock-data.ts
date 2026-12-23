@@ -7,6 +7,7 @@ export const ME: Homie = {
   age: 24,
   role: "New grad, junior developer",
   area: "Brampton",
+  spot: { city: "brampton", lat: 43.686, lng: -79.76 },
   budget: [700, 950],
   moveIn: "Feb 1",
   match: 100,
@@ -19,7 +20,7 @@ export const ME: Homie = {
 
 export const HOMIES: Homie[] = [
   {
-    id: "diya", name: "Diya", age: 23, role: "Nursing student, Humber", area: "Etobicoke",
+    id: "diya", name: "Diya", age: 23, role: "Nursing student, Humber", area: "Etobicoke", spot: { city: "toronto", lat: 43.654, lng: -79.567 },
     budget: [750, 900], moveIn: "Feb 1", match: 94, verified: true,
     headline: "Dal dhokli Sundays and a clean kitchen.",
     photo: { src: "/mock/homie-meadow.jpg", focus: "50% 25%" },
@@ -28,7 +29,7 @@ export const HOMIES: Homie[] = [
     look: { face: "heart", expression: "grin", skin: "#d3a077", hair: "long", hairColor: "#33201a", outfit: "kurta", top: "#d9584a", backdrop: "#a4d4cf", turn: -4, earrings: true, softBrows: true },
   },
   {
-    id: "harman", name: "Harman", age: 25, role: "Civil engineer in training", area: "Brampton",
+    id: "harman", name: "Harman", age: 25, role: "Civil engineer in training", area: "Brampton", spot: { city: "brampton", lat: 43.686, lng: -79.76 },
     budget: [800, 1000], moveIn: "Jan 15", match: 88, verified: true,
     headline: "First to shovel, first to make paratha.",
     bio: "I'm the roommate who shovels the driveway first and makes paratha after.",
@@ -36,7 +37,7 @@ export const HOMIES: Homie[] = [
     look: { face: "square", expression: "grin", skin: "#bd8259", hair: "turban", hairColor: "#c94a3b", outfit: "collar", top: "#2f6f8f", backdrop: "#ffe1a8", turn: 5, beard: "full" },
   },
   {
-    id: "meera", name: "Meera", age: 26, role: "UX designer, hybrid", area: "Port Credit",
+    id: "meera", name: "Meera", age: 26, role: "UX designer, hybrid", area: "Port Credit", spot: { city: "mississauga", lat: 43.551, lng: -79.586 },
     budget: [900, 1200], moveIn: "Mar 1", match: 82, verified: false,
     headline: "Plants, quiet mornings, board game nights.",
     photo: { src: "/mock/homie-straw-hat.jpg", focus: "72% 70%" },
@@ -45,7 +46,7 @@ export const HOMIES: Homie[] = [
     look: { face: "round", expression: "calm", skin: "#8f5b3a", hair: "curly", hairColor: "#1f1412", outfit: "crew", top: "#e9b949", backdrop: "#cfe8e4", turn: 4, glasses: "#7b3f2a", softBrows: true },
   },
   {
-    id: "zain", name: "Zain", age: 22, role: "Computer science, Sheridan", area: "Mississauga",
+    id: "zain", name: "Zain", age: 22, role: "Computer science, Sheridan", area: "Mississauga", spot: { city: "mississauga", lat: 43.589, lng: -79.644 },
     budget: [650, 850], moveIn: "Feb 1", match: 76, verified: true,
     headline: "Biryani Fridays. Everyone gets a plate.",
     photo: { src: "/mock/homie-beanie.jpg", focus: "10% 60%" },
@@ -54,7 +55,7 @@ export const HOMIES: Homie[] = [
     look: { face: "long", expression: "smirk", skin: "#e0b48c", hair: "fade", hairColor: "#2d1d17", outfit: "crew", top: "#4d7ea8", backdrop: "#ffe4d6", turn: -6, beard: "stubble" },
   },
   {
-    id: "ananya", name: "Ananya", age: 24, role: "Data analyst, downtown", area: "High Park",
+    id: "ananya", name: "Ananya", age: 24, role: "Data analyst, downtown", area: "High Park", spot: { city: "toronto", lat: 43.647, lng: -79.464 },
     budget: [950, 1300], moveIn: "Feb 15", match: 71, verified: true,
     headline: "I label leftovers and love lake walks.",
     bio: "Looking for a homie who labels leftovers and is up for a walk by the lake.",
@@ -62,7 +63,7 @@ export const HOMIES: Homie[] = [
     look: { face: "round", expression: "laugh", skin: "#b97a4f", hair: "wavy", hairColor: "#4a2a1e", outfit: "crew", top: "#8c5a9e", backdrop: "#ffd9cc", turn: 6, earrings: true, softBrows: true },
   },
   {
-    id: "rohit", name: "Rohit", age: 27, role: "Pharmacist", area: "Erin Mills",
+    id: "rohit", name: "Rohit", age: 27, role: "Pharmacist", area: "Erin Mills", spot: { city: "mississauga", lat: 43.55, lng: -79.7 },
     budget: [800, 1100], moveIn: "Mar 1", match: 67, verified: false,
     headline: "Early shifts and a grocery spreadsheet.",
     bio: "Early shifts, early dinners. I keep a spreadsheet for shared groceries and I'm proud of it.",
@@ -74,7 +75,7 @@ export const HOMIES: Homie[] = [
 
 export const ROOMS: Room[] = [
   {
-    id: "r1", title: "Sunny room, veg kitchen", type: "Private room", area: "Bramalea, Brampton",
+    id: "r1", title: "Sunny room, veg kitchen", type: "Private room", area: "Bramalea, Brampton", spot: { city: "brampton", lat: 43.716, lng: -79.72 },
     price: 850, utilities: true, moveIn: "Feb 1", lease: "8 months", transit: "6 min walk to Züm",
     features: ["Furnished", "Laundry in unit", "Parking"],
     household: ["diya", "harman"],
@@ -83,7 +84,7 @@ export const ROOMS: Room[] = [
     look: { wall: "#ffe3d6", floor: "#e2b98f", blanket: "#007c7c", accent: "#ff6b5b", extra: "lights" },
   },
   {
-    id: "r2", title: "Quiet room by Square One", type: "Private room", area: "City Centre, Mississauga",
+    id: "r2", title: "Quiet room by Square One", type: "Private room", area: "City Centre, Mississauga", spot: { city: "mississauga", lat: 43.593, lng: -79.642 },
     price: 950, utilities: true, moveIn: "Jan 15", lease: "12 months", transit: "4 min walk to terminal",
     features: ["Private bath", "Gym", "Desk"],
     household: ["meera"],
@@ -92,7 +93,7 @@ export const ROOMS: Room[] = [
     look: { wall: "#cfe8e4", floor: "#d9b48a", blanket: "#ff8a78", accent: "#f3c34f", extra: "desk" },
   },
   {
-    id: "r3", title: "Basement near Sheridan", type: "Basement unit", area: "Fletcher's Creek, Brampton",
+    id: "r3", title: "Basement near Sheridan", type: "Basement unit", area: "Fletcher's Creek, Brampton", spot: { city: "brampton", lat: 43.672, lng: -79.777 },
     price: 720, utilities: true, moveIn: "Feb 1", lease: "4 months", transit: "10 min bus to campus",
     features: ["Own entrance", "Furnished", "Wi-Fi"],
     household: ["zain", "harman"],
@@ -101,7 +102,7 @@ export const ROOMS: Room[] = [
     look: { wall: "#ffe9bd", floor: "#c99b72", blanket: "#3f7fb5", accent: "#007c7c", extra: "plant" },
   },
   {
-    id: "r4", title: "One bedroom near Kipling", type: "Whole apartment", area: "Islington, Etobicoke",
+    id: "r4", title: "One bedroom near Kipling", type: "Whole apartment", area: "Islington, Etobicoke", spot: { city: "toronto", lat: 43.645, lng: -79.524 },
     price: 1950, utilities: false, moveIn: "Mar 1", lease: "12 months", transit: "7 min walk to subway",
     features: ["Balcony", "Dishwasher", "Locker"],
     household: [], lifestyle: [], match: null,
@@ -109,7 +110,7 @@ export const ROOMS: Room[] = [
     look: { wall: "#e3efe9", floor: "#d6ae84", blanket: "#8c5a9e", accent: "#ff6b5b", extra: "sofa" },
   },
   {
-    id: "r5", title: "Shared room, big kitchen", type: "Shared room", area: "Malton, Mississauga",
+    id: "r5", title: "Shared room, big kitchen", type: "Shared room", area: "Malton, Mississauga", spot: { city: "mississauga", lat: 43.715, lng: -79.64 },
     price: 550, utilities: true, moveIn: "Jan 15", lease: "Month to month", transit: "5 min walk to GO",
     features: ["Meals together", "Laundry", "Wi-Fi"],
     household: ["harman", "rohit", "zain"],

@@ -47,6 +47,7 @@ to <project-ref>.supabase.co".
 1. In Google Cloud, open the same OAuth client and **add** these redirect URIs. Keep the Supabase one.
    - `https://findyourhomie-app-git-screen-02-account-shrujal24.vercel.app/auth/callback/google`
    - `https://findyourhomie-app-git-screen-03-splash-shrujal24.vercel.app/auth/callback/google`
+   - `https://findyourhomie-app-git-preview-shrujal24.vercel.app/auth/callback/google` (the `preview` branch: always the latest work)
    - `http://localhost:3000/auth/callback/google`
    - At launch: `https://findyourhomie.app/auth/callback/google`
 2. Put that client's ID and secret in `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, in `.env.local` and in Vercel
