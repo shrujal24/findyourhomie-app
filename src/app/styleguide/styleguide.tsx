@@ -3,7 +3,7 @@
 import { ArrowLeft, Bell, Hand, Mail, Plus, Send, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { FormError, ScreenHeading, SubmitButton } from "@/components/account/parts";
+import { AboutChips, FormError, ScreenHeading, SubmitButton } from "@/components/account/parts";
 import { GoogleMark } from "@/components/brand/google-mark";
 import { HomieArt } from "@/components/brand/homie-art";
 import { ICON_NAMES, LifestyleIcon } from "@/components/brand/lifestyle-icon";
@@ -99,7 +99,8 @@ function AccountSection() {
   const [problem, setProblem] = useState(false);
   return (
     <Section title="Accounts">
-      <Demo name="Expressive heading: emotional moments only"><ScreenHeading expressive title="Find your people">A better roommate experience starts here.</ScreenHeading></Demo>
+      <Demo name="Expressive heading: emotional moments only"><ScreenHeading expressive sparks title="Find your people">A better roommate experience starts here.</ScreenHeading></Demo>
+      <Demo name="About chips: information, not filters"><div className="max-w-md"><AboutChips /></div></Demo>
       <Demo name="Functional heading"><ScreenHeading title="Check your email">Look for a six-digit code.</ScreenHeading></Demo>
       <Demo name="Submit button: ready, working, done, and glass for Google">
         <div className="grid max-w-md gap-3">
@@ -249,6 +250,7 @@ function InputSection() {
         <TextField label="School email" type="email" defaultValue="aarav@example.com" success="Looks good" autoComplete="off" />
         <TextField label="City" defaultValue="Brampton" disabled />
         <PasswordField label="Password" hint="At least 8 characters" autoComplete="off" />
+        <PasswordField label="Password with a link" reserve autoComplete="off" aside={<Link href="/forgot-password" className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-2">Forgot password?</Link>} />
       </div>
       <Demo name="Search bar: live, filled, disabled">
         <div className="grid gap-3 md:grid-cols-2">

@@ -33,6 +33,12 @@
   /* The tick when a step is done. */
   --animate-tick: pop var(--motion-slow) var(--ease-spring) both;
 
+  /* A sliding pill stretches along its path, then settles. */
+  --animate-stretch: stretch var(--motion-base) var(--ease-out);
+
+  @keyframes stretch {
+    40% { transform: scale(1.07, 0.93); }
+  }
   @keyframes float {
     from { transform: translateY(3px); }
     to { transform: translateY(-5px); }
@@ -183,6 +189,29 @@
   @media (prefers-reduced-transparency: reduce) {
     background: var(--surface);
     backdrop-filter: none;
+  }
+}
+
+/* Coral liquid glass, only for the chosen side of the sign up / log in switch. It is lit from the top left
+   and has a thin bright rim. There is no backdrop blur: it slides over one flat colour, so blur would cost
+   frames and show nothing. Text on it is always on-accent. */
+@utility glass-coral {
+  border: 1px solid color-mix(in srgb, var(--surface) 78%, transparent);
+  background: linear-gradient(155deg, color-mix(in srgb, var(--surface) 34%, transparent), transparent 58%), color-mix(in srgb, var(--accent) 92%, transparent);
+  box-shadow: var(--shadow-coral);
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--accent);
+  }
+}
+
+/* The parts of a screen arrive one just after another, all within half a second. */
+@utility stagger {
+  & > * { animation: rise var(--motion-slow) var(--ease-out) backwards; }
+  & > :nth-child(2) { animation-delay: 40ms; }
+  & > :nth-child(3) { animation-delay: 80ms; }
+  & > :nth-child(n + 4) { animation-delay: 120ms; }
+  @media (prefers-reduced-motion: reduce) {
+    & > * { animation: none; }
   }
 }
 

@@ -11,7 +11,8 @@ export const DURATION = {
 export const EASE = {
   "out": "cubic-bezier(0.22, 1, 0.36, 1)",
   "exit": "cubic-bezier(0.5, 0, 0.9, 0.4)",
-  "spring": "cubic-bezier(0.34, 1.5, 0.64, 1)"
+  "spring": "cubic-bezier(0.34, 1.5, 0.64, 1)",
+  "glide": "cubic-bezier(0.3, 1.2, 0.4, 1)"
 } as const;
 
 /** For places that need a raw colour, such as the manifest and the browser theme colour. */

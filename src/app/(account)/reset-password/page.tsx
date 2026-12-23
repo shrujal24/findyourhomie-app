@@ -9,7 +9,7 @@ import { EMAIL_COOKIE } from "@/lib/auth/cookies";
 export const metadata: Metadata = { title: "Reset your password", robots: { index: false } };
 
 export default function ResetPasswordPage() {
-  return <Suspense fallback={<ScreenSkeleton title="Check your email" back />}><Screen /></Suspense>;
+  return <Suspense fallback={<ScreenSkeleton title="Check your email" back className="min-h-118" />}><Screen /></Suspense>;
 }
 
 async function Screen() {

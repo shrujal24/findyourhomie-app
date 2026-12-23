@@ -1,5 +1,6 @@
 "use client";
 
+import { LockKeyhole, Mail } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Suspense, useState, type ReactNode } from "react";
@@ -9,12 +10,12 @@ import * as server from "@/lib/auth/actions";
 import { isProblem, PROBLEMS, type AuthState } from "@/lib/auth/problems";
 import { useAuthAction } from "@/lib/auth/use-auth-action";
 import { PASSWORD_MIN } from "@/lib/auth/validate";
-import { BackLink, FormError, Fresh, LINK, ResendCode, ScreenHeading, StartAgain, SubmitButton, useFocusOnShow } from "./parts";
+import { AboutChips, BackLink, FormError, Fresh, LINK, ResendCode, ScreenHeading, StartAgain, SubmitButton, useFocusOnShow } from "./parts";
 
 /** The preview pages swap in sample actions and starting states. The real pages pass neither. */
 export type ScreenProps = { actions?: typeof server; initial?: AuthState; code?: string };
 
-const EMAIL = { type: "email", name: "email", label: "Email", inputMode: "email", autoCapitalize: "none", autoCorrect: "off", spellCheck: false, placeholder: "name@example.com", reserve: true } as const;
+const EMAIL = { type: "email", name: "email", label: "Email", inputMode: "email", autoCapitalize: "none", autoCorrect: "off", spellCheck: false, placeholder: "name@example.com", reserve: true, icon: <Mail size={20} /> } as const;
 const PASSWORD_RULE = `At least ${PASSWORD_MIN} characters`;
 
 export function SignUp({ actions = server, initial }: ScreenProps) {
@@ -22,16 +23,17 @@ export function SignUp({ actions = server, initial }: ScreenProps) {
   const google = useAuthAction(actions.continueWithGoogle);
   return (
     <>
-      <ScreenHeading expressive title="Find your people">A better roommate experience starts here.</ScreenHeading>
-      <div className="animate-rise">
+      <ScreenHeading expressive sparks title="Find your people">A better roommate experience starts here.</ScreenHeading>
+      <div className="stagger">
+        <AboutChips />
         <Google from="/sign-up" google={google} blocked={auth.loading} />
         <form {...auth.form} aria-label="Sign up">
           <TextField {...EMAIL} autoComplete="email" enterKeyHint="go" error={auth.errorFor("email")} />
-          <div className="mt-2"><SubmitButton auth={auth} blocked={google.loading}>Continue</SubmitButton></div>
+          <div className="mt-1"><SubmitButton auth={auth} blocked={google.loading}>Continue</SubmitButton></div>
           <FormError message={auth.error} />
         </form>
         <p className="mt-6 text-center text-small text-balance text-ink-soft">
-          By continuing, you agree to our <Link href="/terms" className={LINK}>Terms</Link> and <Link href="/privacy" className={LINK}>Privacy Policy</Link>.
+          By continuing, you agree to our <Link href="/terms" className={LINK}>Terms of Service</Link> and <Link href="/privacy" className={LINK}>Privacy Policy</Link>.
         </p>
       </div>
     </>
@@ -44,15 +46,16 @@ export function LogIn({ actions = server, initial }: ScreenProps) {
   return (
     <>
       <ScreenHeading expressive title="Welcome back">Pick up where you left off.</ScreenHeading>
-      <div className="animate-rise">
+      <div className="stagger">
         <Google from="/log-in" google={google} blocked={auth.loading} />
         <form {...auth.form} aria-label="Log in">
           <TextField {...EMAIL} autoComplete="username" enterKeyHint="next" error={auth.errorFor("email")} />
-          <PasswordField name="password" label="Password" autoComplete="current-password" enterKeyHint="go" reserve className="mt-2" error={auth.errorFor("password")} />
-          <div className="mt-2"><SubmitButton auth={auth} blocked={google.loading}>Log in</SubmitButton></div>
+          <PasswordField name="password" label="Password" autoComplete="current-password" enterKeyHint="go" reserve icon={<LockKeyhole size={20} />} className="mt-1" error={auth.errorFor("password")}
+            aside={<Link href="/forgot-password" className="inline-flex min-h-11 shrink-0 items-center rounded-full font-semibold text-primary underline underline-offset-2">Forgot password?</Link>}
+          />
+          <div className="mt-1"><SubmitButton auth={auth} blocked={google.loading}>Log in</SubmitButton></div>
           <FormError message={auth.error} />
         </form>
-        <p className="mt-3 text-center"><Link href="/forgot-password" className="inline-flex min-h-11 items-center rounded-full px-4 font-semibold text-primary">Forgot password?</Link></p>
       </div>
     </>
   );
@@ -167,7 +170,7 @@ function CodeForm({ auth, restart, initialCode = "" }: { auth: ReturnType<typeof
   const first = useFocusOnShow();
   return (
     <form {...auth.form} aria-label="Enter code" className="animate-rise">
-      <OtpInput ref={first} name="code" label="Six-digit code" value={code} onChange={setCode} error={auth.errorFor("code")} full />
+      <OtpInput ref={first} name="code" label="Six-digit code" value={code} onChange={setCode} error={auth.errorFor("code")} success={auth.finished ? "Code confirmed" : undefined} full />
       <div className="mt-2"><SubmitButton auth={auth}>Verify code</SubmitButton></div>
       <FormError message={auth.error} action={auth.expired ? { href: restart, label: "Start again" } : undefined} />
     </form>
@@ -185,6 +188,7 @@ function PasswordForm({ auth, email, label, name, children }: { auth: ReturnType
         ref={first}
         name="password"
         label={label}
+        icon={<LockKeyhole size={20} />}
         autoComplete="new-password"
         enterKeyHint="go"
         reserve

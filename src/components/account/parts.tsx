@@ -1,10 +1,11 @@
 "use client";
 
-import { ArrowLeft, Check, CircleAlert } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CircleAlert, House, MessageCircleHeart, UsersRound } from "lucide-react";
 import Link from "next/link";
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { Button, buttonClass, Dots } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/feedback";
+import { Sparks } from "@/components/welcome/shapes";
 import { cn } from "@/lib/cn";
 import { useResendTimer, type useAuthAction } from "@/lib/auth/use-auth-action";
 
@@ -15,20 +16,40 @@ export const LINK = `${EASY_TAP} text-primary`;
 type Running = ReturnType<typeof useAuthAction>;
 
 /** `expressive` adds the coral full stop. Only for emotional headings, never for functional ones. */
-export function ScreenHeading({ title, expressive = false, children }: { title: string; expressive?: boolean; children?: ReactNode }) {
+export function ScreenHeading({ title, expressive = false, sparks = false, children }: { title: string; expressive?: boolean; sparks?: boolean; children?: ReactNode }) {
   return (
     <div className="mb-6 animate-lift">
-      <h1 className="text-[clamp(var(--text-display),9.2vw,2.25rem)] leading-[1.1] font-bold tracking-tight">
+      <h1 className="relative w-fit text-[clamp(var(--text-display),9.2vw,2.25rem)] leading-[1.1] font-bold tracking-tight">
         {title}{expressive && <span className="text-accent-text">.</span>}
+        {sparks && <Sparks className="absolute bottom-[0.72em] left-[calc(100%-0.1em)] w-[0.7em] text-accent" />}
       </h1>
       {children && <p className="mt-3 text-pretty text-ink-soft">{children}</p>}
     </div>
   );
 }
 
+const ABOUT = [
+  { icon: UsersRound, label: "Roommates", tone: "text-primary" },
+  { icon: House, label: "Rooms", tone: "text-accent-text" },
+  { icon: MessageCircleHeart, label: "Community", tone: "text-primary" },
+];
+
+/** What findyourhomie is about. Something to read, not filters, so nothing here looks pressable. */
+export function AboutChips() {
+  return (
+    <ul aria-label="What you'll find" className="mb-6 flex flex-wrap justify-center gap-x-1 gap-y-2 sm:gap-x-2">
+      {ABOUT.map(({ icon: Icon, label, tone }) => (
+        <li key={label} className="glass-soft inline-flex min-h-10 items-center justify-center gap-1 rounded-field px-2 font-display text-small font-semibold tracking-tight whitespace-nowrap xs:grow sm:gap-2 sm:tracking-normal">
+          <Icon size={18} strokeWidth={2.25} aria-hidden="true" className={cn("size-4 shrink-0 sm:size-4.5", tone)} />{label}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function BackLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <Link href={href} className="mb-6 -ml-1 inline-flex min-h-11 items-center gap-2 rounded-full pr-2 font-display font-semibold text-primary">
+    <Link href={href} className="mb-6 -ml-1 inline-flex min-h-11 items-center gap-2 rounded-full pr-2 font-display font-semibold text-primary-press">
       <ArrowLeft size={20} aria-hidden="true" />{children}
     </Link>
   );
@@ -40,27 +61,26 @@ export function BackLink({ href, children }: { href: string; children: ReactNode
  */
 export function SubmitButton({ auth, blocked = false, glass = false, icon, children, ...rest }: { auth: Pick<Running, "loading" | "finished">; blocked?: boolean; glass?: boolean; icon?: ReactNode; children: ReactNode; onClick?: () => void }) {
   const busy = auth.loading;
-  const sign = auth.finished ? <Check size={22} strokeWidth={3} aria-hidden="true" className="animate-tick" /> : busy ? <Dots /> : null;
+  const sign = auth.finished ? <Check size={22} strokeWidth={3} aria-hidden="true" className="animate-tick" /> : busy ? <Dots /> : (icon ?? <ArrowRight size={22} aria-hidden="true" className="transition-transform duration-fast group-hover:translate-x-1" />);
+  const slot = <span className="grid size-5 place-items-center">{sign}</span>;
   return (
     <button
       type={rest.onClick ? "button" : "submit"}
       aria-busy={busy || undefined}
       aria-disabled={busy || blocked || undefined}
       className={cn(
-        "active:duration-instant aria-disabled:cursor-not-allowed aria-disabled:active:scale-100",
+        "group active:duration-instant aria-disabled:cursor-not-allowed aria-disabled:active:scale-100",
         blocked && !busy && "opacity-45",
         glass
-          ? "glass-soft inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-full px-6 font-display font-semibold transition duration-fast select-none hover:bg-surface active:scale-[0.97]"
-          : buttonClass({ size: "lg", full: true }),
+          ? "glass-soft inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-full px-6 font-display font-semibold shadow-sticker transition duration-fast ease-spring select-none hover:bg-surface active:scale-[0.97]"
+          : buttonClass({ variant: "raised", size: "lg", full: true }),
       )}
       {...rest}
     >
-      {/* The dots and tick take the icon's place, or sit beside the label without pushing it. */}
-      {icon && <span className="grid size-5 place-items-center">{sign ?? icon}</span>}
-      <span className="relative">
-        {!icon && sign && <span className="absolute inset-y-0 right-full mr-3 flex items-center">{sign}</span>}
-        {children}
-      </span>
+      {/* The dots and tick take the place of the icon or arrow, so the label never moves. */}
+      {icon && slot}
+      {children}
+      {!icon && slot}
       <span role="status" className="sr-only">{auth.finished ? "Done" : busy ? "Please wait" : ""}</span>
     </button>
   );
@@ -87,7 +107,7 @@ export function StartAgain({ children, href, label }: { children: ReactNode; hre
   return (
     <div className="animate-rise">
       <ScreenHeading title="Let's try that again">{children}</ScreenHeading>
-      <Link href={href} className={buttonClass({ size: "lg", full: true })}>{label}</Link>
+      <Link href={href} className={buttonClass({ variant: "raised", size: "lg", full: true })}>{label}</Link>
     </div>
   );
 }
@@ -106,9 +126,10 @@ export function ResendCode({ auth }: { auth: Running }) {
   );
 }
 
-export function ScreenSkeleton({ title, back = false }: { title: string; back?: boolean }) {
+/** `className` holds the height of the finished screen, so the skyline below stays still when it arrives. */
+export function ScreenSkeleton({ title, back = false, className }: { title: string; back?: boolean; className?: string }) {
   return (
-    <div role="status" aria-label="Loading">
+    <div role="status" aria-label="Loading" className={className}>
       {back && <div className="mb-6 h-11" />}
       <ScreenHeading title={title} />
       <Skeleton className="mt-12 h-14" />

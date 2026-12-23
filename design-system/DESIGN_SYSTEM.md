@@ -17,8 +17,8 @@ A soothing, premium Gen Z lifestyle brand. Never a SaaS dashboard.
 | About 10% | Expressive motion | Short, springy, and then still |
 
 The shares describe a balance, not screen area. Page backgrounds, forms, inputs, errors and the main
-button are always solid. No full-page glass, neon, dark gradients or heavy blur. The source is
-`designs/02-account/FYH-final-auth/README.md`.
+button are always solid. No full-page glass, neon, dark gradients or heavy blur. For the account screens the
+source is `designs/02-account/FYH-auth-v5/README.md`.
 
 **Approved and here to stay (22 December 2026):** the Toronto skyline, the lifestyle chips, the original logo,
 the brand colours, selective glass, organic shapes and fluid motion. Design skills such as Hallmark and
@@ -32,7 +32,7 @@ Every screen belongs to one tier. Pick it before designing or building, and note
 
 | Tier | Screens | Look and feel | Allowed techniques |
 | --- | --- | --- | --- |
-| Functional | Accounts, onboarding questions, chat, settings, lists, post a room, filters | Editorial minimalism: generous breathing space, expressive headings, intuitive interactions | Solid forms and surfaces, minimal shadow, `glass-soft` on secondary controls. Artwork only beside a form on desktop, never on phones |
+| Functional | Accounts, onboarding questions, chat, settings, lists, post a room, filters | Editorial minimalism: generous breathing space, expressive headings, intuitive interactions | Solid forms and surfaces, minimal shadow, `glass-soft` on secondary controls. Characters only beside a form on desktop. On phones, soft corner shapes and the skyline below the form |
 | Discovery | Homies and Rooms decks, profiles, listing details, map | Real profile photography, layered depth, subtle motion | Selective liquid glass over photos, layered depth, soft bento for compatibility |
 | Emotional | Welcome, it's a match, request accepted, listing filled, empty, success and error states | Warmth and delight | Premium 3D characters, claymorphism, playful lifestyle stickers, celebration animation |
 
@@ -130,14 +130,16 @@ below 360 px.
 | `base` | 300 ms | Sheets, cards leaving |
 | `slow` | 400 ms | Springs and celebrations |
 
-Easing: `out` for arriving, `exit` for leaving, `spring` for playful moments. Animate `transform` and
+Easing: `out` for arriving, `exit` for leaving, `spring` for playful moments, `glide` for a pill sliding in a
+track (it passes its mark by about 1%, so it never leaves the track). `stagger` brings a screen's parts in
+40 ms apart. Animate `transform` and
 `opacity` only. Nothing loops except loading skeletons and
 the gently floating chips on desktop Welcome. Everything respects reduced motion.
 Start with CSS. Ask before adding an animation library.
 
 ### Breakpoints
 
-`xs` 360, `sm` 640, `md` 768, `lg` 1024, `xl` 1280, `3xl` 1920. At `lg` the tab bar becomes a sidebar and the
+`xs` 360, `sm` 640, `md` 768, `split` 900 (account screens become two columns), `lg` 1024, `xl` 1280, `3xl` 1920. At `lg` the tab bar becomes a sidebar and the
 deck gains a details panel. Desktop is laid out on purpose, not a stretched phone.
 
 ## Techniques, and where each belongs
@@ -146,11 +148,12 @@ deck gains a details panel. Desktop is laid out on purpose, not a stretched phon
 | --- | --- | --- |
 | Liquid glass (`glass`) | The tab bar, controls floating over photos | Cards, forms, page sections |
 | Soft glass (`glass-soft`) | Secondary buttons and segmented controls on cream or sage | Anything over a photo, the main button, inputs, errors |
+| Coral glass (`glass-coral`) | The chosen side of the Sign up / Log in switch, with `on-accent` text (5.66) | Anything else |
 | Soft bento | Compatibility summaries | Settings, lists |
 | Clay | Supplied illustrations, celebrations | Buttons, inputs |
 | Editorial minimalism | Welcome and onboarding | Dense lists |
 | Layered depth | The swipe deck | Everything else |
-| Tilted stickers | Hero moments, if the mockup shows them | Cards and lists |
+| Tilted stickers | Welcome only | Account screens, cards and lists |
 
 `glass` turns solid when someone asks for reduced transparency. It is 92% opaque so tab labels stay
 readable (4.64) over a black photo. Don't lower it. `glass-soft` is 72% opaque with a hairline border, which is
@@ -171,12 +174,15 @@ If a heading tells someone what to do, it is functional. `ScreenHeading` is func
 The account screens set the pattern.
 
 - Inputs and the main button are 56 px tall. A form is at most 440 px wide, with a heading of 32 to 36 px.
-- Headings follow "Expressive and functional headings" below.
+- Headings follow "Expressive and functional headings" above.
+- Fields have a visible label and a leading icon. The main button is `raised`: solid teal, a lit top edge, an
+  arrow, and a small spring when released.
+- Scenery sits in the space under the form, never behind text, and is left out on very short screens.
 - A field keeps a line free for its message, so an error never pushes the form down.
 - An error about one field sits under that field, and the cursor goes there. An error about the whole
   request sits under the button that caused it, so the button doesn't move. Both clear on typing.
 - The tapped button shows it is working, then a tick, while the next page opens. Never wait for the tick.
-- The dots and tick never move the button's label. A button that has to wait for another one fades to 45%.
+- The dots and tick take the arrow's place, so they never move the button's label. A button that has to wait for another one fades to 45%.
 - A focused field has a 2 px teal edge and a soft mint halo. The halo alone is too faint to count as focus.
 - Desktop: artwork panel left, form right. The form starts at the same height on related screens.
 
@@ -195,7 +201,7 @@ on something, loading.
 | Command | What it does |
 | --- | --- |
 | `npm run check` | Tokens, design values, lint, types |
-| `npm run screens -- /route` | Screenshots at 7 widths; finds sideways scroll, small targets, errors |
+| `npm run screens -- /route` | Screenshots at 11 widths; finds sideways scroll, small targets, errors |
 | `npm run test:flows` | Drives the main interactions (needs `npm run build && npm start`) |
 
 Targets: Lighthouse 90 or more, layout shift near 0. Measured on 22 December 2026 against a local

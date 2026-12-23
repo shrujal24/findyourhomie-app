@@ -48,6 +48,9 @@ expressive motion. This is a creative balance, not a measure of screen area.
 
 - **Glass is selective.** Only on secondary buttons, segmented controls and floating elements. Page
   backgrounds, forms, inputs, errors and the main button are always solid. No full-page glass.
+- **Coral glass** (`glass-coral`) marks the chosen side of the Sign up / Log in switch, always with dark text.
+- **Account screens follow V5** (`designs/02-account/FYH-auth-v5/`): soft mint and coral corners, straight chips,
+  solid labelled fields, a solid teal button and the skyline under the form.
 - **Organic, not boxy.** Soft hand-cut edges and generous space instead of cards around everything.
 - **Motion is short and ends.** Nothing keeps moving on a form.
 - **Coral full stop: emotional headings only,** such as "Find your people.", "Welcome back.", "You're in." and

@@ -10,12 +10,15 @@ type TextFieldProps = ComponentProps<"input"> & {
   trailing?: ReactNode;
   /** Keeps a line free under the field, so a message never pushes the form down. */
   reserve?: boolean;
+  /** A small link that shares the message line, such as Forgot password. */
+  aside?: ReactNode;
 };
 
-export function TextField({ label, hint, error, success, icon, trailing, reserve, className, id, ...rest }: TextFieldProps) {
+export function TextField({ label, hint, error, success, icon, trailing, reserve, aside, className, id, ...rest }: TextFieldProps) {
   const auto = useId();
   const fieldId = id ?? auto;
   const message = error ?? success ?? hint;
+  const note = (message || reserve) && <p id={`${fieldId}-msg`} className={cn("text-small", !aside && "mt-2", reserve && "min-h-5", error ? "text-danger" : "text-ink-soft")}>{message}</p>;
   return (
     <div className={className}>
       <label htmlFor={fieldId} className="mb-2 block font-display font-semibold">{label}</label>
@@ -27,7 +30,7 @@ export function TextField({ label, hint, error, success, icon, trailing, reserve
           error ? "border-danger" : success ? "border-primary" : "border-line-strong",
         )}
       >
-        {icon && <span className="text-ink-soft" aria-hidden="true">{icon}</span>}
+        {icon && <span className="mr-1 shrink-0 text-ink-soft" aria-hidden="true">{icon}</span>}
         {/* 16px text stops iPhone Safari from zooming in on focus */}
         <input
           id={fieldId}
@@ -40,7 +43,7 @@ export function TextField({ label, hint, error, success, icon, trailing, reserve
         {!error && success && <CircleCheck size={20} className="shrink-0 text-primary" aria-hidden="true" />}
         {trailing}
       </div>
-      {(message || reserve) && <p id={`${fieldId}-msg`} className={cn("mt-2 text-small", reserve && "min-h-5", error ? "text-danger" : "text-ink-soft")}>{message}</p>}
+      {aside ? <div className="flex min-h-11 items-center justify-between gap-3">{note || <span />}{aside}</div> : note}
     </div>
   );
 }

@@ -1,10 +1,10 @@
 # Account screens
 
-Status: approved direction, built, waiting for visual approval
+Status: approved direction (V5), built, waiting for visual approval
 Tier: functional
 
-The source of truth is [FYH-final-auth/README.md](FYH-final-auth/README.md). It replaces every earlier visual
-direction for these screens. Screenshots and recordings are in `review/`.
+The source of truth is [FYH-auth-v5/README.md](FYH-auth-v5/README.md). It replaces every earlier visual
+direction for these screens, including `FYH-final-auth/`. How the accounts work has not changed. Screenshots and recordings are in `review/`.
 
 ## Decisions (22 December 2026)
 
@@ -35,7 +35,23 @@ Every state is at `/account-preview` on a Vercel preview, or locally with `ACCOU
   button, calmer loading dots, and our colours for selected text.
 - The coral full stop on emotional headings only.
 
-## Where the build differs from the handoff
+## Where V5 as built differs from the reference image
+
+| Reference | Built | Why |
+| --- | --- | --- |
+| Altered logo | Original logo | Asked for in the brief |
+| White text on coral | Dark text (`on-accent`, 5.66) | White on coral is 2.80 and fails AA. The V5 file suggests #34201D; we used our own token |
+| Glossy fields and main button | Solid, with a lit edge on the button | Asked for in the brief |
+| Keep me signed in, avatars, "Your homies are waiting!", second sign up link | Left out | Asked for in the brief |
+| Placeholder-only fields | Visible labels, 14 px corners | V5 README |
+| Detailed skyline with trees | The supplied `toronto-skyline.svg`, with CSS hills | The detailed drawing was not supplied |
+| Switch 260 ms | 300 ms | Nearest motion token |
+| Blur on the coral pill | Highlight, rim and depth, no blur | It slides over one flat colour, so blur shows nothing and costs frames |
+| Chip text 13 px | 14 px | Nearest type token |
+
+Tilted chips in the desktop artwork are now straight too. Below 600 px of height the skyline is left out.
+
+## Where the earlier build differed from its handoff
 
 | Handoff | Built | Why |
 | --- | --- | --- |

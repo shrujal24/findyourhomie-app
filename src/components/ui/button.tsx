@@ -1,11 +1,13 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-type Variant = "primary" | "secondary" | "coral" | "ghost";
+type Variant = "primary" | "raised" | "secondary" | "coral" | "ghost";
 type Size = "md" | "lg";
 
 const variants: Record<Variant, string> = {
   primary: "bg-primary text-on-primary shadow-sticker hover:bg-primary-press",
+  // The main button on account screens: solid, softly lit, and it springs back when released.
+  raised: "bg-primary text-on-primary shadow-raised ease-spring hover:bg-primary-press",
   secondary: "border-2 border-primary bg-surface text-primary hover:bg-surface-soft hover:text-ink",
   coral: "bg-accent text-on-accent shadow-sticker hover:bg-accent-press",
   ghost: "text-ink hover:bg-surface-soft",
