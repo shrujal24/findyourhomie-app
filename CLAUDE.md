@@ -174,6 +174,6 @@ report the rest.
 
 - Commit secrets. Keys go in `.env.local` (git-ignored) and Vercel environment variables.
 - Print a secret's value in a report, log, test or chat. Say whether it is there, and where.
-- Give `SUPABASE_SECRET_KEY` a `NEXT_PUBLIC_` name, or read it anywhere but `src/lib/auth/config.ts`.
+- Give `SUPABASE_SECRET_KEY` or `GOOGLE_CLIENT_SECRET` a `NEXT_PUBLIC_` name, or read them anywhere but `src/lib/auth/config.ts`.
 - Touch the landing-page repo or its Google Apps Script waitlist from here.
 - Change DNS or the domain settings in Vercel; Shrujal does the domain switch at launch.

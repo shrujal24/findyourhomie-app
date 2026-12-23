@@ -39,7 +39,26 @@ In Authentication > Emails > Templates, paste in:
 
 1. In Google Cloud, set up the consent screen and create an OAuth client of type "Web application".
 2. Its authorized redirect URI is `https://<project-ref>.supabase.co/auth/v1/callback`.
-3. Enter the client ID and secret in Supabase under Sign In / Providers > Google.
+3. Enter the client ID and secret in Supabase under Sign In / Providers > Google. Leave "Skip nonce checks" off.
+
+**Show our own address on Google's screen.** Without this step sign-in still works, but Google says "to continue
+to <project-ref>.supabase.co".
+
+1. In Google Cloud, open the same OAuth client and **add** these redirect URIs. Keep the Supabase one.
+   - `https://findyourhomie-app-git-screen-02-account-shrujal24.vercel.app/auth/callback/google`
+   - `https://findyourhomie-app-git-screen-03-splash-shrujal24.vercel.app/auth/callback/google`
+   - `http://localhost:3000/auth/callback/google`
+   - At launch: `https://findyourhomie.app/auth/callback/google`
+2. Put that client's ID and secret in `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, in `.env.local` and in Vercel
+   (Preview). Google may not show an old secret again. If so, add a new one, and use it in Supabase as well.
+3. Redeploy the preview. Do step 1 first: once the keys are live, an address missing from the list makes Google
+   show `redirect_uri_mismatch`.
+
+Each branch has its own preview address, so a new branch needs its own line in step 1. To go back to the old way,
+remove the two keys and redeploy.
+
+**Show the name "findyourhomie" and the logo** instead of an address: Google has to verify the brand first, under
+Google Auth Platform > Branding. It needs a home page and a privacy policy on `findyourhomie.app`, so do it at launch.
 
 ## 5. Keys
 
@@ -48,6 +67,8 @@ From Supabase > Project Settings > API Keys, copy the values named in `.env.exam
 - `.env.local` on your computer
 - Vercel > Settings > Environment Variables, ticking **Preview only** for now. Add Production when
   accounts are approved to launch.
+
+**The Google secret is server only too.** The same file reads it and the same test guards it.
 
 **The secret key is server only.** It skips every database rule, so treat it like a master password. Only
 `src/lib/auth/config.ts` reads it, that file can't be imported by browser code, and `npm run test:auth` fails
@@ -87,7 +108,8 @@ Still to do by hand, because they need a real inbox, phone or Google account:
 | `src/lib/auth/use-auth-action.ts` | What screens use: loading, errors, success and the resend timer |
 | `src/lib/auth/client.ts` | Connects to Supabase, for signing in only |
 | `src/proxy.ts` | Renews the session before each page |
-| `src/app/auth/callback/route.ts` | Where Google sends people back |
+| `src/lib/auth/google.ts`, `src/app/auth/callback/google/route.ts` | Google sign-in through our own address |
+| `src/app/auth/callback/route.ts` | The way back when the Google keys aren't set, through Supabase's address |
 | `src/components/account/` | The screens themselves |
 | `src/app/account-preview/` | Every screen and state with sample answers, for design approval. Only on Vercel previews, or locally with `ACCOUNT_PREVIEW=1`. Delete once approved |
 

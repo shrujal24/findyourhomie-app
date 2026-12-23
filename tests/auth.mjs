@@ -18,7 +18,7 @@ async function world(env = {}) {
   const port = nextPort++;
   const supabase = await startAuthServer(port + 100);
   const app = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(port)], {
-    env: { ...process.env, SUPABASE_URL: `http://localhost:${port + 100}`, SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test", SUPABASE_SECRET_KEY: "sb_secret_test", ...env },
+    env: { ...process.env, SUPABASE_URL: `http://localhost:${port + 100}`, SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test", SUPABASE_SECRET_KEY: "sb_secret_test", GOOGLE_CLIENT_ID: "", GOOGLE_CLIENT_SECRET: "", ...env },
     stdio: ["ignore", "pipe", "pipe"],
   });
   let output = "";
@@ -279,6 +279,39 @@ async function google() {
   await w.close();
 }
 
+/** With our own Google keys: people go to Google and come back to our address, never Supabase's. */
+async function googleDirect() {
+  const w = await world({ GOOGLE_CLIENT_ID: "client-id", GOOGLE_CLIENT_SECRET: "sb_secret_google", NODE_OPTIONS: `--import ${new URL("google-stub.mjs", import.meta.url)}` });
+  let answer = {}, back;
+  await w.context.route("https://accounts.google.com/**", (route) => {
+    const asked = new URL(route.request().url()).searchParams;
+    w.supabase.control.asked = asked;
+    back = `${asked.get("redirect_uri")}?${new URLSearchParams({ state: asked.get("state"), ...answer })}`;
+    return route.fulfill({ contentType: "text/html", body: `<script>location.replace(${JSON.stringify(back)})</script>` });
+  });
+  const attempt = async (from, reply) => { answer = reply; await w.open(from); await w.tap("Continue with Google"); };
+  const refused = async () => (await w.lands("/log-in?problem=google_failed")) && !(await w.signedIn());
+
+  await attempt("/sign-up", { error: "access_denied" });
+  check("google direct: cancelling returns to where they started", (await w.lands("/sign-up?problem=google_cancelled")) && (await w.says("was cancelled")));
+  const asked = w.supabase.control.asked;
+  check("google direct: comes back to our own address", asked.get("redirect_uri") === `${w.base}/auth/callback/google` && !w.count("/authorize"));
+  check("google direct: asks only for name and email", asked.get("scope") === "openid email profile");
+  await attempt("/log-in", { code: "bad" });
+  check("google direct: a bad code is refused", await refused());
+  await attempt("/log-in", { code: "good", state: "made-up" });
+  check("google direct: a reply that doesn't match is refused", await refused());
+  await attempt("/log-in", { code: "good" });
+  check("google direct: signs in", (await w.lands("/homies")) && (await w.signedIn()));
+  const session = (await w.context.cookies()).filter((c) => c.name.startsWith("sb-"));
+  check("google direct: page scripts can't read the session", session.length > 0 && session.every((c) => c.httpOnly));
+  const used = back;
+  await w.context.clearCookies({ name: /^sb-/ });
+  await w.page.goto(used);
+  check("google direct: the same reply can't be used twice", w.page.url().includes("google_failed") && !(await w.signedIn()));
+  await w.close();
+}
+
 async function stayingIn() {
   const w = await world();
   w.addUser("a@example.com");
@@ -314,7 +347,7 @@ async function notConnected() {
   await w.close();
 }
 
-await Promise.all([signingUp, strangerFirst, loggingIn, resetting, resending, google, stayingIn, notConnected].map((run) => run().catch((e) => check(`${run.name} (${e.message.split("\n")[0]})`, false))));
+await Promise.all([signingUp, strangerFirst, loggingIn, resetting, resending, google, googleDirect, stayingIn, notConnected].map((run) => run().catch((e) => check(`${run.name} (${e.message.split("\n")[0]})`, false))));
 await browser.close();
 console.log(failed ? `\n${failed} failed` : "\nAll account checks pass");
 process.exit(failed ? 1 : 0);
