@@ -29,7 +29,7 @@ Look here before building anything. All of these are live, in every state, at `/
 | Component | Use |
 | --- | --- |
 | `SwipeDeck`, `SwipeActions`, `useDeck` | Swiping: drag, buttons, arrow keys, undo |
-| `HomieSwipeCard`, `HomieRow`, `HomieDetails` | A person: in the deck, in a list, in full |
+| `HomieSwipeCard`, `HomieRow`, `HomieDetails` | A person: in the deck, in a list, in full. The deck card is tinted by its photo: save `photoHue` at upload |
 | `RoomSwipeCard`, `RoomCard`, `RoomDetails` | A room: in the deck, in a list, in full |
 | `HabitList` | Quiz answers in full, for a person or a whole home |
 | `IncomingRequestCard`, `RoomRequests`, `SentRequestRow`, `SentRequests` | Room requests, both sides |

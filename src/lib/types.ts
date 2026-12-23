@@ -3,7 +3,7 @@ import type { LifestyleId } from "./lifestyle";
 import type { Distance, PlaceId, Spot } from "./places";
 
 /** Any size or shape works. `focus` is the CSS position to keep in view, e.g. "50% 20%". */
-export type PhotoSource = { src: string; focus?: string };
+export type PhotoSource = { src: string; focus?: string; /** Its main colour, 0 to 359, worked out once at upload by `photoHue`. Missing for black and white photos. */ hue?: number };
 
 /** Describes an illustrated homie, used when someone has no photo. */
 export type HomieLook = {

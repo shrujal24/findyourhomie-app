@@ -1,9 +1,12 @@
 import { BadgeCheck, CalendarDays, MapPin, Wallet } from "lucide-react";
+import type { CSSProperties } from "react";
 import { HomieArt } from "@/components/brand/homie-art";
 import { Avatar } from "@/components/ui/avatar";
 import { LifestyleChips } from "@/components/ui/chips";
 import { Photo } from "@/components/ui/photo";
+import { cn } from "@/lib/cn";
 import { compare, money } from "@/lib/filters";
+import { cardHue } from "@/lib/photo-hue";
 import type { Homie } from "@/lib/types";
 import { Fact } from "./fact";
 import { HabitList } from "./habit-list";
@@ -19,8 +22,9 @@ export function Verified({ decorative = false }: { decorative?: boolean }) {
 // card itself, so it adapts to Safari's toolbars and not just to the phone model.
 export function HomieSwipeCard({ homie, onOpen }: { homie: Homie; onOpen?: () => void }) {
   const { shared } = compare(homie.lifestyle);
+  const hue = cardHue(homie);
   return (
-    <article className="relative h-full rounded-card bg-surface shadow-card [container-type:size]">
+    <article style={hue === null ? undefined : ({ "--hue": hue } as CSSProperties)} className={cn("relative h-full rounded-card shadow-card [container-type:size]", hue === null ? "bg-surface" : "photo-tint")}>
       <div className="flex h-full flex-col p-2">
         <div className="relative h-[41%] shrink-0 [@container(min-height:560px)]:h-1/2 [@container(min-height:700px)]:h-[58%] [@container(max-height:380px)]:h-[34%]">
           <Photo photo={homie.photo} alt={`${homie.name}'s photo`} sizes="400px" priority className="size-full rounded-panel" fallback={<HomieArt look={homie.look} crop="card" className="size-full" />} />
@@ -31,10 +35,10 @@ export function HomieSwipeCard({ homie, onOpen }: { homie: Homie; onOpen?: () =>
             <h2 className="flex items-center gap-2 text-heading leading-tight font-semibold">
               <span className="truncate">{homie.name}, {homie.age}</span> {homie.verified && <Verified />}
             </h2>
-            <p className="truncate text-small text-ink-soft [@container(max-height:430px)]:hidden">{homie.role}</p>
+            <p className="truncate text-small [@container(max-height:430px)]:hidden">{homie.role}</p>
             <HomieFacts homie={homie} />
           </div>
-          <p className="shrink-0 truncate rounded-control bg-surface-warm px-3 py-2 text-small [@container(max-height:430px)]:py-1">{homie.headline}</p>
+          <p className="shrink-0 truncate rounded-control bg-surface/70 px-3 py-2 text-small [@container(max-height:430px)]:py-1">{homie.headline}</p>
           <div>
             <h3 className="mb-2 text-small font-semibold [@container(max-height:380px)]:hidden">Where you match</h3>
             <LifestyleChips ids={shared} shared size="sm" max={4} className="gap-2 [@container(max-height:520px)]:*:nth-3:nth-last-2:hidden" />

@@ -220,6 +220,35 @@ async function iphone() {
   await context.close();
 }
 
+async function tint() {
+  const { page, context } = await open("/homies");
+  const card = page.locator("div:not([inert]) > article.photo-tint").first();
+  const colour = () => card.evaluate((e) => getComputedStyle(e).backgroundImage);
+  const first = await colour();
+  await page.getByRole("button", { name: "Pass", exact: true }).click();
+  await pause(page);
+  check("tint: each card takes its colour from its own photo", (await colour()) !== first);
+  // Paints every hue and measures the darkest text we put on it.
+  const worst = await card.evaluate((e) => {
+    const g = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
+    const light = (c) => {
+      g.fillStyle = c;
+      g.fillRect(0, 0, 1, 1);
+      const [r, gr, b] = [...g.getImageData(0, 0, 1, 1).data].map((v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * gr + 0.0722 * b;
+    };
+    const text = light(getComputedStyle(e.querySelector("p")).color);
+    let low = 99;
+    for (let hue = 0; hue < 360; hue += 5) {
+      e.style.setProperty("--hue", hue);
+      for (const c of getComputedStyle(e).backgroundImage.match(/oklch\([^)]*\)/g)) low = Math.min(low, (light(c) + 0.05) / (text + 0.05));
+    }
+    return low;
+  });
+  check(`tint: text is easy to read on every colour (${worst.toFixed(1)}, needs 4.5)`, worst >= 4.5);
+  await context.close();
+}
+
 async function happening() {
   const { page, context } = await open("/homies");
   const sheet = page.locator("dialog[open]");
@@ -293,7 +322,7 @@ async function rail() {
   await context.close();
 }
 
-await Promise.all([deck, happening, rail, rooms, habits, meAndRequests, inputs, offline, iphone, welcome].map((run) => run().catch((e) => check(`${run.name} (${e.message.split("\n")[0]})`, false))));
+await Promise.all([deck, tint, happening, rail, rooms, habits, meAndRequests, inputs, offline, iphone, welcome].map((run) => run().catch((e) => check(`${run.name} (${e.message.split("\n")[0]})`, false))));
 await browser.close();
 console.log(failed ? `\n${failed} failed` : "\nAll flows pass");
 process.exit(failed ? 1 : 0);
