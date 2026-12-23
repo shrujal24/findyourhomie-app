@@ -14,7 +14,8 @@ export const ME: Homie = {
   verified: true,
   headline: "Chai's always on. Dishes never wait.",
   bio: "I'm the roommate who always has chai going and never leaves dishes in the sink.",
-  lifestyle: ["veg", "gujarati", "hindi", "english", "early", "tidy", "wfh", "smokefree", "chai"],
+  lifestyle: ["veg", "gujarati", "hindi", "english", "early", "tidy", "smokefree", "chai", "wfh"],
+  habits: { work: "home", bedtime: "early", tidiness: "super", guests: "sometimes", smoking: "neither", pets: "happy" },
   look: { face: "oval", expression: "smile", skin: "#c68b62", hair: "short", hairColor: "#2a1c18", outfit: "hoodie", top: "#007c7c", backdrop: "#ffd9cc", turn: 5, beard: "stubble" },
 };
 
@@ -25,7 +26,8 @@ export const HOMIES: Homie[] = [
     headline: "Dal dhokli Sundays and a clean kitchen.",
     photo: { src: "/mock/homie-meadow.jpg", focus: "50% 25%" },
     bio: "My perfect Sunday is dal dhokli, a clean kitchen and a long call with my nani.",
-    lifestyle: ["veg", "gujarati", "hindi", "english", "early", "tidy", "chai", "cooks", "smokefree"],
+    lifestyle: ["veg", "gujarati", "hindi", "english", "early", "tidy", "chai", "cooks", "smokefree", "out"],
+    habits: { work: "out", bedtime: "early", tidiness: "super", guests: "sometimes", smoking: "neither", pets: "happy" },
     look: { face: "heart", expression: "grin", skin: "#d3a077", hair: "long", hairColor: "#33201a", outfit: "kurta", top: "#d9584a", backdrop: "#a4d4cf", turn: -4, earrings: true, softBrows: true },
   },
   {
@@ -33,7 +35,8 @@ export const HOMIES: Homie[] = [
     budget: [800, 1000], moveIn: "Jan 15", match: 88, verified: true,
     headline: "First to shovel, first to make paratha.",
     bio: "I'm the roommate who shovels the driveway first and makes paratha after.",
-    lifestyle: ["veg", "punjabi", "hindi", "english", "early", "gym", "chai", "smokefree"],
+    lifestyle: ["veg", "punjabi", "hindi", "english", "early", "gym", "chai", "smokefree", "out"],
+    habits: { work: "out", bedtime: "early", tidiness: "enough", guests: "often", smoking: "neither", pets: "happy" },
     look: { face: "square", expression: "grin", skin: "#bd8259", hair: "turban", hairColor: "#c94a3b", outfit: "collar", top: "#2f6f8f", backdrop: "#ffe1a8", turn: 5, beard: "full" },
   },
   {
@@ -42,7 +45,8 @@ export const HOMIES: Homie[] = [
     headline: "Plants, quiet mornings, board game nights.",
     photo: { src: "/mock/homie-straw-hat.jpg", focus: "72% 70%" },
     bio: "Plants on every windowsill. Quiet mornings, loud board game nights.",
-    lifestyle: ["eggetarian", "tamil", "english", "wfh", "quiet", "tidy", "smokefree", "pets"],
+    lifestyle: ["eggetarian", "tamil", "english", "quiet", "tidy", "smokefree", "pets", "mix"],
+    habits: { work: "mix", bedtime: "midnight", tidiness: "super", guests: "sometimes", smoking: "drink", pets: "happy" },
     look: { face: "round", expression: "calm", skin: "#8f5b3a", hair: "curly", hairColor: "#1f1412", outfit: "crew", top: "#e9b949", backdrop: "#cfe8e4", turn: 4, glasses: "#7b3f2a", softBrows: true },
   },
   {
@@ -52,6 +56,7 @@ export const HOMIES: Homie[] = [
     photo: { src: "/mock/homie-beanie.jpg", focus: "10% 60%" },
     bio: "Biryani on Fridays, everyone gets a plate. Headphones on after ten.",
     lifestyle: ["halal", "urdu", "hindi", "english", "night", "relaxed", "cooks", "chai", "smokefree"],
+    habits: { bedtime: "late", tidiness: "relaxed", guests: "often", smoking: "neither", pets: "none" },
     look: { face: "long", expression: "smirk", skin: "#e0b48c", hair: "fade", hairColor: "#2d1d17", outfit: "crew", top: "#4d7ea8", backdrop: "#ffe4d6", turn: -6, beard: "stubble" },
   },
   {
@@ -59,7 +64,8 @@ export const HOMIES: Homie[] = [
     budget: [950, 1300], moveIn: "Feb 15", match: 71, verified: true,
     headline: "I label leftovers and love lake walks.",
     bio: "Looking for a homie who labels leftovers and is up for a walk by the lake.",
-    lifestyle: ["nonveg", "bengali", "hindi", "english", "social", "relaxed", "cooks", "chai", "smokefree"],
+    lifestyle: ["nonveg", "bengali", "hindi", "english", "social", "relaxed", "cooks", "chai", "smokefree", "out"],
+    habits: { work: "out", bedtime: "midnight", tidiness: "relaxed", guests: "hosting", smoking: "drink", pets: "have" },
     look: { face: "round", expression: "laugh", skin: "#b97a4f", hair: "wavy", hairColor: "#4a2a1e", outfit: "crew", top: "#8c5a9e", backdrop: "#ffd9cc", turn: 6, earrings: true, softBrows: true },
   },
   {
@@ -67,7 +73,8 @@ export const HOMIES: Homie[] = [
     budget: [800, 1100], moveIn: "Mar 1", match: 67, verified: false,
     headline: "Early shifts and a grocery spreadsheet.",
     bio: "Early shifts, early dinners. I keep a spreadsheet for shared groceries and I'm proud of it.",
-    lifestyle: ["eggetarian", "telugu", "english", "early", "quiet", "gym", "smokefree"],
+    lifestyle: ["eggetarian", "telugu", "english", "early", "quiet", "gym", "smokefree", "out"],
+    habits: { work: "out", bedtime: "early", tidiness: "enough", guests: "rarely", smoking: "neither" },
     look: { face: "long", expression: "calm", skin: "#7d4e31", hair: "short", hairColor: "#191110", outfit: "collar", top: "#3f7a5c", backdrop: "#bfe0db", turn: -5, glasses: "#2b1d1a", beard: "full" },
   },
 ];
@@ -88,7 +95,7 @@ export const ROOMS: Room[] = [
     price: 950, utilities: true, moveIn: "Jan 15", lease: "12 months", transit: "4 min walk to terminal",
     features: ["Private bath", "Gym", "Desk"],
     household: ["meera"],
-    lifestyle: ["eggetarian", "english", "tamil", "quiet", "wfh", "tidy", "smokefree"], match: 86,
+    lifestyle: ["eggetarian", "english", "tamil", "quiet", "mix", "tidy", "smokefree"], match: 86,
     photo: { src: "/mock/room-desk.jpg", focus: "50% 60%" },
     look: { wall: "#cfe8e4", floor: "#d9b48a", blanket: "#ff8a78", accent: "#f3c34f", extra: "desk" },
   },

@@ -6,6 +6,7 @@ import { Photo } from "@/components/ui/photo";
 import { compare, money } from "@/lib/filters";
 import type { Homie } from "@/lib/types";
 import { Fact } from "./fact";
+import { HabitList } from "./habit-list";
 import { MatchBadge } from "./match-badge";
 
 export function Verified() {
@@ -91,6 +92,7 @@ export function HomieDetails({ homie }: { homie: Homie }) {
           <LifestyleChips ids={different} size="sm" tilted={false} />
         </section>
       )}
+      <HabitList people={[homie.habits]} />
     </div>
   );
 }

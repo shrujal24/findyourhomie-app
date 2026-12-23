@@ -39,6 +39,33 @@ export function LifestyleChips({ ids, shared = false, size, tilted = false, max,
   );
 }
 
+// Solid against outline shows the choice. No tick: it would widen the pill and move its neighbours.
+const pill = (on: boolean) => cn("relative inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border-2 px-4 font-display text-small font-semibold transition duration-fast has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary active:scale-95", on ? "border-primary bg-primary text-on-primary shadow-sticker" : "border-line bg-surface text-ink hover:border-line-strong");
+const PILL_INPUT = "absolute inset-0 size-full cursor-pointer appearance-none rounded-full outline-none";
+
+type PillSelectProps = { legend: string; hint: string; options: readonly { id: string; label: string }[]; value: readonly string[]; onChange: (value: string[]) => void };
+
+/** Any of a few short answers, in words only. The hint is read out when it changes. */
+export function PillSelect({ legend, hint, options, value, onChange }: PillSelectProps) {
+  return (
+    <fieldset className="min-w-0">
+      <legend className="font-display text-lead font-semibold">{legend}</legend>
+      <p role="status" className="mt-1 text-small text-ink-soft">{hint}</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {options.map(({ id, label }) => {
+          const on = value.includes(id);
+          return (
+            <label key={id} className={pill(on)}>
+              <input type="checkbox" checked={on} onChange={() => onChange(on ? value.filter((v) => v !== id) : [...value, id])} className={PILL_INPUT} />
+              {label}
+            </label>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}
+
 type PillChoiceProps<T extends string | number> = { legend: string; hint?: string; options: readonly { value: T; label: string }[]; value: T; onChange: (value: T) => void };
 
 /** One short answer from a few, such as a distance. Real radio buttons, so arrow keys work. */
@@ -52,9 +79,8 @@ export function PillChoice<T extends string | number>({ legend, hint, options, v
         {options.map((o) => {
           const on = o.value === value;
           return (
-            <label key={o.value} className={cn("relative inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border-2 px-4 font-display text-small font-semibold transition duration-fast has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary active:scale-95", on ? "border-primary bg-primary text-on-primary shadow-sticker" : "border-line bg-surface text-ink hover:border-line-strong")}>
-              <input type="radio" name={name} checked={on} onChange={() => onChange(o.value)} className="absolute inset-0 size-full cursor-pointer appearance-none rounded-full outline-none" />
-              {/* No tick: it would widen the pill and move its neighbours. Solid against outline shows the choice. */}
+            <label key={o.value} className={pill(on)}>
+              <input type="radio" name={name} checked={on} onChange={() => onChange(o.value)} className={PILL_INPUT} />
               {o.label}
             </label>
           );
