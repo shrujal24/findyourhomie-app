@@ -96,23 +96,23 @@ export function HappeningCard({ items, sample, onOpen }: FeedProps) {
 
 const Quiet = () => <p className="border-t border-line py-4 text-small text-ink-soft">All quiet nearby. New rooms and teams will show up here.</p>;
 
-const READ_MS = 4000;
+const READ_MS = 4500;
 
 /**
- * One line of news on phones and tablets; a tap opens the whole feed. It goes through the news once and then
- * rests on the newest, and it waits while someone is pointing at it, has it in focus or has a sheet open.
+ * One line of news on phones and tablets; a tap opens the whole feed. It moves to the next item every 4.5
+ * seconds, and waits while a mouse is over it, the keyboard is on it or a sheet is open. With reduced motion
+ * the words still change, but nothing slides.
  */
 export function HappeningTicker({ items, busy, onOpen, className }: { items: Happening[]; busy: boolean; onOpen: () => void; className?: string }) {
   const [turn, setTurn] = useState(0);
   const [held, setHeld] = useState(false);
   const count = Math.min(items.length, 5);
-  const resting = turn >= count;
 
   useEffect(() => {
-    if (busy || held || resting || count < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (busy || held || count < 2) return;
     const timer = setTimeout(() => setTurn(turn + 1), READ_MS);
     return () => clearTimeout(timer);
-  }, [turn, busy, held, resting, count]);
+  }, [turn, busy, held, count]);
 
   if (count === 0) return null;
   const item = items[turn % count];
@@ -122,7 +122,8 @@ export function HappeningTicker({ items, busy, onOpen, className }: { items: Hap
       onClick={onOpen}
       onPointerEnter={(e) => { if (e.pointerType === "mouse") setHeld(true); }}
       onPointerLeave={() => setHeld(false)}
-      onFocus={() => setHeld(true)}
+      // Only for the keyboard: closing the feed hands focus back here, and that must not stop the news.
+      onFocus={(e) => setHeld(e.currentTarget.matches(":focus-visible"))}
       onBlur={() => setHeld(false)}
       className={cn("h-11 min-w-0 items-center gap-3 overflow-hidden rounded-full bg-surface px-4 text-left text-small shadow-sticker transition duration-fast active:scale-[0.98]", className)}
     >
