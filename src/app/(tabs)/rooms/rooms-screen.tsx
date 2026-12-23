@@ -7,6 +7,7 @@ import { SwipeDeck } from "@/components/cards/swipe-deck";
 import { useDeck } from "@/components/cards/use-deck";
 import { useAppState } from "@/components/shell/app-state";
 import { FilterControl } from "@/components/shell/filter-sheet";
+import { Neighbourhood } from "@/components/shell/neighbourhood";
 import { TopBar } from "@/components/shell/top-bar";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { AddButton, Button } from "@/components/ui/button";
@@ -34,6 +35,7 @@ export function RoomsScreen() {
 
   return (
     <div className={view === "swipe" ? "flex h-[calc(100dvh-var(--nav-h)-env(safe-area-inset-bottom))] flex-col overflow-x-clip lg:h-dvh" : ""}>
+      <Neighbourhood />
       <TopBar title="Rooms">
         <Segmented
           label="View"
@@ -78,7 +80,7 @@ export function RoomsScreen() {
             <AddButton label="Post a room" onClick={openPost} className="lg:hidden"><Plus size={25} strokeWidth={2.6} aria-hidden="true" /></AddButton>
           </div>
           {found.length === 0 ? (
-            <EmptyState icon={BedDouble} title="No rooms fit yet" body="Try another area or fewer filters." action={reset} />
+            <div className="clear-space"><EmptyState icon={BedDouble} title="No rooms fit yet" body="Try another area or fewer filters." action={reset} /></div>
           ) : (
             <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {found.map((r) => <li key={r.id} className="min-w-0 animate-rise"><RoomCard room={r} onOpen={() => setOpen(r)} {...saveProps(r)} /></li>)}

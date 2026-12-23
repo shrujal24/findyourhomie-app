@@ -20,6 +20,7 @@ import { useDeck } from "@/components/cards/use-deck";
 import type { InstallMode } from "@/components/pwa/install";
 import { InstallSheet } from "@/components/pwa/install-sheet";
 import { Sidebar, TabBar } from "@/components/shell/app-nav";
+import { Neighbourhood } from "@/components/shell/neighbourhood";
 import { Avatar } from "@/components/ui/avatar";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { AddButton, Button, IconButton } from "@/components/ui/button";
@@ -447,6 +448,7 @@ function NavSection() {
   return (
     <Section title="Navigation">
       <Demo name="Bottom tab bar, up to 1023px"><div className="max-w-107"><TabBar inline active="/homies" /></div></Demo>
+      <Demo name="Neighbourhood, behind Homies and Rooms from 768px"><div className="h-120 w-full overflow-hidden"><Neighbourhood inline /></div></Demo>
       <Demo name="Sidebar, from 1024px"><Sidebar inline active="/rooms" onPost={noop} /></Demo>
     </Section>
   );

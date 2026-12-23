@@ -44,6 +44,7 @@ Look here before building anything. All of these are live, in every state, at `/
 | `AppNav` (`TabBar`, `Sidebar`) | Five tabs, or a sidebar from 1024 px |
 | `TopBar` | Page title and actions |
 | `FilterControl`, `PostSheet`, `InstallSheet` | Shared sheets |
+| `Neighbourhood` | Faint line drawing behind Homies and Rooms, from 768 px. Discovery screens only, never behind forms or chat |
 | `AppStateProvider`, `useAppState` | Mock state shared by the tabs |
 
 ## Brand: `src/components/brand`

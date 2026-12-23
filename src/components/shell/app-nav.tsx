@@ -3,6 +3,7 @@
 import { BedDouble, BookOpen, MessageCircle, Plus, UserRound, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { LifestyleIcon } from "@/components/brand/lifestyle-icon";
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
@@ -18,6 +19,12 @@ const TABS = [
   { href: "/stories", label: "Stories", icon: BookOpen, count: 0, dot: false },
   { href: "/me", label: "Me", icon: UserRound, count: 0, dot: false },
 ];
+
+// A friendly word at the foot of the sidebar. Advice only: nothing here is a claim about our users.
+const TIPS = {
+  homies: { icon: "chai", title: "Break the ice", text: "Start with something you both picked. Chai always counts." },
+  rooms: { icon: "bag", title: "See it first", text: "Visit the room, or video call, before you pay anything." },
+} as const;
 
 type Tab = (typeof TABS)[number];
 
@@ -56,6 +63,16 @@ export function TabBar({ active, inline = false }: { active: string; inline?: bo
   );
 }
 
+function Tip({ active }: { active: string }) {
+  const tip = active.startsWith("/rooms") ? TIPS.rooms : TIPS.homies;
+  return (
+    <aside aria-label="Tip" className="mt-auto rounded-panel bg-surface-warm p-4 [@media(max-height:720px)]:hidden">
+      <p className="flex items-center gap-2 font-display font-semibold"><LifestyleIcon name={tip.icon} size={24} />{tip.title}</p>
+      <p className="mt-1 text-small">{tip.text}</p>
+    </aside>
+  );
+}
+
 /** Left sidebar from 1024px. */
 export function Sidebar({ active, inline = false, onPost }: { active: string; inline?: boolean; onPost?: () => void }) {
   return (
@@ -71,6 +88,7 @@ export function Sidebar({ active, inline = false, onPost }: { active: string; in
         );
       })}
       <Button variant="coral" full className="mt-6" icon={<Plus size={20} strokeWidth={2.6} aria-hidden="true" />} onClick={onPost}>Post</Button>
+      <Tip active={active} />
     </nav>
   );
 }
