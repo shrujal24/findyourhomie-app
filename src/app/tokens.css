@@ -31,6 +31,17 @@
   --motion-fast: 200ms;
   --motion-base: 300ms;
   --motion-slow: 400ms;
+  --launch-awaken: 250ms;
+  --launch-beat: 650ms;
+  --launch-heart: 450ms;
+  --launch-gap: 130ms;
+  --launch-ripple: 700ms;
+  --launch-word: 850ms;
+  --launch-reveal: 500ms;
+  --launch-stay: 1400ms;
+  --launch-leave: 400ms;
+  --launch-logo: 600ms;
+  --launch-max: 4000ms;
   --nav-h: 68px;
   --sidebar-w: 264px;
   --tap: 44px;

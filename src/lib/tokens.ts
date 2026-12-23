@@ -8,6 +8,21 @@ export const DURATION = {
   "slow": 400
 } as const;
 
+/** Homie Pulse, the launch animation, in milliseconds. */
+export const LAUNCH = {
+  "awaken": 250,
+  "beat": 650,
+  "heart": 450,
+  "gap": 130,
+  "ripple": 700,
+  "word": 850,
+  "reveal": 500,
+  "stay": 1400,
+  "leave": 400,
+  "logo": 600,
+  "max": 4000
+} as const;
+
 export const EASE = {
   "out": "cubic-bezier(0.22, 1, 0.36, 1)",
   "exit": "cubic-bezier(0.5, 0, 0.9, 0.4)",

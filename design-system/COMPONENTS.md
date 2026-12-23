@@ -73,6 +73,14 @@ photos only, never illustration.
 
 `GoogleMark` is in `src/components/brand`. It is Google's logo: never recolour it.
 
+## Launch: `src/components/launch`
+
+| Component | Use |
+| --- | --- |
+| `SplashScreen` | Wraps the app in the root layout. Shows Homie Pulse on a real launch only |
+| `HomiePulse` | Logo, heartbeat and rings on their own. `size`, `tone="light"` on cream. A new `key` replays it |
+| `SplashLayers` | The full-screen picture. `SplashReplay` plays it in the style guide |
+
 ## Not built yet
 
 Confetti, progress steps, choice cards and chat bubbles. Each arrives with the first

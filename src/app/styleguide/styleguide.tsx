@@ -4,6 +4,8 @@ import { ArrowLeft, Bell, Hand, Mail, Plus, Send, SlidersHorizontal } from "luci
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { AboutChips, FormError, ScreenHeading, SubmitButton } from "@/components/account/parts";
+import { HomiePulse } from "@/components/launch/homie-pulse";
+import { SplashReplay } from "@/components/launch/splash-replay";
 import { GoogleMark } from "@/components/brand/google-mark";
 import { HomieArt } from "@/components/brand/homie-art";
 import { ICON_NAMES, LifestyleIcon } from "@/components/brand/lifestyle-icon";
@@ -46,7 +48,7 @@ const INSTALL: { mode: InstallMode; label: string }[] = [
   { mode: "ios", label: "iPhone" }, { mode: "native", label: "Android prompt" }, { mode: "manual", label: "Browser menu" },
   { mode: "in-app", label: "Inside Instagram" }, { mode: "installed", label: "Installed" },
 ];
-const SECTIONS = ["Brand", "Foundations", "Buttons", "Chips", "Inputs", "Overlays", "Feedback", "Photos", "Homie cards", "Room cards", "Requests", "Stories", "Navigation", "Accounts"];
+const SECTIONS = ["Brand", "Foundations", "Buttons", "Chips", "Inputs", "Overlays", "Feedback", "Photos", "Homie cards", "Room cards", "Requests", "Stories", "Navigation", "Accounts", "Homie Pulse"];
 const slug = (s: string) => s.toLowerCase().replace(/\s/g, "-");
 const noop = () => {};
 
@@ -73,6 +75,7 @@ export function Styleguide() {
       <StorySection />
       <NavSection />
       <AccountSection />
+      <PulseSection />
     </main>
   );
 }
@@ -92,6 +95,22 @@ function Demo({ name, children, row = false }: { name: string; children: ReactNo
       <h3 className="mb-3 font-sans text-small font-semibold text-ink-soft">{name}</h3>
       <div className={row ? "flex flex-wrap items-center gap-3" : ""}>{children}</div>
     </div>
+  );
+}
+
+function PulseSection() {
+  const [turn, setTurn] = useState(0);
+  return (
+    <Section title="Homie Pulse">
+      <Demo name="The splash screen: at launch only"><SplashReplay /></Demo>
+      <Demo name="The pulse on its own: for a match, an accepted request, finishing onboarding">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid h-90 place-items-center overflow-hidden rounded-panel bg-primary"><HomiePulse key={`a${turn}`} size={96} /></div>
+          <div className="grid h-90 place-items-center overflow-hidden rounded-panel bg-surface"><HomiePulse key={`b${turn}`} size={96} tone="light" /></div>
+        </div>
+        <div className="mt-3"><Button variant="secondary" onClick={() => setTurn(turn + 1)}>Play again</Button></div>
+      </Demo>
+    </Section>
   );
 }
 

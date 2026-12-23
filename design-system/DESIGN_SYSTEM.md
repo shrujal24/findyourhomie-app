@@ -137,6 +137,26 @@ track (it passes its mark by about 1%, so it never leaves the track). `stagger` 
 the gently floating chips on desktop Welcome. Everything respects reduced motion.
 Start with CSS. Ask before adding an animation library.
 
+### Homie Pulse
+
+The launch animation: a logo arrives, its heart beats once, and that beat travels outward to other people.
+
+| Time | What happens |
+| --- | --- |
+| 0 to 250 ms | Flat teal, a soft mint light, the logo from 70% |
+| 250 to 650 ms | One beat to 105% and back, with coral warmth behind the logo |
+| 450 to 1410 ms | Three glass rings, 130 ms apart, out to three times the logo |
+| 850 to 1400 ms | Logo lifts 26 px, wordmark comes up from behind an edge, two glass waves rise |
+| 1400 to 1800 ms | A cream bloom opens and the teal melts away. The page's own entrance plays now |
+
+- Times are the `launch` tokens. The clock starts after the first teal frame is on screen.
+- The first launch on a device plays in full. Later ones run at 60% of the time. Any tap or key skips it.
+- It leaves when the app is ready, and after 4 seconds whatever happens.
+- Once per launch: not on page changes, tabs, reloads or a short time in the background.
+- Reduced motion: the finished picture, gone as soon as the app is ready.
+- The logo file is only faded, moved and scaled. The glow and rings are separate layers behind it.
+- Transform and opacity only. No blur, no loops, no video.
+
 ### Breakpoints
 
 `xs` 360, `sm` 640, `md` 768, `split` 900 (account screens become two columns), `lg` 1024, `xl` 1280, `3xl` 1920. At `lg` the tab bar becomes a sidebar and the

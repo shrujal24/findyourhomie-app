@@ -12,6 +12,8 @@ const check = (name, ok) => {
 
 async function open(route, options = {}) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", ...options });
+  // The splash screen has its own test (launch.mjs), so it counts as already seen here.
+  await context.addInitScript(() => sessionStorage.setItem("fyh-launched", "1"));
   const page = await context.newPage();
   page.on("pageerror", (e) => check(`no page error (${e.message})`, false));
   await page.goto(base + route);

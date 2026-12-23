@@ -7,11 +7,13 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "findyourhomie",
     short_name: "findyourhomie",
     description: "Find rooms and roommates who fit how you live.",
-    start_url: "/homies",
+    // Welcome for visitors. src/proxy.ts sends signed-in people straight on to the app.
+    start_url: "/",
     scope: "/",
     display: "standalone",
-    background_color: COLOR.canvas,
-    theme_color: COLOR.canvas,
+    // The phone's own launch screen uses these, so it runs into our splash screen. Pages set their own theme colour.
+    background_color: COLOR.primary,
+    theme_color: COLOR.primary,
     categories: ["lifestyle", "social"],
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
