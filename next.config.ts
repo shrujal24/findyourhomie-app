@@ -26,6 +26,13 @@ const nextConfig: NextConfig = {
           { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
         ],
       },
+      {
+        // Keeps every vercel.app address out of search results: they hold sample people and test
+        // builds. findyourhomie.app doesn't match, so the real site stays searchable.
+        source: "/:path*",
+        has: [{ type: "host", value: "(?:.+\\.)?vercel\\.app" }],
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
     ];
   },
 };
