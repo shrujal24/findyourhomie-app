@@ -2,12 +2,12 @@
 .progress { transform: translateX(calc((var(--to) - 1) * 100%)); animation: progress var(--motion-slow) var(--ease-out) backwards; }
 @keyframes progress { from { transform: translateX(calc((var(--from) - 1) * 100%)); } }
 
-/* A hand-cut patch behind each answer's picture. */
-.patch { border-radius: 46% 54% 61% 39% / 52% 44% 56% 48%; }
-
-/* The view through the house window. One picture, moved like a camera: to one friend, or back to all three. */
-.window { clip-path: url(#house-window); }
-.view { transform-origin: 50% 100%; transition: transform calc(var(--motion-slow) * 1.5) var(--ease-out); will-change: transform; }
+/* A quiet backdrop that fades out at both sides and the foot, so it never competes with the answers. */
+.city {
+  opacity: 0.5;
+  mask-image: linear-gradient(90deg, transparent, black 8% 92%, transparent), linear-gradient(black 70%, transparent);
+  mask-composite: intersect;
+}
 
 /* The artwork ends in a straight cut on the right. This rounds it into a shoulder, as on Welcome. */
 .shoulder { overflow: hidden; border-radius: 0 6% 6% 0 / 0 50% 50% 0; }

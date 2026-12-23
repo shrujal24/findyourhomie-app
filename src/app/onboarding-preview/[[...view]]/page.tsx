@@ -8,8 +8,7 @@ import { Preview } from "./preview";
 export const metadata: Metadata = { title: "Onboarding preview", robots: { index: false } };
 
 const VIEWS = [
-  { path: "a", name: "First question, direction A", text: "Three solid choices" },
-  { path: "b", name: "First question, direction B", text: "Friends in the window" },
+  { path: "intent", name: "What brings you here?", text: "The first question" },
   { path: "food", name: "What do you eat?", text: "The layout for every lifestyle question" },
   { path: "all-set", name: "You're all set", text: "The end of onboarding" },
 ];
