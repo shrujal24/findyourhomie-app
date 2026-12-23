@@ -11,6 +11,13 @@ export function authConfig() {
   return { url, publishableKey, secretKey: process.env.SUPABASE_SECRET_KEY };
 }
 
+/** Null until both are set. Google sign-in then goes through Supabase's address instead of ours. */
+export function googleConfig() {
+  const id = process.env.GOOGLE_CLIENT_ID;
+  const secret = process.env.GOOGLE_CLIENT_SECRET;
+  return id && secret ? { id, secret } : null;
+}
+
 /** Where people land once they are signed in. */
 export const HOME = "/homies";
 /** Where a new account goes first. */

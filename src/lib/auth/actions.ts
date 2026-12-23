@@ -5,7 +5,8 @@ import { randomBytes } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { clearPending, getAuth, getPendingAuth } from "./client";
 import { HOME, ONBOARDING } from "./config";
-import { EMAIL_COOKIE, FROM_COOKIE } from "./cookies";
+import { EMAIL_COOKIE, FROM_COOKIE, GOOGLE_COOKIE } from "./cookies";
+import { startGoogle } from "./google";
 import type { AuthState, ProblemCode } from "./problems";
 import { checkCode, checkEmail, checkNewPassword, cleanCode, cleanEmail } from "./validate";
 
@@ -205,6 +206,12 @@ export async function continueWithGoogle(_: AuthState, form: FormData): Promise<
   await remember(FROM_COOKIE, form.get("from") === "/sign-up" ? "/sign-up" : "/log-in", 60);
   const origin = (await headers()).get("origin");
   if (!origin) return fail("google_failed");
+  const google = startGoogle(origin);
+  if (google) {
+    await remember(GOOGLE_COOKIE, google.cookie, 10);
+    return go(google.url);
+  }
+  // Without our own Google keys, go by way of Supabase's address.
   const { data, error } = await auth.signInWithOAuth({
     provider: "google",
     options: { redirectTo: `${origin}/auth/callback`, queryParams: { prompt: "select_account" } },
