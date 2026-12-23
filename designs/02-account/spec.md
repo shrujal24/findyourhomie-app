@@ -40,7 +40,7 @@ Every state is at `/account-preview` on a Vercel preview, or locally with `ACCOU
 | Reference | Built | Why |
 | --- | --- | --- |
 | Altered logo | Original logo | Asked for in the brief |
-| White text on coral | Dark text (`on-accent`, 5.66) | White on coral is 2.80 and fails AA. The V5 file suggests #34201D; we used our own token |
+| White text on #FF6B5B | Bold white on the deeper coral `accent-text` (3.35) | Shrujal asked for white after seeing the dark text. The deeper coral makes it easier to read, but it is still below AA (4.5) |
 | Glossy fields and main button | Solid, with a lit edge on the button | Asked for in the brief |
 | Keep me signed in, avatars, "Your homies are waiting!", second sign up link | Left out | Asked for in the brief |
 | Placeholder-only fields | Visible labels, 14 px corners | V5 README |

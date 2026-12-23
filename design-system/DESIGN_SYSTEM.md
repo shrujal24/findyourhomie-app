@@ -91,7 +91,9 @@ Contrast on our main pairs (AA needs 4.5, or 3 for large text):
 | white on coral | 2.80, fails |
 | cream on coral | 2.65, fails |
 
-Text on coral is dark ink. White or cream on coral fails even at large sizes.
+Text on coral is dark ink. White or cream on coral fails even at large sizes. One exception, chosen by Shrujal:
+the selected side of the Sign up / Log in switch is bold white on the deeper coral (`accent-text`, 3.35). It is
+below AA for its size, so don't copy it elsewhere.
 
 ### Type
 
@@ -169,7 +171,7 @@ deck gains a details panel. Desktop is laid out on purpose, not a stretched phon
 | --- | --- | --- |
 | Liquid glass (`glass`) | The tab bar, controls floating over photos | Cards, forms, page sections |
 | Soft glass (`glass-soft`) | Secondary buttons and segmented controls on cream or sage | Anything over a photo, the main button, inputs, errors |
-| Coral glass (`glass-coral`) | The chosen side of the Sign up / Log in switch, with `on-accent` text (5.66) | Anything else |
+| Coral glass (`glass-coral`) | The chosen side of the Sign up / Log in switch, with bold white text (3.35, see Colour) | Anything else |
 | Soft bento | Compatibility summaries | Settings, lists |
 | Clay | Supplied illustrations, celebrations | Buttons, inputs |
 | Editorial minimalism | Welcome and onboarding | Dense lists |

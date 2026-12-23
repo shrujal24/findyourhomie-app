@@ -27,7 +27,7 @@ export function AccountSwitch({ base = "" }: { base?: string }) {
         <span onAnimationEnd={() => setSliding(false)} className={cn("glass-coral block size-full rounded-full", sliding && "animate-stretch")} />
       </span>
       {TABS.map(({ path, label }, i) => (
-        <Link key={path} href={base + path} aria-current={i === at ? "page" : undefined} className={cn("relative grid min-h-11 place-items-center rounded-full font-display font-semibold transition-colors", i === at ? "text-on-accent" : "text-ink hover:text-primary-press")}>
+        <Link key={path} href={base + path} aria-current={i === at ? "page" : undefined} className={cn("relative grid min-h-11 place-items-center rounded-full font-display transition-colors", i === at ? "font-bold text-on-primary" : "font-semibold text-ink hover:text-primary-press")}>
           {label}
         </Link>
       ))}

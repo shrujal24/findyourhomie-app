@@ -48,7 +48,8 @@ expressive motion. This is a creative balance, not a measure of screen area.
 
 - **Glass is selective.** Only on secondary buttons, segmented controls and floating elements. Page
   backgrounds, forms, inputs, errors and the main button are always solid. No full-page glass.
-- **Coral glass** (`glass-coral`) marks the chosen side of the Sign up / Log in switch, always with dark text.
+- **Coral glass** (`glass-coral`) marks the chosen side of the Sign up / Log in switch, with bold white text on
+  the deeper coral. That is Shrujal's choice for this one control. All other text on coral is dark.
 - **Account screens follow V5** (`designs/02-account/FYH-auth-v5/`): soft mint and coral corners, straight chips,
   solid labelled fields, a solid teal button and the skyline under the form.
 - **Organic, not boxy.** Soft hand-cut edges and generous space instead of cards around everything.
