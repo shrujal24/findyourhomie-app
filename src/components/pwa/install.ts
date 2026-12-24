@@ -9,10 +9,10 @@ type InstallPromptEvent = Event & {
 };
 
 /**
- * ios: guided steps. in-app: opened inside Instagram etc., which cannot install.
+ * ios and ios-chrome: guided steps, since no browser on iPhone lets a website install itself. in-app: opened inside Instagram etc., which cannot install.
  * native: the browser gave us an install prompt. manual: use the browser menu.
  */
-export type InstallMode = "ios" | "in-app" | "native" | "manual" | "installed";
+export type InstallMode = "ios" | "ios-chrome" | "in-app" | "native" | "manual" | "installed";
 
 let promptEvent: InstallPromptEvent | null = null;
 let installed = false;
@@ -39,7 +39,7 @@ function getMode(): InstallMode {
   const ua = navigator.userAgent;
   if (/Instagram|FBAN|FBAV/.test(ua)) return "in-app";
   // iPads report themselves as Macs, but Macs have no touch screen.
-  if (/iPhone|iPad|iPod/.test(ua) || (ua.includes("Macintosh") && navigator.maxTouchPoints > 1)) return "ios";
+  if (/iPhone|iPad|iPod/.test(ua) || (ua.includes("Macintosh") && navigator.maxTouchPoints > 1)) return ua.includes("CriOS") ? "ios-chrome" : "ios";
   return promptEvent ? "native" : "manual";
 }
 
@@ -73,6 +73,14 @@ export function quietInstall(days: number) {
   } catch {
     return false;
   }
+}
+
+/**
+ * True while an Android browser that has a real install button hasn't unlocked it. Chrome wants a tap and some
+ * time on the page first. It stays true when the app is already installed, so nobody is asked twice.
+ */
+export function awaitingInstallButton() {
+  return getMode() === "manual" && "onbeforeinstallprompt" in window;
 }
 
 /** True at most once every 7 days, and never inside the installed app. */

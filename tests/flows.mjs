@@ -216,7 +216,7 @@ async function iphone() {
   const { page, context } = await open("/me", devices["iPhone 14"]);
   await page.getByRole("button", { name: "Add to home screen" }).click();
   await pause(page);
-  check("iPhone sees the Add to Home Screen steps", await page.getByText("Scroll down and tap").isVisible());
+  check("iPhone sees the Add to Home Screen steps", await page.locator("dialog[open]").getByText("Scroll down to").isVisible());
   await context.close();
 }
 
@@ -235,9 +235,7 @@ async function suggestInstall() {
       console.log(`      install offer opened at ${Math.round(openedAt)} ms`);
       check("install offer: opens on an iPhone, and not before 10 seconds", openedAt >= 10000);
       await pause(page);
-      await page.getByRole("button", { name: "Show me how" }).dblclick();
-      await pause(page);
-      check("install offer: a double tap still leaves the steps open", await page.getByText("Scroll down and tap").isVisible());
+      check("install offer: Safari's steps show straight away", await page.getByText("Can't see it?").isVisible());
       await page.getByRole("button", { name: "Got it" }).click();
       await pause(page);
       const days = await page.evaluate(() => (Number(localStorage.getItem("fyh-install-quiet-until")) - Date.now()) / 864e5);
@@ -246,12 +244,14 @@ async function suggestInstall() {
     })(),
     (async () => {
       const { page, context } = await open("/homies", phone);
+      await pause(page, 13000);
+      check("install offer: Android waits for the real button", (await sheets(page)) === 0);
       await page.evaluate(() => {
         const e = Object.assign(new Event("beforeinstallprompt"), { prompt: async () => { window.asked = true; }, userChoice: Promise.resolve({ outcome: "accepted" }) });
         window.dispatchEvent(e);
       });
       await page.getByRole("button", { name: /^Filters/ }).first().click();
-      await pause(page, 12000);
+      await pause(page, 3000);
       check("install offer: waits while another sheet is open", (await sheets(page)) === 1 && !(await offer(page).isVisible()));
       await page.keyboard.press("Escape");
       await offer(page).waitFor({ timeout: 6000 });
@@ -262,13 +262,14 @@ async function suggestInstall() {
       await context.close();
     })(),
     (async () => {
-      const { page, context } = await open("/rooms", phone);
+      const { page, context } = await open("/rooms", { ...devices["iPhone 14"], userAgent: devices["iPhone 14"].userAgent.replace(/Version\/\S+/, "CriOS/143.0.0.0") });
       await offer(page).waitFor({ timeout: 13000 });
       await pause(page);
-      await page.getByRole("button", { name: "Not now" }).click();
+      check("install offer: Chrome on iPhone gets its own steps", await page.locator("dialog[open]").getByText("at the end of the address bar").isVisible());
+      await page.getByRole("button", { name: "Close" }).click();
       await page.reload();
       await pause(page, 13500);
-      check("install offer: Not now keeps it away after a reload", (await sheets(page)) === 0);
+      check("install offer: closing it keeps it away after a reload", (await sheets(page)) === 0);
       await page.evaluate(() => localStorage.setItem("fyh-install-quiet-until", String(Date.now() - 1)));
       await page.reload();
       check("install offer: it comes back after 7 days", await offer(page).waitFor({ timeout: 14000 }).then(() => true));

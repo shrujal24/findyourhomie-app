@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { shouldSuggestInstall } from "./install";
+import { awaitingInstallButton, shouldSuggestInstall } from "./install";
 import { InstallSheet } from "./install-sheet";
 
 const WAIT_MS = 10_000;
@@ -10,7 +10,7 @@ const CALM_MS = 1500;
 /** Never on account forms or onboarding, where it would get in the way of typing. */
 const PLACES = ["/", "/homies", "/rooms", "/chats", "/stories", "/me"];
 
-/** Offers the app on phones, 10 seconds after the site opens. It sits in the root layout, so changing page doesn't restart the clock. */
+/** Offers the app on phones, 10 seconds after the site opens, or as soon after as Android's real install button is ready. It sits in the root layout, so changing page doesn't restart the clock. */
 export function InstallPrompt() {
   const pathname = usePathname();
   // Remembers the page it opened on, so the Back button closes it too.
@@ -31,7 +31,7 @@ export function InstallPrompt() {
       && !document.activeElement?.matches("input, textarea, select");
 
     function look() {
-      if (!calm()) timer = window.setTimeout(look, 500);
+      if (!calm() || awaitingInstallButton()) timer = window.setTimeout(look, 500);
       else if (shouldSuggestInstall()) setOpenOn(location.pathname);
     }
 
@@ -44,5 +44,5 @@ export function InstallPrompt() {
     };
   }, []);
 
-  return <InstallSheet ask open={openOn !== null && openOn === pathname} onClose={() => setOpenOn(null)} />;
+  return <InstallSheet open={openOn !== null && openOn === pathname} onClose={() => setOpenOn(null)} />;
 }

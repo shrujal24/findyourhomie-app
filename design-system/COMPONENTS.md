@@ -53,8 +53,8 @@ Look here before building anything. All of these are live, in every state, at `/
 | --- | --- |
 | `AppNav` (`TabBar`, `Sidebar`) | Five tabs, or a sidebar from 1024 px |
 | `TopBar` | Page title and actions |
-| `FilterControl`, `PostSheet`, `InstallSheet` | Shared sheets. `InstallSheet` is glass; `ask` starts it with a short offer |
-| `InstallPrompt` | In the root layout. On phones, offers the app 10 seconds after opening, on Welcome and the tabs only. Waits for a calm moment; quiet for 7 days after Not now, 90 after Got it |
+| `FilterControl`, `PostSheet`, `InstallSheet` | Shared sheets. `InstallSheet` is glass, with a real button or steps to suit the browser |
+| `InstallPrompt` | In the root layout. On phones, offers the app 10 seconds after opening (on Android, once the browser's own install button is ready), on Welcome and the tabs only. Waits for a calm moment; quiet for 7 days after Not now, 90 after Got it |
 | `Neighbourhood` | Faint line drawing behind Homies and Rooms, from 768 px. Discovery screens only, never behind forms or chat |
 | `AppStateProvider`, `useAppState` | Mock state shared by the tabs |
 
