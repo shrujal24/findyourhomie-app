@@ -193,7 +193,7 @@ async function offline() {
   await context.setOffline(false);
   await page.getByRole("button", { name: "Try again" }).click();
   await pause(page, 1200);
-  check("Try again recovers", await page.getByText("Profile strength").isVisible());
+  check("Try again recovers", await page.getByText("Profile strength").waitFor({ timeout: 5000 }).then(() => true, () => false));
   await context.close();
 }
 

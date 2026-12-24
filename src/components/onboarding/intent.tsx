@@ -18,12 +18,12 @@ const INTENTS: { id: Intent; art: StaticImageData; title: string; text: string }
   { id: "together", art: mugs, title: "Find homies to rent together", text: "Team up, then look for a place" },
 ];
 
-type Props = Pick<StepProps, "onBack" | "onContinue" | "saving" | "problem"> & { value: Intent | null; onChange: (value: Intent) => void; early: boolean };
+type Props = Pick<StepProps, "onBack" | "onContinue" | "saving" | "problem"> & { value: Intent[]; onChange: (value: Intent[]) => void; early: boolean };
 
-/** The first question, and the only one that needs an answer. */
+/** The first question, and the only one that needs an answer. More than one can fit. */
 export function IntentQuestion({ value, onChange, early, ...step }: Props) {
   return (
-    <Step title="What brings you here?" hint="You can change this later." progress={20} ready={value !== null} nudge={early && value === null ? "Pick one to continue." : undefined} wide foot={<City />} {...step}>
+    <Step title="What brings you here?" hint="Pick all that fit. Change it anytime." progress={20} ready={value.length > 0} nudge={early && !value.length ? "Pick at least one to continue." : undefined} wide foot={<City />} {...step}>
       {({ labelledBy, describedBy }) => <IntentCards value={value} onChange={onChange} labelledBy={labelledBy} describedBy={describedBy} />}
     </Step>
   );
@@ -39,15 +39,15 @@ function City() {
   );
 }
 
-/** Real radio buttons lie over each row, so the whole row is one target, and arrow keys work as people expect. */
+/** Real checkboxes lie over each row, so the whole row is one target, and keyboards work as people expect. */
 function IntentCards({ value, onChange, labelledBy, describedBy }: Pick<Props, "value" | "onChange"> & { labelledBy: string; describedBy?: string }) {
   return (
-    <div role="radiogroup" aria-labelledby={labelledBy} aria-describedby={describedBy} className="grid gap-4 [@media(max-height:740px)]:gap-3">
+    <div role="group" aria-labelledby={labelledBy} aria-describedby={describedBy} className="grid gap-4 [@media(max-height:740px)]:gap-3">
       {INTENTS.map(({ id, art, title, text }) => {
-        const on = value === id;
+        const on = value.includes(id);
         return (
           <label key={id} className={cn("relative flex min-h-24 cursor-pointer items-center gap-2 rounded-panel border-2 py-1 pr-3 pl-2 transition duration-fast has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary active:scale-[0.98] sm:gap-4 sm:pr-4 sm:pl-4", on ? "border-primary bg-surface-soft" : "border-surface bg-surface shadow-sticker")}>
-            <input type="radio" name="intent" value={id} checked={on} onChange={() => onChange(id)} className="absolute inset-0 size-full cursor-pointer appearance-none rounded-panel outline-none" />
+            <input type="checkbox" name="intent" value={id} checked={on} onChange={() => onChange(INTENTS.map((i) => i.id).filter((i) => (i === id ? !on : value.includes(i))))} className="absolute inset-0 size-full cursor-pointer appearance-none rounded-panel outline-none" />
             <Image src={art} alt="" loading="eager" sizes="96px" className={cn("pointer-events-none size-20 shrink-0 transition-transform duration-base ease-spring xs:size-21", on && "scale-110")} />
             <span className="min-w-0 flex-1">
               <span className="block font-display text-body leading-tight font-semibold tracking-tight text-balance sm:text-lead">{title}</span>

@@ -66,7 +66,7 @@ Onboarding should take under two minutes and end with a complete, matchable prof
 | Log in | Google, or email and password; forgot password |
 | OTP / email verify | 6-digit email code, resend timer, change email (phone codes later) |
 | Forgot / reset access | For email accounts only |
-| What brings you here? | The three intents: need a room, have a room, rent together |
+| What brings you here? | The three intents: need a room, have a room, rent together. Pick all that fit |
 | Basics | Name, photo, age, gender, student or working, school or workplace (optional) |
 | Where and when | City, preferred areas or commute point, move-in date, budget range |
 | Lifestyle quiz | Food, languages, sleep, cleanliness, guests, smoking, drinking, pets, WFH; sticker-chip answers like the landing page |

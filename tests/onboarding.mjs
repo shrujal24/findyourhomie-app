@@ -2,6 +2,7 @@
 // Needs a production build first: npm run build && npm run test:onboarding
 import { spawn } from "node:child_process";
 import { chromium } from "playwright-core";
+import sharp from "sharp";
 import { startAuthServer } from "./auth-server.mjs";
 
 const PORT = 3260, base = `http://localhost:${PORT}`;
@@ -46,13 +47,17 @@ async function newPerson() {
   await p.open("/onboarding");
   check("new: nothing is picked for them", (await p.picked()) === "");
   await p.tap("Continue");
-  check("intent: Continue too early says why", (await p.says("Pick one to continue.")) && !p.saves());
-  await p.page.getByRole("radio", { name: /I need a room/ }).tap();
+  check("intent: Continue too early says why", (await p.says("Pick at least one to continue.")) && !p.saves());
+  const reason = (name) => p.page.getByRole("checkbox", { name });
+  for (const name of [/rent together/, /I need a room/, /room to fill/]) await reason(name).tap();
+  check("intent: all three can be picked", (await p.picked()) === "need,have,together");
+  await reason(/room to fill/).tap();
+  check("intent: a second tap takes one off", (await p.picked()) === "need,together");
   await p.tap("Continue");
-  check("intent: saved, then on to basics", (await p.lands("/onboarding/about")) && p.row()?.intent === "need");
+  check("intent: both answers saved, then on to basics", (await p.lands("/onboarding/about")) && p.row()?.intents.join() === "need,together");
   await basics(p);
   await p.box("Vegetarian").waitFor();
-  check("food: starts empty, and the earlier answers are untouched", p.row().intent === "need" && p.row().name === "Asha Rani" && p.row().workplace === "Humber Polytechnic");
+  check("food: starts empty, and the earlier answers are untouched", p.row().intents.join() === "need,together" && p.row().name === "Asha Rani" && p.row().workplace === "Humber Polytechnic");
   check("food: nothing is picked", (await p.picked()) === "" && p.row().food === null);
 
   // Picture, words and ring each toggle the same checkbox, once.
@@ -69,7 +74,7 @@ async function newPerson() {
   await p.box("Halal").tap();
   check("food: each one toggles on its own", (await p.picked()) === "veg,nonveg");
 
-  for (const [path, picks] of [["/onboarding/work", "student"], ["/onboarding/about", "woman"], ["/onboarding", "need"]]) {
+  for (const [path, picks] of [["/onboarding/work", "student"], ["/onboarding/about", "woman"], ["/onboarding", "need,together"]]) {
     await p.tap("Back");
     await p.lands(path);
     await p.page.waitForTimeout(400);
@@ -88,17 +93,17 @@ async function newPerson() {
   const button = p.page.locator("footer button:visible");
   await button.dblclick();
   check("saving: the button shows it is working", (await button.getAttribute("aria-busy")) === "true");
-  check("food: saved, then on", (await p.lands("/onboarding/next")) && p.row().food.join() === "veg,nonveg");
+  check("food: saved, then on", (await p.lands("/onboarding/photo")) && p.row().food.join() === "veg,nonveg");
   check("saving: a double tap saves once", p.saves() === before + 1, p.saves() - before);
   supabase.control.dataDelay = 0;
-  check("food: saving it leaves the first answer alone", p.row().intent === "need");
+  check("food: saving it leaves the first answer alone", p.row().intents.join() === "need,together");
   check("no layout shift", (await p.page.evaluate(() => window.shift)) < 0.01, await p.page.evaluate(() => window.shift));
 
   await p.open("/onboarding/food");
   check("return: saved answers are restored", (await p.picked()) === "veg,nonveg");
   await p.box("Vegan").tap();
   await p.tap("Skip");
-  check("skip: moves on and keeps what was saved", (await p.lands("/onboarding/next")) && p.row().food.join() === "veg,nonveg");
+  check("skip: moves on and keeps what was saved", (await p.lands("/onboarding/photo")) && p.row().food.join() === "veg,nonveg");
   await p.page.goBack();
   await p.page.waitForTimeout(600);
   check("skip: coming back shows what is saved", (await p.picked()) === "veg,nonveg");
@@ -106,7 +111,7 @@ async function newPerson() {
   await p.box("Vegetarian").tap();
   await p.box("Non-veg").tap();
   await p.tap("Continue");
-  check("clearing: Continue with none saves an empty answer, unlike Skip", (await p.lands("/onboarding/next")) && Array.isArray(p.row().food) && !p.row().food.length);
+  check("clearing: Continue with none saves an empty answer, unlike Skip", (await p.lands("/onboarding/photo")) && Array.isArray(p.row().food) && !p.row().food.length);
   await p.context.close();
 }
 
@@ -150,7 +155,7 @@ async function basics(p) {
 /** Someone who skips, comes back, and clears what they no longer want to share. */
 async function skipping() {
   const p = await person("skip@example.com");
-  supabase.profiles.set(p.id, { intent: "need", food: null, name: "Dev", born: "1999-12-31", gender: "unsaid", occupation: "working", workplace: "A bakery" });
+  supabase.profiles.set(p.id, { intents: ["need"], food: null, name: "Dev", born: "1999-12-31", gender: "unsaid", occupation: "working", workplace: "A bakery" });
   await p.open("/onboarding/about");
   const name = p.page.getByLabel("First name", { exact: true });
   check("return: basics are restored", (await name.inputValue()) === "Dev" && (await p.says("31 December 1999")) && (await p.picked()) === "unsaid");
@@ -168,7 +173,7 @@ async function skipping() {
 
 async function troubles() {
   const p = await person("trouble@example.com");
-  supabase.profiles.set(p.id, { intent: "have", food: ["halal"] });
+  supabase.profiles.set(p.id, { intents: ["have"], food: ["halal"] });
   await p.open("/onboarding/food");
   await p.box("Vegan").tap();
   // Only this person's calls fail, because the other tests share the server.
@@ -182,7 +187,7 @@ async function troubles() {
   check("offline: says so", await p.says("You're offline"));
   await p.context.setOffline(false);
   await p.tap("Continue");
-  check("retry: works, with the same picks", (await p.lands("/onboarding/next")) && p.row().food.join() === "halal,vegan");
+  check("retry: works, with the same picks", (await p.lands("/onboarding/photo")) && p.row().food.join() === "halal,vegan");
 
   await p.open("/onboarding/food");
   await p.context.clearCookies();
@@ -190,6 +195,73 @@ async function troubles() {
   check("signed out while answering: offers Log in", (await p.says("You've been signed out")) && (await p.page.locator("[role=alert]").getByRole("link", { name: "Log in" }).isVisible()));
   await p.page.goto(`${base}/onboarding/food`);
   check("signed out: onboarding asks to log in", await p.lands("/log-in"));
+  await p.context.close();
+}
+
+/** The optional photo, and the Me page that shows the answers. */
+async function photoAndMe() {
+  const p = await person("photo@example.com");
+  supabase.profiles.set(p.id, { intents: ["need"], food: ["veg", "vegan"], name: "Dev", born: "1999-12-31", gender: "man", occupation: "student", workplace: "Humber Polytechnic" });
+  const { page } = p, input = page.locator("input[type=file]"), row = () => supabase.profiles.get(p.id);
+  const picture = (color, size = 2400) => sharp({ create: { width: size, height: size * 0.75, channels: 3, background: color } }).withExif({ IFD0: { Copyright: "secret-place" } }).jpeg().toBuffer();
+  const pick = async (buffer, mimeType = "image/jpeg") => { await input.setInputFiles({ name: "me.jpg", mimeType, buffer }); };
+  const shown = page.getByAltText("Your photo");
+  const card = page.getByRole("region", { name: "Profile preview" });
+  const openPhoto = async () => { await page.goto(`${base}/onboarding/photo`); await page.getByRole("heading", { name: "Add a photo" }).waitFor(); await page.waitForTimeout(500); };
+
+  await page.goto(`${base}/me`);
+  await card.waitFor();
+  const words = await card.innerText();
+  check("me: shows the person's own answers, not the sample", words.includes(`Dev, ${new Date().getUTCFullYear() - 2000}`) && words.includes("Student, Humber Polytechnic") && words.includes("Vegetarian, Vegan") && !(await page.getByText("Aarav").count()), words);
+  check("me: nothing moves when the profile arrives", (await page.evaluate(() => window.shift)) < 0.002, await page.evaluate(() => window.shift));
+  check("me: strength counts real answers", words.includes("80%"));
+  await card.getByRole("link", { name: "Add a photo" }).click();
+  check("me: leads to what is missing", await p.lands("/onboarding/photo"));
+  await page.waitForTimeout(500);
+
+  const before = p.saves();
+  await p.tap("Continue");
+  check("photo: optional, so Continue moves on and saves nothing", (await p.lands("/onboarding/next")) && p.saves() === before);
+  await openPhoto();
+  await pick(Buffer.from("not a photo"));
+  check("photo: a file that won't open is explained", (await p.says("couldn't open that photo")) && !(await shown.count()));
+  await pick(await picture("#2060c0"));
+  await shown.waitFor();
+  check("photo: shows straight away, before saving", !supabase.files.size && !(await page.getByText("couldn't open that photo").count()));
+  supabase.control.fileFail = true;
+  await p.tap("Continue");
+  check("photo: a failed save keeps the photo and explains", (await p.says("We couldn't save that")) && (await shown.isVisible()) && !row().photo);
+  supabase.control.fileFail = false;
+  await p.tap("Continue");
+  await p.lands("/onboarding/next");
+  const first = row().photo, sent = supabase.files.get(first);
+  const size = await sharp(sent).metadata();
+  check("photo: saved in the person's own folder, made smaller", first.startsWith(`${p.id}/`) && size.width === 1080 && sent.length < 900_000, `${size.width} ${sent.length}`);
+  check("photo: hidden details such as the place are left out", !sent.includes("secret-place"));
+  check("photo: its main colour is saved for the card", row().photo_hue > 230 && row().photo_hue < 290, row().photo_hue);
+
+  await page.getByRole("link", { name: "Look around" }).click();
+  await p.lands("/homies");
+  await page.getByRole("link", { name: /^Me/ }).click();
+  await p.lands("/me");
+  const drawn = () => card.locator("img").evaluate((i) => i.complete && i.naturalWidth > 0).catch(() => false);
+  await page.waitForFunction(() => [...document.querySelectorAll("section img")].some((i) => i.naturalWidth > 0), null, { timeout: 5000 }).catch(() => {});
+  check("me: shows the new photo, and 100%", (await drawn()) && (await card.innerText()).includes("100%"));
+  const stranger = await browser.newContext();
+  check("photo: nobody else can open it", (await stranger.request.get(`${base}/my-photo`)).status() === 404);
+  await stranger.close();
+
+  await openPhoto();
+  await pick(await picture("#208040", 600));
+  await page.waitForTimeout(600);
+  await p.tap("Continue");
+  await p.lands("/onboarding/next");
+  check("photo: a new one replaces the old file", row().photo !== first && supabase.files.size === 1 && !supabase.files.has(first));
+  await openPhoto();
+  await page.getByRole("button", { name: "Remove" }).click();
+  await p.tap("Continue");
+  check("photo: Remove deletes it", (await p.lands("/onboarding/next")) && row().photo === null && row().photo_hue === null && !supabase.files.size);
+
   await p.context.close();
 }
 
@@ -208,16 +280,22 @@ async function keyboard() {
   check("screen reader: progress has a value", (await p.page.getByRole("progressbar").getAttribute("aria-valuenow")) === "50");
   check("reduced motion: nothing animates", await p.page.evaluate(() => document.getAnimations().every((a) => a.effect.getTiming().duration < 1)));
   await p.open("/onboarding");
-  await p.page.getByRole("radio", { name: /I need a room/ }).focus();
+  await p.page.getByRole("checkbox", { name: /I need a room/ }).focus();
+  await p.page.keyboard.press("Space");
+  await p.page.keyboard.press("Tab");
+  await p.page.keyboard.press("Space");
+  check("keyboard: Space picks several reasons", (await p.picked()) === "need,have");
+  await p.open("/onboarding/work");
+  await p.box("Student", "radio").focus();
   await p.page.keyboard.press("ArrowDown");
-  check("keyboard: arrows move between single answers", (await p.picked()) === "have");
+  check("keyboard: arrows move between single answers", (await p.picked()) === "working");
   await p.context.close();
 }
 
 /** Last and alone, because it breaks the database for everyone. */
 async function databaseDown() {
   const p = await person("down@example.com");
-  supabase.profiles.set(p.id, { intent: "need", food: ["veg"] });
+  supabase.profiles.set(p.id, { intents: ["need"], food: ["veg"] });
   supabase.control.dataFail = true;
   await p.page.goto(`${base}/onboarding/food`);
   check("load fails: says so instead of showing an empty question", (await p.says("We couldn't load your answers")) && !(await p.page.locator("input:visible").count()));
@@ -236,7 +314,7 @@ async function databaseDown() {
 
 try {
   for (let i = 0; i < 100 && !(await fetch(`${base}/offline`).then((r) => r.ok, () => false)); i++) await new Promise((r) => setTimeout(r, 200));
-  await Promise.all([newPerson(), skipping(), troubles(), keyboard()]);
+  await Promise.all([newPerson(), skipping(), troubles(), photoAndMe(), keyboard()]);
   await databaseDown();
 } finally {
   await browser.close(); app.kill(); supabase.close();

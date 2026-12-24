@@ -9,6 +9,8 @@ const b64 = (v) => Buffer.from(JSON.stringify(v)).toString("base64url");
 export function startAuthServer(port) {
   const users = new Map(); // email -> { password, confirmed }
   const profiles = new Map(); // user id -> their answers
+  const files = new Map(); // photo path -> its bytes
+  const accounts = { "google@example.com": { full_name: "Priya Sharma" } }; // What Google told us at sign-in.
   const log = []; // { path, scope, ip, key }
   const refreshed = [];
   let sessions = 0;
@@ -17,14 +19,15 @@ export function startAuthServer(port) {
   const userOf = (email) => ({ id: `id-${email}`, aud: "authenticated", role: "authenticated", email, app_metadata: {}, user_metadata: {}, identities: [], created_at: new Date().toISOString() });
   const session = (email) => {
     const exp = Math.floor(Date.now() / 1000) + control.tokenLife;
-    const access_token = `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ sub: `id-${email}`, email, exp, aud: "authenticated", role: "authenticated", session_id: String(++sessions) })}.${b64("signature")}`;
+    const access_token = `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ sub: `id-${email}`, email, user_metadata: accounts[email] ?? {}, exp, aud: "authenticated", role: "authenticated", session_id: String(++sessions) })}.${b64("signature")}`;
     return { access_token, token_type: "bearer", expires_in: control.tokenLife, expires_at: exp, refresh_token: `refresh-${email}-${sessions}`, user: userOf(email) };
   };
   const emailFrom = (req) => { try { return JSON.parse(Buffer.from(req.headers.authorization.split(".")[1], "base64url")).email; } catch { return null; } };
 
   const server = createServer(async (req, res) => {
-    let raw = "";
-    for await (const part of req) raw += part;
+    const parts = [];
+    for await (const part of req) parts.push(part);
+    const bytes = Buffer.concat(parts), raw = req.headers["content-type"] === "image/jpeg" ? "" : bytes.toString();
     const url = new URL(req.url, `http://localhost:${port}`);
     if (url.pathname === "/google/token") {
       // Google's side of the swap. `control.asked` is what the app sent the browser to Google with.
@@ -38,6 +41,17 @@ export function startAuthServer(port) {
     log.push({ path, scope: url.searchParams.get("scope"), ip: req.headers["sb-forwarded-for"], key: req.headers.apikey });
     const send = (status, value) => { res.writeHead(status, { "Content-Type": "application/json", "X-Supabase-Api-Version": "2024-01-01" }); res.end(value === undefined ? "" : JSON.stringify(value)); };
     const error = (status, code, message = code) => send(status, { code, message });
+    if (path.startsWith("/storage/v1/object/photos")) {
+      // Private files: each person reaches only the folder named after them.
+      const me = emailFrom(req) && `id-${emailFrom(req)}/`, name = decodeURIComponent(path.slice("/storage/v1/object/photos/".length));
+      if (control.fileFail) return error(500, "InternalError");
+      if (req.method === "DELETE") { for (const p of body.prefixes) if (p.startsWith(me)) files.delete(p); return send(200, []); }
+      if (!me || !name.startsWith(me)) return error(403, "AccessDenied");
+      if (req.method === "POST") { files.set(name, bytes); return send(200, { Id: "1", Key: `photos/${name}` }); }
+      if (!files.has(name)) return error(404, "NoSuchKey");
+      res.writeHead(200, { "Content-Type": "image/jpeg" });
+      return res.end(files.get(name));
+    }
     if (path === "/rest/v1/profiles") {
       // The profiles table, reachable only with your own session and the public key, as its policies say.
       const me = emailFrom(req) && `id-${emailFrom(req)}`;
@@ -48,7 +62,7 @@ export function startAuthServer(port) {
       if (body.user_id !== me) return error(403, "42501", "new row violates row-level security policy");
       log.at(-1).body = body;
       const { user_id, ...answers } = body;
-      profiles.set(user_id, { intent: null, food: null, name: null, born: null, gender: null, occupation: null, workplace: null, ...profiles.get(user_id), ...answers });
+      profiles.set(user_id, { intents: null, food: null, name: null, born: null, gender: null, occupation: null, workplace: null, photo: null, photo_hue: null, ...profiles.get(user_id), ...answers });
       return send(201);
     }
     if (control.delay) await new Promise((r) => setTimeout(r, control.delay));
@@ -90,5 +104,5 @@ export function startAuthServer(port) {
     if (path === "/authorize") { res.writeHead(302, { Location: `${url.searchParams.get("redirect_to")}?${control.google}` }); return res.end(); }
     return error(404, "not_found");
   });
-  return new Promise((done) => server.listen(port, () => done({ users, profiles, log, refreshed, control, close: () => { server.closeAllConnections(); server.close(); } })));
+  return new Promise((done) => server.listen(port, () => done({ users, profiles, files, accounts, log, refreshed, control, close: () => { server.closeAllConnections(); server.close(); } })));
 }

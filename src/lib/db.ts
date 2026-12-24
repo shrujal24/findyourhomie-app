@@ -29,5 +29,5 @@ export async function getDb() {
   const { data, error } = await client.auth.getClaims();
   if (error && isAuthRetryableFetchError(error)) return { problem: "unavailable" } as const;
   if (!data) return { problem: "signed_out" } as const;
-  return { userId: data.claims.sub, from: client.from.bind(client) as typeof client.from } as const;
+  return { userId: data.claims.sub, claims: data.claims, photos: client.storage.from("photos"), from: client.from.bind(client) as typeof client.from } as const;
 }

@@ -31,7 +31,7 @@ type About = { name: string; born: string; gender: Gender | null };
 type Work = { occupation: Occupation | null; workplace: string };
 
 /** Name, date of birth and gender. Continue too early marks each gap and goes to the first one. */
-export function AboutQuestion({ value, onChange, onContinue, ...step }: Frame & { value: About; onChange: (value: About) => void }) {
+export function AboutQuestion({ value, onChange, onContinue, nameHint, ...step }: Frame & { nameHint?: string; value: About; onChange: (value: About) => void }) {
   const form = useRef<HTMLDivElement>(null);
   const id = useId();
   const [tried, setTried] = useState(false);
@@ -54,7 +54,7 @@ export function AboutQuestion({ value, onChange, onContinue, ...step }: Frame & 
           <div data-part="name">
             <TextField
               label="First name" className={FIELD} autoComplete="given-name" autoCapitalize="words" enterKeyHint="next" maxLength={NAME_MAX}
-              value={value.name} onChange={(e) => onChange({ ...value, name: e.target.value })} error={tried ? wrong.name : undefined}
+              value={value.name} onChange={(e) => onChange({ ...value, name: e.target.value })} hint={nameHint} error={tried ? wrong.name : undefined}
               onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) focus("born"); }}
             />
           </div>

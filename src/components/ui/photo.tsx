@@ -36,9 +36,10 @@ export function Photo({ photo, alt, fallback, sizes, className, priority, always
   const whole = !alwaysFill && (current?.whole ?? false);
   return (
     <div className={cn("relative overflow-hidden bg-line", !current && "animate-pulse", className)}>
-      {whole && <Image src={photo.src} alt="" fill sizes="64px" className="scale-125 object-cover blur-xl" draggable={false} />}
+      {whole && <Image unoptimized={photo.direct} src={photo.src} alt="" fill sizes="64px" className="scale-125 object-cover blur-xl" draggable={false} />}
       <Image
         key={photo.src}
+        unoptimized={photo.direct}
         src={photo.src}
         alt={alt}
         fill

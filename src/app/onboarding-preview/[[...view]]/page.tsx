@@ -16,6 +16,7 @@ const VIEWS = [
   { path: "food", name: "What do you eat?", text: "Nothing picked, as a new person sees it" },
   { path: "food-picked", name: "What do you eat? Two picked", text: "The same as the reference picture" },
   { path: "food-error", name: "What do you eat? Save fails once", text: "Continue shows the error, then works" },
+  { path: "photo", name: "Add a photo", text: "Optional. The photo stays on your device here" },
   { path: "all-set", name: "You're all set", text: "The end of onboarding" },
 ];
 

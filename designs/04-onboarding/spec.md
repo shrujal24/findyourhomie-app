@@ -1,7 +1,7 @@
 # Onboarding
 
 Status: first four questions built, waiting for Shrujal's check on a phone. You're all set is a design preview
-Route: `/onboarding`, `/onboarding/about`, `/onboarding/work`, `/onboarding/food`. Designs with sample answers: `/onboarding-preview` (previews only)
+Route: `/onboarding`, `/onboarding/about`, `/onboarding/work`, `/onboarding/food`, `/onboarding/photo`. Designs with sample answers: `/onboarding-preview` (previews only)
 Mockup: `mockup-1-intent.png` for the first question, `mockup-2-basics.png` for the basics, `FYH-food/` for food. ChatGPT draws the rest in groups, from the prompt of 23 December 2026.
 
 ## Purpose
@@ -16,15 +16,18 @@ A new person ends with a matchable profile in under two minutes. It should feel 
 | Tell us about you | Functional | First name, date of birth, gender. All three, or Skip |
 | What do you do? | Functional | One answer. School or workplace is optional |
 | What do you eat? | Functional | From `FYH-food/`. The layout for every lifestyle question |
+| Add a photo | Functional | One, optional. Made smaller on the device, which also removes its location. Private to its owner for now |
 | You're all set. | Emotional | Friends lean over the new profile, one burst of confetti |
 
 ## Rules
 
 - Nothing is picked in advance on the first question. Tapping Continue too early says what is missing.
+- "What brings you here?" takes one, two or all three answers, and needs at least one (Shrujal, 24 December 2026).
 - One answer: real radio buttons. Several answers: toggle buttons. A tick marks each pick, never colour alone.
 - Date of birth is private. Other people only ever see an age. Under 18 can't continue, checked by the page, the server and the database.
 - Someone can skip the basics, so they may have no name or confirmed age. Ask again before they can appear to, or contact, anyone.
 - Food is what someone chooses to eat. Never use it to guess or ask about religion or caste.
+- The first name is filled in from Google when there is one. Date of birth and gender are always asked: a normal Google sign-in doesn't share them.
 - Skip saves nothing and keeps earlier answers. Continue with nothing picked saves an empty answer.
 - A failed load never shows an empty question. A failed save keeps the picks, and Continue tries again.
 - "You're all set." shows only once the profile is really saved.

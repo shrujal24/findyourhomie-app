@@ -96,7 +96,7 @@ photos only, never illustration.
 | `LifestyleTiles` | Its picture tiles on their own |
 | `ChoiceTiles` | One answer from a few, in words only |
 | `Step`, `Tick` | The frame around any question; the ring or tick on an answer |
-| `IntentQuestion`, `AboutQuestion`, `WorkQuestion`, `FoodQuestion` | The questions so far. They only draw; `flow.tsx` loads and saves |
+| `IntentQuestion`, `AboutQuestion`, `WorkQuestion`, `FoodQuestion`, `PhotoQuestion` | The questions so far. They only draw; `flow.tsx` loads and saves |
 | `useDraft`, `useSave` | Picks kept while moving between questions; one save at a time, leaving only when it is confirmed |
 | `AllSet` | The end of onboarding. On the design preview only, until profiles are real |
 

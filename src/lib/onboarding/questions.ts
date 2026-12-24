@@ -11,7 +11,8 @@ export type Occupation = (typeof OCCUPATION_IDS)[number];
 
 /** null means not answered yet. An empty list is an answer: nothing here fits. */
 export type Answers = {
-  intent: Intent | null;
+  /** Always at least one once answered: someone can need a room and be open to teaming up. */
+  intents: Intent[] | null;
   name: string | null;
   /** Date of birth, as 2002-05-14. Only ever shown to other people as an age. */
   born: string | null;
@@ -19,10 +20,14 @@ export type Answers = {
   occupation: Occupation | null;
   workplace: string | null;
   food: LifestyleId[] | null;
+  /** The address of their photo. */
+  photo: string | null;
 };
 
-export const isIntent = (value: unknown): value is Intent => INTENT_IDS.includes(value as Intent);
-export const isFood = (value: unknown): value is LifestyleId[] => Array.isArray(value) && value.length <= FOOD.length && new Set(value).size === value.length && value.every((id) => FOOD.includes(id));
+/** A list where everything is a known answer and nothing is repeated. */
+const allFrom = <T extends string>(known: readonly T[], value: unknown): value is T[] => Array.isArray(value) && value.length <= known.length && new Set(value).size === value.length && value.every((id) => known.includes(id));
+export const isIntents = (value: unknown): value is Intent[] => allFrom(INTENT_IDS, value) && value.length > 0;
+export const isFood = (value: unknown): value is LifestyleId[] => allFrom(FOOD, value);
 
 export const isGender = (value: unknown): value is Gender => GENDER_IDS.includes(value as Gender);
 export const isOccupation = (value: unknown): value is Occupation => OCCUPATION_IDS.includes(value as Occupation);
@@ -43,6 +48,13 @@ export function bornProblem(value: unknown) {
   const real = typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) && new Date(`${value}T00:00:00Z`).toJSON()?.startsWith(value);
   if (!real || value < "1900-01-01" || value > new Date().toISOString()) return "Check the date, especially the year.";
   if (value > latestBirthday()) return `You need to be ${ADULT} or older to use findyourhomie.`;
+}
+
+/** How old someone is today. */
+export function ageOn(born: string, today = new Date()) {
+  const [year, month, day] = born.split("-").map(Number);
+  const early = today.getUTCMonth() + 1 < month || (today.getUTCMonth() + 1 === month && today.getUTCDate() < day);
+  return today.getUTCFullYear() - year - (early ? 1 : 0);
 }
 
 export const SAVE_PROBLEMS = {

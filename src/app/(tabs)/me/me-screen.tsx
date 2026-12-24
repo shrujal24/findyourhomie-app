@@ -2,13 +2,12 @@
 
 import { Bell, Bookmark, ChevronRight, CircleHelp, Download, Eye, House, Palette, Pencil, Send, Settings, type LucideIcon } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { RoomArt } from "@/components/brand/room-art";
-import { Verified } from "@/components/cards/homie-cards";
 import { SentRequests } from "@/components/cards/request-cards";
 import { useAppState } from "@/components/shell/app-state";
 import { TopBar } from "@/components/shell/top-bar";
-import { Avatar } from "@/components/ui/avatar";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { EmptyState } from "@/components/ui/feedback";
 import { MenuGroup, MenuRow } from "@/components/ui/menu";
@@ -16,7 +15,7 @@ import { Photo } from "@/components/ui/photo";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
 import { money } from "@/lib/filters";
-import { INCOMING_REQUESTS, ME, MY_LISTING, ROOMS, SENT_REQUESTS } from "@/lib/mock-data";
+import { INCOMING_REQUESTS, MY_LISTING, ROOMS, SENT_REQUESTS } from "@/lib/mock-data";
 
 const STATUS = {
   looking: { label: "Actively looking", note: "Homies nearby can see you" },
@@ -26,10 +25,10 @@ const STATUS = {
 type Status = keyof typeof STATUS;
 type Sheet = "status" | "listings" | "requests" | "saved";
 const TITLES: Record<Sheet, string> = { status: "Looking status", listings: "My listings", requests: "My requests", saved: "Saved rooms" };
-const STRENGTH = 80;
 
-/** `logOut` comes from the server, and is empty unless someone is really signed in. */
-export function MeScreen({ logOut }: { logOut?: ReactNode }) {
+/** `profile` and `logOut` come from the server, which knows who is signed in. */
+export function MeScreen({ profile, logOut }: { profile: ReactNode; logOut?: ReactNode }) {
+  const router = useRouter();
   const { savedRooms, openInstall } = useAppState();
   const toast = useToast();
   const [status, setStatus] = useState<Status>("looking");
@@ -42,27 +41,10 @@ export function MeScreen({ logOut }: { logOut?: ReactNode }) {
     <>
       <TopBar title="Me" />
       <div className="grid max-w-5xl grid-cols-1 gap-4 px-(--gutter) pt-1 pb-8 lg:grid-cols-2 lg:items-start lg:gap-6">
-        <section aria-label="Profile preview" className="rounded-card bg-surface p-4 shadow-card lg:col-span-2">
-          <div className="flex items-center gap-4">
-            <Avatar person={ME} size={72} />
-            <div className="min-w-0 flex-1">
-              <h2 className="flex items-center gap-2 text-heading leading-tight font-semibold">{ME.name}, {ME.age} {ME.verified && <Verified />}</h2>
-              <p className="truncate text-small text-ink-soft">{ME.role}</p>
-              <p className="truncate text-small">{ME.area}, {money(ME.budget[0])} to {money(ME.budget[1])}</p>
-            </div>
-          </div>
-          <div className="mt-4 flex items-baseline justify-between gap-2">
-            <h3 className="font-semibold">Profile strength</h3>
-            <span className="font-display font-semibold">{STRENGTH}%</span>
-          </div>
-          <div role="meter" aria-label="Profile strength" aria-valuenow={STRENGTH} aria-valuemin={0} aria-valuemax={100} className="mt-2 h-2.5 rounded-full bg-surface-soft">
-            <div className="h-full rounded-full bg-primary" style={{ width: `${STRENGTH}%` }} />
-          </div>
-          <p className="mt-2 text-small text-ink-soft">Add a photo to reach 100%.</p>
-        </section>
+        {profile}
 
         <MenuGroup>
-          <MenuRow icon={icon(Pencil)} title="Edit profile" note="Photo, bio and lifestyle" onClick={soon("Edit profile")} />
+          <MenuRow icon={icon(Pencil)} title="Edit profile" note="Your answers and photo" onClick={() => router.push("/onboarding")} />
           <MenuRow icon={icon(Eye)} title="Looking status" note={STATUS[status].label} onClick={() => setSheet("status")} />
           <MenuRow icon={icon(House)} title="My listings" note="1 active room" badge={INCOMING_REQUESTS.length} badgeLabel="new requests" onClick={() => setSheet("listings")} />
           <MenuRow icon={icon(Send)} title="My requests" note={`${pending} waiting for an answer`} onClick={() => setSheet("requests")} />

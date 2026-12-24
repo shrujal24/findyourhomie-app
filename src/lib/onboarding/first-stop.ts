@@ -14,8 +14,8 @@ export async function firstStop() {
   try {
     const db = await getDb();
     if ("problem" in db) return HOME;
-    const { data, error } = await db.from("profiles").select("intent").eq("user_id", db.userId).retry(false).abortSignal(AbortSignal.timeout(WAIT_MS)).maybeSingle();
-    if (!error) return data?.intent ? HOME : ONBOARDING;
+    const { data, error } = await db.from("profiles").select("intents").eq("user_id", db.userId).retry(false).abortSignal(AbortSignal.timeout(WAIT_MS)).maybeSingle();
+    if (!error) return data?.intents ? HOME : ONBOARDING;
     console.error("onboarding: could not tell if this account is new", error.code);
   } catch (error) {
     console.error("onboarding: could not tell if this account is new", error instanceof Error ? error.name : "");

@@ -48,7 +48,7 @@ async function world(env = {}) {
   const lands = (path) => page.waitForURL(base + path, { timeout: 6000 }).then(() => true, () => false);
   const signedIn = async () => (await context.cookies()).some((c) => /^sb-.*-auth-token(\.\d+)?$/.test(c.name) && c.value);
   // Someone who has been here before: they have answered the first onboarding question.
-  const answered = (email) => supabase.profiles.set(`id-${email}`, { intent: "need" });
+  const answered = (email) => supabase.profiles.set(`id-${email}`, { intents: ["need"] });
   const addUser = (email, confirmed = true, password = PASSWORD) => { supabase.users.set(email, { password, confirmed }); if (confirmed) answered(email); };
   const count = (path) => supabase.log.filter((l) => l.path === path).length;
   const close = async () => {
@@ -312,6 +312,10 @@ async function googleDirect() {
   check("google direct: a reply that doesn't match is refused", await refused());
   await attempt("/log-in", { code: "good" });
   check("google direct: a new account starts with onboarding", (await w.lands("/onboarding")) && (await w.signedIn()) && (await w.says("What brings you here?")));
+  await w.page.goto(`${w.base}/onboarding/about`);
+  const first = w.page.getByLabel("First name", { exact: true });
+  await first.waitFor();
+  check("google direct: the first name is filled in, and can be changed", (await first.inputValue()) === "Priya" && (await w.says("From your Google account")) && (await first.isEditable()));
   await w.context.clearCookies({ name: /^sb-/ });
   w.supabase.control.dataFail = true;
   await attempt("/log-in", { code: "good" });
