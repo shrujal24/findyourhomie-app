@@ -6,7 +6,7 @@ import { getDb } from "@/lib/db";
 import { isLanguages } from "@/lib/languages";
 import { areaOf } from "@/lib/places";
 import { isBudget, rentProblem } from "./amounts";
-import { bornProblem, COMMUTE_MAX, dayProblem, isAreas, isFood, isGender, isHabit, isHabitId, isIntents, isOccupation, isStay, isWhen, NAME_MAX, ROOM_AREA_MAX, tidy, today, WORKPLACE_MAX, type SaveResult } from "./questions";
+import { bornProblem, COMMUTE_MAX, dayProblem, isAreas, isDealBreakers, isFood, isGender, isHabit, isHabitId, isIntents, isOccupation, isStay, isWhen, NAME_MAX, PHOTO_COUNT, photoSrc, PROMPT_MAX, promptProblem, PROMPTS, ROOM_AREA_MAX, tidy, today, WORKPLACE_MAX, type PhotosResult, type SaveResult } from "./questions";
 
 // Server Actions can be called with anything, so each one checks its answer before saving it.
 
@@ -59,42 +59,64 @@ export async function saveFood(food: unknown): Promise<SaveResult> {
 }
 
 const PHOTO_MAX = 1_000_000;
+const FAILED = { ok: false, problem: "unavailable" } as const;
+const isHue = (value: unknown): value is number | null => value === null || (Number.isInteger(value) && (value as number) >= 0 && (value as number) < 360);
 
-/** Adds or replaces the one profile photo. The old file goes only once the new one is saved. */
-export async function savePhoto(form: FormData): Promise<SaveResult> {
+/** Someone's photos as they are stored now, the main one first. */
+async function readPhotos(db: Extract<Awaited<ReturnType<typeof getDb>>, { userId: string }>) {
+  const { data, error } = await db.from("profiles").select("photo, more_photos").eq("user_id", db.userId).retry(false).maybeSingle();
+  return error ? null : ([data?.photo, ...(data?.more_photos ?? [])].filter(Boolean) as string[]);
+}
+/** `hue` is the main photo's colour. Leave it out when the main photo stays the same. */
+async function savePhotos(paths: string[], hue?: number | null): Promise<PhotosResult> {
+  const result = await save({ photo: paths[0] ?? null, more_photos: paths.slice(1), ...(hue !== undefined && { photo_hue: paths.length ? hue : null }) });
+  return result.ok ? { ok: true, photos: paths.map(photoSrc) } : result;
+}
+
+/** Adds one photo at the end. The first one becomes the main photo. */
+export async function addPhoto(form: FormData): Promise<PhotosResult> {
   const file = form.get("photo"), hue = form.get("hue") === "" ? null : Number(form.get("hue"));
-  const failed: SaveResult = { ok: false, problem: "unavailable" };
-  if (!(file instanceof Blob) || file.size > PHOTO_MAX || (hue !== null && !(Number.isInteger(hue) && hue >= 0 && hue < 360))) return failed;
+  if (!(file instanceof Blob) || file.size > PHOTO_MAX || !isHue(hue)) return FAILED;
   const bytes = new Uint8Array(await file.arrayBuffer());
   // Every JPEG starts with these three bytes, whatever the browser called the file.
-  if (bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) return failed;
+  if (bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) return FAILED;
 
   const db = await getDb();
   if ("problem" in db) return { ok: false, problem: db.problem! };
+  const before = await readPhotos(db);
+  if (!before || before.length >= PHOTO_COUNT) return FAILED;
   const path = `${db.userId}/${randomUUID()}.jpg`;
-  const { data: before } = await db.from("profiles").select("photo").eq("user_id", db.userId).maybeSingle();
   const { error } = await db.photos.upload(path, bytes, { contentType: "image/jpeg" });
   if (error) {
     console.error("photo: not stored", error.name);
-    return failed;
+    return FAILED;
   }
-  const result = await save({ photo: path, photo_hue: hue });
-  const spare = result.ok ? before?.photo : path;
-  if (spare) await clearFile(spare);
+  const result = await savePhotos([...before, path], before.length ? undefined : hue);
+  if (!result.ok) await clearFile(path);
   return result;
 }
-
-export async function removePhoto(): Promise<SaveResult> {
+/** Takes one photo away. `hue` is the colour of the one that is main after that. */
+export async function removePhoto(id: unknown, hue: unknown): Promise<PhotosResult> {
+  if (!isHue(hue)) return FAILED;
   const db = await getDb();
   if ("problem" in db) return { ok: false, problem: db.problem! };
-  const { data, error } = await db.from("profiles").select("photo").eq("user_id", db.userId).maybeSingle();
-  if (error) return { ok: false, problem: "unavailable" };
-  const result = await save({ photo: null, photo_hue: null });
-  if (result.ok && data?.photo) await clearFile(data.photo);
+  const before = await readPhotos(db);
+  if (!before) return FAILED;
+  const path = before.find((p) => p === `${db.userId}/${id}`);
+  // Already gone, perhaps on another device.
+  if (!path) return { ok: true, photos: before.map(photoSrc) };
+  const result = await savePhotos(before.filter((p) => p !== path), path === before[0] ? hue : undefined);
+  if (result.ok) await clearFile(path);
   return result;
 }
+export async function setMainPhoto(id: unknown, hue: unknown): Promise<PhotosResult> {
+  if (!isHue(hue)) return FAILED;
+  const db = await getDb();
+  if ("problem" in db) return { ok: false, problem: db.problem! };
+  const before = await readPhotos(db), path = before?.find((p) => p === `${db.userId}/${id}`);
+  return before && path ? savePhotos([path, ...before.filter((p) => p !== path)], hue) : FAILED;
+}
 
-/** A leftover file is private and harmless, so failing to delete one never spoils a save. */
 async function clearFile(path: string) {
   const db = await getDb();
   if ("problem" in db) return;
@@ -106,4 +128,12 @@ export async function saveLanguages(languages: unknown): Promise<SaveResult> {
 }
 export async function saveHabit(habit: unknown, answer: unknown): Promise<SaveResult> {
   return isHabitId(habit) && isHabit(habit, answer) ? save({ [habit === "work" ? "work_from" : habit]: answer }) : { ok: false, problem: "unavailable" };
+}
+export async function saveDealBreakers(picks: unknown): Promise<SaveResult> {
+  return isDealBreakers(picks) ? save({ deal_breakers: picks }) : FAILED;
+}
+export async function saveAboutMe(prompts: unknown): Promise<SaveResult> {
+  const given = (prompts ?? {}) as Record<string, unknown>;
+  const row = Object.fromEntries(PROMPTS.map(({ id }) => [`about_${id}`, tidy(given[id], PROMPT_MAX) || null]));
+  return Object.values(row).some((text) => promptProblem(text)) ? FAILED : save(row);
 }

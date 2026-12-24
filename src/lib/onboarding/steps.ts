@@ -19,8 +19,11 @@ const STEPS = [
   { id: "smoking", path: "/onboarding/smoking", at: 70 },
   { id: "pets", path: "/onboarding/pets", at: 74 },
   { id: "work-from", path: "/onboarding/work-from", at: 78 },
-  { id: "photo", path: "/onboarding/photo" },
-  { id: "after", path: "/onboarding/next" },
+  { id: "deal-breakers", path: "/onboarding/deal-breakers", at: 82 },
+  { id: "photo", path: "/onboarding/photo", at: 87 },
+  { id: "about-me", path: "/onboarding/about-me", at: 92 },
+  { id: "notifications", path: "/onboarding/notifications", at: 96 },
+  { id: "all-set", path: "/onboarding/all-set", at: 100 },
 ] as const;
 export type StepId = (typeof STEPS)[number]["id"];
 

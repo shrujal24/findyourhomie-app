@@ -41,13 +41,50 @@ export type Answers = Record<HabitId, string | null> & {
   rent: number | null;
   food: LifestyleId[] | null;
   languages: LanguageId[] | null;
-  /** The address of their photo. */
-  photo: string | null;
+  /** Must-haves. An empty list means there are none. */
+  dealBreakers: DealBreaker[] | null;
+  /** The addresses of their photos, the main one first. */
+  photos: string[];
+  /** Sentences they finished. null when there are none. */
+  prompts: Prompts | null;
 };
+
+/** These will filter hard; every other answer only ranks. Never add religion or caste here. */
+export const DEAL_BREAKERS = [
+  { id: "smokefree", label: "Smoke-free home" }, { id: "nopets", label: "No pets" },
+  { id: "vegkitchen", label: "Vegetarian kitchen" }, { id: "quiet", label: "Quiet home" },
+  { id: "tidy", label: "Tidy home" }, { id: "fewguests", label: "Few guests" },
+  // For sharing a home only. Whole-unit listings must never use it (see "Product rules" in CLAUDE.md).
+  { id: "language", label: "Shared language" }, { id: "samegender", label: "Same-gender home" },
+] as const;
+export type DealBreaker = (typeof DEAL_BREAKERS)[number]["id"];
+export const DEAL_BREAKER_MAX = 3;
+
+export const PROMPTS = [
+  { id: "sunday", label: "My perfect Sunday…", example: "Chai, a game of badminton and a slow brunch." },
+  { id: "roommate", label: "I'm the roommate who…", example: "always makes enough dal for two." },
+  { id: "meal", label: "My go-to meal is…", example: "rajma chawal, extra pickle." },
+] as const;
+export type PromptId = (typeof PROMPTS)[number]["id"];
+/** null for one that isn't ticked. */
+export type Prompts = Record<PromptId, string | null>;
+export const NO_PROMPTS: Prompts = { sunday: null, roommate: null, meal: null };
+export const PROMPT_MAX = 150;
+/** Phone numbers and emails stay private until someone shares them in a chat. */
+export function promptProblem(text: string | null) {
+  if (text && (/\S+@\S+\.\S/.test(text) || /(?:\d[\s().+-]*){7}/.test(text))) return "Leave out phone numbers and emails. You can share those in a chat.";
+}
+
+export const PHOTO_COUNT = 6;
+/** Where a stored photo is shown, and the name that tells it apart. */
+export const photoSrc = (path: string) => `/my-photo?v=${path.split("/")[1]}`;
+export const photoId = (src: string) => src.split("v=")[1];
+export type PhotosResult = { ok: true; photos: string[] } | { ok: false; problem: SaveProblem };
 
 /** A list where everything is a known answer and nothing is repeated. */
 const allFrom = <T extends string>(known: readonly T[], value: unknown): value is T[] => Array.isArray(value) && value.length <= known.length && new Set(value).size === value.length && value.every((id) => known.includes(id));
 export const isIntents = (value: unknown): value is Intent[] => allFrom(INTENT_IDS, value) && value.length > 0;
+export const isDealBreakers = (value: unknown): value is DealBreaker[] => allFrom(DEAL_BREAKERS.map((d) => d.id), value) && value.length <= DEAL_BREAKER_MAX;
 export const isFood = (value: unknown): value is LifestyleId[] => allFrom(FOOD, value);
 
 export const isHabitId = (value: unknown): value is HabitId => HABITS.some((h) => h.id === value);
@@ -104,6 +141,7 @@ export function ageOn(born: string, today = new Date()) {
 export const SAVE_PROBLEMS = {
   offline: "You're offline. Check your connection and try again.",
   unavailable: "We couldn't save that. Your answers are still here, so please try again.",
+  photos: "A photo didn't upload. Try it again, or remove it.",
   signed_out: "You've been signed out.",
   not_ready: "Accounts aren't open yet.",
 } as const;

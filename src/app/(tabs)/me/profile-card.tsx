@@ -23,12 +23,14 @@ const PARTS: { for?: (a: Answers) => boolean; done: (a: Answers) => boolean; add
   { for: (a) => hasRoom(a.intents), done: (a) => Boolean(a.roomCity && a.roomMoving && a.rent), add: "Add your room", href: "/onboarding/room-where" },
   { done: (a) => a.food !== null, add: "Add what you eat", href: "/onboarding/food" },
   { done: (a) => a.languages !== null && HABITS.every(({ id }) => a[id] !== null), add: "Add how you live", href: "/onboarding/languages" },
-  { done: (a) => a.photo !== null, add: "Add a photo", href: "/onboarding/photo" },
+  { done: (a) => a.dealBreakers !== null, add: "Add your deal-breakers", href: "/onboarding/deal-breakers" },
+  { done: (a) => a.photos.length > 0, add: "Add a photo", href: "/onboarding/photo" },
+  { done: (a) => a.prompts !== null, add: "Add a little about you", href: "/onboarding/about-me" },
 ];
 
 /** The signed-in person, from their own answers. Nothing here is made up: what they haven't said is left out. */
 export function ProfileCard({ answers }: { answers: Answers }) {
-  const { name, born, occupation, workplace, food, photo } = answers;
+  const { name, born, occupation, workplace, food, photos: [photo] } = answers;
   const work = [occupation && OCCUPATION_NAMES[occupation], workplace].filter(Boolean).join(", ");
   const eats = food?.map((id) => FOOD_NAMES[id]).join(", ");
   const { intents, areas, budget, roomCity, rent } = answers;
@@ -46,7 +48,7 @@ export function ProfileCard({ answers }: { answers: Answers }) {
         lines={[work, looking || room || eats].filter((line): line is string => Boolean(line))}
       />
       <Strength value={strength}>
-        {missing[0] ? <Link href={missing[0].href} className="inline-flex min-h-11 items-center font-semibold text-primary">{missing[0].add}</Link> : <p className="flex min-h-11 items-center text-small text-ink-soft">All done so far.</p>}
+        {missing[0] ? <Link href={missing[0].href} className="inline-flex min-h-11 items-center font-semibold text-primary">{missing[0].add}</Link> : <p className="flex min-h-11 items-center text-small text-ink-soft">Your profile is complete.</p>}
       </Strength>
     </section>
   );

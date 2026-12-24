@@ -56,7 +56,7 @@ export function startAuthServer(port) {
       // The profiles table, reachable only with your own session and the public key, as its policies say.
       const me = emailFrom(req) && `id-${emailFrom(req)}`;
       if (control.dataDelay) await new Promise((r) => setTimeout(r, control.dataDelay));
-      if (control.dataFail) return error(503, "PGRST000", "Could not connect with the database");
+      if (control.dataFail || (me && control.dataFailFor === me)) return error(503, "PGRST000", "Could not connect with the database");
       if (!me || req.headers.apikey !== "sb_publishable_test") return error(401, "42501", "permission denied for table profiles");
       if (req.method === "GET") return send(200, url.searchParams.get("user_id") === `eq.${me}` && profiles.has(me) ? [profiles.get(me)] : []);
       if (body.user_id !== me) return error(403, "42501", "new row violates row-level security policy");

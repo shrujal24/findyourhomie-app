@@ -7,15 +7,16 @@ import { AboutQuestion, WorkQuestion } from "@/components/onboarding/basics";
 import { useDraft } from "@/components/onboarding/drafts";
 import { FoodQuestion } from "@/components/onboarding/food";
 import { IntentQuestion } from "@/components/onboarding/intent";
-import { PhotoQuestion } from "@/components/onboarding/photo";
+import { AboutMeQuestion, DealBreakersQuestion, NotificationsQuestion } from "@/components/onboarding/finish";
+import { PhotosQuestion } from "@/components/onboarding/photos";
 import { HabitQuestion, LanguagesQuestion } from "@/components/onboarding/quiz";
-import { usePhoto } from "@/components/onboarding/use-photo";
+import { usePhotos, type PhotoStore } from "@/components/onboarding/use-photos";
 import { useSave } from "@/components/onboarding/use-save";
 import { BudgetQuestion, RentQuestion, RoomWhereQuestion, WhenQuestion, WhereQuestion } from "@/components/onboarding/where-when";
 import type { HabitId } from "@/lib/habits";
 import type { LanguageId } from "@/lib/languages";
 import { BUDGET } from "@/lib/onboarding/amounts";
-import { SAVE_PROBLEMS, type SaveResult } from "@/lib/onboarding/questions";
+import { SAVE_PROBLEMS, type DealBreaker, type Prompts, type SaveResult } from "@/lib/onboarding/questions";
 
 const BASE = "/onboarding-preview";
 // Pretends to save, so the waiting state can be seen. "food-error" fails the first time, then works.
@@ -23,7 +24,20 @@ const pretend = (ok: boolean) => new Promise<SaveResult>((done) => setTimeout(()
 
 const EXTRA = ["where", "when", "budget", "room-where", "room-when", "rent", "food"];
 
-const QUIZ = ["languages", "bedtime", "tidiness", "guests", "smoking", "pets", "work-from", "photo"];
+const QUIZ = ["languages", "bedtime", "tidiness", "guests", "smoking", "pets", "work-from", "deal-breakers"];
+const FINISH = ["deal-breakers", "photo", "about-me", "notifications", "all-set"];
+
+/** Photos that go nowhere. The second one fails the first time. */
+function pretendStore(): PhotoStore {
+  let ids: string[] = [], tries = 0;
+  const wait = () => new Promise((done) => setTimeout(done, 900));
+  const list = () => ({ ok: true as const, photos: ids.map((id) => `?v=${id}`) });
+  return {
+    add: async () => { await wait(); if (++tries === 2) return { ok: false, problem: "unavailable" }; ids = [...ids, `p${tries}`]; return list(); },
+    remove: async (id) => { ids = ids.filter((i) => i !== id); return list(); },
+    main: async (id) => { ids = [id, ...ids.filter((i) => i !== id)]; return list(); },
+  };
+}
 
 export function Preview({ view }: { view: string }) {
   const router = useRouter();
@@ -40,16 +54,20 @@ export function Preview({ view }: { view: string }) {
   const [habit, setHabit] = useState<string | null>(null);
   const quiz = QUIZ.indexOf(view);
   const extra = EXTRA.indexOf(view);
-  const next = quiz >= 0 && view !== "photo" ? QUIZ[quiz + 1] : extra >= 0 && view !== "food" ? EXTRA[extra + 1] : view === "intent" ? "about" : view.startsWith("about") ? "work" : view.startsWith("work") ? "where" : view.startsWith("food") ? "languages" : "all-set";
+  const finish = FINISH.indexOf(view);
+  const next = finish >= 0 ? (FINISH[finish + 1] ?? "") : quiz >= 0 ? QUIZ[quiz + 1] : extra >= 0 && view !== "food" ? EXTRA[extra + 1] : view === "intent" ? "about" : view === "about" || view === "about-filled" ? "work" : view.startsWith("work") ? "where" : view.startsWith("food") ? "languages" : "all-set";
   const save = useSave(`${BASE}/${next}`);
-  const photo = usePhoto(null);
+  const [store] = useState(pretendStore);
+  const photos = usePhotos([], store);
+  const [picks, setPicks] = useState<DealBreaker[]>([]);
+  const [prompts, setPrompts] = useState<Prompts | null>(null);
   const [early, setEarly] = useState(false);
   const [failed, setFailed] = useState(false);
   const shared = { saving: save.saving, problem: save.problem && { message: SAVE_PROBLEMS[save.problem] } };
 
   if (view === "intent") return <IntentQuestion {...shared} early={early} value={intents.value ?? []} onChange={intents.set} onBack={() => router.push(BASE)} onContinue={() => (intents.value?.length ? save.run(() => pretend(true)) : setEarly(true))} />;
   const go = (to: string) => () => router.push(`${BASE}/${to}`);
-  if (view.startsWith("about")) return <AboutQuestion {...shared} value={about} onChange={setAbout} onBack={go("intent")} onSkip={go("work")} onContinue={() => save.run(() => pretend(true))} />;
+  if (view === "about" || view === "about-filled") return <AboutQuestion {...shared} value={about} onChange={setAbout} onBack={go("intent")} onSkip={go("work")} onContinue={() => save.run(() => pretend(true))} />;
   if (view === "work" || view === "work-filled") return <WorkQuestion {...shared} value={work} onChange={setWork} onBack={go("about")} onSkip={go("where")} onContinue={() => save.run(() => pretend(true))} />;
   if (extra >= 0 && view !== "food") {
     const frame = { ...shared, progress: 32 + extra * 3, onBack: go(EXTRA[extra - 1] ?? "work"), onSkip: go(next), onContinue: () => void save.run(() => pretend(true)) };
@@ -67,12 +85,15 @@ export function Preview({ view }: { view: string }) {
         onContinue={() => save.run(async () => { const result = await pretend(!fails); setFailed(true); return result; })} />
     );
   }
-  if (quiz >= 0 && view !== "photo") {
+  if (quiz >= 0 && finish < 0) {
     const frame = { ...shared, progress: 54 + quiz * 4, onBack: go(QUIZ[quiz - 1] ?? "food"), onSkip: go(next), onContinue: () => void save.run(() => pretend(true)) };
     if (view === "languages") return <LanguagesQuestion {...frame} value={spoken} onChange={setSpoken} />;
     return <HabitQuestion {...frame} habit={view === "work-from" ? "work" : (view as HabitId)} value={habit} onChange={setHabit} />;
   }
-  if (view === "photo") return <PhotoQuestion {...shared} src={photo.shown} preparing={photo.preparing} trouble={photo.trouble} onPick={(file) => void photo.pick(file)} onRemove={photo.remove} onBack={go("work-from")} onSkip={go("all-set")} onContinue={() => save.run(() => pretend(true))} />;
-  const eats = food.value?.length ? food.value.slice(0, 2) : (["veg"] as const);
-  return <AllSet profile={{ name: "Your name", age: 24, area: "Brampton", budget: "$800 to $1,000", lifestyle: [...eats, ...(["chai", "early", "tidy"] as const)].slice(0, 4) }} home="/homies" edit={BASE} />;
+  if (view === "all-set") return <AllSet profile={{ title: "Sample, 24", place: "Brampton", money: "$800 to $1,000", traits: ["Tidy enough", "Happy with pets", "Hindi", "Gujarati"] }} home="/homies" edit={BASE} />;
+  const frame = { ...shared, progress: [82, 87, 92, 96][finish], onBack: go(FINISH[finish - 1] ?? "work-from"), onSkip: go(next), onContinue: () => void save.run(() => pretend(true)) };
+  if (view === "deal-breakers") return <DealBreakersQuestion {...frame} value={picks} onChange={setPicks} />;
+  if (view === "about-me") return <AboutMeQuestion {...frame} value={prompts} onChange={setPrompts} />;
+  if (view === "notifications") return <NotificationsQuestion progress={96} onBack={frame.onBack} onAllow={go(next)} onLater={go(next)} />;
+  return <PhotosQuestion {...frame} items={photos.items} trouble={photos.trouble} onPick={photos.pick} onRetry={photos.retry} onRemove={photos.remove} onMain={photos.main} onContinue={() => void save.run(async () => ((await photos.finish()) ? { ok: true } : { ok: false, problem: "photos" }))} />;
 }

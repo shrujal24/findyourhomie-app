@@ -1,8 +1,8 @@
 # Onboarding
 
-Status: basics, where and when, food, lifestyle quiz and photo built, waiting for Shrujal's check on a phone. You're all set is a design preview
-Route: `/onboarding`, `/onboarding/about`, `/onboarding/work`, `/onboarding/where`, `/when`, `/budget`, `/room-where`, `/room-when`, `/rent`, `/onboarding/food`, `/languages`, `/bedtime`, `/tidiness`, `/guests`, `/smoking`, `/pets`, `/work-from`, `/onboarding/photo`. Designs with sample answers: `/onboarding-preview` (previews only)
-Mockup: `mockup-1-intent.png` for the first question, `mockup-2-basics.png` for the basics, `mockup-3-where-when.png` for where and when, `mockup-4-lifestyle.png` for the lifestyle quiz, `FYH-food/` for food. ChatGPT draws the rest in groups, from the prompt of 23 December 2026.
+Status: every question is built, waiting for Shrujal's check on a phone
+Route: `/onboarding`, `/onboarding/about`, `/onboarding/work`, `/onboarding/where`, `/when`, `/budget`, `/room-where`, `/room-when`, `/rent`, `/onboarding/food`, `/languages`, `/bedtime`, `/tidiness`, `/guests`, `/smoking`, `/pets`, `/work-from`, `/deal-breakers`, `/photo`, `/about-me`, `/notifications`, `/all-set`. Designs with sample answers: `/onboarding-preview` (previews only)
+Mockup: `mockup-1-intent.png` for the first question, `mockup-2-basics.png` for the basics, `mockup-3-where-when.png` for where and when, `mockup-4-lifestyle.png` for the lifestyle quiz, `mockup-5-finish.png` for the end, `FYH-food/` for food. ChatGPT draws the rest in groups, from the prompt of 23 December 2026.
 
 ## Purpose
 
@@ -20,8 +20,11 @@ A new person ends with a matchable profile in under two minutes. It should feel 
 | What do you eat? | Functional | From `FYH-food/`. The layout for every lifestyle question |
 | Which languages do you speak? | Functional | Eleven to tick, and 25 more under "Add another" |
 | Bedtime, tidiness, guests, smoking and drinking, pets, where you work or study | Functional | One answer each, or Skip. The same answers are the filters |
-| Add a photo | Functional | One, optional. Made smaller on the device, which also removes its location. Private to its owner for now |
-| You're all set. | Emotional | Friends lean over the new profile, one burst of confetti |
+| Any deal-breakers? | Functional | Up to 3, or none. They will filter hard once real people are in the feed |
+| Add your photos | Functional | Up to 6, optional. Made smaller on the device, which also removes their location. Private to their owner for now |
+| A little about you | Functional | Three sentences to finish. Phone numbers and emails are refused |
+| Don't miss a match | Functional | Says why, then the browser asks. Skipped where the browser can't ask, or has already |
+| You're all set. | Emotional | The profile from saved answers, one burst of confetti that lands around the photo |
 
 ## Rules
 
@@ -32,6 +35,8 @@ A new person ends with a matchable profile in under two minutes. It should feel 
 - Someone can skip the basics, so they may have no name or confirmed age. Ask again before they can appear to, or contact, anyone.
 - Never ask for an exact address. A room has a city and, if they like, a neighbourhood.
 - Budget starts at $800 to $1,000 as an example and is saved only with Continue. Everything else starts empty.
+- Every question has the clay homie with a prop (Shrujal, 24 December 2026). It pops up once, hops when an answer changes, and never takes room from the answers.
+- Deal-breakers never include religion or caste. "Same-gender home" is for shared homes only, never whole-unit listings, and needs a lawyer's check before launch.
 - Food is what someone chooses to eat. Never use it to guess or ask about religion or caste.
 - The first name is filled in from Google when there is one. Date of birth and gender are always asked: a normal Google sign-in doesn't share them.
 - Skip saves nothing and keeps earlier answers. Continue with nothing picked saves an empty answer.
@@ -40,12 +45,12 @@ A new person ends with a matchable profile in under two minutes. It should feel 
 
 ## Motion
 
-Progress carries on from the step before (400 ms). A picked object grows by 10%. Confetti plays once,
-about 1.6 seconds, and doesn't show with reduced motion.
+Progress carries on from the step before (400 ms). A picked object grows by 10%. The homie pops up and hops, 400 ms
+each. Confetti plays once, about 0.6 seconds, then rests. With reduced motion everything is simply in place.
 
 ## Assets
 
-Uses the approved `designs/01-welcome/assets/characters-welcome.png` and our own lifestyle icons.
+Uses the clay homie from `FYH-food/` and the objects below.
 
 | File in `assets/` | What it is |
 | --- | --- |
@@ -100,7 +105,16 @@ Uses the approved `designs/01-welcome/assets/characters-welcome.png` and our own
 | "Pick several." | "Pick all that fit." | One language is fine too, and food says the same |
 | Pictures and words at slightly different heights | All on one line | Alignment |
 
-## Still to design
+### The end, against `mockup-5-finish.png`
 
-Deal-breakers, about me. The house-window
-idea for the first question was not chosen; it is in the history at d91b622.
+| Mockup | Built | Why |
+| --- | --- | --- |
+| "Pick up to 3." over three sentences | "Finish as many as you like." | There are only three |
+| "44 characters" | "44 of 150" | Shows the limit |
+| Square ticks on the sentences | Round, like every other question | Consistency |
+| No way to change the main photo | "Make main" on the others | So nobody has to delete and start again |
+| Confetti only | Confetti, and the homie in party hats | Shrujal asked for a mascot on each screen |
+
+## Not built
+
+The house-window idea for the first question was not chosen; it is in the history at d91b622.

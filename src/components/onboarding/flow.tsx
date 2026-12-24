@@ -1,23 +1,26 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useSyncExternalStore, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/feedback";
-import { removePhoto, saveAbout, saveBudget, saveFood, saveHabit, saveIntents, saveLanguages, savePhoto, saveRent, saveRoomWhere, saveWhen, saveWhere, saveWork } from "@/lib/onboarding/actions";
+import { addPhoto, removePhoto, saveAbout, saveAboutMe, saveBudget, saveDealBreakers, saveFood, saveHabit, saveIntents, saveLanguages, saveRent, saveRoomWhere, saveWhen, saveWhere, saveWork, setMainPhoto } from "@/lib/onboarding/actions";
 import type { HabitId } from "@/lib/habits";
 import { BUDGET, tidyBudget } from "@/lib/onboarding/amounts";
 import { SAVE_PROBLEMS, type Answers, type Moving, type SaveProblem } from "@/lib/onboarding/questions";
+import { previewOf } from "@/lib/onboarding/preview-of";
 import { around, type StepId } from "@/lib/onboarding/steps";
 import { AboutQuestion, WorkQuestion } from "./basics";
+import { AllSet } from "./all-set";
 import { useDraft } from "./drafts";
+import { AboutMeQuestion, DealBreakersQuestion, NotificationsQuestion } from "./finish";
 import { FoodQuestion } from "./food";
 import { IntentQuestion } from "./intent";
 import css from "./onboarding.module.css";
-import { PhotoQuestion } from "./photo";
+import { PhotosQuestion } from "./photos";
 import { ASK, HABIT_HINT, HabitQuestion, habitOptions, LANGUAGES_HINT, LANGUAGES_TITLE, LanguagesQuestion } from "./quiz";
 import { Heading } from "./step";
-import { usePhoto } from "./use-photo";
+import { usePhotos } from "./use-photos";
 import { useSave } from "./use-save";
 import { BudgetQuestion, PRIVATE_NOTE, RentQuestion, RoomWhereQuestion, TITLES, WhenQuestion, WhereQuestion } from "./where-when";
 
@@ -27,11 +30,14 @@ type Props = { owner: string; saved: Answers };
 
 const explain = (problem?: SaveProblem) => problem && { message: SAVE_PROBLEMS[problem], action: problem === "signed_out" ? { href: "/log-in", label: "Log in" } : undefined };
 
+const ALL_SET = "/onboarding/all-set";
+
 /** Where this question leads for this person, which depends on what brought them here. */
-function useStep(id: StepId, { owner, saved }: Props) {
+function useStep(id: StepId, { owner, saved }: Props, instead?: string) {
   const router = useRouter();
   const { value: intents } = useDraft(owner, "intents", saved.intents);
-  const { back, next, progress } = around(id, intents);
+  const { back, next: usual, progress } = around(id, intents);
+  const next = instead ?? usual;
   const save = useSave(next);
   return {
     save, progress,
@@ -213,26 +219,75 @@ export const SmokingStep = (props: Props) => <HabitStep {...props} habit="smokin
 export const PetsStep = (props: Props) => <HabitStep {...props} habit="pets" />;
 export const WorkFromStep = (props: Props) => <HabitStep {...props} habit="work" />;
 
-export function PhotoStep(props: Props) {
-  const photo = usePhoto(props.saved.photo);
-  const { save, frame, leave } = useStep("photo", props);
-  const { change } = photo;
-  const store = async () => {
-    const form = new FormData();
-    if (change?.kind === "new") { form.set("photo", change.file, "photo.jpg"); form.set("hue", String(change.hue ?? "")); }
-    const result = await (change?.kind === "new" ? savePhoto(form) : removePhoto());
-    if (result.ok) photo.settled();
-    return result;
-  };
+export function DealBreakersStep(props: Props) {
+  const picks = useDraft(props.owner, "dealBreakers", props.saved.dealBreakers);
+  const { save, frame, leave, progress } = useStep("deal-breakers", props);
+  const value = picks.value ?? [];
   return (
-    <PhotoQuestion
-      {...frame} src={photo.shown} preparing={photo.preparing} trouble={photo.trouble}
-      onPick={(file) => { save.clear(); void photo.pick(file); }} onRemove={() => { save.clear(); photo.remove(); }}
-      onSkip={() => { photo.reset(); leave(); }}
-      // Nothing changed means nothing to save. Waits while a chosen photo is still being made ready.
-      onContinue={() => { if (!photo.preparing) { if (change) void save.run(store); else leave(); } }}
+    <DealBreakersQuestion
+      {...frame} progress={progress} value={value} onChange={(next) => { picks.set(next); save.clear(); }}
+      onSkip={() => { picks.drop(); leave(); }}
+      onContinue={() => save.run(() => saveDealBreakers(value))}
     />
   );
+}
+
+const PHOTO_STORE = { add: addPhoto, remove: removePhoto, main: setMainPhoto };
+
+/** Photos save themselves as they are chosen, so Continue only waits for the last one. */
+export function PhotosStep(props: Props) {
+  const photos = usePhotos(props.saved.photos, PHOTO_STORE);
+  const { save, frame, leave, progress } = useStep("photo", props);
+  const then = <T extends unknown[]>(change: (...args: T) => void) => (...args: T) => { save.clear(); change(...args); };
+  return (
+    <PhotosQuestion
+      {...frame} progress={progress} items={photos.items} trouble={photos.trouble}
+      onPick={then(photos.pick)} onRetry={then(photos.retry)} onRemove={then(photos.remove)} onMain={then(photos.main)}
+      onSkip={leave}
+      onContinue={() => save.run(async () => ((await photos.finish()) ? { ok: true } : { ok: false, problem: "photos" }))}
+    />
+  );
+}
+
+const never = () => () => {};
+/** Whether this browser can ask about notifications and hasn't yet. iPhones only can once the app is on the home screen. */
+const useCanAsk = () => useSyncExternalStore(never, () => "Notification" in window && Notification.permission === "default", () => null);
+
+export function AboutMeStep(props: Props) {
+  const prompts = useDraft(props.owner, "prompts", props.saved.prompts);
+  const canAsk = useCanAsk();
+  const { save, frame, leave, progress } = useStep("about-me", props, canAsk ? undefined : ALL_SET);
+  return (
+    <AboutMeQuestion
+      {...frame} progress={progress} value={prompts.value} onChange={(next) => { prompts.set(next); save.clear(); }}
+      onSkip={() => { prompts.drop(); leave(); }}
+      onContinue={() => save.run(() => saveAboutMe(prompts.value))}
+    />
+  );
+}
+
+export function NotificationsStep(props: Props) {
+  const router = useRouter();
+  const canAsk = useCanAsk();
+  const { frame, progress } = useStep("notifications", props);
+  const [asking, setAsking] = useState(false);
+  // Replaces this page, so Back from the end never lands on a question that is already settled.
+  const leave = () => router.replace(ALL_SET);
+  const settled = canAsk === false && !asking;
+  useEffect(() => { if (settled) router.replace(ALL_SET); }, [settled, router]);
+  if (canAsk === null || settled) return <StepSkeleton kind="notifications" />;
+  const allow = async () => {
+    setAsking(true);
+    // Yes or no, it is their choice and the phone remembers it. We only move on.
+    try { await Notification.requestPermission(); } catch { /* Some browsers won't show the question at all. */ }
+    leave();
+  };
+  return <NotificationsQuestion {...frame} progress={progress} saving={asking} onAllow={allow} onLater={leave} />;
+}
+
+/** The finished profile, from what is saved. The tab that opens first follows why they came. */
+export function AllSetStep({ saved }: Props) {
+  return <AllSet profile={previewOf(saved)} home={saved.intents?.includes("need") ? "/rooms" : "/homies"} edit="/onboarding" />;
 }
 
 /** Answers couldn't be read. We never show an empty question here: it would look like they had been lost. */
@@ -248,7 +303,7 @@ export function LoadFailed() {
   );
 }
 
-type Kind = "cards" | "tiles" | "about" | "work" | "photo" | "languages" | "work-from" | Exclude<HabitId, "work"> | keyof typeof TITLES;
+type Kind = "cards" | "tiles" | "about" | "work" | "photo" | "deal-breakers" | "about-me" | "notifications" | "all-set" | "languages" | "work-from" | Exclude<HabitId, "work"> | keyof typeof TITLES;
 
 /** Headings that are known before the answers are, so they show at once. */
 function headingOf(kind: Kind) {
@@ -268,13 +323,16 @@ export function StepSkeleton({ kind }: { kind: Kind }) {
   return (
     <div role="status" aria-label="Loading" className={`mx-auto flex w-full max-w-[30rem] flex-col px-(--gutter) ${css.step}`}>
       <div className="flex h-11 items-center"><Skeleton className="h-2 w-full rounded-full" /></div>
-      {heading ? <div className={`${css.question} ${heading.steady ? css.steady : ""}`}><Heading title={heading.title} />{heading.hint && <p className="mt-3 text-lead">{heading.hint}</p>}</div> : <div className={css.question}><Skeleton className="h-10 w-4/5" />{(kind === "cards" || kind === "tiles" || kind === "photo") && <Skeleton className="mt-3 h-6 w-1/2" />}</div>}
+      {heading ? <div className={`${css.question} ${heading.steady ? css.steady : ""}`}><Heading title={heading.title} />{heading.hint && <p className="mt-3 text-lead">{heading.hint}</p>}</div> : <div className={css.question}><Skeleton className="h-10 w-4/5" />{(kind === "cards" || kind === "tiles" || kind === "deal-breakers" || kind === "about-me" || kind === "notifications" || kind === "all-set") && <Skeleton className="mt-3 h-6 w-1/2" />}</div>}
       {kind === "cards" && <div className="grid gap-4">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-24 rounded-panel" />)}</div>}
       {kind === "languages" && <div className={css.pills}>{Array.from({ length: 12 }, (_, i) => <Skeleton key={i} className="h-12 rounded-full" />)}</div>}
       {tiles > 0 && <div className={css.tiles}>{Array.from({ length: tiles }, (_, i) => <Skeleton key={i} className={`rounded-panel ${css.tile}`} />)}</div>}
       {kind === "about" && <div className="grid gap-6">{field}{field}{choices}</div>}
       {kind === "work" && <div className="grid gap-8">{choices}{field}</div>}
-      {kind === "photo" && <div className="flex flex-col items-center pt-4"><Skeleton className="size-48 rounded-full" /><Skeleton className="mt-6 h-12 w-44 rounded-full" /></div>}
+      {kind === "photo" && <div className="grid grid-cols-2 gap-3">{[0, 1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className={`rounded-panel ${css.photo}`} />)}</div>}
+      {kind === "deal-breakers" && <><Skeleton className="mb-3 h-6 w-28" /><div className={css.choices}>{Array.from({ length: 8 }, (_, i) => <Skeleton key={i} className={`rounded-panel ${css.choice}`} />)}</div></>}
+      {kind === "about-me" && <div className="grid gap-4">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-14 rounded-panel" />)}</div>}
+      {kind === "all-set" && <div className="flex flex-col items-center"><Skeleton className="my-6 size-38 rounded-full" /><Skeleton className="h-7 w-32" /><Skeleton className="mt-2 h-6 w-28" /></div>}
       {kind === "where" && <div className="grid gap-8"><div>{field}<div className="mt-4 flex flex-wrap gap-3">{["w-32", "w-36", "w-32"].map((w, i) => <Skeleton key={i} className={`h-12 rounded-full ${w}`} />)}</div></div>{field}</div>}
       {(kind === "when" || kind === "room-when") && <div className="grid gap-6"><div className="grid gap-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-15 rounded-panel" />)}</div><div><Skeleton className="mb-2 h-6 w-32" />{choices}</div></div>}
       {kind === "room-where" && <div className="grid gap-6">{field}{field}</div>}

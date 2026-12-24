@@ -239,7 +239,7 @@ async function quiz() {
   const steps = [["bedtime", "Around midnight", "midnight"], ["tidiness", "Relaxed", "relaxed"], ["guests", "Love hosting", "hosting"], ["smoking", "Neither", "neither"], ["pets", "I have one", "have"], ["work-from", "A mix", "mix"]];
   const tops = [];
   for (const [i, [path, label, id]] of steps.entries()) {
-    const column = path === "work-from" ? "work_from" : path, next = `/onboarding/${steps[i + 1]?.[0] ?? "photo"}`;
+    const column = path === "work-from" ? "work_from" : path, next = `/onboarding/${steps[i + 1]?.[0] ?? "deal-breakers"}`;
     await p.box(label, "radio").waitFor();
     await page.waitForTimeout(400);
     tops.push(Math.round((await page.locator("label:visible").first().boundingBox()).y));
@@ -356,67 +356,127 @@ async function troubles() {
 /** The optional photo, and the Me page that shows the answers. */
 async function photoAndMe() {
   const p = await person("photo@example.com");
-  supabase.profiles.set(p.id, { intents: ["need"], areas: ["brampton"], move_when: "soon", stay: "long", budget_min: 800, budget_max: 1000, food: ["veg", "vegan"], languages: ["english"], bedtime: "late", tidiness: "enough", guests: "often", smoking: "neither", pets: "happy", work_from: "mix", name: "Dev", born: "1999-12-31", gender: "man", occupation: "student", workplace: "Humber Polytechnic" });
+  supabase.profiles.set(p.id, { intents: ["need"], deal_breakers: [], about_meal: "Rajma chawal", areas: ["brampton"], move_when: "soon", stay: "long", budget_min: 800, budget_max: 1000, food: ["veg", "vegan"], languages: ["english"], bedtime: "late", tidiness: "enough", guests: "often", smoking: "neither", pets: "happy", work_from: "mix", name: "Dev", born: "1999-12-31", gender: "man", occupation: "student", workplace: "Humber Polytechnic" });
   const { page } = p, input = page.locator("input[type=file]"), row = () => supabase.profiles.get(p.id);
   const picture = (color, size = 2400) => sharp({ create: { width: size, height: size * 0.75, channels: 3, background: color } }).withExif({ IFD0: { Copyright: "secret-place" } }).jpeg().toBuffer();
   const pick = async (buffer, mimeType = "image/jpeg") => { await input.setInputFiles({ name: "me.jpg", mimeType, buffer }); };
-  const shown = page.getByAltText("Your photo");
+  const main = page.getByAltText("Your main photo"), tile = (n) => page.getByRole("button", { name: `Remove photo ${n}`, exact: true });
   const card = page.getByRole("region", { name: "Profile preview" });
-  const openPhoto = async () => { await page.goto(`${base}/onboarding/photo`); await page.getByRole("heading", { name: "Add a photo" }).waitFor(); await page.waitForTimeout(500); };
+  const openPhoto = async () => { await page.goto(`${base}/onboarding/photo`); await page.getByRole("button", { name: "Add a photo" }).first().waitFor(); await page.waitForTimeout(500); };
+  const stored = () => [row().photo, ...(row().more_photos ?? [])].filter(Boolean);
+  const until = async (ok) => { for (let i = 0; i < 40 && !ok(); i++) await page.waitForTimeout(100); return ok(); };
 
   await page.goto(`${base}/me`);
   await card.waitFor();
   const words = await card.innerText();
   check("me: shows the person's own answers, not the sample", words.includes(`Dev, ${new Date().getUTCFullYear() - 2000}`) && words.includes("Student, Humber Polytechnic") && words.includes("Brampton, $800 to $1,000") && !(await page.getByText("Aarav").count()), words);
   check("me: nothing moves when the profile arrives", (await page.evaluate(() => window.shift)) < 0.002, await page.evaluate(() => window.shift));
-  check("me: strength counts real answers", words.includes("86%"));
+  check("me: strength counts real answers", words.includes("89%"), words);
   await card.getByRole("link", { name: "Add a photo" }).click();
   check("me: leads to what is missing", await p.lands("/onboarding/photo"));
   await page.waitForTimeout(500);
 
   const before = p.saves();
   await p.tap("Continue");
-  check("photo: optional, so Continue moves on and saves nothing", (await p.lands("/onboarding/next")) && p.saves() === before);
+  check("photos: optional, so Continue moves on and saves nothing", (await p.lands("/onboarding/about-me")) && p.saves() === before);
   await openPhoto();
   await pick(Buffer.from("not a photo"));
-  check("photo: a file that won't open is explained", (await p.says("couldn't open that photo")) && !(await shown.count()));
-  await pick(await picture("#2060c0"));
-  await shown.waitFor();
-  check("photo: shows straight away, before saving", !supabase.files.size && !(await page.getByText("couldn't open that photo").count()));
+  check("photos: a file that won't open is explained", (await p.says("couldn't open that photo")) && !(await main.count()));
   supabase.control.fileFail = true;
+  await pick(await picture("#2060c0"));
+  check("photos: a failed upload says so on its tile", (await p.says("Upload failed")) && !stored().length);
   await p.tap("Continue");
-  check("photo: a failed save keeps the photo and explains", (await p.says("We couldn't save that")) && (await shown.isVisible()) && !row().photo);
+  check("photos: Continue doesn't leave a failed one behind", (await p.says("A photo didn't upload")) && page.url().endsWith("/photo"));
   supabase.control.fileFail = false;
-  await p.tap("Continue");
-  await p.lands("/onboarding/next");
-  const first = row().photo, sent = supabase.files.get(first);
-  const size = await sharp(sent).metadata();
-  check("photo: saved in the person's own folder, made smaller", first.startsWith(`${p.id}/`) && size.width === 1080 && sent.length < 900_000, `${size.width} ${sent.length}`);
-  check("photo: hidden details such as the place are left out", !sent.includes("secret-place"));
-  check("photo: its main colour is saved for the card", row().photo_hue > 230 && row().photo_hue < 290, row().photo_hue);
+  await p.tap("Try again");
+  await main.waitFor();
+  await until(() => stored().length === 1);
+  const first = row().photo, sent = supabase.files.get(first), size = await sharp(sent).metadata();
+  check("photos: Try again works, in the person's own folder, made smaller", first.startsWith(`${p.id}/`) && size.width === 1080 && sent.length < 900_000, `${size.width} ${sent.length}`);
+  check("photos: hidden details such as the place are left out", !sent.includes("secret-place"));
+  check("photos: the main one's colour is saved for the card", row().photo_hue > 200 && row().photo_hue < 290, row().photo_hue);
 
-  await page.getByRole("link", { name: "Look around" }).click();
-  await p.lands("/homies");
-  await page.getByRole("link", { name: /^Me/ }).click();
-  await p.lands("/me");
-  const drawn = () => card.locator("img").evaluate((i) => i.complete && i.naturalWidth > 0).catch(() => false);
+  await input.setInputFiles(await Promise.all(["#208040", "#c02020", "#c0a020", "#8020c0", "#20c0c0", "#888888", "#222222"].map(async (color, i) => ({ name: `${i}.jpg`, mimeType: "image/jpeg", buffer: await picture(color, 300) }))));
+  check("photos: more than six are not taken, and it says so", await p.says("We took the first 5"));
+  await until(() => stored().length === 6);
+  await page.waitForTimeout(400);
+  check("photos: several at once are all saved, the main one stays", stored().length === 6 && row().photo === first && supabase.files.size === 6 && !(await page.getByRole("button", { name: "Add a photo" }).count()), stored().length);
+  const third = stored()[2];
+  await page.getByRole("button", { name: "Make photo 3 the main one" }).click();
+  check("photos: another can be the main one, with its own colour", (await until(() => row().photo === third)) && stored().length === 6 && (row().photo_hue < 40 || row().photo_hue > 330), row().photo_hue);
+  await tile(1).click();
+  check("photos: removing the main one makes the next one main", (await until(() => stored().length === 5)) && row().photo === first && row().photo_hue > 200 && row().photo_hue < 290 && !supabase.files.has(third), `${row().photo_hue}`);
+  supabase.control.dataFailFor = p.id;
+  await tile(2).click();
+  check("photos: one that couldn't be removed comes back", (await p.says("We couldn't save that")) && (await tile(5).isVisible()) && stored().length === 5);
+  supabase.control.dataFailFor = null;
+  await openPhoto();
+  check("return: photos are restored in order", (await page.locator("li img:visible").count()) === 5 && (await main.getAttribute("src")).endsWith(first.split("/")[1]));
+  await page.waitForFunction(() => [...document.querySelectorAll("li img")].every((i) => i.naturalWidth > 0), null, { timeout: 5000 }).catch(() => {});
+  check("return: and every one opens", await page.locator("li img:visible").evaluateAll((all) => all.every((i) => i.naturalWidth > 0)));
+
+  await page.goto(`${base}/me`);
   await page.waitForFunction(() => [...document.querySelectorAll("section img")].some((i) => i.naturalWidth > 0), null, { timeout: 5000 }).catch(() => {});
-  check("me: shows the new photo, and 100%", (await drawn()) && (await card.innerText()).includes("100%"));
+  check("me: shows the main photo, and 100%", (await card.locator("img").evaluate((i) => i.naturalWidth > 0).catch(() => false)) && (await card.innerText()).includes("100%"));
   const stranger = await browser.newContext();
-  check("photo: nobody else can open it", (await stranger.request.get(`${base}/my-photo`)).status() === 404);
+  check("photos: nobody else can open one", (await stranger.request.get(`${base}/my-photo?v=${first.split("/")[1]}`)).status() === 404);
   await stranger.close();
 
   await openPhoto();
-  await pick(await picture("#208040", 600));
-  await page.waitForTimeout(600);
-  await p.tap("Continue");
-  await p.lands("/onboarding/next");
-  check("photo: a new one replaces the old file", row().photo !== first && supabase.files.size === 1 && !supabase.files.has(first));
-  await openPhoto();
-  await page.getByRole("button", { name: "Remove" }).click();
-  await p.tap("Continue");
-  check("photo: Remove deletes it", (await p.lands("/onboarding/next")) && row().photo === null && row().photo_hue === null && !supabase.files.size);
+  for (let left = 5; left > 0; left--) { await tile(1).click(); await until(() => stored().length === left - 1); await page.waitForTimeout(100); }
+  check("photos: all can be removed, and the files go too", row().photo === null && row().photo_hue === null && !stored().length && !supabase.files.size, stored().length);
+  await p.context.close();
+}
 
+/** Deal-breakers, a few lines, notifications and the finished profile. */
+async function finish() {
+  const p = await person("finish@example.com");
+  const { page } = p;
+  // A browser that can ask. The answer is ours, so no real question appears.
+  await page.addInitScript(() => { window.Notification = class { static permission = sessionStorage.getItem("asked") ?? "default"; static async requestPermission() { sessionStorage.setItem("asked", "granted"); return (this.permission = "granted"); } }; });
+  supabase.profiles.set(p.id, { intents: ["need"], areas: ["brampton"], budget_min: 800, budget_max: 1000, name: "Dev", born: "1999-12-31", tidiness: "enough", pets: "happy", languages: ["english", "hindi", "gujarati"] });
+  await p.open("/onboarding/deal-breakers");
+  check("deal-breakers: starts empty", (await p.picked()) === "" && (await p.says("0 of 3")));
+  for (const name of ["Smoke-free home", "Quiet home", "Tidy home"]) await p.box(name).tap();
+  // Marked as unavailable, so the test has to insist. A person can simply tap it.
+  await p.box("No pets").tap({ force: true });
+  check("deal-breakers: a fourth is refused, and it says why", (await p.picked()) === "smokefree,quiet,tidy" && (await p.says("Take one off to swap.")));
+  await p.box("Quiet home").tap();
+  await p.box("No pets").tap();
+  await p.tap("Continue");
+  check("deal-breakers: swapped, saved, then on to photos", (await p.lands("/onboarding/photo")) && p.row().deal_breakers.join() === "smokefree,tidy,nopets", p.row().deal_breakers?.join());
+
+  await p.open("/onboarding/about-me");
+  await p.box("My perfect Sunday…").tap();
+  const sunday = page.getByRole("textbox", { name: "My perfect Sunday…" });
+  check("about me: ticking opens the box, ready to type", await sunday.evaluate((el) => el === document.activeElement));
+  await sunday.fill("Call me on 647 555 0123");
+  await p.tap("Continue");
+  check("about me: a phone number is kept out", (await p.says("Leave out phone numbers")) && !p.row().about_sunday);
+  await sunday.fill("  Chai and a   slow brunch ");
+  await p.box("I'm the roommate who…").tap();
+  await page.getByRole("textbox", { name: "I'm the roommate who…" }).fill("makes dal");
+  await p.box("I'm the roommate who…").tap();
+  await p.box("I'm the roommate who…").tap();
+  check("about me: unticking by mistake keeps the words", (await page.getByRole("textbox", { name: "I'm the roommate who…" }).inputValue()) === "makes dal");
+  await p.box("I'm the roommate who…").tap();
+  await p.tap("Continue");
+  check("about me: saves what is ticked, then on to notifications", (await p.lands("/onboarding/notifications")) && p.row().about_sunday === "Chai and a slow brunch" && p.row().about_roommate === null, JSON.stringify(p.row()));
+  await page.getByRole("button", { name: "Turn on notifications" }).waitFor();
+  check("notifications: the browser isn't asked until they tap", !(await page.evaluate(() => sessionStorage.getItem("asked"))));
+  await page.waitForTimeout(400);
+  await p.tap("Turn on notifications");
+  check("notifications: asks, then on to the end", (await p.lands("/onboarding/all-set")) && (await page.evaluate(() => sessionStorage.getItem("asked"))) === "granted");
+  const done = page.getByRole("region", { name: "Your profile" });
+  await done.waitFor();
+  const words = await done.innerText();
+  check("all set: shows the real answers", [`Dev, ${new Date().getUTCFullYear() - 2000}`, "Brampton", "$800 to $1,000", "Tidy enough", "Happy with pets", "Hindi", "Gujarati"].every((w) => words.includes(w)), words);
+  await page.goBack();
+  check("all set: Back skips the settled question", await p.lands("/onboarding/about-me"));
+  await page.goto(`${base}/onboarding/notifications`);
+  check("notifications: never asks someone twice", await p.lands("/onboarding/all-set"));
+  await page.getByRole("link", { name: "Start exploring" }).click();
+  check("all set: someone who needs a room starts on Rooms", await p.lands("/rooms"));
   await p.context.close();
 }
 
@@ -469,7 +529,7 @@ async function databaseDown() {
 
 try {
   for (let i = 0; i < 100 && !(await fetch(`${base}/offline`).then((r) => r.ok, () => false)); i++) await new Promise((r) => setTimeout(r, 200));
-  await Promise.all([newPerson(), skipping(), troubles(), photoAndMe(), roomToFill(), quiz(), keyboard()]);
+  await Promise.all([newPerson(), skipping(), troubles(), photoAndMe(), finish(), roomToFill(), quiz(), keyboard()]);
   await databaseDown();
 } finally {
   await browser.close(); app.kill(); supabase.close();

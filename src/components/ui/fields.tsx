@@ -248,3 +248,19 @@ export function RangeSlider({ label, min, max, step = 50, value, onChange, forma
     </div>
   );
 }
+
+type TextAreaProps = Omit<ComponentProps<"textarea">, "value" | "onChange" | "maxLength"> & { value: string; onChange: (value: string) => void; max: number; error?: string };
+
+/** A few lines of text, with a count of what is used. Name it with `aria-labelledby` or `aria-label`. */
+export function TextArea({ value, onChange, max, error, className, ...rest }: TextAreaProps) {
+  const id = useId();
+  return (
+    <div className={className}>
+      <div className={cn("rounded-panel border bg-surface px-4 pt-3 pb-2 transition focus-within:border-primary focus-within:ring-1 focus-within:ring-primary focus-within:outline-4 focus-within:outline-offset-1 focus-within:outline-mint/50", error ? "border-danger" : "border-line-strong")}>
+        <textarea rows={2} maxLength={max} value={value} onChange={(e) => onChange(e.target.value)} aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}e` : undefined} className="block w-full resize-none bg-transparent text-body outline-none placeholder:text-ink-soft" {...rest} />
+        <p className="text-right text-small text-ink-soft tabular-nums">{value.length} of {max}</p>
+      </div>
+      {error && <p id={`${id}e`} role="alert" className="mt-2 text-small text-danger">{error}</p>}
+    </div>
+  );
+}

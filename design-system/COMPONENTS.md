@@ -13,7 +13,7 @@ Look here before building anything. All of these are live, in every state, at `/
 | `ChipSelect` | Choosing traits | multi-select, max, disabled |
 | `PillSelect` | Any of a few short answers, in words only | real checkboxes; the hint can change |
 | `PillChoice` | One short answer, such as a distance | real radio buttons |
-| `TextField`, `PasswordField`, `SelectField`, `SearchBar`, `DateField`, `OtpInput`, `RangeSlider` | Input | hint, error, success, disabled; `optional` after a label; `reserve` keeps room for a message; `aside` puts a link on the message line |
+| `TextField`, `TextArea`, `PasswordField`, `SelectField`, `SearchBar`, `DateField`, `OtpInput`, `RangeSlider` | Input | hint, error, success, disabled; `optional` after a label; `reserve` keeps room for a message; `aside` puts a link on the message line |
 | `Segmented` | Two or three views of one page | |
 | `BottomSheet` | Filters, details, actions. Sheet on phones, dialog on desktop | drag, Escape or tap outside to close |
 | `useToast` | Short confirmations | info, success, error; one action |
@@ -96,12 +96,15 @@ photos only, never illustration.
 | `LifestyleTiles` | Its picture tiles on their own |
 | `ChoiceTiles` | One answer from a few, in words only |
 | `Step`, `Tick` | The frame around any question; the ring or tick on an answer |
-| `IntentQuestion`, `AboutQuestion`, `WorkQuestion`, `FoodQuestion`, `PhotoQuestion` | The questions so far. They only draw; `flow.tsx` loads and saves |
+| `IntentQuestion`, `AboutQuestion`, `WorkQuestion`, `FoodQuestion`, `PhotosQuestion` | The questions so far. They only draw; `flow.tsx` loads and saves |
 | `WhereQuestion`, `WhenQuestion`, `BudgetQuestion`, `RoomWhereQuestion`, `RentQuestion` | Where and when. `WhenQuestion` serves both moving in and a room coming free |
 | `HabitQuestion`, `LanguagesQuestion` | The lifestyle quiz. Habits come from `HABITS` in `src/lib/habits.ts`, so answers and filters always match; words and pictures are in `ASK` |
+| `DealBreakersQuestion`, `AboutMeQuestion`, `NotificationsQuestion` | The last questions |
+| `Homie` | The clay mascot, popping up from behind Continue. `beside` gives it a prop from our artwork, `flip` turns it round, `cheer` makes it hop when the answer changes. Pass it as `foot`: it hides when there is no room |
+| `usePhotos` | Up to six photos, each saved as it is chosen, one at a time |
 | `CitySearch` | A city field that suggests as you type; `taken` places aren't offered. Its suggestions float, so nothing moves |
 | `useDraft`, `useSave` | Picks kept while moving between questions; one save at a time, leaving only when it is confirmed |
-| `AllSet` | The end of onboarding. On the design preview only, until profiles are real |
+| `AllSet` | The end of onboarding, from saved answers only (`previewOf`) |
 
 To add a question: a column in a new file in `supabase/migrations`, its check in `src/lib/onboarding/questions.ts`, an
 action, a small component like `FoodQuestion`, a page, and its place in `src/lib/onboarding/steps.ts`, which decides the
@@ -117,7 +120,7 @@ order and who sees it.
 
 ## Not built yet
 
-Confetti, progress steps, choice cards and chat bubbles. Each arrives with the first
+Chat bubbles. Each arrives with the first
 approved screen that needs it.
 
 ## Adding one

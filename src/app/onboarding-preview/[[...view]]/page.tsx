@@ -29,8 +29,11 @@ const VIEWS = [
   { path: "smoking", name: "Do you smoke or drink?", text: "One answer" },
   { path: "pets", name: "How about pets?", text: "One answer" },
   { path: "work-from", name: "Where do you work or study?", text: "One answer" },
-  { path: "photo", name: "Add a photo", text: "Optional. The photo stays on your device here" },
-  { path: "all-set", name: "You're all set", text: "The end of onboarding" },
+  { path: "deal-breakers", name: "Any deal-breakers?", text: "Pick three, then try a fourth" },
+  { path: "photo", name: "Add your photos", text: "Photos stay on your device here. The second one fails once" },
+  { path: "about-me", name: "A little about you", text: "Tick one and finish the sentence" },
+  { path: "notifications", name: "Don't miss a match", text: "Nothing is really asked here" },
+  { path: "all-set", name: "You're all set", text: "With sample answers" },
 ];
 
 // Onboarding designs with sample answers, for approval. Nothing is saved. Only on Vercel previews, or

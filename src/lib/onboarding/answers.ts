@@ -5,7 +5,7 @@ import type { HabitId } from "@/lib/habits";
 import { readLanguages } from "@/lib/languages";
 import { areaOf } from "@/lib/places";
 import { isBudget } from "./amounts";
-import { isGender, isHabit, isIntents, isOccupation, isStay, isWhen, NAME_MAX, tidy, type Answers, type Moving, type SaveProblem } from "./questions";
+import { isDealBreakers, isGender, isHabit, isIntents, isOccupation, isStay, isWhen, NAME_MAX, photoSrc, tidy, type Answers, type Moving, type SaveProblem } from "./questions";
 
 /** The first name on their Google account, to save typing it. Email accounts have none. Only ever a suggestion. */
 function googleName(account: unknown) {
@@ -19,7 +19,7 @@ const moving = (when: unknown, date: unknown, stay: unknown): Moving | null => (
 export async function loadAnswers(): Promise<{ userId: string; answers: Answers; suggestedName: string } | { problem: Exclude<SaveProblem, "offline"> }> {
   const db = await getDb();
   if ("problem" in db) return { problem: db.problem! };
-  const { data, error } = await db.from("profiles").select("intents, name, born, gender, occupation, workplace, areas, commute, move_when, move_date, stay, budget_min, budget_max, room_city, room_area, room_when, room_date, room_stay, rent, food, languages, bedtime, tidiness, guests, smoking, pets, work_from, photo").eq("user_id", db.userId).maybeSingle();
+  const { data, error } = await db.from("profiles").select("intents, name, born, gender, occupation, workplace, areas, commute, move_when, move_date, stay, budget_min, budget_max, room_city, room_area, room_when, room_date, room_stay, rent, food, languages, bedtime, tidiness, guests, smoking, pets, work_from, deal_breakers, photo, more_photos, about_sunday, about_roommate, about_meal").eq("user_id", db.userId).maybeSingle();
   if (error) {
     // The kind of error only, never the answers.
     console.error("onboarding: answers were not loaded", error.code);
@@ -56,7 +56,9 @@ export async function loadAnswers(): Promise<{ userId: string; answers: Answers;
       smoking: habit("smoking", data?.smoking),
       pets: habit("pets", data?.pets),
       work: habit("work", data?.work_from),
-      photo: data?.photo ? `/my-photo?v=${data.photo.split("/")[1]}` : null,
+      dealBreakers: isDealBreakers(data?.deal_breakers) ? data.deal_breakers : null,
+      photos: ([data?.photo, ...(data?.more_photos ?? [])].filter(Boolean) as string[]).map(photoSrc),
+      prompts: data?.about_sunday || data?.about_roommate || data?.about_meal ? { sunday: data.about_sunday, roommate: data.about_roommate, meal: data.about_meal } : null,
     },
   };
 }

@@ -10,7 +10,13 @@ import { AREA_MAX, COMMUTE_MAX, dayProblem, today, type Moving, type Stay, type 
 import { areaOf, NEARBY, type AreaId } from "@/lib/places";
 import { ChoiceTiles, FIELD } from "./basics";
 import { CitySearch } from "./city-search";
-import { Homie } from "./food";
+import armchair from "../../../designs/04-onboarding/assets/quiz/armchair.png";
+import calendar from "../../../designs/04-onboarding/assets/quiz/calendar.png";
+import chai from "../../../designs/04-onboarding/assets/quiz/chai.png";
+import clock from "../../../designs/04-onboarding/assets/quiz/clock.png";
+import house from "../../../designs/04-onboarding/assets/house-from-mockup.png";
+import roomKey from "../../../designs/04-onboarding/assets/key-from-mockup.png";
+import { Homie } from "./homie";
 import css from "./onboarding.module.css";
 import { Step, Tick, type StepProps } from "./step";
 
@@ -38,7 +44,7 @@ export function WhereQuestion({ value, onChange, onContinue, ...step }: Frame & 
   const full = areas.length >= AREA_MAX;
   const toggle = (area: AreaId) => { onChange({ ...value, areas: areas.includes(area) ? areas.filter((a) => a !== area) : full ? areas : [...areas, area] }); };
   return (
-    <Step title={TITLES.where} ready={areas.length > 0} nudge={early && !areas.length ? "Pick at least one place." : full ? `That's the most you can pick: ${AREA_MAX}.` : undefined} onContinue={() => (areas.length ? onContinue() : setEarly(true))} {...step}>
+    <Step title={TITLES.where} foot={<Homie beside={house} cheer={areas} />} ready={areas.length > 0} nudge={early && !areas.length ? "Pick at least one place." : full ? `That's the most you can pick: ${AREA_MAX}.` : undefined} onContinue={() => (areas.length ? onContinue() : setEarly(true))} {...step}>
       {() => (
         <div className="grid gap-8">
           <div>
@@ -80,7 +86,7 @@ export function WhenQuestion({ of, value, onChange, onContinue, ...step }: Frame
     form.current?.querySelector<HTMLElement>(`[data-part=${part}] input`)?.focus();
   };
   return (
-    <Step title={TITLES[of]} ready={!missing} nudge={tried ? missing : undefined} onContinue={go} {...step}>
+    <Step title={TITLES[of]} foot={<Homie flip={of === "room-when"} beside={of === "when" ? calendar : clock} cheer={[when, stay]} />} ready={!missing} nudge={tried ? missing : undefined} onContinue={go} {...step}>
       {({ labelledBy }) => (
         <div ref={form} className="grid gap-6">
           <div data-part="when" role="radiogroup" aria-labelledby={labelledBy} className="grid gap-3">
@@ -116,7 +122,7 @@ export function BudgetQuestion({ value, onChange, ...step }: Frame & { value: [n
   const [low, high] = value;
   const settle = () => onChange(tidyBudget(value));
   return (
-    <Step title={TITLES.budget} foot={<Homie />} {...step}>
+    <Step title={TITLES.budget} foot={<Homie flip beside={chai} />} {...step}>
       {({ labelledBy }) => (
         <div role="group" aria-labelledby={labelledBy} className="pt-6">
           <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
@@ -143,7 +149,7 @@ export function RoomWhereQuestion({ value, onChange, onContinue, ...step }: Fram
     form.current?.querySelector("input")?.focus();
   };
   return (
-    <Step title={TITLES["room-where"]} hint={PRIVATE_NOTE} ready={value.city !== null} onContinue={go} {...step}>
+    <Step title={TITLES["room-where"]} foot={<Homie beside={armchair} cheer={value.city} />} hint={PRIVATE_NOTE} ready={value.city !== null} onContinue={go} {...step}>
       {() => (
         <div ref={form} className="grid gap-6">
           <CitySearch
@@ -172,7 +178,7 @@ export function RentQuestion({ value, onChange, onContinue, ...step }: Frame & {
     form.current?.querySelector("input")?.focus();
   };
   return (
-    <Step title={TITLES.rent} foot={<Homie />} ready={!wrong} nudge={tried ? wrong : undefined} onContinue={go} {...step}>
+    <Step title={TITLES.rent} foot={<Homie beside={roomKey} />} ready={!wrong} nudge={tried ? wrong : undefined} onContinue={go} {...step}>
       {() => (
         <div ref={form} className="pt-6">
           <Amount big label="Monthly rent" value={value ?? 0} onChange={onChange} onEnter={go} />

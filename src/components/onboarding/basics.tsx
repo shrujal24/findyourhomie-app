@@ -4,7 +4,9 @@ import { useId, useRef, useState } from "react";
 import { DateField, TextField } from "@/components/ui/fields";
 import { cn } from "@/lib/cn";
 import { bornProblem, latestBirthday, NAME_MAX, tidy, WORKPLACE_MAX, type Gender, type Occupation } from "@/lib/onboarding/questions";
-import { Homie } from "./food";
+import backpack from "../../../designs/04-onboarding/assets/quiz/backpack.png";
+import confetti from "../../../designs/04-onboarding/assets/quiz/confetti.png";
+import { Homie } from "./homie";
 import css from "./onboarding.module.css";
 import { Step, Tick, type StepProps } from "./step";
 
@@ -48,7 +50,7 @@ export function AboutQuestion({ value, onChange, onContinue, nameHint, ...step }
     focus(first);
   };
   return (
-    <Step title="Tell us about you" progress={25} ready={!first} onContinue={go} {...step}>
+    <Step title="Tell us about you" progress={25} ready={!first} onContinue={go} foot={<Homie beside={confetti} cheer={value.gender} />} {...step}>
       {() => (
         <div ref={form} className="grid gap-6">
           <div data-part="name">
@@ -81,7 +83,7 @@ export function WorkQuestion({ value, onChange, onContinue, ...step }: Frame & {
   const ready = value.occupation !== null;
   const go = () => (ready ? onContinue() : setEarly(true));
   return (
-    <Step title="What do you do?" progress={30} ready={ready} nudge={early && !ready ? "Pick one to continue." : undefined} foot={<Homie />} onContinue={go} {...step}>
+    <Step title="What do you do?" progress={30} ready={ready} nudge={early && !ready ? "Pick one to continue." : undefined} foot={<Homie beside={backpack} cheer={value.occupation} />} onContinue={go} {...step}>
       {({ labelledBy }) => (
         <div className="grid gap-8">
           <ChoiceTiles tall options={OCCUPATIONS} value={value.occupation} onChange={(occupation) => onChange({ ...value, occupation })} labelledBy={labelledBy} />

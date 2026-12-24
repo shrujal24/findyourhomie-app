@@ -1,16 +1,17 @@
 import { getDb } from "@/lib/db";
 
 /**
- * Your own profile photo. The storage is private and page scripts can't read the session, so the browser asks us
+ * One of your own profile photos: `v` is its file name. The storage is private and page scripts can't read the session, so the browser asks us
  * and we ask Supabase as you. The address carries the photo's name, so a new photo is never confused with a kept copy.
  */
-export async function GET() {
+export async function GET(request: Request) {
   const none = new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
   const db = await getDb();
   if ("problem" in db) return none;
-  const { data } = await db.from("profiles").select("photo").eq("user_id", db.userId).maybeSingle();
-  if (!data?.photo) return none;
-  const file = await db.photos.download(data.photo);
+  const name = new URL(request.url).searchParams.get("v") ?? "";
+  // Only ever from your own folder, and storage checks that again.
+  if (!/^[0-9a-f-]{36}\.jpg$/.test(name)) return none;
+  const file = await db.photos.download(`${db.userId}/${name}`);
   if (file.error) {
     console.error("photo: could not be opened", file.error.name);
     return none;

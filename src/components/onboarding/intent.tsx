@@ -9,6 +9,7 @@ import house from "../../../designs/04-onboarding/assets/house-from-mockup.png";
 import doorKey from "../../../designs/04-onboarding/assets/key-from-mockup.png";
 import mugs from "../../../designs/04-onboarding/assets/mugs-from-mockup.png";
 import skyline from "../../../designs/02-account/FYH-auth-v5/assets/toronto-skyline.svg";
+import { Homie } from "./homie";
 import css from "./onboarding.module.css";
 import { Step, Tick, type StepProps } from "./step";
 
@@ -23,7 +24,7 @@ type Props = Pick<StepProps, "onBack" | "onContinue" | "saving" | "problem"> & {
 /** The first question, and the only one that needs an answer. More than one can fit. */
 export function IntentQuestion({ value, onChange, early, ...step }: Props) {
   return (
-    <Step title="What brings you here?" hint="Pick all that fit. Change it anytime." progress={20} ready={value.length > 0} nudge={early && !value.length ? "Pick at least one to continue." : undefined} wide foot={<City />} {...step}>
+    <Step title="What brings you here?" hint="Pick all that fit. Change it anytime." progress={20} ready={value.length > 0} nudge={early && !value.length ? "Pick at least one to continue." : undefined} wide foot={<><City /><Homie cheer={value} /></>} {...step}>
       {({ labelledBy, describedBy }) => <IntentCards value={value} onChange={onChange} labelledBy={labelledBy} describedBy={describedBy} />}
     </Step>
   );

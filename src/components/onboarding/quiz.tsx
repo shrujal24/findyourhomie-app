@@ -29,7 +29,7 @@ import smoke from "../../../designs/04-onboarding/assets/quiz/smoke.png";
 import spray from "../../../designs/04-onboarding/assets/quiz/spray.png";
 import towels from "../../../designs/04-onboarding/assets/quiz/towels.png";
 import water from "../../../designs/04-onboarding/assets/quiz/water.png";
-import { Homie } from "./food";
+import { Homie } from "./homie";
 import { LifestyleQuestion } from "./lifestyle-question";
 import css from "./onboarding.module.css";
 import { Step, Tick, type StepProps } from "./step";
@@ -46,6 +46,8 @@ export const ASK: Record<HabitId, { title: string; art: Record<string, StaticIma
   pets: { title: "How about pets?", art: { have: dog, happy: paw, none: noPets }, say: { have: "I have one" } },
   work: { title: "Where do you\nwork or study?", art: { home: desk, out: backpack, mix: deskAndBackpack }, order: ["home", "out", "mix"] },
 };
+// Every other one, so the homie isn't in the same pose twice in a row.
+const FLIPPED: HabitId[] = ["bedtime", "guests", "pets"];
 export const habitOptions = (habit: HabitId) => {
   const { art, say, order } = ASK[habit];
   const options = HABITS.find((h) => h.id === habit)!.options.map(({ id, label }) => ({ id: id as string, label: say?.[id] ?? (label as string), art: art[id] }));
@@ -59,7 +61,7 @@ export function HabitQuestion({ habit, value, onChange, onContinue, ...step }: F
   const [early, setEarly] = useState(false);
   return (
     <LifestyleQuestion
-      title={ASK[habit].title} hint={HABIT_HINT} steady mode="single" options={habitOptions(habit)} foot={<Homie />}
+      title={ASK[habit].title} hint={HABIT_HINT} steady mode="single" options={habitOptions(habit)} foot={<Homie flip={FLIPPED.includes(habit)} cheer={value} />}
       value={value ? [value] : []} onChange={([picked]) => onChange(picked)}
       required={{ nudge: "Pick one, or skip.", early }} onContinue={() => (value ? onContinue() : setEarly(true))} {...step}
     />
@@ -77,7 +79,7 @@ export function LanguagesQuestion({ value, onChange, onContinue, ...step }: Fram
   const most = full ? `That's the most you can pick: ${LANGUAGE_MAX}.` : undefined;
   return (
     <Step
-      title={LANGUAGES_TITLE} hint={LANGUAGES_HINT} steady foot={<Homie />} ready={value.length > 0}
+      title={LANGUAGES_TITLE} hint={LANGUAGES_HINT} steady foot={<Homie beside={chaiTwo} cheer={value} />} ready={value.length > 0}
       nudge={early && !value.length ? "Pick at least one, or skip." : most} onContinue={() => (value.length ? onContinue() : setEarly(true))} {...step}
     >
       {({ labelledBy, describedBy }) => (
