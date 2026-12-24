@@ -1,10 +1,10 @@
 import { cookies } from "next/headers";
 import type { NextRequest } from "next/server";
 import { getAuth } from "@/lib/auth/client";
-import { HOME } from "@/lib/auth/config";
 import { GOOGLE_COOKIE } from "@/lib/auth/cookies";
 import { finishGoogle } from "@/lib/auth/google";
 import { returnTo, returnWith } from "@/lib/auth/return-to";
+import { firstStop } from "@/lib/onboarding/first-stop";
 
 /** Google sends people back here. See src/lib/auth/google.ts for how it works. */
 export async function GET(request: NextRequest) {
@@ -23,5 +23,5 @@ export async function GET(request: NextRequest) {
     console.error("auth: Supabase refused Google's sign-in", error.code ?? error.name);
     return returnWith(request, "google_failed");
   }
-  return returnTo(HOME);
+  return returnTo(await firstStop());
 }

@@ -37,7 +37,7 @@ async function person(email, options = {}) {
   await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Password", { exact: true }).fill("chai-and-samosa");
   await page.getByRole("button", { name: "Log in", exact: true }).click();
-  await lands("/homies");
+  await lands("/onboarding");
   return { context, page, id, box, picked, tap, lands, open, says, saves, row: () => supabase.profiles.get(id) };
 }
 

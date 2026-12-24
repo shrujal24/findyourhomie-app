@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { getAuth } from "@/lib/auth/client";
-import { HOME } from "@/lib/auth/config";
 import { returnTo, returnWith } from "@/lib/auth/return-to";
+import { firstStop } from "@/lib/onboarding/first-stop";
 
 /**
  * Google sign-in by way of Supabase's address. Only used until GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are
@@ -19,5 +19,5 @@ export async function GET(request: NextRequest) {
     console.error("auth: Google sign-in failed", error.code ?? error.name);
     return returnWith(request, "google_failed");
   }
-  return returnTo(HOME);
+  return returnTo(await firstStop());
 }

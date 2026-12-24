@@ -290,8 +290,9 @@ async function tint() {
   const colour = () => card.evaluate((e) => getComputedStyle(e).backgroundImage);
   const first = await colour();
   await page.getByRole("button", { name: "Pass", exact: true }).click();
-  await pause(page);
-  check("tint: each card takes its colour from its own photo", (await colour()) !== first);
+  let next = first;
+  for (let i = 0; i < 20 && next === first; i++) { await pause(page, 200); next = await colour(); }
+  check("tint: each card takes its colour from its own photo", next !== first);
   // Paints every hue and measures the darkest text we put on it.
   const worst = await card.evaluate((e) => {
     const g = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });

@@ -3,8 +3,9 @@
 import { isAuthRetryableFetchError, isAuthSessionMissingError, type AuthError } from "@supabase/supabase-js";
 import { randomBytes } from "node:crypto";
 import { cookies, headers } from "next/headers";
+import { firstStop } from "@/lib/onboarding/first-stop";
 import { clearPending, getAuth, getPendingAuth } from "./client";
-import { HOME, ONBOARDING } from "./config";
+import { ONBOARDING } from "./config";
 import { EMAIL_COOKIE, FROM_COOKIE, GOOGLE_COOKIE } from "./cookies";
 import { startGoogle } from "./google";
 import type { AuthState, ProblemCode } from "./problems";
@@ -99,7 +100,7 @@ export async function logIn(_: AuthState, form: FormData): Promise<AuthState> {
   }
   if (error) return explain(error);
   await forget();
-  return go(HOME);
+  return go(await firstStop());
 }
 
 /** Step 2 of signing up. The right code leads to choosing a password. It doesn't sign anyone in. */
@@ -168,14 +169,14 @@ export async function checkResetCode(_: AuthState, form: FormData): Promise<Auth
 
 /** Step 2 of a reset. */
 export async function setNewPassword(_: AuthState, form: FormData): Promise<AuthState> {
-  return finishWithPassword(form, HOME);
+  return finishWithPassword(form);
 }
 
 /**
  * Sets the password, then signs in for real. Only the session made by an accepted code can do this, so
  * being signed in on a borrowed phone isn't enough to change the password.
  */
-async function finishWithPassword(form: FormData, next: string): Promise<AuthState> {
+async function finishWithPassword(form: FormData, next?: string): Promise<AuthState> {
   const password = String(form.get("password") ?? "");
   const problem = checkNewPassword(password);
   if (problem) return fail(problem);
@@ -195,7 +196,7 @@ async function finishWithPassword(form: FormData, next: string): Promise<AuthSta
   const { error: othersError } = await auth.signOut({ scope: "others" });
   if (othersError) console.error("auth: other devices were not signed out", othersError.code);
   await forget();
-  return go(next);
+  return go(next ?? (await firstStop()));
 }
 
 /** Starts Google sign-in. Another provider later means another small action like this one. */

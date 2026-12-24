@@ -47,14 +47,16 @@ async function world(env = {}) {
   const says = (text) => page.getByText(text).first().waitFor({ timeout: 5000 }).then(() => true, () => false);
   const lands = (path) => page.waitForURL(base + path, { timeout: 6000 }).then(() => true, () => false);
   const signedIn = async () => (await context.cookies()).some((c) => /^sb-.*-auth-token(\.\d+)?$/.test(c.name) && c.value);
-  const addUser = (email, confirmed = true, password = PASSWORD) => supabase.users.set(email, { password, confirmed });
+  // Someone who has been here before: they have answered the first onboarding question.
+  const answered = (email) => supabase.profiles.set(`id-${email}`, { intent: "need" });
+  const addUser = (email, confirmed = true, password = PASSWORD) => { supabase.users.set(email, { password, confirmed }); if (confirmed) answered(email); };
   const count = (path) => supabase.log.filter((l) => l.path === path).length;
   const close = async () => {
     const all = (await Promise.all(received)).join("\n") + JSON.stringify(await context.cookies()) + output;
     check(`secrets: the secret key never reaches the browser or the log (${received.length} responses)`, received.length > 0 && !all.includes("sb_secret_"));
     await context.close(); app.kill(); supabase.close();
   };
-  return { base, supabase, context, page, open, fill, tap, send, says, lands, signedIn, addUser, count, close, output: () => output };
+  return { base, supabase, context, page, open, fill, tap, send, says, lands, signedIn, addUser, answered, count, close, output: () => output };
 }
 
 const EMAIL = "Email", CODE_LABEL = "Six-digit code";
@@ -133,7 +135,7 @@ async function strangerFirst() {
   await w.send("Log in", { [EMAIL]: "mine@example.com", Password: "strangers-password" });
   check("stranger: their password doesn't work once the owner has verified", (await w.says("don't match")) && !(await w.signedIn()));
   await w.send("Log in", { [EMAIL]: "mine@example.com", Password: PASSWORD });
-  check("stranger: the owner's does", await w.lands("/homies"));
+  check("stranger: the owner's does, and picks up onboarding where they left it", await w.lands("/onboarding"));
   await w.close();
 }
 
@@ -274,7 +276,12 @@ async function google() {
   w.supabase.control.google = "code=good";
   await w.open("/log-in");
   await w.tap("Continue with Google");
-  check("google: signs in", (await w.lands("/homies")) && (await w.signedIn()));
+  check("google: a new account starts with onboarding", (await w.lands("/onboarding")) && (await w.signedIn()));
+  await w.context.clearCookies();
+  w.answered("google@example.com");
+  await w.open("/log-in");
+  await w.tap("Continue with Google");
+  check("google: a returning one goes straight in", (await w.lands("/homies")) && (await w.signedIn()));
   await w.context.clearCookies();
   await w.page.goto(`${w.base}/auth/callback?code=good`);
   check("google: a callback nobody started is refused", w.page.url().includes("google_failed") && !(await w.signedIn()));
@@ -304,7 +311,16 @@ async function googleDirect() {
   await attempt("/log-in", { code: "good", state: "made-up" });
   check("google direct: a reply that doesn't match is refused", await refused());
   await attempt("/log-in", { code: "good" });
-  check("google direct: signs in", (await w.lands("/homies")) && (await w.signedIn()));
+  check("google direct: a new account starts with onboarding", (await w.lands("/onboarding")) && (await w.signedIn()) && (await w.says("What brings you here?")));
+  await w.context.clearCookies({ name: /^sb-/ });
+  w.supabase.control.dataFail = true;
+  await attempt("/log-in", { code: "good" });
+  check("google direct: still gets in when answers can't be read", (await w.lands("/homies")) && (await w.signedIn()));
+  w.supabase.control.dataFail = false;
+  await w.context.clearCookies({ name: /^sb-/ });
+  w.answered("google@example.com");
+  await attempt("/sign-up", { code: "good" });
+  check("google direct: a returning account goes straight in, even from Sign up", (await w.lands("/homies")) && (await w.signedIn()));
   const session = (await w.context.cookies()).filter((c) => c.name.startsWith("sb-"));
   check("google direct: page scripts can't read the session", session.length > 0 && session.every((c) => c.httpOnly));
   const used = back;
