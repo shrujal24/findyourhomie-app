@@ -15,6 +15,9 @@ export const CITIES = [
   { id: "brampton", name: "Brampton", province: "ON", lat: 43.686, lng: -79.76 },
   { id: "mississauga", name: "Mississauga", province: "ON", lat: 43.589, lng: -79.644 },
   { id: "toronto", name: "Toronto", province: "ON", lat: 43.653, lng: -79.383 },
+  { id: "ajax", name: "Ajax", province: "ON", lat: 43.851, lng: -79.02 },
+  { id: "burlington", name: "Burlington", province: "ON", lat: 43.326, lng: -79.799 },
+  { id: "caledon", name: "Caledon", province: "ON", lat: 43.875, lng: -79.737 },
   { id: "guelph", name: "Guelph", province: "ON", lat: 43.545, lng: -80.248 },
   { id: "hamilton", name: "Hamilton", province: "ON", lat: 43.256, lng: -79.871 },
   { id: "kingston", name: "Kingston", province: "ON", lat: 44.231, lng: -76.486 },
@@ -23,9 +26,13 @@ export const CITIES = [
   { id: "markham", name: "Markham", province: "ON", lat: 43.856, lng: -79.337 },
   { id: "milton", name: "Milton", province: "ON", lat: 43.518, lng: -79.877 },
   { id: "oakville", name: "Oakville", province: "ON", lat: 43.447, lng: -79.667 },
+  { id: "oshawa", name: "Oshawa", province: "ON", lat: 43.897, lng: -78.866 },
   { id: "ottawa", name: "Ottawa", province: "ON", lat: 45.421, lng: -75.697 },
+  { id: "pickering", name: "Pickering", province: "ON", lat: 43.838, lng: -79.087 },
+  { id: "richmond-hill", name: "Richmond Hill", province: "ON", lat: 43.883, lng: -79.44 },
   { id: "vaughan", name: "Vaughan", province: "ON", lat: 43.837, lng: -79.508 },
   { id: "waterloo", name: "Waterloo", province: "ON", lat: 43.464, lng: -80.52 },
+  { id: "whitby", name: "Whitby", province: "ON", lat: 43.898, lng: -78.942 },
   { id: "windsor", name: "Windsor", province: "ON", lat: 42.315, lng: -83.036 },
   { id: "burnaby", name: "Burnaby", province: "BC", lat: 49.249, lng: -122.981 },
   { id: "surrey", name: "Surrey", province: "BC", lat: 49.191, lng: -122.849 },
@@ -39,6 +46,23 @@ export const CITIES = [
   { id: "saskatoon", name: "Saskatoon", province: "SK", lat: 52.133, lng: -106.67 },
 ] as const satisfies (Point & { id: string; name: string; province: ProvinceId })[];
 export type CityId = (typeof CITIES)[number]["id"];
+
+/** Parts of Toronto people name instead of the city. */
+const DISTRICTS = [
+  { id: "etobicoke", name: "Etobicoke" },
+  { id: "north-york", name: "North York" },
+  { id: "scarborough", name: "Scarborough" },
+] as const;
+export type AreaId = CityId | (typeof DISTRICTS)[number]["id"];
+
+/** Everywhere someone can say they want to live, or have a room. */
+export const AREAS: { id: AreaId; name: string; note: string }[] = [
+  ...DISTRICTS.map((d) => ({ ...d, note: "Toronto" })),
+  ...CITIES.map(({ id, name, province }) => ({ id, name, note: PROVINCES.find((p) => p.id === province)!.name })),
+];
+/** Where we launch first, offered before anyone searches. */
+export const NEARBY: AreaId[] = ["brampton", "mississauga", "etobicoke"];
+export const areaOf = (id: string | null | undefined) => AREAS.find((a) => a.id === id);
 
 /** Roughly where a home or person is: the middle of their neighbourhood, never an exact address. */
 export type Spot = Point & { city: CityId };

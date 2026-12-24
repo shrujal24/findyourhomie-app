@@ -24,7 +24,7 @@ export const OCCUPATIONS: Choice<Occupation>[] = [
 ];
 
 // The labels here use the body font, like the words on every onboarding tile.
-const FIELD = "[&>label]:font-sans [&>label]:font-bold";
+export const FIELD = "[&>label]:font-sans [&>label]:font-bold";
 
 type Frame = Pick<StepProps, "onBack" | "onSkip" | "onContinue" | "saving" | "problem">;
 type About = { name: string; born: string; gender: Gender | null };

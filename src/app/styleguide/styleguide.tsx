@@ -36,10 +36,12 @@ import { Segmented } from "@/components/ui/segmented";
 import { Toast, useToast } from "@/components/ui/toast";
 import { BUDGET_MAX, BUDGET_MIN, money } from "@/lib/filters";
 import { ChoiceTiles, OCCUPATIONS } from "@/components/onboarding/basics";
+import { CitySearch } from "@/components/onboarding/city-search";
 import { FOOD_OPTIONS } from "@/components/onboarding/food";
 import { LifestyleTiles } from "@/components/onboarding/lifestyle-question";
 import { HABITS } from "@/lib/habits";
 import { FOOD, type LifestyleId } from "@/lib/lifestyle";
+import { areaOf } from "@/lib/places";
 import { DURATION, EASE } from "@/lib/tokens";
 import { HOMIES, INCOMING_REQUESTS, ME, ROOMS, SENT_REQUESTS, STORIES } from "@/lib/mock-data";
 import type { HomieLook } from "@/lib/types";
@@ -273,6 +275,7 @@ function ChipSection() {
 
 function InputSection() {
   const [search, setSearch] = useState("");
+  const [city, setCity] = useState("");
   const [code, setCode] = useState("");
   const [budget, setBudget] = useState<[number, number]>([700, 1200]);
   const [view, setView] = useState("swipe");
@@ -307,6 +310,8 @@ function InputSection() {
       <div className="grid gap-6 md:grid-cols-2">
         <RangeSlider label="Budget" min={BUDGET_MIN} max={BUDGET_MAX} value={budget} onChange={setBudget} format={money} />
         <RangeSlider label="Budget, disabled" min={BUDGET_MIN} max={BUDGET_MAX} value={[600, 1500]} onChange={noop} format={money} disabled />
+        <CitySearch label="City, with suggestions" text={city} onText={setCity} onPick={(id) => setCity(areaOf(id)!.name)} />
+        <CitySearch label="City, with an error" text="Somewhere" onText={noop} onPick={noop} error="Pick a city from the list." />
       </div>
       <Demo name="Segmented control"><Segmented label="View" value={view} onChange={setView} options={[{ value: "swipe", label: "Swipe" }, { value: "list", label: "List" }]} /></Demo>
     </Section>

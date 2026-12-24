@@ -3,11 +3,14 @@
 import { revalidatePath } from "next/cache";
 import { randomUUID } from "node:crypto";
 import { getDb } from "@/lib/db";
-import { bornProblem, isFood, isGender, isIntents, isOccupation, NAME_MAX, tidy, WORKPLACE_MAX, type Answers, type SaveResult } from "./questions";
+import { areaOf } from "@/lib/places";
+import { isBudget, rentProblem } from "./amounts";
+import { bornProblem, COMMUTE_MAX, dayProblem, isAreas, isFood, isGender, isIntents, isOccupation, isStay, isWhen, NAME_MAX, ROOM_AREA_MAX, tidy, today, WORKPLACE_MAX, type SaveResult } from "./questions";
 
 // Server Actions can be called with anything, so each one checks its answer before saving it.
 
-type Row = Omit<Partial<Answers>, "photo"> & { photo?: string | null; photo_hue?: number | null };
+/** Columns of the profiles table. The database checks the values again. */
+type Row = Record<string, string | number | string[] | null>;
 
 /** Changes only the answers it is given, and creates the row the first time. */
 async function save(answers: Row): Promise<SaveResult> {
@@ -31,6 +34,24 @@ export async function saveAbout(name: unknown, born: unknown, gender: unknown): 
 }
 export async function saveWork(occupation: unknown, workplace: unknown): Promise<SaveResult> {
   return isOccupation(occupation) ? save({ occupation, workplace: tidy(workplace, WORKPLACE_MAX) || null }) : { ok: false, problem: "unavailable" };
+}
+export async function saveWhere(areas: unknown, commute: unknown): Promise<SaveResult> {
+  return isAreas(areas) ? save({ areas, commute: tidy(commute, COMMUTE_MAX) || null }) : { ok: false, problem: "unavailable" };
+}
+export async function saveWhen(of: unknown, when: unknown, date: unknown, stay: unknown): Promise<SaveResult> {
+  // Our server may already be on tomorrow, so yesterday passes here. The phone checks its own today.
+  if (!isWhen(when) || !isStay(stay) || (when === "date" && dayProblem(date, today(new Date(Date.now() - 86_400_000))))) return { ok: false, problem: "unavailable" };
+  const day = when === "date" ? (date as string) : null;
+  return of === "room-when" ? save({ room_when: when, room_date: day, room_stay: stay }) : save({ move_when: when, move_date: day, stay });
+}
+export async function saveBudget(budget: unknown): Promise<SaveResult> {
+  return isBudget(budget) ? save({ budget_min: budget[0], budget_max: budget[1] }) : { ok: false, problem: "unavailable" };
+}
+export async function saveRoomWhere(city: unknown, area: unknown): Promise<SaveResult> {
+  return typeof city === "string" && areaOf(city) ? save({ room_city: city, room_area: tidy(area, ROOM_AREA_MAX) || null }) : { ok: false, problem: "unavailable" };
+}
+export async function saveRent(rent: unknown): Promise<SaveResult> {
+  return rentProblem(rent) ? { ok: false, problem: "unavailable" } : save({ rent: rent as number });
 }
 export async function saveFood(food: unknown): Promise<SaveResult> {
   return isFood(food) ? save({ food }) : { ok: false, problem: "unavailable" };

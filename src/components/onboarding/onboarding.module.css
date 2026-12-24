@@ -63,3 +63,7 @@
 @media (max-height: 740px) {
   .homie, .city { display: none; }
 }
+
+/* Dollar amounts to type. */
+.amount { min-height: 88px; padding-inline: 8px; font-size: clamp(1.5rem, 8.4vw, 2.125rem); }
+.amount.big { min-height: 100px; font-size: clamp(2rem, 11vw, 2.75rem); }

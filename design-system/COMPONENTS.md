@@ -97,11 +97,14 @@ photos only, never illustration.
 | `ChoiceTiles` | One answer from a few, in words only |
 | `Step`, `Tick` | The frame around any question; the ring or tick on an answer |
 | `IntentQuestion`, `AboutQuestion`, `WorkQuestion`, `FoodQuestion`, `PhotoQuestion` | The questions so far. They only draw; `flow.tsx` loads and saves |
+| `WhereQuestion`, `WhenQuestion`, `BudgetQuestion`, `RoomWhereQuestion`, `RentQuestion` | Where and when. `WhenQuestion` serves both moving in and a room coming free |
+| `CitySearch` | A city field that suggests as you type; `taken` places aren't offered. Its suggestions float, so nothing moves |
 | `useDraft`, `useSave` | Picks kept while moving between questions; one save at a time, leaving only when it is confirmed |
 | `AllSet` | The end of onboarding. On the design preview only, until profiles are real |
 
 To add a question: a column in a new file in `supabase/migrations`, its check in `src/lib/onboarding/questions.ts`, an
-action, a small component like `FoodQuestion`, and a page.
+action, a small component like `FoodQuestion`, a page, and its place in `src/lib/onboarding/steps.ts`, which decides the
+order and who sees it.
 
 ## Launch: `src/components/launch`
 

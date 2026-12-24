@@ -42,7 +42,7 @@ export function Step({ title, hint, progress, onBack, onSkip, onContinue, ready 
         {onSkip && <button type="button" onClick={go(onSkip)} className="min-h-11 min-w-11 rounded-full text-right font-display font-semibold transition active:scale-95">Skip</button>}
       </header>
       <div className={css.question}>
-        <h1 id={ids.labelledBy} className={cn("leading-[1.08] font-bold tracking-tight text-wrap", title.length > 18 ? "text-[clamp(1.75rem,9vw,2.25rem)]" : "text-[clamp(1.875rem,10.1vw,2.5rem)]")}>{title}</h1>
+        <Heading id={ids.labelledBy} title={title} />
         {hint && <p id={ids.describedBy} className="mt-3 text-lead">{hint}</p>}
       </div>
       <div className={cn(reach)}>{children(ids)}</div>
@@ -63,6 +63,12 @@ export function Step({ title, hint, progress, onBack, onSkip, onContinue, ready 
       </footer>
     </main>
   );
+}
+
+/** A question. A line break in the title is kept, and each line gets the larger size when it is short enough. */
+export function Heading({ id, title }: { id?: string; title: string }) {
+  const longest = Math.max(...title.split("\n").map((line) => line.length));
+  return <h1 id={id} className={cn("leading-[1.08] font-bold tracking-tight whitespace-pre-line", longest > 18 ? "text-[clamp(1.75rem,9vw,2.25rem)]" : "text-[clamp(1.875rem,10.1vw,2.5rem)]")}>{title}</h1>;
 }
 
 // Where the bar last stood, so the next question can carry on from there, forwards or back.

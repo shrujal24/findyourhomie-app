@@ -56,6 +56,7 @@ async function newPerson() {
   await p.tap("Continue");
   check("intent: both answers saved, then on to basics", (await p.lands("/onboarding/about")) && p.row()?.intents.join() === "need,together");
   await basics(p);
+  await looking(p);
   await p.box("Vegetarian").waitFor();
   check("food: starts empty, and the earlier answers are untouched", p.row().intents.join() === "need,together" && p.row().name === "Asha Rani" && p.row().workplace === "Humber Polytechnic");
   check("food: nothing is picked", (await p.picked()) === "" && p.row().food === null);
@@ -74,13 +75,13 @@ async function newPerson() {
   await p.box("Halal").tap();
   check("food: each one toggles on its own", (await p.picked()) === "veg,nonveg");
 
-  for (const [path, picks] of [["/onboarding/work", "student"], ["/onboarding/about", "woman"], ["/onboarding", "need,together"]]) {
+  for (const [path, picks] of [["/onboarding/budget", ""], ["/onboarding/when", "date,medium"], ["/onboarding/where", "brampton,ajax"], ["/onboarding/work", "student"], ["/onboarding/about", "woman"], ["/onboarding", "need,together"]]) {
     await p.tap("Back");
     await p.lands(path);
     await p.page.waitForTimeout(400);
     check(`back: ${path} still has its answer`, (await p.picked()) === picks, await p.picked());
   }
-  for (const path of ["/onboarding/about", "/onboarding/work", "/onboarding/food"]) {
+  for (const path of ["/onboarding/about", "/onboarding/work", "/onboarding/where", "/onboarding/when", "/onboarding/budget", "/onboarding/food"]) {
     await p.tap("Continue");
     await p.lands(path);
     await p.page.waitForTimeout(400);
@@ -149,7 +150,108 @@ async function basics(p) {
   await p.page.locator("label", { hasText: "Student" }).tap({ position: { x: 20, y: 20 } });
   await p.page.getByLabel("School or workplace").fill("  Humber Polytechnic ");
   await p.page.keyboard.press("Enter");
-  check("work: Enter saves, then on to food", (await p.lands("/onboarding/food")) && p.row().occupation === "student" && p.row().workplace === "Humber Polytechnic", JSON.stringify(p.row()));
+  check("work: Enter saves, then on to where", (await p.lands("/onboarding/where")) && p.row().occupation === "student" && p.row().workplace === "Humber Polytechnic", JSON.stringify(p.row()));
+}
+
+const inDays = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+
+/** Where, when and budget, for someone looking. Leaves on the food question. */
+async function looking(p) {
+  const { page } = p, city = page.getByRole("combobox", { name: "City or area" }), before = p.saves();
+  await city.waitFor();
+  await page.waitForTimeout(400);
+  check("where: starts empty", (await p.picked()) === "");
+  await p.tap("Continue");
+  check("where: Continue too early says why", (await p.says("Pick at least one place.")) && p.saves() === before);
+  await p.box("Brampton").tap();
+  await city.fill("aj");
+  await page.getByRole("option", { name: /Ajax/ }).tap();
+  check("where: search finds a city and picks it", (await p.picked()) === "brampton,ajax" && (await city.inputValue()) === "");
+  await city.fill("brampton");
+  check("where: one already picked says so", await p.says("Brampton is already picked."));
+  await city.fill("Zzz");
+  check("where: no match is explained", await p.says("We don't have that one yet"));
+  await city.fill("ham");
+  await page.keyboard.press("Enter");
+  check("where: Enter picks the first match", (await p.picked()).includes("hamilton"));
+  await p.box("Hamilton").tap();
+  check("where: an unticked one stays on show", (await p.box("Hamilton").isVisible()) && (await p.picked()) === "brampton,ajax");
+  await page.getByLabel("Commute to").fill("  Humber Polytechnic ");
+  await p.tap("Continue");
+  check("where: saved, then on to when", (await p.lands("/onboarding/when")) && p.row().areas.join() === "brampton,ajax" && p.row().commute === "Humber Polytechnic");
+
+  await p.box("Pick a date", "radio").waitFor();
+  await page.waitForTimeout(400);
+  await p.tap("Continue");
+  check("when: Continue too early says why", await p.says("Pick when."));
+  await p.box("Pick a date", "radio").tap();
+  const date = page.getByLabel("Date", { exact: true });
+  await date.fill(inDays(-5));
+  await p.box("6 to 12 months", "radio").tap();
+  await p.tap("Continue");
+  check("when: a past date is caught", (await p.says("Pick today or later.")) && !p.row().move_when);
+  const day = inDays(40);
+  await date.fill(day);
+  await p.tap("Continue");
+  check("when: saved, then on to budget", (await p.lands("/onboarding/budget")) && p.row().move_when === "date" && p.row().move_date === day && p.row().stay === "medium", JSON.stringify(p.row()));
+
+  const low = page.getByRole("textbox", { name: /^Lowest/ }), high = page.getByRole("textbox", { name: /^Highest/ });
+  await low.waitFor();
+  await page.waitForTimeout(400);
+  await low.fill("1410");
+  await low.blur();
+  check("budget: typed the wrong way round, it is put in order", (await low.inputValue()) === "$1,000" && (await high.inputValue()) === "$1,400", `${await low.inputValue()} ${await high.inputValue()}`);
+  await page.getByRole("slider", { name: "Budget, minimum" }).focus();
+  await page.keyboard.press("ArrowLeft");
+  check("budget: the slider and the amounts agree", (await low.inputValue()) === "$975");
+  await high.tap();
+  await page.keyboard.type("1500");
+  check("budget: typing replaces the old amount", (await high.inputValue()) === "$1500", await high.inputValue());
+  await p.tap("Continue");
+  check("budget: saved while still typing, then on to food", (await p.lands("/onboarding/food")) && p.row().budget_min === 975 && p.row().budget_max === 1500, JSON.stringify(p.row()));
+}
+
+/** Someone with a room sees the room questions, and only those. */
+async function roomToFill() {
+  const p = await person("room@example.com");
+  const { page } = p;
+  supabase.profiles.set(p.id, { intents: ["have"], name: "Dev", born: "1999-12-31", gender: "man", occupation: "working", workplace: null, room_city: "mississauga", room_area: "Cooksville" });
+  await p.open("/onboarding/work");
+  await p.tap("Skip");
+  check("room: goes from work straight to the room", await p.lands("/onboarding/room-where"));
+  const city = page.getByRole("combobox", { name: "City" });
+  await city.waitFor();
+  await page.waitForTimeout(400);
+  check("room: what was saved is restored", (await city.inputValue()) === "Mississauga" && (await page.getByLabel("Area").inputValue()) === "Cooksville" && (await p.says("Your exact address stays private.")));
+  await city.fill("Somewhere");
+  await p.tap("Continue");
+  check("room: a city we don't know can't be saved", (await p.says("Pick a city from the list.")) && p.row().room_city === "mississauga");
+  await city.fill("richmond hill");
+  await p.tap("Continue");
+  check("room: a name typed in full counts", (await p.lands("/onboarding/room-when")) && p.row().room_city === "richmond-hill");
+  await p.box("It's free now", "radio").tap();
+  await p.box("Not sure", "radio").tap();
+  await p.tap("Continue");
+  check("room: when is kept apart from their own move", (await p.lands("/onboarding/rent")) && p.row().room_when === "soon" && p.row().room_date === null && !p.row().move_when);
+  const rent = page.getByRole("textbox", { name: /^Monthly rent/ });
+  await rent.waitFor();
+  await page.waitForTimeout(400);
+  await rent.fill("50");
+  await p.tap("Continue");
+  check("rent: an unlikely amount is caught", (await p.says("Enter an amount from")) && !p.row().rent);
+  await rent.fill("1950");
+  await page.keyboard.press("Enter");
+  check("rent: Enter saves, then on to food", (await p.lands("/onboarding/food")) && p.row().rent === 1950, JSON.stringify(p.row()));
+  await page.waitForTimeout(400);
+  await p.tap("Back");
+  check("rent: comes back as an amount", (await p.lands("/onboarding/rent")) && (await rent.inputValue()) === "$1,950");
+  await page.goto(`${base}/me`);
+  check("me: shows the room", await p.says("Room in Richmond Hill, $1,950"));
+  supabase.profiles.set(p.id, { ...p.row(), intents: ["need", "have"] });
+  await p.open("/onboarding/budget");
+  await p.tap("Skip");
+  check("both: the room questions follow the budget", await p.lands("/onboarding/room-where"));
+  await p.context.close();
 }
 
 /** Someone who skips, comes back, and clears what they no longer want to share. */
@@ -167,7 +269,7 @@ async function skipping() {
   check("return: work is restored", (await place.inputValue()) === "A bakery" && (await p.picked()) === "working");
   await place.fill("");
   await p.tap("Continue");
-  check("work: an emptied workplace is removed", (await p.lands("/onboarding/food")) && p.row().workplace === null && p.row().occupation === "working");
+  check("work: an emptied workplace is removed", (await p.lands("/onboarding/where")) && p.row().workplace === null && p.row().occupation === "working");
   await p.context.close();
 }
 
@@ -201,7 +303,7 @@ async function troubles() {
 /** The optional photo, and the Me page that shows the answers. */
 async function photoAndMe() {
   const p = await person("photo@example.com");
-  supabase.profiles.set(p.id, { intents: ["need"], food: ["veg", "vegan"], name: "Dev", born: "1999-12-31", gender: "man", occupation: "student", workplace: "Humber Polytechnic" });
+  supabase.profiles.set(p.id, { intents: ["need"], areas: ["brampton"], move_when: "soon", stay: "long", budget_min: 800, budget_max: 1000, food: ["veg", "vegan"], name: "Dev", born: "1999-12-31", gender: "man", occupation: "student", workplace: "Humber Polytechnic" });
   const { page } = p, input = page.locator("input[type=file]"), row = () => supabase.profiles.get(p.id);
   const picture = (color, size = 2400) => sharp({ create: { width: size, height: size * 0.75, channels: 3, background: color } }).withExif({ IFD0: { Copyright: "secret-place" } }).jpeg().toBuffer();
   const pick = async (buffer, mimeType = "image/jpeg") => { await input.setInputFiles({ name: "me.jpg", mimeType, buffer }); };
@@ -212,9 +314,9 @@ async function photoAndMe() {
   await page.goto(`${base}/me`);
   await card.waitFor();
   const words = await card.innerText();
-  check("me: shows the person's own answers, not the sample", words.includes(`Dev, ${new Date().getUTCFullYear() - 2000}`) && words.includes("Student, Humber Polytechnic") && words.includes("Vegetarian, Vegan") && !(await page.getByText("Aarav").count()), words);
+  check("me: shows the person's own answers, not the sample", words.includes(`Dev, ${new Date().getUTCFullYear() - 2000}`) && words.includes("Student, Humber Polytechnic") && words.includes("Brampton, $800 to $1,000") && !(await page.getByText("Aarav").count()), words);
   check("me: nothing moves when the profile arrives", (await page.evaluate(() => window.shift)) < 0.002, await page.evaluate(() => window.shift));
-  check("me: strength counts real answers", words.includes("80%"));
+  check("me: strength counts real answers", words.includes("83%"));
   await card.getByRole("link", { name: "Add a photo" }).click();
   check("me: leads to what is missing", await p.lands("/onboarding/photo"));
   await page.waitForTimeout(500);
@@ -314,7 +416,7 @@ async function databaseDown() {
 
 try {
   for (let i = 0; i < 100 && !(await fetch(`${base}/offline`).then((r) => r.ok, () => false)); i++) await new Promise((r) => setTimeout(r, 200));
-  await Promise.all([newPerson(), skipping(), troubles(), photoAndMe(), keyboard()]);
+  await Promise.all([newPerson(), skipping(), troubles(), photoAndMe(), roomToFill(), keyboard()]);
   await databaseDown();
 } finally {
   await browser.close(); app.kill(); supabase.close();

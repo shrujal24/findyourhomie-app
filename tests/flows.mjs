@@ -246,11 +246,12 @@ async function suggestInstall() {
       const { page, context } = await open("/homies", phone);
       await pause(page, 13000);
       check("install offer: Android waits for the real button", (await sheets(page)) === 0);
+      // Opened first, so the offer can't slip in ahead of it.
+      await page.getByRole("button", { name: /^Filters/ }).first().click();
       await page.evaluate(() => {
         const e = Object.assign(new Event("beforeinstallprompt"), { prompt: async () => { window.asked = true; }, userChoice: Promise.resolve({ outcome: "accepted" }) });
         window.dispatchEvent(e);
       });
-      await page.getByRole("button", { name: /^Filters/ }).first().click();
       await pause(page, 3000);
       check("install offer: waits while another sheet is open", (await sheets(page)) === 1 && !(await offer(page).isVisible()));
       await page.keyboard.press("Escape");

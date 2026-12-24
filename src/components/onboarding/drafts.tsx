@@ -19,5 +19,7 @@ export function DraftProvider({ children }: { children: ReactNode }) {
 export function useDraft<K extends keyof Answers>(owner: string, key: K, saved: Answers[K]) {
   const [drafts, change] = useContext(Store)!;
   const put = (value: Answers[K] | undefined) => change((all) => ({ ...all, [owner]: { ...all[owner], [key]: value } }));
-  return { value: (drafts[owner]?.[key] as Answers[K] | undefined) ?? saved, set: put, drop: () => put(undefined) };
+  // null is a real change, such as a city that no longer matches. Only undefined means untouched.
+  const draft = drafts[owner]?.[key] as Answers[K] | undefined;
+  return { value: draft === undefined ? saved : draft, set: put, drop: () => put(undefined) };
 }

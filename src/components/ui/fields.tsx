@@ -209,21 +209,25 @@ export function OtpInput({ label, value, onChange, length = 6, error, success, d
 type RangeProps = {
   label: string; min: number; max: number; step?: number; value: [number, number];
   onChange: (value: [number, number]) => void; format?: (n: number) => string; disabled?: boolean;
+  /** Only the slider, when the screen shows the label and amounts itself. */
+  bare?: boolean;
 };
 
-export function RangeSlider({ label, min, max, step = 50, value, onChange, format = String, disabled }: RangeProps) {
+export function RangeSlider({ label, min, max, step = 50, value, onChange, format = String, disabled, bare }: RangeProps) {
   const [low, high] = value;
   const pct = (n: number) => (n - min) / (max - min);
   // A native thumb stays inside its track, so its centre runs from 22px to width - 22px.
   const at = (n: number) => `calc(22px + ${pct(n)} * (100% - 44px))`;
   return (
     <div role="group" aria-label={label} className={cn(disabled && "opacity-45")}>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-        <span className="font-display text-lead font-semibold">{label}</span>
-        <span className="font-display font-semibold tabular-nums">
-          {format(low)} to {format(high)}{high === max && "+"}
-        </span>
-      </div>
+      {!bare && (
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+          <span className="font-display text-lead font-semibold">{label}</span>
+          <span className="font-display font-semibold tabular-nums">
+            {format(low)} to {format(high)}{high === max && "+"}
+          </span>
+        </div>
+      )}
       <div className="relative mt-1 h-11">
         <div className="absolute inset-x-[22px] top-1/2 h-2 -translate-y-1/2 rounded-full bg-line" />
         <div className="absolute top-1/2 h-2 -translate-y-1/2 rounded-full bg-primary" style={{ left: at(low), right: `calc(100% - ${at(high)})` }} />

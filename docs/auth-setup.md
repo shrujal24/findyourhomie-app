@@ -142,5 +142,6 @@ faster when it sends no email. Measure this on the real project before launch.
 ## Onboarding answers
 
 Answers are saved in the `profiles` table. Create it once per Supabase project: SQL Editor, paste
-`supabase/migrations/20261222230000_profiles.sql`, Run. Until then the questions can't load, and say so. People can
+`supabase/migrations/20261222230000_profiles.sql`, Run. Then run the newer
+files in that folder the same way, oldest first. Until then the questions can't load, and say so. People can
 only read and change their own row, and it is deleted with their account.

@@ -10,11 +10,15 @@ import { IntentQuestion } from "@/components/onboarding/intent";
 import { PhotoQuestion } from "@/components/onboarding/photo";
 import { usePhoto } from "@/components/onboarding/use-photo";
 import { useSave } from "@/components/onboarding/use-save";
+import { BudgetQuestion, RentQuestion, RoomWhereQuestion, WhenQuestion, WhereQuestion } from "@/components/onboarding/where-when";
+import { BUDGET } from "@/lib/onboarding/amounts";
 import { SAVE_PROBLEMS, type SaveResult } from "@/lib/onboarding/questions";
 
 const BASE = "/onboarding-preview";
 // Pretends to save, so the waiting state can be seen. "food-error" fails the first time, then works.
 const pretend = (ok: boolean) => new Promise<SaveResult>((done) => setTimeout(() => done(ok ? { ok } : { ok, problem: "unavailable" }), 500));
+
+const EXTRA = ["where", "when", "budget", "room-where", "room-when", "rent", "food"];
 
 export function Preview({ view }: { view: string }) {
   const router = useRouter();
@@ -22,7 +26,13 @@ export function Preview({ view }: { view: string }) {
   const food = useDraft("sample", "food", view === "food-picked" ? ["veg", "nonveg"] : null);
   const [about, setAbout] = useState<ComponentProps<typeof AboutQuestion>["value"]>(view === "about-filled" ? { name: "Sample", born: "2002-05-14", gender: "woman" } : { name: "", born: "", gender: null });
   const [work, setWork] = useState<ComponentProps<typeof WorkQuestion>["value"]>(view === "work-filled" ? { occupation: "student", workplace: "Humber Polytechnic" } : { occupation: null, workplace: "" });
-  const next = view === "intent" ? "about" : view.startsWith("about") ? "work" : view.startsWith("work") ? "food" : view.startsWith("food") ? "photo" : "all-set";
+  const [where, setWhere] = useState<ComponentProps<typeof WhereQuestion>["value"]>({ areas: [], commute: "" });
+  const [plan, setPlan] = useState<ComponentProps<typeof WhenQuestion>["value"]>({ when: null, date: "", stay: null });
+  const [budget, setBudget] = useState(BUDGET.start);
+  const [room, setRoom] = useState<ComponentProps<typeof RoomWhereQuestion>["value"]>({ city: null, area: "" });
+  const [rent, setRent] = useState<number | null>(null);
+  const extra = EXTRA.indexOf(view);
+  const next = extra >= 0 && view !== "food" ? EXTRA[extra + 1] : view === "intent" ? "about" : view.startsWith("about") ? "work" : view.startsWith("work") ? "where" : view.startsWith("food") ? "photo" : "all-set";
   const save = useSave(`${BASE}/${next}`);
   const photo = usePhoto(null);
   const [early, setEarly] = useState(false);
@@ -32,7 +42,15 @@ export function Preview({ view }: { view: string }) {
   if (view === "intent") return <IntentQuestion {...shared} early={early} value={intents.value ?? []} onChange={intents.set} onBack={() => router.push(BASE)} onContinue={() => (intents.value?.length ? save.run(() => pretend(true)) : setEarly(true))} />;
   const go = (to: string) => () => router.push(`${BASE}/${to}`);
   if (view.startsWith("about")) return <AboutQuestion {...shared} value={about} onChange={setAbout} onBack={go("intent")} onSkip={go("work")} onContinue={() => save.run(() => pretend(true))} />;
-  if (view.startsWith("work")) return <WorkQuestion {...shared} value={work} onChange={setWork} onBack={go("about")} onSkip={go("food")} onContinue={() => save.run(() => pretend(true))} />;
+  if (view.startsWith("work")) return <WorkQuestion {...shared} value={work} onChange={setWork} onBack={go("about")} onSkip={go("where")} onContinue={() => save.run(() => pretend(true))} />;
+  if (extra >= 0 && view !== "food") {
+    const frame = { ...shared, progress: 32 + extra * 3, onBack: go(EXTRA[extra - 1] ?? "work"), onSkip: go(next), onContinue: () => void save.run(() => pretend(true)) };
+    if (view === "where") return <WhereQuestion {...frame} value={where} onChange={setWhere} />;
+    if (view === "budget") return <BudgetQuestion {...frame} value={budget} onChange={setBudget} />;
+    if (view === "room-where") return <RoomWhereQuestion {...frame} value={room} onChange={setRoom} />;
+    if (view === "rent") return <RentQuestion {...frame} value={rent} onChange={setRent} />;
+    return <WhenQuestion {...frame} of={view === "when" ? "when" : "room-when"} value={plan} onChange={setPlan} />;
+  }
   if (view.startsWith("food")) {
     const fails = view === "food-error" && !failed;
     return (

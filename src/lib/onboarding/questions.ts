@@ -1,4 +1,5 @@
 import { FOOD, type LifestyleId } from "@/lib/lifestyle";
+import { areaOf, type AreaId } from "@/lib/places";
 
 /** Shared by the browser and the server, so both agree on what an answer can be. */
 export const INTENT_IDS = ["need", "have", "together"] as const;
@@ -8,6 +9,13 @@ export const GENDER_IDS = ["woman", "man", "nonbinary", "unsaid"] as const;
 export type Gender = (typeof GENDER_IDS)[number];
 export const OCCUPATION_IDS = ["student", "working", "both", "looking"] as const;
 export type Occupation = (typeof OCCUPATION_IDS)[number];
+
+export const WHEN_IDS = ["soon", "date", "flexible"] as const;
+export type When = (typeof WHEN_IDS)[number];
+export const STAY_IDS = ["short", "medium", "long", "unsure"] as const;
+export type Stay = (typeof STAY_IDS)[number];
+/** When and for how long. `date` only counts with "Pick a date". */
+export type Moving = { when: When | null; date: string; stay: Stay | null };
 
 /** null means not answered yet. An empty list is an answer: nothing here fits. */
 export type Answers = {
@@ -19,6 +27,16 @@ export type Answers = {
   gender: Gender | null;
   occupation: Occupation | null;
   workplace: string | null;
+  /** Looking for a place: where, when and for how much. */
+  areas: AreaId[] | null;
+  commute: string | null;
+  moving: Moving | null;
+  budget: [number, number] | null;
+  /** Has a room. These will start their listing off. */
+  roomCity: AreaId | null;
+  roomArea: string | null;
+  roomMoving: Moving | null;
+  rent: number | null;
   food: LifestyleId[] | null;
   /** The address of their photo. */
   photo: string | null;
@@ -32,6 +50,13 @@ export const isFood = (value: unknown): value is LifestyleId[] => allFrom(FOOD, 
 export const isGender = (value: unknown): value is Gender => GENDER_IDS.includes(value as Gender);
 export const isOccupation = (value: unknown): value is Occupation => OCCUPATION_IDS.includes(value as Occupation);
 
+export const AREA_MAX = 10;
+export const isAreas = (value: unknown): value is AreaId[] => Array.isArray(value) && value.length > 0 && value.length <= AREA_MAX && new Set(value).size === value.length && value.every((id) => typeof id === "string" && areaOf(id));
+export const isWhen = (value: unknown): value is When => WHEN_IDS.includes(value as When);
+export const isStay = (value: unknown): value is Stay => STAY_IDS.includes(value as Stay);
+
+export const COMMUTE_MAX = 80;
+export const ROOM_AREA_MAX = 60;
 export const NAME_MAX = 40;
 export const WORKPLACE_MAX = 80;
 /** Text as it is saved: no stray spaces, and never longer than it can be. */
@@ -42,11 +67,24 @@ const ADULT = 18;
 export function latestBirthday(today = new Date()) {
   return new Date(Date.UTC(today.getUTCFullYear() - ADULT, today.getUTCMonth(), today.getUTCDate())).toISOString().slice(0, 10);
 }
+const realDay = (value: unknown): value is string => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) && Boolean(new Date(`${value}T00:00:00Z`).toJSON()?.startsWith(value));
+
+/** Today where this runs: on the person's phone, or on our server, which keeps UTC. */
+export function today(now = new Date()) {
+  return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
+}
+/** What is wrong with a moving date. `from` is the earliest one allowed. */
+export function dayProblem(value: unknown, from = today()) {
+  if (!value) return "Pick a date.";
+  if (!realDay(value)) return "Check the date, especially the year.";
+  if (value < from) return "Pick today or later.";
+  if (Number(value.slice(0, 4)) > Number(from.slice(0, 4)) + 2) return "Pick a date in the next two years.";
+}
+
 /** What is wrong with a date of birth, or nothing. */
 export function bornProblem(value: unknown) {
   if (!value) return "Add your date of birth.";
-  const real = typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) && new Date(`${value}T00:00:00Z`).toJSON()?.startsWith(value);
-  if (!real || value < "1900-01-01" || value > new Date().toISOString()) return "Check the date, especially the year.";
+  if (!realDay(value) || value < "1900-01-01" || value > new Date().toISOString()) return "Check the date, especially the year.";
   if (value > latestBirthday()) return `You need to be ${ADULT} or older to use findyourhomie.`;
 }
 
