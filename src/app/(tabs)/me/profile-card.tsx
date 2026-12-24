@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/feedback";
 import { Photo } from "@/components/ui/photo";
+import { HABITS } from "@/lib/habits";
 import { FOOD_NAMES, OCCUPATION_NAMES } from "@/lib/onboarding/names";
 import { hasRoom, isLooking } from "@/lib/onboarding/steps";
 import { areaOf } from "@/lib/places";
@@ -21,6 +22,7 @@ const PARTS: { for?: (a: Answers) => boolean; done: (a: Answers) => boolean; add
   { for: (a) => isLooking(a.intents), done: (a) => Boolean(a.areas && a.moving && a.budget), add: "Add where, when and your budget", href: "/onboarding/where" },
   { for: (a) => hasRoom(a.intents), done: (a) => Boolean(a.roomCity && a.roomMoving && a.rent), add: "Add your room", href: "/onboarding/room-where" },
   { done: (a) => a.food !== null, add: "Add what you eat", href: "/onboarding/food" },
+  { done: (a) => a.languages !== null && HABITS.every(({ id }) => a[id] !== null), add: "Add how you live", href: "/onboarding/languages" },
   { done: (a) => a.photo !== null, add: "Add a photo", href: "/onboarding/photo" },
 ];
 

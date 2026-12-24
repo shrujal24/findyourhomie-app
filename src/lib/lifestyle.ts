@@ -18,6 +18,9 @@ export const LIFESTYLE = {
   telugu: { icon: "speech", label: "Telugu" },
   urdu: { icon: "speech", label: "Urdu" },
   bengali: { icon: "speech", label: "Bengali" },
+  marathi: { icon: "speech", label: "Marathi" },
+  malayalam: { icon: "speech", label: "Malayalam" },
+  french: { icon: "speech", label: "French" },
   early: { icon: "sunrise", label: "Early bird" },
   night: { icon: "moon", label: "Night owl" },
   tidy: { icon: "spray", label: "Super tidy" },
@@ -37,7 +40,7 @@ export const LIFESTYLE = {
 export type LifestyleId = keyof typeof LIFESTYLE;
 
 export const FOOD: LifestyleId[] = ["veg", "eggetarian", "jain", "halal", "nonveg", "vegan"];
-export const LANGUAGES: LifestyleId[] = ["english", "hindi", "gujarati", "punjabi", "tamil", "telugu", "urdu", "bengali"];
+export const LANGUAGES: LifestyleId[] = ["english", "hindi", "gujarati", "punjabi", "tamil", "telugu", "urdu", "bengali", "marathi", "malayalam", "french"];
 
 export type Chip = Entry & { key: string };
 

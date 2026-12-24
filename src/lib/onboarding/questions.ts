@@ -1,3 +1,5 @@
+import { HABITS, type HabitId } from "@/lib/habits";
+import type { LanguageId } from "@/lib/languages";
 import { FOOD, type LifestyleId } from "@/lib/lifestyle";
 import { areaOf, type AreaId } from "@/lib/places";
 
@@ -18,7 +20,7 @@ export type Stay = (typeof STAY_IDS)[number];
 export type Moving = { when: When | null; date: string; stay: Stay | null };
 
 /** null means not answered yet. An empty list is an answer: nothing here fits. */
-export type Answers = {
+export type Answers = Record<HabitId, string | null> & {
   /** Always at least one once answered: someone can need a room and be open to teaming up. */
   intents: Intent[] | null;
   name: string | null;
@@ -38,6 +40,7 @@ export type Answers = {
   roomMoving: Moving | null;
   rent: number | null;
   food: LifestyleId[] | null;
+  languages: LanguageId[] | null;
   /** The address of their photo. */
   photo: string | null;
 };
@@ -46,6 +49,9 @@ export type Answers = {
 const allFrom = <T extends string>(known: readonly T[], value: unknown): value is T[] => Array.isArray(value) && value.length <= known.length && new Set(value).size === value.length && value.every((id) => known.includes(id));
 export const isIntents = (value: unknown): value is Intent[] => allFrom(INTENT_IDS, value) && value.length > 0;
 export const isFood = (value: unknown): value is LifestyleId[] => allFrom(FOOD, value);
+
+export const isHabitId = (value: unknown): value is HabitId => HABITS.some((h) => h.id === value);
+export const isHabit = (id: HabitId, value: unknown): value is string => HABITS.find((h) => h.id === id)!.options.some((o) => o.id === value);
 
 export const isGender = (value: unknown): value is Gender => GENDER_IDS.includes(value as Gender);
 export const isOccupation = (value: unknown): value is Occupation => OCCUPATION_IDS.includes(value as Occupation);

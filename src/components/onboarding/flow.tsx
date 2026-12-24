@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/feedback";
-import { removePhoto, saveAbout, saveBudget, saveFood, saveIntents, savePhoto, saveRent, saveRoomWhere, saveWhen, saveWhere, saveWork } from "@/lib/onboarding/actions";
+import { removePhoto, saveAbout, saveBudget, saveFood, saveHabit, saveIntents, saveLanguages, savePhoto, saveRent, saveRoomWhere, saveWhen, saveWhere, saveWork } from "@/lib/onboarding/actions";
+import type { HabitId } from "@/lib/habits";
 import { BUDGET, tidyBudget } from "@/lib/onboarding/amounts";
 import { SAVE_PROBLEMS, type Answers, type Moving, type SaveProblem } from "@/lib/onboarding/questions";
 import { around, type StepId } from "@/lib/onboarding/steps";
@@ -14,6 +15,7 @@ import { FoodQuestion } from "./food";
 import { IntentQuestion } from "./intent";
 import css from "./onboarding.module.css";
 import { PhotoQuestion } from "./photo";
+import { ASK, HABIT_HINT, HabitQuestion, habitOptions, LANGUAGES_HINT, LANGUAGES_TITLE, LanguagesQuestion } from "./quiz";
 import { Heading } from "./step";
 import { usePhoto } from "./use-photo";
 import { useSave } from "./use-save";
@@ -178,6 +180,39 @@ export function FoodStep(props: Props) {
   );
 }
 
+export function LanguagesStep(props: Props) {
+  const languages = useDraft(props.owner, "languages", props.saved.languages);
+  const { save, frame, leave, progress } = useStep("languages", props);
+  const picked = languages.value ?? [];
+  return (
+    <LanguagesQuestion
+      {...frame} progress={progress} value={picked} onChange={(value) => { languages.set(value); save.clear(); }}
+      onSkip={() => { languages.drop(); leave(); }}
+      onContinue={() => save.run(() => saveLanguages(picked))}
+    />
+  );
+}
+
+/** One habit from the quiz. They all work the same way. */
+function HabitStep({ habit, ...props }: Props & { habit: HabitId }) {
+  const answer = useDraft(props.owner, habit, props.saved[habit]);
+  // "work" is already the question about what someone does.
+  const { save, frame, leave, progress } = useStep(habit === "work" ? "work-from" : habit, props);
+  return (
+    <HabitQuestion
+      {...frame} habit={habit} progress={progress} value={answer.value} onChange={(value) => { answer.set(value); save.clear(); }}
+      onSkip={() => { answer.drop(); leave(); }}
+      onContinue={() => save.run(() => saveHabit(habit, answer.value))}
+    />
+  );
+}
+export const BedtimeStep = (props: Props) => <HabitStep {...props} habit="bedtime" />;
+export const TidinessStep = (props: Props) => <HabitStep {...props} habit="tidiness" />;
+export const GuestsStep = (props: Props) => <HabitStep {...props} habit="guests" />;
+export const SmokingStep = (props: Props) => <HabitStep {...props} habit="smoking" />;
+export const PetsStep = (props: Props) => <HabitStep {...props} habit="pets" />;
+export const WorkFromStep = (props: Props) => <HabitStep {...props} habit="work" />;
+
 export function PhotoStep(props: Props) {
   const photo = usePhoto(props.saved.photo);
   const { save, frame, leave } = useStep("photo", props);
@@ -213,17 +248,30 @@ export function LoadFailed() {
   );
 }
 
+type Kind = "cards" | "tiles" | "about" | "work" | "photo" | "languages" | "work-from" | Exclude<HabitId, "work"> | keyof typeof TITLES;
+
+/** Headings that are known before the answers are, so they show at once. */
+function headingOf(kind: Kind) {
+  if (kind in TITLES) return { title: TITLES[kind as keyof typeof TITLES], hint: kind === "room-where" ? PRIVATE_NOTE : undefined };
+  if (kind === "languages") return { title: LANGUAGES_TITLE, hint: LANGUAGES_HINT, steady: true };
+  const habit = habitOf(kind);
+  return habit && { title: ASK[habit].title, hint: HABIT_HINT, steady: true };
+}
+const habitOf = (kind: Kind) => (kind === "work-from" ? "work" : kind !== "work" && kind in ASK ? (kind as HabitId) : undefined);
+
 /** Same places and heights as a question, so nothing moves when it arrives. */
-export function StepSkeleton({ kind }: { kind: "cards" | "tiles" | "about" | "work" | "photo" | keyof typeof TITLES }) {
+export function StepSkeleton({ kind }: { kind: Kind }) {
+  const heading = headingOf(kind), habit = habitOf(kind);
+  const tiles = habit ? habitOptions(habit).length : kind === "tiles" ? 6 : 0;
   const field = <div><Skeleton className="mb-2 h-6 w-28" /><Skeleton className="h-14 rounded-field" /></div>;
   const choices = <div className={css.choices}>{[0, 1, 2, 3].map((i) => <Skeleton key={i} className={`rounded-panel ${css.choice} ${kind === "work" ? css.tall : ""}`} />)}</div>;
   return (
     <div role="status" aria-label="Loading" className={`mx-auto flex w-full max-w-[30rem] flex-col px-(--gutter) ${css.step}`}>
       <div className="flex h-11 items-center"><Skeleton className="h-2 w-full rounded-full" /></div>
-      {/* The newer questions show their heading at once, so only the answers are waited for. */}
-      {kind in TITLES ? <div className={css.question}><Heading title={TITLES[kind as keyof typeof TITLES]} />{kind === "room-where" && <p className="mt-3 text-lead">{PRIVATE_NOTE}</p>}</div> : <div className={css.question}><Skeleton className="h-10 w-4/5" />{(kind === "cards" || kind === "tiles" || kind === "photo") && <Skeleton className="mt-3 h-6 w-1/2" />}</div>}
+      {heading ? <div className={`${css.question} ${heading.steady ? css.steady : ""}`}><Heading title={heading.title} />{heading.hint && <p className="mt-3 text-lead">{heading.hint}</p>}</div> : <div className={css.question}><Skeleton className="h-10 w-4/5" />{(kind === "cards" || kind === "tiles" || kind === "photo") && <Skeleton className="mt-3 h-6 w-1/2" />}</div>}
       {kind === "cards" && <div className="grid gap-4">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-24 rounded-panel" />)}</div>}
-      {kind === "tiles" && <div className={css.tiles}>{[0, 1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className={`rounded-panel ${css.tile}`} />)}</div>}
+      {kind === "languages" && <div className={css.pills}>{Array.from({ length: 12 }, (_, i) => <Skeleton key={i} className="h-12 rounded-full" />)}</div>}
+      {tiles > 0 && <div className={css.tiles}>{Array.from({ length: tiles }, (_, i) => <Skeleton key={i} className={`rounded-panel ${css.tile}`} />)}</div>}
       {kind === "about" && <div className="grid gap-6">{field}{field}{choices}</div>}
       {kind === "work" && <div className="grid gap-8">{choices}{field}</div>}
       {kind === "photo" && <div className="flex flex-col items-center pt-4"><Skeleton className="size-48 rounded-full" /><Skeleton className="mt-6 h-12 w-44 rounded-full" /></div>}

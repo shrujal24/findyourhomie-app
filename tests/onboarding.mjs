@@ -94,7 +94,7 @@ async function newPerson() {
   const button = p.page.locator("footer button:visible");
   await button.dblclick();
   check("saving: the button shows it is working", (await button.getAttribute("aria-busy")) === "true");
-  check("food: saved, then on", (await p.lands("/onboarding/photo")) && p.row().food.join() === "veg,nonveg");
+  check("food: saved, then on", (await p.lands("/onboarding/languages")) && p.row().food.join() === "veg,nonveg");
   check("saving: a double tap saves once", p.saves() === before + 1, p.saves() - before);
   supabase.control.dataDelay = 0;
   check("food: saving it leaves the first answer alone", p.row().intents.join() === "need,together");
@@ -104,7 +104,7 @@ async function newPerson() {
   check("return: saved answers are restored", (await p.picked()) === "veg,nonveg");
   await p.box("Vegan").tap();
   await p.tap("Skip");
-  check("skip: moves on and keeps what was saved", (await p.lands("/onboarding/photo")) && p.row().food.join() === "veg,nonveg");
+  check("skip: moves on and keeps what was saved", (await p.lands("/onboarding/languages")) && p.row().food.join() === "veg,nonveg");
   await p.page.goBack();
   await p.page.waitForTimeout(600);
   check("skip: coming back shows what is saved", (await p.picked()) === "veg,nonveg");
@@ -112,7 +112,7 @@ async function newPerson() {
   await p.box("Vegetarian").tap();
   await p.box("Non-veg").tap();
   await p.tap("Continue");
-  check("clearing: Continue with none saves an empty answer, unlike Skip", (await p.lands("/onboarding/photo")) && Array.isArray(p.row().food) && !p.row().food.length);
+  check("clearing: Continue with none saves an empty answer, unlike Skip", (await p.lands("/onboarding/languages")) && Array.isArray(p.row().food) && !p.row().food.length);
   await p.context.close();
 }
 
@@ -211,6 +211,59 @@ async function looking(p) {
   check("budget: saved while still typing, then on to food", (await p.lands("/onboarding/food")) && p.row().budget_min === 975 && p.row().budget_max === 1500, JSON.stringify(p.row()));
 }
 
+/** The lifestyle quiz: languages, then six habits with one answer each. */
+async function quiz() {
+  const p = await person("quiz@example.com");
+  const { page } = p;
+  supabase.profiles.set(p.id, { intents: ["need"], food: ["veg"], occupation: "student" });
+  await p.open("/onboarding/languages");
+  const before = p.saves();
+  check("languages: starts empty", (await p.picked()) === "");
+  await p.tap("Continue");
+  check("languages: Continue too early says why", (await p.says("Pick at least one, or skip.")) && p.saves() === before);
+  await p.box("English").tap();
+  await p.box("Gujarati").tap();
+  const sheet = page.getByRole("dialog", { name: "More languages" });
+  await page.getByRole("button", { name: "Add another" }).tap();
+  await sheet.waitFor();
+  await page.waitForTimeout(500);
+  await sheet.getByRole("checkbox", { name: "Nepali" }).tap();
+  await sheet.getByRole("checkbox", { name: "Kannada" }).tap();
+  await sheet.getByRole("checkbox", { name: "Kannada" }).tap();
+  await sheet.getByRole("button", { name: "Done" }).tap();
+  await sheet.waitFor({ state: "hidden" });
+  check("languages: an added one joins the others, an unticked one stays on show", (await p.picked()) === "english,gujarati,nepali" && (await p.box("Kannada").isVisible()), await p.picked());
+  await p.tap("Continue");
+  check("languages: saved, then on to bedtime", (await p.lands("/onboarding/bedtime")) && p.row().languages.join() === "english,gujarati,nepali");
+
+  const steps = [["bedtime", "Around midnight", "midnight"], ["tidiness", "Relaxed", "relaxed"], ["guests", "Love hosting", "hosting"], ["smoking", "Neither", "neither"], ["pets", "I have one", "have"], ["work-from", "A mix", "mix"]];
+  const tops = [];
+  for (const [i, [path, label, id]] of steps.entries()) {
+    const column = path === "work-from" ? "work_from" : path, next = `/onboarding/${steps[i + 1]?.[0] ?? "photo"}`;
+    await p.box(label, "radio").waitFor();
+    await page.waitForTimeout(400);
+    tops.push(Math.round((await page.locator("label:visible").first().boundingBox()).y));
+    const empty = (await p.picked()) === "";
+    if (i === 0) { await p.tap("Continue"); check("habit: Continue too early says why", (await p.says("Pick one, or skip.")) && !p.row().bedtime); }
+    await page.locator("label:visible input").first().tap();
+    await p.box(label, "radio").tap();
+    const one = (await p.picked()) === id;
+    await p.tap("Continue");
+    check(`${path}: starts empty, takes one answer, saves it and moves on`, empty && one && (await p.lands(next)) && p.row()[column] === id, `${empty} ${one} ${p.row()[column]} ${page.url()}`);
+  }
+  check("habits: the answers sit in the same place on every question", new Set(tops).size === 1, tops.join());
+  check("quiz: earlier answers are untouched", p.row().food.join() === "veg" && p.row().occupation === "student" && p.row().languages.length === 3);
+  check("quiz: no layout shift", (await page.evaluate(() => window.shift)) < 0.01, await page.evaluate(() => window.shift));
+  await p.open("/onboarding/pets");
+  check("return: a habit is restored", (await p.picked()) === "have");
+  await p.box("Prefer no pets", "radio").tap();
+  await p.tap("Skip");
+  check("skip: a habit keeps what was saved", (await p.lands("/onboarding/work-from")) && p.row().pets === "have");
+  await p.open("/onboarding/languages");
+  check("return: languages are restored, added ones too", (await p.picked()) === "english,gujarati,nepali", await p.picked());
+  await p.context.close();
+}
+
 /** Someone with a room sees the room questions, and only those. */
 async function roomToFill() {
   const p = await person("room@example.com");
@@ -289,7 +342,7 @@ async function troubles() {
   check("offline: says so", await p.says("You're offline"));
   await p.context.setOffline(false);
   await p.tap("Continue");
-  check("retry: works, with the same picks", (await p.lands("/onboarding/photo")) && p.row().food.join() === "halal,vegan");
+  check("retry: works, with the same picks", (await p.lands("/onboarding/languages")) && p.row().food.join() === "halal,vegan");
 
   await p.open("/onboarding/food");
   await p.context.clearCookies();
@@ -303,7 +356,7 @@ async function troubles() {
 /** The optional photo, and the Me page that shows the answers. */
 async function photoAndMe() {
   const p = await person("photo@example.com");
-  supabase.profiles.set(p.id, { intents: ["need"], areas: ["brampton"], move_when: "soon", stay: "long", budget_min: 800, budget_max: 1000, food: ["veg", "vegan"], name: "Dev", born: "1999-12-31", gender: "man", occupation: "student", workplace: "Humber Polytechnic" });
+  supabase.profiles.set(p.id, { intents: ["need"], areas: ["brampton"], move_when: "soon", stay: "long", budget_min: 800, budget_max: 1000, food: ["veg", "vegan"], languages: ["english"], bedtime: "late", tidiness: "enough", guests: "often", smoking: "neither", pets: "happy", work_from: "mix", name: "Dev", born: "1999-12-31", gender: "man", occupation: "student", workplace: "Humber Polytechnic" });
   const { page } = p, input = page.locator("input[type=file]"), row = () => supabase.profiles.get(p.id);
   const picture = (color, size = 2400) => sharp({ create: { width: size, height: size * 0.75, channels: 3, background: color } }).withExif({ IFD0: { Copyright: "secret-place" } }).jpeg().toBuffer();
   const pick = async (buffer, mimeType = "image/jpeg") => { await input.setInputFiles({ name: "me.jpg", mimeType, buffer }); };
@@ -316,7 +369,7 @@ async function photoAndMe() {
   const words = await card.innerText();
   check("me: shows the person's own answers, not the sample", words.includes(`Dev, ${new Date().getUTCFullYear() - 2000}`) && words.includes("Student, Humber Polytechnic") && words.includes("Brampton, $800 to $1,000") && !(await page.getByText("Aarav").count()), words);
   check("me: nothing moves when the profile arrives", (await page.evaluate(() => window.shift)) < 0.002, await page.evaluate(() => window.shift));
-  check("me: strength counts real answers", words.includes("83%"));
+  check("me: strength counts real answers", words.includes("86%"));
   await card.getByRole("link", { name: "Add a photo" }).click();
   check("me: leads to what is missing", await p.lands("/onboarding/photo"));
   await page.waitForTimeout(500);
@@ -416,7 +469,7 @@ async function databaseDown() {
 
 try {
   for (let i = 0; i < 100 && !(await fetch(`${base}/offline`).then((r) => r.ok, () => false)); i++) await new Promise((r) => setTimeout(r, 200));
-  await Promise.all([newPerson(), skipping(), troubles(), photoAndMe(), roomToFill(), keyboard()]);
+  await Promise.all([newPerson(), skipping(), troubles(), photoAndMe(), roomToFill(), quiz(), keyboard()]);
   await databaseDown();
 } finally {
   await browser.close(); app.kill(); supabase.close();

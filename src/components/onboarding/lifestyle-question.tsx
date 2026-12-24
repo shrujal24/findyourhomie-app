@@ -18,8 +18,7 @@ type Props<T extends string> = Omit<StepProps, "ready" | "nudge" | "wide"> & {
 };
 
 /**
- * One lifestyle question with picture tiles: food now, and languages, sleep, cleanliness, guests, smoking,
- * drinking, pets and working from home later. It holds no answers and does no saving; the page does both.
+ * One lifestyle question with picture tiles: food, and each habit in `quiz.tsx`. It holds no answers and does no saving; the page does both.
  */
 export function LifestyleQuestion<T extends string>({ options, mode, value, onChange, required, ...step }: Props<T>) {
   const ready = !required || value.length > 0;

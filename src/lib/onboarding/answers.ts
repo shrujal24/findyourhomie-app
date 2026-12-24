@@ -1,9 +1,11 @@
 import "server-only";
 import { getDb } from "@/lib/db";
 import { FOOD } from "@/lib/lifestyle";
+import type { HabitId } from "@/lib/habits";
+import { readLanguages } from "@/lib/languages";
 import { areaOf } from "@/lib/places";
 import { isBudget } from "./amounts";
-import { isGender, isIntents, isOccupation, isStay, isWhen, NAME_MAX, tidy, type Answers, type Moving, type SaveProblem } from "./questions";
+import { isGender, isHabit, isIntents, isOccupation, isStay, isWhen, NAME_MAX, tidy, type Answers, type Moving, type SaveProblem } from "./questions";
 
 /** The first name on their Google account, to save typing it. Email accounts have none. Only ever a suggestion. */
 function googleName(account: unknown) {
@@ -17,7 +19,7 @@ const moving = (when: unknown, date: unknown, stay: unknown): Moving | null => (
 export async function loadAnswers(): Promise<{ userId: string; answers: Answers; suggestedName: string } | { problem: Exclude<SaveProblem, "offline"> }> {
   const db = await getDb();
   if ("problem" in db) return { problem: db.problem! };
-  const { data, error } = await db.from("profiles").select("intents, name, born, gender, occupation, workplace, areas, commute, move_when, move_date, stay, budget_min, budget_max, room_city, room_area, room_when, room_date, room_stay, rent, food, photo").eq("user_id", db.userId).maybeSingle();
+  const { data, error } = await db.from("profiles").select("intents, name, born, gender, occupation, workplace, areas, commute, move_when, move_date, stay, budget_min, budget_max, room_city, room_area, room_when, room_date, room_stay, rent, food, languages, bedtime, tidiness, guests, smoking, pets, work_from, photo").eq("user_id", db.userId).maybeSingle();
   if (error) {
     // The kind of error only, never the answers.
     console.error("onboarding: answers were not loaded", error.code);
@@ -25,6 +27,8 @@ export async function loadAnswers(): Promise<{ userId: string; answers: Answers;
   }
   const food: unknown = data?.food;
   const areas = Array.isArray(data?.areas) ? data.areas.flatMap((id: string) => areaOf(id)?.id ?? []) : [];
+  const languages = readLanguages(data?.languages);
+  const habit = (id: HabitId, value: unknown) => (isHabit(id, value) ? value : null);
   const budget = [data?.budget_min, data?.budget_max];
   return {
     userId: db.userId,
@@ -45,6 +49,13 @@ export async function loadAnswers(): Promise<{ userId: string; answers: Answers;
       roomMoving: moving(data?.room_when, data?.room_date, data?.room_stay),
       rent: data?.rent ?? null,
       food: Array.isArray(food) ? FOOD.filter((id) => food.includes(id)) : null,
+      languages: languages.length ? languages : null,
+      bedtime: habit("bedtime", data?.bedtime),
+      tidiness: habit("tidiness", data?.tidiness),
+      guests: habit("guests", data?.guests),
+      smoking: habit("smoking", data?.smoking),
+      pets: habit("pets", data?.pets),
+      work: habit("work", data?.work_from),
       photo: data?.photo ? `/my-photo?v=${data.photo.split("/")[1]}` : null,
     },
   };

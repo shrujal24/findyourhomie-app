@@ -22,6 +22,13 @@ const VIEWS = [
   { path: "food", name: "What do you eat?", text: "Nothing picked, as a new person sees it" },
   { path: "food-picked", name: "What do you eat? Two picked", text: "The same as the reference picture" },
   { path: "food-error", name: "What do you eat? Save fails once", text: "Continue shows the error, then works" },
+  { path: "languages", name: "Which languages do you speak?", text: "Try Add another" },
+  { path: "bedtime", name: "When do you go to bed?", text: "One answer" },
+  { path: "tidiness", name: "How tidy are you?", text: "One answer" },
+  { path: "guests", name: "Guests and parties at home?", text: "One answer" },
+  { path: "smoking", name: "Do you smoke or drink?", text: "One answer" },
+  { path: "pets", name: "How about pets?", text: "One answer" },
+  { path: "work-from", name: "Where do you work or study?", text: "One answer" },
   { path: "photo", name: "Add a photo", text: "Optional. The photo stays on your device here" },
   { path: "all-set", name: "You're all set", text: "The end of onboarding" },
 ];

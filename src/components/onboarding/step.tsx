@@ -22,6 +22,8 @@ export type StepProps = {
   nudge?: string;
   saving?: boolean;
   problem?: { message: string; action?: { href: string; label: string } };
+  /** Keeps room for a second line of the title, so the answers sit in the same place on every question like it. */
+  steady?: boolean;
   /** Lets the answers and the button reach a little past the words on phones. */
   wide?: boolean;
   /** Decoration resting on Continue. Left out on short screens. */
@@ -29,7 +31,7 @@ export type StepProps = {
 };
 
 /** The frame around every onboarding question: progress on top, one question, Continue at the foot. */
-export function Step({ title, hint, progress, onBack, onSkip, onContinue, ready = true, nudge, saving = false, problem, wide = false, foot, children }: StepProps & { children: (ids: { labelledBy: string; describedBy?: string }) => ReactNode }) {
+export function Step({ title, hint, progress, onBack, onSkip, onContinue, ready = true, nudge, saving = false, problem, wide = false, steady = false, foot, children }: StepProps & { children: (ids: { labelledBy: string; describedBy?: string }) => ReactNode }) {
   const id = useId();
   const ids = { labelledBy: `${id}q`, describedBy: hint && `${id}h` };
   const reach = wide && "-mx-1 xs:-mx-3 md:mx-0";
@@ -41,7 +43,7 @@ export function Step({ title, hint, progress, onBack, onSkip, onContinue, ready 
         <Progress value={progress} />
         {onSkip && <button type="button" onClick={go(onSkip)} className="min-h-11 min-w-11 rounded-full text-right font-display font-semibold transition active:scale-95">Skip</button>}
       </header>
-      <div className={css.question}>
+      <div className={cn(css.question, steady && css.steady)}>
         <Heading id={ids.labelledBy} title={title} />
         {hint && <p id={ids.describedBy} className="mt-3 text-lead">{hint}</p>}
       </div>

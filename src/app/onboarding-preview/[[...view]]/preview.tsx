@@ -8,9 +8,12 @@ import { useDraft } from "@/components/onboarding/drafts";
 import { FoodQuestion } from "@/components/onboarding/food";
 import { IntentQuestion } from "@/components/onboarding/intent";
 import { PhotoQuestion } from "@/components/onboarding/photo";
+import { HabitQuestion, LanguagesQuestion } from "@/components/onboarding/quiz";
 import { usePhoto } from "@/components/onboarding/use-photo";
 import { useSave } from "@/components/onboarding/use-save";
 import { BudgetQuestion, RentQuestion, RoomWhereQuestion, WhenQuestion, WhereQuestion } from "@/components/onboarding/where-when";
+import type { HabitId } from "@/lib/habits";
+import type { LanguageId } from "@/lib/languages";
 import { BUDGET } from "@/lib/onboarding/amounts";
 import { SAVE_PROBLEMS, type SaveResult } from "@/lib/onboarding/questions";
 
@@ -19,6 +22,8 @@ const BASE = "/onboarding-preview";
 const pretend = (ok: boolean) => new Promise<SaveResult>((done) => setTimeout(() => done(ok ? { ok } : { ok, problem: "unavailable" }), 500));
 
 const EXTRA = ["where", "when", "budget", "room-where", "room-when", "rent", "food"];
+
+const QUIZ = ["languages", "bedtime", "tidiness", "guests", "smoking", "pets", "work-from", "photo"];
 
 export function Preview({ view }: { view: string }) {
   const router = useRouter();
@@ -31,8 +36,11 @@ export function Preview({ view }: { view: string }) {
   const [budget, setBudget] = useState(BUDGET.start);
   const [room, setRoom] = useState<ComponentProps<typeof RoomWhereQuestion>["value"]>({ city: null, area: "" });
   const [rent, setRent] = useState<number | null>(null);
+  const [spoken, setSpoken] = useState<LanguageId[]>([]);
+  const [habit, setHabit] = useState<string | null>(null);
+  const quiz = QUIZ.indexOf(view);
   const extra = EXTRA.indexOf(view);
-  const next = extra >= 0 && view !== "food" ? EXTRA[extra + 1] : view === "intent" ? "about" : view.startsWith("about") ? "work" : view.startsWith("work") ? "where" : view.startsWith("food") ? "photo" : "all-set";
+  const next = quiz >= 0 && view !== "photo" ? QUIZ[quiz + 1] : extra >= 0 && view !== "food" ? EXTRA[extra + 1] : view === "intent" ? "about" : view.startsWith("about") ? "work" : view.startsWith("work") ? "where" : view.startsWith("food") ? "languages" : "all-set";
   const save = useSave(`${BASE}/${next}`);
   const photo = usePhoto(null);
   const [early, setEarly] = useState(false);
@@ -42,7 +50,7 @@ export function Preview({ view }: { view: string }) {
   if (view === "intent") return <IntentQuestion {...shared} early={early} value={intents.value ?? []} onChange={intents.set} onBack={() => router.push(BASE)} onContinue={() => (intents.value?.length ? save.run(() => pretend(true)) : setEarly(true))} />;
   const go = (to: string) => () => router.push(`${BASE}/${to}`);
   if (view.startsWith("about")) return <AboutQuestion {...shared} value={about} onChange={setAbout} onBack={go("intent")} onSkip={go("work")} onContinue={() => save.run(() => pretend(true))} />;
-  if (view.startsWith("work")) return <WorkQuestion {...shared} value={work} onChange={setWork} onBack={go("about")} onSkip={go("where")} onContinue={() => save.run(() => pretend(true))} />;
+  if (view === "work" || view === "work-filled") return <WorkQuestion {...shared} value={work} onChange={setWork} onBack={go("about")} onSkip={go("where")} onContinue={() => save.run(() => pretend(true))} />;
   if (extra >= 0 && view !== "food") {
     const frame = { ...shared, progress: 32 + extra * 3, onBack: go(EXTRA[extra - 1] ?? "work"), onSkip: go(next), onContinue: () => void save.run(() => pretend(true)) };
     if (view === "where") return <WhereQuestion {...frame} value={where} onChange={setWhere} />;
@@ -55,11 +63,16 @@ export function Preview({ view }: { view: string }) {
     const fails = view === "food-error" && !failed;
     return (
       <FoodQuestion {...shared} value={food.value ?? []} onChange={(value) => { food.set(value); save.clear(); }}
-        onBack={go("work")} onSkip={() => { food.drop(); router.push(`${BASE}/photo`); }}
+        onBack={go("work")} onSkip={() => { food.drop(); router.push(`${BASE}/languages`); }}
         onContinue={() => save.run(async () => { const result = await pretend(!fails); setFailed(true); return result; })} />
     );
   }
-  if (view === "photo") return <PhotoQuestion {...shared} src={photo.shown} preparing={photo.preparing} trouble={photo.trouble} onPick={(file) => void photo.pick(file)} onRemove={photo.remove} onBack={go("food")} onSkip={go("all-set")} onContinue={() => save.run(() => pretend(true))} />;
+  if (quiz >= 0 && view !== "photo") {
+    const frame = { ...shared, progress: 54 + quiz * 4, onBack: go(QUIZ[quiz - 1] ?? "food"), onSkip: go(next), onContinue: () => void save.run(() => pretend(true)) };
+    if (view === "languages") return <LanguagesQuestion {...frame} value={spoken} onChange={setSpoken} />;
+    return <HabitQuestion {...frame} habit={view === "work-from" ? "work" : (view as HabitId)} value={habit} onChange={setHabit} />;
+  }
+  if (view === "photo") return <PhotoQuestion {...shared} src={photo.shown} preparing={photo.preparing} trouble={photo.trouble} onPick={(file) => void photo.pick(file)} onRemove={photo.remove} onBack={go("work-from")} onSkip={go("all-set")} onContinue={() => save.run(() => pretend(true))} />;
   const eats = food.value?.length ? food.value.slice(0, 2) : (["veg"] as const);
   return <AllSet profile={{ name: "Your name", age: 24, area: "Brampton", budget: "$800 to $1,000", lifestyle: [...eats, ...(["chai", "early", "tidy"] as const)].slice(0, 4) }} home="/homies" edit={BASE} />;
 }

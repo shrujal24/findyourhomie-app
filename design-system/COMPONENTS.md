@@ -98,6 +98,7 @@ photos only, never illustration.
 | `Step`, `Tick` | The frame around any question; the ring or tick on an answer |
 | `IntentQuestion`, `AboutQuestion`, `WorkQuestion`, `FoodQuestion`, `PhotoQuestion` | The questions so far. They only draw; `flow.tsx` loads and saves |
 | `WhereQuestion`, `WhenQuestion`, `BudgetQuestion`, `RoomWhereQuestion`, `RentQuestion` | Where and when. `WhenQuestion` serves both moving in and a room coming free |
+| `HabitQuestion`, `LanguagesQuestion` | The lifestyle quiz. Habits come from `HABITS` in `src/lib/habits.ts`, so answers and filters always match; words and pictures are in `ASK` |
 | `CitySearch` | A city field that suggests as you type; `taken` places aren't offered. Its suggestions float, so nothing moves |
 | `useDraft`, `useSave` | Picks kept while moving between questions; one save at a time, leaving only when it is confirmed |
 | `AllSet` | The end of onboarding. On the design preview only, until profiles are real |

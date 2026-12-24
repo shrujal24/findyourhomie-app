@@ -1,6 +1,6 @@
 import type { Intent } from "./questions";
 
-/** Every question, in order. `for` limits one to people it makes sense for. */
+/** Every question, in order. `for` limits one to people it makes sense for. `at` is how full the bar is. */
 const STEPS = [
   { id: "intent", path: "/onboarding" },
   { id: "about", path: "/onboarding/about" },
@@ -12,6 +12,13 @@ const STEPS = [
   { id: "room-when", path: "/onboarding/room-when", for: "room" },
   { id: "rent", path: "/onboarding/rent", for: "room" },
   { id: "food", path: "/onboarding/food" },
+  { id: "languages", path: "/onboarding/languages", at: 54 },
+  { id: "bedtime", path: "/onboarding/bedtime", at: 58 },
+  { id: "tidiness", path: "/onboarding/tidiness", at: 62 },
+  { id: "guests", path: "/onboarding/guests", at: 66 },
+  { id: "smoking", path: "/onboarding/smoking", at: 70 },
+  { id: "pets", path: "/onboarding/pets", at: 74 },
+  { id: "work-from", path: "/onboarding/work-from", at: 78 },
   { id: "photo", path: "/onboarding/photo" },
   { id: "after", path: "/onboarding/next" },
 ] as const;
@@ -27,9 +34,10 @@ export function around(id: StepId, intents: readonly Intent[] | null) {
   const at = mine.findIndex((step) => step.id === id);
   // "What do you do?" ends at 30 and food at 50, so these share the space between, however many there are.
   const first = mine.findIndex((step) => "for" in step), count = mine.filter((step) => "for" in step).length;
+  const step = mine[at];
   return {
     back: mine[at - 1]?.path ?? "/homies",
     next: mine[at + 1]?.path ?? "/homies",
-    progress: Math.round(30 + (20 * (at - first + 1)) / (count + 1)),
+    progress: "at" in step ? step.at : Math.round(30 + (20 * (at - first + 1)) / (count + 1)),
   };
 }

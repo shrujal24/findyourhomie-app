@@ -1,8 +1,8 @@
 # Onboarding
 
-Status: basics, where and when, food and photo built, waiting for Shrujal's check on a phone. You're all set is a design preview
-Route: `/onboarding`, `/onboarding/about`, `/onboarding/work`, `/onboarding/where`, `/when`, `/budget`, `/room-where`, `/room-when`, `/rent`, `/onboarding/food`, `/onboarding/photo`. Designs with sample answers: `/onboarding-preview` (previews only)
-Mockup: `mockup-1-intent.png` for the first question, `mockup-2-basics.png` for the basics, `mockup-3-where-when.png` for where and when, `FYH-food/` for food. ChatGPT draws the rest in groups, from the prompt of 23 December 2026.
+Status: basics, where and when, food, lifestyle quiz and photo built, waiting for Shrujal's check on a phone. You're all set is a design preview
+Route: `/onboarding`, `/onboarding/about`, `/onboarding/work`, `/onboarding/where`, `/when`, `/budget`, `/room-where`, `/room-when`, `/rent`, `/onboarding/food`, `/languages`, `/bedtime`, `/tidiness`, `/guests`, `/smoking`, `/pets`, `/work-from`, `/onboarding/photo`. Designs with sample answers: `/onboarding-preview` (previews only)
+Mockup: `mockup-1-intent.png` for the first question, `mockup-2-basics.png` for the basics, `mockup-3-where-when.png` for where and when, `mockup-4-lifestyle.png` for the lifestyle quiz, `FYH-food/` for food. ChatGPT draws the rest in groups, from the prompt of 23 December 2026.
 
 ## Purpose
 
@@ -18,6 +18,8 @@ A new person ends with a matchable profile in under two minutes. It should feel 
 | Where, when, monthly budget | Functional | For people who need a room or want to rent together |
 | Where is your room, when is it available, monthly rent | Functional | For people with a room. Someone who is both answers both |
 | What do you eat? | Functional | From `FYH-food/`. The layout for every lifestyle question |
+| Which languages do you speak? | Functional | Eleven to tick, and 25 more under "Add another" |
+| Bedtime, tidiness, guests, smoking and drinking, pets, where you work or study | Functional | One answer each, or Skip. The same answers are the filters |
 | Add a photo | Functional | One, optional. Made smaller on the device, which also removes its location. Private to its owner for now |
 | You're all set. | Emotional | Friends lean over the new profile, one burst of confetti |
 
@@ -48,6 +50,9 @@ Uses the approved `designs/01-welcome/assets/characters-welcome.png` and our own
 | File in `assets/` | What it is |
 | --- | --- |
 | `house-from-mockup.png`, `key-from-mockup.png`, `mugs-from-mockup.png` | Temporary. Cut from the mockup, 192 px, for light backgrounds only |
+
+`assets/quiz/` holds the lifestyle quiz objects, cut from Shrujal's `sheet.png` at full size on equal 288 px squares.
+`desk-and-backpack.png` ("A mix") puts two of them together, as the mockup does.
 
 **Missing:** the three original objects as transparent PNGs, 512 px or larger.
 
@@ -87,7 +92,15 @@ Uses the approved `designs/01-welcome/assets/characters-welcome.png` and our own
 | Area looks required | Marked optional | Some people won't want to say. The city is enough to match |
 | Any city | Cities we cover, plus Etobicoke, North York and Scarborough | Only places we can match on |
 
+### Lifestyle quiz, against `mockup-4-lifestyle.png`
+
+| Mockup | Built | Why |
+| --- | --- | --- |
+| Answers already picked | Nothing picked | A default would save answers nobody gave |
+| "Pick several." | "Pick all that fit." | One language is fine too, and food says the same |
+| Pictures and words at slightly different heights | All on one line | Alignment |
+
 ## Still to design
 
-The other lifestyle questions, deal-breakers, about me. The house-window
+Deal-breakers, about me. The house-window
 idea for the first question was not chosen; it is in the history at d91b622.

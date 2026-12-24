@@ -3,9 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { randomUUID } from "node:crypto";
 import { getDb } from "@/lib/db";
+import { isLanguages } from "@/lib/languages";
 import { areaOf } from "@/lib/places";
 import { isBudget, rentProblem } from "./amounts";
-import { bornProblem, COMMUTE_MAX, dayProblem, isAreas, isFood, isGender, isIntents, isOccupation, isStay, isWhen, NAME_MAX, ROOM_AREA_MAX, tidy, today, WORKPLACE_MAX, type SaveResult } from "./questions";
+import { bornProblem, COMMUTE_MAX, dayProblem, isAreas, isFood, isGender, isHabit, isHabitId, isIntents, isOccupation, isStay, isWhen, NAME_MAX, ROOM_AREA_MAX, tidy, today, WORKPLACE_MAX, type SaveResult } from "./questions";
 
 // Server Actions can be called with anything, so each one checks its answer before saving it.
 
@@ -99,4 +100,10 @@ async function clearFile(path: string) {
   if ("problem" in db) return;
   const { error } = await db.photos.remove([path]);
   if (error) console.error("photo: an old file was not deleted", error.name);
+}
+export async function saveLanguages(languages: unknown): Promise<SaveResult> {
+  return isLanguages(languages) ? save({ languages }) : { ok: false, problem: "unavailable" };
+}
+export async function saveHabit(habit: unknown, answer: unknown): Promise<SaveResult> {
+  return isHabitId(habit) && isHabit(habit, answer) ? save({ [habit === "work" ? "work_from" : habit]: answer }) : { ok: false, problem: "unavailable" };
 }

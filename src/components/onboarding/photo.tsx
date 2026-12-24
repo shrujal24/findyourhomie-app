@@ -23,7 +23,7 @@ export function PhotoQuestion({ src, preparing, trouble, onPick, onRemove, ...st
   const busy = preparing || step.saving;
   const choose = () => { if (!busy) input.current?.click(); };
   return (
-    <Step title="Add a photo" hint="Optional. You can change it later." progress={60} {...step}>
+    <Step title="Add a photo" hint="Optional. You can change it later." progress={82} {...step}>
       {() => (
         <div className="flex flex-col items-center pt-4">
           <input
