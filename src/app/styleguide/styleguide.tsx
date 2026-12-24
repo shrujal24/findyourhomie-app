@@ -317,10 +317,13 @@ function OverlaySection() {
   const [sheet, setSheet] = useState(false);
   const [install, setInstall] = useState(false);
   const [mode, setMode] = useState<InstallMode>("ios");
+  const [offer, setOffer] = useState(0);
+  const [offerOpen, setOfferOpen] = useState(false);
   return (
     <Section title="Overlays">
       <Demo name="Bottom sheet (dialog from 768px)" row><Button variant="secondary" onClick={() => setSheet(true)}>Open sheet</Button></Demo>
       <Demo name="Add to Home Screen sheet" row>
+        <Button onClick={() => { setOffer(offer + 1); setOfferOpen(true); }}>The offer after 10 seconds</Button>
         {INSTALL.map((i) => <Button key={i.mode} variant="secondary" onClick={() => { setMode(i.mode); setInstall(true); }}>{i.label}</Button>)}
       </Demo>
       <Demo name="Toast: info, success, error, with action">
@@ -335,6 +338,7 @@ function OverlaySection() {
       <BottomSheet open={sheet} onClose={() => setSheet(false)} title="House rules" footer={<Button full onClick={() => setSheet(false)}>Sounds good</Button>}>
         <p>Drag the handle down, tap outside or press Escape to close. The page behind stays still.</p>
       </BottomSheet>
+      <InstallSheet key={offer} ask open={offerOpen} onClose={() => setOfferOpen(false)} preview="ios" />
       <InstallSheet open={install} onClose={() => setInstall(false)} preview={mode} />
     </Section>
   );

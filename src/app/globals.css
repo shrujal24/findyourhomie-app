@@ -145,6 +145,35 @@
   }
 }
 
+/* A sheet made of glass, floating clear of the screen's edges on phones. The scrim is lighter than usual so the
+   page shows through. 72% white keeps our dark text at 4.5 or better even over a black photo: don't lower it. */
+.sheet-glass {
+  border: 1px solid color-mix(in srgb, var(--surface) 85%, transparent);
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    background:
+      radial-gradient(closest-side, color-mix(in srgb, var(--mint) 60%, transparent), transparent) -120px -130px / 340px 300px no-repeat,
+      radial-gradient(closest-side, color-mix(in srgb, var(--accent) 20%, transparent), transparent) calc(100% + 130px) calc(100% + 110px) / 340px 300px no-repeat,
+      color-mix(in srgb, var(--surface) 72%, transparent);
+    backdrop-filter: blur(18px) saturate(1.6);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--surface);
+    backdrop-filter: none;
+  }
+}
+.sheet-glass::backdrop { background: rgb(6 75 77 / 0.28); }
+@media (max-width: 767px) {
+  .sheet-glass {
+    inset: auto 12px max(12px, env(safe-area-inset-bottom)) 12px;
+    width: auto;
+    border-radius: var(--radius-card);
+    transform: translateY(calc(100% + 48px));
+  }
+  @starting-style {
+    .sheet-glass[open] { transform: translateY(calc(100% + 48px)); }
+  }
+}
+
 /* DateField. The real input lies unseen under our own wording of the date. With a mouse or keyboard it shows
    while in use, since the day, month and year are typed there. */
 .date-field input { opacity: 0; appearance: none; }

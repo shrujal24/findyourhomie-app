@@ -220,6 +220,69 @@ async function iphone() {
   await context.close();
 }
 
+async function suggestInstall() {
+  const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
+  const offer = (page) => page.getByRole("dialog", { name: "Keep your homies close" });
+  await Promise.all([
+    (async () => {
+      const { page, context } = await open("/", devices["iPhone 14"]);
+      // Timed by the page itself, so a busy computer does not change the result.
+      await page.evaluate(() => new MutationObserver(() => {
+        if (document.querySelector("dialog[open]")) window.openedAt ??= performance.now();
+      }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["open"] }));
+      await offer(page).waitFor({ timeout: 14000 });
+      const openedAt = await page.evaluate(() => window.openedAt);
+      console.log(`      install offer opened at ${Math.round(openedAt)} ms`);
+      check("install offer: opens on an iPhone, and not before 10 seconds", openedAt >= 10000);
+      await pause(page);
+      await page.getByRole("button", { name: "Show me how" }).dblclick();
+      await pause(page);
+      check("install offer: a double tap still leaves the steps open", await page.getByText("Scroll down and tap").isVisible());
+      await page.getByRole("button", { name: "Got it" }).click();
+      await pause(page);
+      const days = await page.evaluate(() => (Number(localStorage.getItem("fyh-install-quiet-until")) - Date.now()) / 864e5);
+      check("install offer: Got it closes it for 90 days", (await sheets(page)) === 0 && Math.round(days) === 90);
+      await context.close();
+    })(),
+    (async () => {
+      const { page, context } = await open("/homies", phone);
+      await page.evaluate(() => {
+        const e = Object.assign(new Event("beforeinstallprompt"), { prompt: async () => { window.asked = true; }, userChoice: Promise.resolve({ outcome: "accepted" }) });
+        window.dispatchEvent(e);
+      });
+      await page.getByRole("button", { name: /^Filters/ }).first().click();
+      await pause(page, 12000);
+      check("install offer: waits while another sheet is open", (await sheets(page)) === 1 && !(await offer(page).isVisible()));
+      await page.keyboard.press("Escape");
+      await offer(page).waitFor({ timeout: 6000 });
+      await pause(page);
+      await page.getByRole("button", { name: "Install app" }).click();
+      await pause(page);
+      check("install offer: Android gets the real install button", (await page.evaluate(() => window.asked)) === true && (await sheets(page)) === 0);
+      await context.close();
+    })(),
+    (async () => {
+      const { page, context } = await open("/rooms", phone);
+      await offer(page).waitFor({ timeout: 13000 });
+      await pause(page);
+      await page.getByRole("button", { name: "Not now" }).click();
+      await page.reload();
+      await pause(page, 13500);
+      check("install offer: Not now keeps it away after a reload", (await sheets(page)) === 0);
+      await page.evaluate(() => localStorage.setItem("fyh-install-quiet-until", String(Date.now() - 1)));
+      await page.reload();
+      check("install offer: it comes back after 7 days", await offer(page).waitFor({ timeout: 14000 }).then(() => true));
+      await context.close();
+    })(),
+    ...[["on a form", "/sign-up", phone], ["on a computer", "/homies", { viewport: { width: 1440, height: 900 } }]].map(async ([where, route, options]) => {
+      const { page, context } = await open(route, options);
+      await pause(page, 13500);
+      check(`install offer: never ${where}`, (await sheets(page)) === 0);
+      await context.close();
+    }),
+  ]);
+}
+
 async function tint() {
   const { page, context } = await open("/homies");
   const card = page.locator("div:not([inert]) > article.photo-tint").first();
@@ -322,7 +385,7 @@ async function rail() {
   await context.close();
 }
 
-await Promise.all([deck, tint, happening, rail, rooms, habits, meAndRequests, inputs, offline, iphone, welcome].map((run) => run().catch((e) => check(`${run.name} (${e.message.split("\n")[0]})`, false))));
+await Promise.all([deck, tint, happening, rail, rooms, habits, meAndRequests, inputs, offline, iphone, suggestInstall, welcome].map((run) => run().catch((e) => check(`${run.name} (${e.message.split("\n")[0]})`, false))));
 await browser.close();
 console.log(failed ? `\n${failed} failed` : "\nAll flows pass");
 process.exit(failed ? 1 : 0);

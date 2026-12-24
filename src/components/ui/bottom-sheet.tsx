@@ -2,15 +2,17 @@
 
 import { X } from "lucide-react";
 import { useEffect, useId, useRef, type PointerEvent, type ReactNode } from "react";
+import { cn } from "@/lib/cn";
 import { IconButton } from "./button";
 
-type Props = { open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode };
+type Props = { open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode; glass?: boolean };
 
 /**
  * Bottom sheet on phones, centred dialog from 768px. Built on the native <dialog>,
  * which gives us focus trapping, the Escape key and an inert page behind for free.
+ * `glass` makes it a floating frosted pane, for short messages with no form fields.
  */
-export function BottomSheet({ open, onClose, title, children, footer }: Props) {
+export function BottomSheet({ open, onClose, title, children, footer, glass = false }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const startY = useRef<number | null>(null);
   const titleId = useId();
@@ -56,12 +58,12 @@ export function BottomSheet({ open, onClose, title, children, footer }: Props) {
     <dialog
       ref={ref}
       aria-labelledby={titleId}
-      className="sheet shadow-card"
+      className={cn("sheet shadow-card", glass && "sheet-glass")}
       onClose={(e) => { if (e.target === e.currentTarget && open) onClose(); }}
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
       <div className="shrink-0 cursor-grab touch-none px-6 pt-3 md:cursor-auto" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
-        <div className="mx-auto h-1.5 w-11 rounded-full bg-line md:invisible" aria-hidden="true" />
+        <div className={cn("mx-auto h-1.5 w-11 rounded-full md:invisible", glass ? "bg-ink/20" : "bg-line")} aria-hidden="true" />
         <div className="flex items-center justify-between gap-3 pt-2 pb-3">
           <h2 id={titleId} tabIndex={-1} className="text-heading font-semibold outline-none">{title}</h2>
           <IconButton label="Close" tone="soft" onClick={onClose}><X size={20} aria-hidden="true" /></IconButton>
@@ -69,8 +71,8 @@ export function BottomSheet({ open, onClose, title, children, footer }: Props) {
       </div>
       {/* Not flex-1: the sheet has no fixed height, so Safari would start this at zero and leave it there. */}
       <div className="min-h-0 shrink overflow-y-auto overscroll-contain px-6 pb-6">{children}</div>
-      <div className="shrink-0 bg-surface px-6 pb-[max(16px,env(safe-area-inset-bottom))] md:rounded-b-card">
-        {footer && <div className="border-t border-line pt-4">{footer}</div>}
+      <div className={cn("shrink-0 px-6", glass ? "pb-4" : "bg-surface pb-[max(16px,env(safe-area-inset-bottom))] md:rounded-b-card")}>
+        {footer && <div className={cn(!glass && "border-t border-line pt-4")}>{footer}</div>}
       </div>
     </dialog>
   );

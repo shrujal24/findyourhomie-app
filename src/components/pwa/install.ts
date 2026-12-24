@@ -62,16 +62,26 @@ export async function promptInstall() {
   notify();
 }
 
-const SEEN_KEY = "fyh-install-suggested";
+const QUIET_KEY = "fyh-install-quiet-until";
 
-/** True only the first time, and never once the app is installed. */
+/** Stops us suggesting it again for a while. False when private browsing blocks storage. */
+export function quietInstall(days: number) {
+  try {
+    const until = Math.max(Number(localStorage.getItem(QUIET_KEY)), Date.now() + days * 86_400_000);
+    localStorage.setItem(QUIET_KEY, String(until));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** True at most once every 7 days, and never inside the installed app. */
 export function shouldSuggestInstall() {
   if (getMode() === "installed") return false;
   try {
-    if (localStorage.getItem(SEEN_KEY)) return false;
-    localStorage.setItem(SEEN_KEY, "1");
-    return true;
+    if (Number(localStorage.getItem(QUIET_KEY)) > Date.now()) return false;
   } catch {
-    return false; // Private browsing can block storage.
+    return false;
   }
+  return quietInstall(7);
 }

@@ -174,6 +174,7 @@ deck gains a details panel. Desktop is laid out on purpose, not a stretched phon
 | Liquid glass (`glass`) | The tab bar, controls floating over photos | Cards, forms, page sections |
 | Soft glass (`glass-soft`) | Secondary buttons and segmented controls on cream or sage | Anything over a photo, the main button, inputs, errors |
 | Frosted pane (`glass-pane`, on `sidebar-glow`) | The desktop sidebar | Anything else |
+| Glass sheet (`sheet-glass`, `<BottomSheet glass>`) | The install dialog: short floating messages with no fields | Forms, filters, long content |
 | Coral glass (`glass-coral`) | The chosen side of the Sign up / Log in switch, with bold white text (3.35, see Colour) | Anything else |
 | Soft bento | Compatibility summaries | Settings, lists |
 | Clay | Supplied illustrations, celebrations | Buttons, inputs |

@@ -207,7 +207,7 @@ These are the pages people hit when something is missing, broken or loading. Eac
 | Listing no longer available | Room filled or removed | See similar rooms |
 | Profile unavailable | User paused, deleted or blocked | Back to deck |
 | Update available | New version deployed | Refresh now |
-| Install app sheet | After first match or first saved room | iPhone steps (Share, Add to Home Screen) or Android Install button |
+| Install app sheet | 10 seconds after opening on a phone, or after first match or first saved room | iPhone steps (Share, Add to Home Screen) or Android Install button |
 | Enable notifications | After install or first chat | Turn on alerts |
 | Session expired | Logged out | Log in again |
 | Loading skeletons | While any list or page loads | Grey shimmer shapes, no spinners on main pages |

@@ -2,35 +2,47 @@
 
 import { CircleCheck, Compass, Download, EllipsisVertical, Share, SquarePlus } from "lucide-react";
 import Image from "next/image";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Button } from "@/components/ui/button";
-import { promptInstall, useInstallMode, type InstallMode } from "./install";
+import { promptInstall, quietInstall, useInstallMode, type InstallMode } from "./install";
 
-/** `preview` forces one version, so the style guide can show them all. */
-export function InstallSheet({ open, onClose, preview }: { open: boolean; onClose: () => void; preview?: InstallMode }) {
+type Props = { open: boolean; onClose: () => void; ask?: boolean; preview?: InstallMode };
+
+/**
+ * A floating glass dialog. `ask` is for when we bring it up ourselves: a short offer first, with the steps one tap
+ * away. `preview` forces one version, so the style guide can show them all.
+ */
+export function InstallSheet({ open, onClose, ask = false, preview }: Props) {
   const detected = useInstallMode();
+  const [showSteps, setShowSteps] = useState(false);
   const mode = preview ?? detected;
+  const offering = ask && !showSteps && mode !== "installed";
+  // An iPhone never tells us that the app was added, so someone who has read the steps is left alone for longer.
+  const finish = () => { if (!preview) quietInstall(90); onClose(); };
   const title = mode === "installed" ? "You're all set" : "Keep your homies close";
 
   const footer =
     mode === "native" ? (
-      <Button full size="lg" icon={<Download size={20} aria-hidden="true" />} onClick={() => { onClose(); if (!preview) void promptInstall(); }}>
+      <Button full size="lg" icon={<Download size={20} aria-hidden="true" />} onClick={() => { finish(); if (!preview) void promptInstall(); }}>
         Install app
       </Button>
+    ) : offering ? (
+      <Button full size="lg" onClick={() => setShowSteps(true)}>Show me how</Button>
     ) : (
-      <Button full size="lg" onClick={onClose}>Got it</Button>
+      // The second half of a double tap on "Show me how" must not close the steps.
+      <Button full size="lg" onClick={(e) => { if (e.detail < 2) finish(); }}>Got it</Button>
     );
 
   return (
-    <BottomSheet open={open} onClose={onClose} title={title} footer={footer}>
-      <div className="mb-6 flex items-center gap-4">
+    <BottomSheet open={open} onClose={onClose} title={title} glass footer={<>{footer}{offering && <Button variant="ghost" full className="mt-2" onClick={onClose}>Not now</Button>}</>}>
+      <div className="flex items-center gap-4">
         <Image src="/icons/maskable-192.png" alt="" width={64} height={64} className="rounded-control shadow-sticker" />
-        <p className="text-ink-soft">
+        <p>
           {mode === "installed" ? "findyourhomie is on your home screen." : "Add findyourhomie to your home screen. It opens full screen, like any other app."}
         </p>
       </div>
-      <InstallSteps mode={mode} />
+      {!offering && <InstallSteps mode={mode} />}
     </BottomSheet>
   );
 }
@@ -49,7 +61,7 @@ function InstallSteps({ mode }: { mode: InstallMode }) {
       return (
         <Steps>
           <Step icon={<EllipsisVertical size={22} />}>Tap the menu in the top corner.</Step>
-          <Step icon={<Compass size={22} />}>Choose <b>Open in browser</b>, then come back to this sheet from the Me tab.</Step>
+          <Step icon={<Compass size={22} />}>Choose <b>Open in browser</b>, then add the app from there.</Step>
         </Steps>
       );
     case "manual":
@@ -65,12 +77,12 @@ function InstallSteps({ mode }: { mode: InstallMode }) {
 }
 
 function Steps({ children }: { children: ReactNode }) {
-  return <ol className="space-y-3">{children}</ol>;
+  return <ol className="mt-6 animate-rise space-y-4">{children}</ol>;
 }
 
 function Step({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   return (
-    <li className="flex items-center gap-4 rounded-panel bg-surface-soft p-4">
+    <li className="flex items-center gap-4">
       <span className="grid size-11 shrink-0 place-items-center rounded-control bg-surface text-primary shadow-sticker" aria-hidden="true">{icon}</span>
       <span className="leading-snug">{children}</span>
     </li>

@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { DM_Sans, Nunito, Outfit } from "next/font/google";
+import { Suspense } from "react";
 import { SplashScreen } from "@/components/launch/splash-screen";
+import { InstallPrompt } from "@/components/pwa/install-prompt";
 import { ServiceWorker } from "@/components/pwa/service-worker";
 import { ToastProvider } from "@/components/ui/toast";
 import { STARTUP_IMAGES } from "@/lib/startup-images";
@@ -32,6 +34,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en-CA" suppressHydrationWarning className={`${outfit.variable} ${dmSans.variable} ${nunito.variable} antialiased`}>
       <body className="min-h-dvh">
         <SplashScreen><ToastProvider>{children}</ToastProvider></SplashScreen>
+        {/* It reads the address, which static pages only know once they are in the browser. */}
+        <Suspense><InstallPrompt /></Suspense>
         <ServiceWorker />
       </body>
     </html>
