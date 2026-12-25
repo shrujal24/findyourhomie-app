@@ -1,8 +1,9 @@
 "use client";
 
-import { BedDouble, CloudOff, MessageCircle } from "lucide-react";
+import { CloudOff, MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { ClayArt } from "@/components/brand/clay-art";
 import { SampleTag } from "@/components/cards/homie-cards";
 import { RoomRequests } from "@/components/cards/request-cards";
 import { Avatar } from "@/components/ui/avatar";
@@ -39,8 +40,8 @@ export function ChatList({ kind, current }: { kind: "homie" | "room"; current?: 
     const again = async () => { setTrying(true); await syncChats(); setTrying(false); };
     return <EmptyState icon={CloudOff} title="We couldn't load your chats" body="Check your connection and try again." action={<Button variant="secondary" loading={trying} onClick={() => void again()}>Try again</Button>} />;
   }
-  if (nothing && !pretend && forRooms) return <EmptyState icon={BedDouble} title="No room requests yet" body="Ask about a room, or post yours, and it all happens here." action={<Link href="/rooms" className={buttonClass()}>Browse rooms</Link>} />;
-  if (nothing && !pretend) return <EmptyState icon={MessageCircle} title="No matches yet" body="When you and a homie both say yes, your chat opens here." action={<Link href="/homies" className={buttonClass()}>Find homies</Link>} />;
+  if (nothing && !pretend && forRooms) return <EmptyState art={<ClayArt name="bed" />} title="No room requests yet" body="Ask about a room, or post yours, and it all happens here." action={<Link href="/rooms" className={buttonClass()}>Browse rooms</Link>} />;
+  if (nothing && !pretend) return <EmptyState art={<ClayArt name="chaiTwo" />} title="No matches yet" body="When you and a homie both say yes, your chat opens here." action={<Link href="/homies" className={buttonClass()}>Find homies</Link>} />;
 
   return (
     <>
@@ -92,7 +93,7 @@ export function ChatList({ kind, current }: { kind: "homie" | "room"; current?: 
         </ul>
       )}
       {rows.length > 0 && found.length === 0 && <EmptyState icon={MessageCircle} title="No chats here" body="Try another name. Chats open once you both say yes." />}
-      {!forRooms && found.length > 0 && chats.length === 0 && !search && <p className="mt-8 text-center text-ink-soft">Say hi to a new match to start your first chat.</p>}
+      {!forRooms && found.length > 0 && chats.length === 0 && !search && <div className="mt-12 flex flex-col items-center gap-3 text-center text-ink-soft"><ClayArt name="chaiTwo" className="size-28" /><p>Say hi to a new match to start your first chat.</p></div>}
     </>
   );
 }

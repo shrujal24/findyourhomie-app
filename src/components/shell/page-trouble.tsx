@@ -13,3 +13,5 @@ export function PageTrouble({ problem, what }: { problem: string; what: string }
 /** Rows in the shape of a list, so nothing moves when it arrives. */
 export const ListWaiting = () => <div role="status" aria-label="Loading" className="space-y-4">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-24 rounded-card" />)}</div>;
 export const PAGE = "max-w-2xl px-(--gutter) pt-1 pb-8";
+/** The same, with room for two columns of cards on a computer. */
+export const WIDE_PAGE = "max-w-2xl px-(--gutter) pt-1 pb-8 xl:max-w-5xl";

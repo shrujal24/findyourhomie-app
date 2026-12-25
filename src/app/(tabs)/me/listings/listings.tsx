@@ -1,9 +1,10 @@
 "use client";
 
-import { BedDouble, ChevronRight, CircleCheck, Eye, EllipsisVertical, Pause, Pencil, Play, Share2, Trash2 } from "lucide-react";
+import { ChevronRight, CircleCheck, Eye, EllipsisVertical, Pause, Pencil, Play, Share2, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { ClayArt } from "@/components/brand/clay-art";
 import { NoRoomPhoto } from "@/components/cards/room-cards";
 import { syncChats, useChats } from "@/components/chat/store";
 import { Confetti } from "@/components/onboarding/confetti";
@@ -62,19 +63,19 @@ export function Listings({ listings }: { listings: Listing[] }) {
   }
 
   const post = <Link href="/post-room" className={buttonClass()}>Post a room</Link>;
-  if (mine.length === 0 && !party) return <EmptyState icon={BedDouble} title="No rooms posted yet" body="Have a room to fill? It takes about three minutes." action={post} />;
+  if (mine.length === 0 && !party) return <EmptyState art={<ClayArt name="bed" />} title="No rooms posted yet" body="Have a room to fill? It takes about three minutes." action={post} />;
   return (
     <>
-      <ul className="space-y-4">
+      <ul className="grid gap-4 xl:grid-cols-2 xl:items-start">
         {mine.map((l) => {
           const { room, status, views, hidden } = l, waiting = incoming.filter((r) => r.roomId === room.id).length;
           return (
-            <li key={room.id} className="rounded-card bg-surface p-3 shadow-card">
+            <li key={room.id} className="min-w-0 rounded-card bg-surface p-3 shadow-card">
               <div className="flex gap-4">
                 <Photo alwaysFill photo={room.photo} alt="" sizes="96px" className="size-24 shrink-0 rounded-panel" fallback={<NoRoomPhoto room={room} />} />
                 <div className="min-w-0 flex-1 self-center">
-                  <h2 className="truncate text-lead font-semibold">{room.title}</h2>
-                  <p className="truncate text-small text-ink-soft">{money(room.price)} / month, {room.area}</p>
+                  <h2 className="line-clamp-2 text-lead leading-tight font-semibold break-words">{room.title}</h2>
+                  <p className="mt-1 text-small text-ink-soft">{money(room.price)} / month<br />{room.area}</p>
                   <p className="mt-2 flex items-center gap-3 text-small"><span className={cn("rounded-full px-3 py-1 font-semibold", hidden ? "bg-surface-warm" : STATUS[status].look)}>{hidden ? "Taken down" : STATUS[status].label}</span><span className="text-ink-soft">{views === 1 ? "1 view" : `${views} views`}</span></p>
                 </div>
                 <IconButton label={`Manage ${room.title}`} tone="soft" onClick={() => setMore(room.id)}><EllipsisVertical size={21} aria-hidden="true" /></IconButton>
@@ -85,7 +86,7 @@ export function Listings({ listings }: { listings: Listing[] }) {
           );
         })}
       </ul>
-      <div className="mt-6 text-center">{post}</div>
+      <div className="mt-6 max-lg:text-center">{post}</div>
 
       <BottomSheet
         open={picked !== undefined} onClose={close} title={asking === "filled" ? "Mark as filled?" : asking === "delete" ? "Delete this listing?" : (shown?.room.title ?? "Listing")}

@@ -125,11 +125,11 @@ export function HappeningTicker({ items, sample, busy, onOpen, className }: { it
       // Only for the keyboard: closing the feed hands focus back here, and that must not stop the news.
       onFocus={(e) => setHeld(e.currentTarget.matches(":focus-visible"))}
       onBlur={() => setHeld(false)}
-      className={cn("h-11 min-w-0 items-center gap-3 overflow-hidden rounded-full bg-surface px-4 text-left text-small shadow-sticker transition duration-fast active:scale-[0.98]", className)}
+      className={cn("h-12 min-w-0 items-center gap-3 overflow-hidden rounded-full bg-surface px-4 text-left text-small shadow-sticker transition duration-fast active:scale-[0.98]", className)}
     >
       <span className="sr-only">Happening near you:</span>
       <Dot key={turn} />
-      <span key={item.id + turn} className={cn("min-w-0 flex-1 truncate", turn > 0 && "animate-rise")}><b className="font-semibold">{item.who}</b> {item.short}</span>
+      <span key={item.id + turn} className={cn("line-clamp-2 min-w-0 flex-1 leading-tight", turn > 0 && "animate-rise")}><b className="font-semibold">{item.who}</b> {item.short}</span>
       <span className={cn("shrink-0 text-caption", sample ? "rounded-full bg-surface-soft px-2 py-1 font-semibold" : "text-ink-soft")}>{sample ? "Sample" : agoShort(item.minutesAgo)}</span>
       <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-ink-soft" />
     </button>

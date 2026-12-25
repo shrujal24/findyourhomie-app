@@ -15,7 +15,7 @@ export function MatchBadge({ value, size = "md", className }: { value: number; s
         />
       </svg>
       <span className={cn("z-1 col-start-1 row-start-1 translate-y-[12%] text-center font-display leading-none font-bold", tone[1])} aria-hidden="true">
-        <span className={size === "md" ? "text-title" : "text-small"}>{value}%</span>
+        <span className={size === "md" ? (value === 100 ? "text-body" : "text-title") : value === 100 ? "text-caption" : "text-small"}>{value}%</span>
         {size === "md" && <span className="mt-1 block text-caption font-semibold">match</span>}
       </span>
     </span>

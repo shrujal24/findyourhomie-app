@@ -136,6 +136,8 @@ order and who sees it.
 
 | Component | Where | Use |
 | --- | --- | --- |
+| `ClayArt` | `brand/clay-art.tsx` | One approved clay object, for empty and happy moments. Errors and offline keep their plain icons |
+| `RoomFactGrid`, `RoomMore` | `cards/room-cards.tsx` | The labelled facts, and everything after them. `RoomDetails` puts both together |
 | `PostRoom` | `rooms/post-room.tsx` | The six-step listing form, for a new room or changing one. Unfinished ones stay on the phone |
 | `RequestSheet`, `useTakeBack` | `rooms/ask.tsx` | Asking about a room, and undoing it |
 | `Gallery` | `ui/gallery.tsx` | Several photos to swipe through |

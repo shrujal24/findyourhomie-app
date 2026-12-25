@@ -1,4 +1,5 @@
-import { Banknote, BedDouble, Bookmark, CalendarDays, FileText, MapPin, TrainFront } from "lucide-react";
+import { Banknote, BedDouble, Bookmark, CalendarDays, FileText, MapPin, TrainFront, type LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
 import { RoomArt } from "@/components/brand/room-art";
 import { Avatar } from "@/components/ui/avatar";
 import { LifestyleChips, StickerChip } from "@/components/ui/chips";
@@ -51,7 +52,7 @@ function RoomPhoto({ room, className, tall, priority }: { room: Room; className?
   );
 }
 
-function Price({ room }: { room: Room }) {
+export function Price({ room }: { room: Room }) {
   return (
     <p className="font-display text-heading leading-tight font-semibold">
       {money(room.price)}
@@ -149,20 +150,41 @@ export function RoomCard({ room, onOpen, saved, onSave }: { room: Room; onOpen: 
   );
 }
 
-/** Everything about a room, used in the phone sheet, the desktop side panel and on its own page. */
+/** Everything about a room, used in the phone sheet and the desktop side panel. Its own page lays out the same parts. */
 export function RoomDetails({ room, mine }: { room: Room; mine?: LifestyleId[] }) {
-  const { shared, different } = compare(room.lifestyle, mine);
   return (
     <div className="space-y-6">
       {room.photos && room.photos.length > 0 && <Gallery photos={room.photos} name={room.title} />}
       <div className="flex flex-wrap items-start justify-between gap-2"><Price room={room} />{room.sample && <SampleTag />}</div>
-      <ul className="grid gap-2">
-        <Fact icon={<MapPin size={18} />}>{room.area}</Fact>
-        {room.transit && <Fact icon={<TrainFront size={18} />}>{room.transit}</Fact>}
-        <Fact icon={<CalendarDays size={18} />}>{room.sample ? `Move in ${room.moveIn}` : room.moveIn}</Fact>
-        <Fact icon={<FileText size={18} />}>Length of stay: {room.lease}</Fact>
-        {room.deposit !== undefined && <Fact icon={<Banknote size={18} />}>{room.deposit ? `${money(room.deposit)} deposit` : "No deposit"}</Fact>}
-      </ul>
+      <RoomFactGrid room={room} />
+      <RoomMore room={room} mine={mine} />
+    </div>
+  );
+}
+
+export function RoomFactGrid({ room }: { room: Room }) {
+  return (
+    <dl className="grid grid-cols-2 gap-x-4 gap-y-4">
+      <Detail icon={MapPin} label="Area">{room.area}</Detail>
+      {room.transit && <Detail icon={TrainFront} label="Transit">{room.transit}</Detail>}
+      <Detail icon={CalendarDays} label="Move in">{room.moveIn}</Detail>
+      <Detail icon={FileText} label="Stay">{room.lease}</Detail>
+      {room.deposit !== undefined && <Detail icon={Banknote} label="Deposit">{room.deposit ? money(room.deposit) : "None"}</Detail>}
+    </dl>
+  );
+}
+const Detail = ({ icon: Icon, label, children }: { icon: LucideIcon; label: string; children: ReactNode }) => (
+  <div className="min-w-0">
+    <dt className="flex items-center gap-2 text-small text-ink-soft"><Icon size={16} className="shrink-0 text-primary" aria-hidden="true" />{label}</dt>
+    <dd className="mt-1 leading-tight font-semibold break-words">{children}</dd>
+  </div>
+);
+
+/** The words, features, household and rules. */
+export function RoomMore({ room, mine }: { room: Room; mine?: LifestyleId[] }) {
+  const { shared, different } = compare(room.lifestyle, mine);
+  return (
+    <div className="space-y-6">
       {room.about && <p className="rounded-panel bg-surface-warm p-4 leading-relaxed break-words whitespace-pre-line">{room.about}</p>}
       {room.features.length > 0 && <section>
         <h3 className="mb-2 text-lead font-semibold">What you get</h3>

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { ListWaiting, PAGE, PageTrouble } from "@/components/shell/page-trouble";
+import { ListWaiting, PageTrouble, WIDE_PAGE } from "@/components/shell/page-trouble";
 import { TopBar } from "@/components/shell/top-bar";
 import { loadListings } from "@/lib/room-feed";
 import { Listings } from "./listings";
@@ -9,7 +9,7 @@ import { Listings } from "./listings";
 export const metadata: Metadata = { title: "My listings" };
 
 export default function ListingsPage() {
-  return <><TopBar title="My listings" back={{ href: "/me", label: "Me" }} /><div className={PAGE}><Suspense fallback={<ListWaiting />}><Mine /></Suspense></div></>;
+  return <><TopBar title="My listings" back={{ href: "/me", label: "Me" }} /><div className={WIDE_PAGE}><Suspense fallback={<ListWaiting />}><Mine /></Suspense></div></>;
 }
 async function Mine() {
   await connection();

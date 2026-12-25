@@ -1,9 +1,9 @@
 "use client";
 
-import { BookOpen } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { ClayArt } from "@/components/brand/clay-art";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Button, buttonClass } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/feedback";
@@ -40,7 +40,7 @@ export function MyStories({ stories }: { stories: MyStory[] }) {
   }
 
   const share = <Link href="/share-story" className={buttonClass()}>Share a story</Link>;
-  if (list.length === 0) return <EmptyState icon={BookOpen} title="No stories yet" body="Stories you share, or that name you, show up here." action={share} />;
+  if (list.length === 0) return <EmptyState art={<ClayArt name="partyHats" />} title="No stories yet" body="Stories you share, or that name you, show up here." action={share} />;
   return (
     <>
       <ul className="space-y-4">

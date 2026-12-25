@@ -66,16 +66,16 @@ export function PillSelect({ legend, hint, options, value, onChange }: PillSelec
   );
 }
 
-type PillChoiceProps<T extends string | number> = { legend: string; hideLegend?: boolean; hint?: string; options: readonly { value: T; label: string }[]; value: T; onChange: (value: T) => void };
+type PillChoiceProps<T extends string | number> = { /** One row that scrolls sideways to the screen's edges, for filters above a list. */ oneRow?: boolean; legend: string; hideLegend?: boolean; hint?: string; options: readonly { value: T; label: string }[]; value: T; onChange: (value: T) => void };
 
 /** One short answer from a few, such as a distance. Real radio buttons, so arrow keys work. */
-export function PillChoice<T extends string | number>({ legend, hideLegend = false, hint, options, value, onChange }: PillChoiceProps<T>) {
+export function PillChoice<T extends string | number>({ legend, hideLegend = false, oneRow = false, hint, options, value, onChange }: PillChoiceProps<T>) {
   const name = useId();
   return (
     <fieldset className="min-w-0" aria-describedby={hint ? `${name}h` : undefined}>
       <legend className={hideLegend ? "sr-only" : "font-display font-semibold"}>{legend}</legend>
       {hint && <p id={`${name}h`} className="mt-1 text-small text-ink-soft">{hint}</p>}
-      <div className={cn("flex flex-wrap gap-2", !hideLegend && "mt-3")}>
+      <div className={cn("flex gap-2", oneRow ? "no-scrollbar overflow-x-auto scroll-px-(--gutter) px-(--gutter) py-1 *:shrink-0" : "flex-wrap", !hideLegend && "mt-3")}>
         {options.map((o) => {
           const on = o.value === value;
           return (

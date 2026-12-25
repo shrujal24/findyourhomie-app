@@ -3,12 +3,13 @@
 import { Bookmark, Flag, Send } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { RoomDetails } from "@/components/cards/room-cards";
+import { Price, RoomFactGrid, RoomMore } from "@/components/cards/room-cards";
 import { ReportThing } from "@/components/chat/report-form";
 import { useChats } from "@/components/chat/store";
 import { RequestSheet, useTakeBack } from "@/components/rooms/ask";
 import { useAppState } from "@/components/shell/app-state";
 import { Button, buttonClass, IconButton } from "@/components/ui/button";
+import { Gallery } from "@/components/ui/gallery";
 import { ShareButton } from "@/components/ui/share-button";
 import { cn } from "@/lib/cn";
 import { viewedRoom } from "@/lib/room-actions";
@@ -35,17 +36,24 @@ export function RoomPageView({ page: { room, own, status, asked: said, visitor, 
     : <Button size="lg" full icon={<Send size={20} aria-hidden="true" />} onClick={() => setAsking(true)}>Ask about this room</Button>;
 
   return (
-    <article>
-      <div className="mb-4 flex items-center justify-between gap-3">
+    <article className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_23rem] xl:gap-x-8">
+      {/* Photo first. On a computer the price and the button stay beside it while the rest scrolls. */}
+      <Gallery photos={room.photos ?? []} name={room.title} className="min-w-0" />
+      <div className="min-w-0 space-y-6 xl:sticky xl:top-6 xl:row-span-2 xl:self-start xl:rounded-card xl:bg-surface xl:p-6 xl:shadow-card">
+      <div className="flex items-start justify-between gap-3">
         <h2 className="min-w-0 text-heading leading-tight font-semibold break-words">{room.title}</h2>
         <div className="flex shrink-0 gap-2">
           {!own && !visitor && <IconButton label={`Save ${room.title}`} aria-pressed={saved} tone="soft" onClick={() => toggleSaved(room)}><Bookmark size={20} className={cn(saved && "fill-accent text-accent")} aria-hidden="true" /></IconButton>}
           <ShareButton path={`/r/${room.id}`} title={room.title} />
         </div>
       </div>
-      <RoomDetails room={room} mine={traits} />
-      {!own && !visitor && <div className="mt-4 text-center"><Button variant="ghost" icon={<Flag size={18} aria-hidden="true" />} onClick={() => setReport(true)}>Report</Button></div>}
-      <div className="sticky bottom-[calc(var(--nav-h)+env(safe-area-inset-bottom)+12px)] z-10 mt-4 rounded-panel bg-surface p-3 shadow-float lg:bottom-6">{main}</div>
+      <Price room={room} />
+      <RoomFactGrid room={room} />
+      <div className="hidden xl:block">{main}</div>
+      </div>
+      <div className="min-w-0"><RoomMore room={room} mine={traits} />
+      {!own && !visitor && <div className="mt-4 text-center"><Button variant="ghost" icon={<Flag size={18} aria-hidden="true" />} onClick={() => setReport(true)}>Report</Button></div>}</div>
+      <div className="sticky bottom-[calc(var(--nav-h)+env(safe-area-inset-bottom)+12px)] z-10 rounded-panel bg-surface p-3 shadow-float lg:bottom-6 xl:hidden">{main}</div>
       <RequestSheet room={asking ? room : null} onDone={({ sent: ok }) => { setAsking(false); if (ok) setAsked("pending"); }} onBack={() => setAsked(null)} />
       <ReportThing what="room" id={room.id} open={report} onClose={() => setReport(false)} />
     </article>

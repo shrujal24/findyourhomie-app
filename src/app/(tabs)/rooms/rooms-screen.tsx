@@ -1,9 +1,10 @@
 "use client";
 
-import { BedDouble, Flag, Layers, List, Plus, Send, X } from "lucide-react";
+import { ChevronDown, Flag, Layers, List, Plus, Send, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
+import { ClayArt } from "@/components/brand/clay-art";
 import { RoomCard, RoomDetails, RoomSwipeCard } from "@/components/cards/room-cards";
 import { SwipeDeck } from "@/components/cards/swipe-deck";
 import { useDeck, type SwipeDirection } from "@/components/cards/use-deck";
@@ -101,10 +102,10 @@ export function RoomsScreen({ rooms: given, mine }: { rooms: Room[]; mine?: Life
   const saveProps = (r: Room) => ({ saved: isSaved(r), onSave: () => toggleSaved(r), mine: r.sample && !mine ? undefined : mine });
   const post = <Link href="/post-room" className={buttonClass({ variant: "secondary" })}>Post a room</Link>;
   const nothing = all.length === 0
-    ? <EmptyState icon={BedDouble} title="No rooms yet" body="We're just getting started. Have a room to fill? Yours could be first." action={post} />
+    ? <EmptyState art={<ClayArt name="bed" />} title="No rooms yet" body="We're just getting started. Have a room to fill? Yours could be first." action={post} />
     : rooms.length === 0
-      ? <EmptyState icon={BedDouble} title="No rooms fit yet" body="Try a wider area or budget, or fewer filters." action={<Button onClick={() => { setFilters(NO_FILTERS); setSearch(""); }}>Clear search and filters</Button>} />
-      : <EmptyState icon={BedDouble} title="That's every room for now" body="Bring back rooms you passed on, or check back tomorrow." action={<Button loading={restarting} onClick={startAgain}>Start again</Button>} />;
+      ? <EmptyState art={<ClayArt name="backpack" />} title="No rooms fit yet" body="Try a wider area or budget, or fewer filters." action={<Button onClick={() => { setFilters(NO_FILTERS); setSearch(""); }}>Clear search and filters</Button>} />
+      : <EmptyState art={<ClayArt name="moon" />} title="That's every room for now" body="Bring back rooms you passed on, or check back tomorrow." action={<Button loading={restarting} onClick={startAgain}>Start again</Button>} />;
 
   return (
     <div className={view === "swipe" ? "flex h-[calc(100dvh-var(--nav-h)-env(safe-area-inset-bottom))] flex-col overflow-x-clip lg:h-dvh" : ""}>
@@ -151,11 +152,11 @@ export function RoomsScreen({ rooms: given, mine }: { rooms: Room[]; mine?: Life
           {rooms.length > 1 && (
             <label className="mb-4 flex w-fit items-center gap-2 text-small text-ink-soft">
               Sort by
-              <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="min-h-11 rounded-full border border-line bg-surface px-3 text-body font-semibold text-ink">{SORTS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select>
+              <span className="relative"><select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="min-h-11 cursor-pointer appearance-none rounded-full border-2 border-line bg-surface py-1 pr-12 pl-4 text-body font-semibold text-ink">{SORTS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select><ChevronDown size={18} className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2" aria-hidden="true" /></span>
             </label>
           )}
           {found.length === 0 ? (
-            <div className="clear-space">{deck.left.length ? <EmptyState icon={BedDouble} title="No rooms fit yet" body="Try another area or fewer filters." action={<Button onClick={() => { setFilters(NO_FILTERS); setSearch(""); }}>Clear search and filters</Button>} /> : nothing}</div>
+            <div className="clear-space">{deck.left.length ? <EmptyState art={<ClayArt name="backpack" />} title="No rooms fit yet" body="Try another area or fewer filters." action={<Button onClick={() => { setFilters(NO_FILTERS); setSearch(""); }}>Clear search and filters</Button>} /> : nothing}</div>
           ) : (
             <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {found.map((r) => <li key={r.id} className="min-w-0 animate-rise"><RoomCard room={r} onOpen={() => look(r)} {...saveProps(r)} /></li>)}

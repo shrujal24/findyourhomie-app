@@ -1,8 +1,9 @@
 "use client";
 
-import { Bell, BedDouble, BookOpen, CloudOff, Hand, MessageCircle, type LucideIcon } from "lucide-react";
+import { BedDouble, BookOpen, CloudOff, Hand, MessageCircle, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
+import { ClayArt } from "@/components/brand/clay-art";
 import { sawNotices } from "@/components/chat/store";
 import { useAppState } from "@/components/shell/app-state";
 import { ListWaiting, PageTrouble } from "@/components/shell/page-trouble";
@@ -44,7 +45,7 @@ export function Notifications() {
   if (state === null) return <ListWaiting />;
   if (state === "signed_out") return <PageTrouble problem="signed_out" what="your notifications" />;
   if (state === "failed") return <EmptyState icon={CloudOff} title="We couldn't load your notifications" body="Check your connection and try again." action={<Button variant="secondary" onClick={() => { setState(null); setTries((n) => n + 1); }}>Try again</Button>} />;
-  if (state.length === 0) return <EmptyState icon={Bell} title="Nothing new yet" body="Matches, room requests and stories about you show up here." />;
+  if (state.length === 0) return <EmptyState art={<ClayArt name="chai" />} title="Nothing new yet" body="Matches, room requests and stories about you show up here." />;
   return (
     <ul className="overflow-hidden rounded-card bg-surface shadow-card">
       {state.map((n) => {

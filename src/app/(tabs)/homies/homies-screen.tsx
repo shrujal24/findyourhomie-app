@@ -4,6 +4,7 @@ import { Flag, Hand, Layers, List, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition, type ComponentProps } from "react";
+import { ClayArt } from "@/components/brand/clay-art";
 import { HomieDetails, HomieRow, HomieSwipeCard } from "@/components/cards/homie-cards";
 import { SwipeDeck } from "@/components/cards/swipe-deck";
 import { useDeck, type SwipeDirection } from "@/components/cards/use-deck";
@@ -132,10 +133,11 @@ export function HomiesScreen({ homies: given, feed: real }: { homies: Homie[]; f
 
   const nobody = people.length === 0
     ? <NobodyYet feed={real!} />
-    : <EmptyState title="No homies fit yet" body="Try a wider area or budget, or fewer filters." action={<Button onClick={() => setFilters(NO_FILTERS)}>Clear filters</Button>} />;
+    : <EmptyState art={<ClayArt name="backpack" />} title="No homies fit yet" body="Try a wider area or budget, or fewer filters." action={<Button onClick={() => setFilters(NO_FILTERS)}>Clear filters</Button>} />;
 
   const seenAll = (
     <EmptyState
+      art={<ClayArt name="moon" />}
       title="You've seen everyone nearby"
       body={real ? "Bring back people you passed on, widen your area, or check back tomorrow." : "Widen your area or budget, or check back tomorrow."}
       action={<Button loading={restarting} onClick={startAgain}>Start again</Button>}
@@ -238,6 +240,7 @@ function NobodyYet({ feed: { hidden, dealBreakers } }: { feed: HomieFeed }) {
   const link = hidden?.fix ?? (dealBreakers ? { label: "Change my deal-breakers", href: "/onboarding/deal-breakers" } : null);
   return (
     <EmptyState
+      art={<ClayArt name="homie" />}
       title="No homies to show yet"
       body={`We're just getting started. When someone new fits you, they'll show up here.${hidden?.fix ? ` ${hidden.why}` : ""}`}
       action={link ? <Link href={link.href} className={buttonClass()}>{link.label}</Link> : <TryAgain>Check again</TryAgain>}

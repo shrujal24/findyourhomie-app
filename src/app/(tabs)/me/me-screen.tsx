@@ -1,7 +1,6 @@
 "use client";
 
-import { Bell, BookOpen, Bookmark, CircleHelp, Download, House, Palette, Pencil, Send, Settings, type LucideIcon } from "lucide-react";
-import Link from "next/link";
+import { Bell, BookOpen, Bookmark, CircleHelp, Download, House, Pencil, Send, Settings, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { useChats } from "@/components/chat/store";
 import { useAppState } from "@/components/shell/app-state";
@@ -37,9 +36,6 @@ export function MeScreen({ profile, status, logOut }: { profile: ReactNode; stat
             <MenuRow icon={icon(CircleHelp)} title="Help" note="Questions and safety tips" href="/help" />
             <MenuRow icon={icon(Download)} title="Add to home screen" onClick={openInstall} />
           </MenuGroup>
-          <Link href="/styleguide" className="mx-auto inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-small font-semibold text-ink-soft">
-            <Palette size={18} aria-hidden="true" />Style guide
-          </Link>
           {logOut}
         </div>
       </div>

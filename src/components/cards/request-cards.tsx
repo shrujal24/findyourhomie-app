@@ -38,14 +38,14 @@ export function IncomingRequestCard({ request, mine }: { request: IncomingReques
     else toast({ text: result === "gone" ? "That request has closed." : `Declined. We'll let ${homie.name} know kindly.` });
   }
 
-  const facts = [homie.budget && `${money(homie.budget[0])} to ${money(homie.budget[1])}`, homie.moveIn].filter(Boolean).join(", ");
+  const facts = [homie.budget && `${money(homie.budget[0])} to ${money(homie.budget[1])}`, homie.moveIn].filter(Boolean);
   return (
     <article className="rounded-card bg-surface p-4 shadow-card">
       <div className="relative flex items-center gap-3 rounded-panel">
         <Avatar person={homie} size={56} />
         <div className="min-w-0 flex-1">
           <h3 className="flex items-center gap-1 text-lead leading-tight font-semibold"><span className="truncate">{nameAge(homie)}</span>{homie.verified && <Verified />}{homie.sample && <SampleTag />}</h3>
-          {facts && <p className="truncate text-small text-ink-soft">{facts}</p>}
+          {facts.map((f) => <p key={f} className="text-small text-ink-soft">{f}</p>)}
         </div>
         {homie.match !== null && <MatchBadge value={homie.match} size="sm" />}
         <button type="button" onClick={() => setProfile(true)} aria-label={`See ${homie.name}'s profile`} className="absolute inset-0 rounded-panel" />

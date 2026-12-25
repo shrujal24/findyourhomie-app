@@ -52,7 +52,7 @@ export function EmptyState({ title, body, action, icon: Icon = Users, art }: Emp
         </span>
       )}
       <h2 className="mt-6 text-heading font-semibold">{title}</h2>
-      <p className="mt-2 mb-6 text-ink-soft">{body}</p>
+      <p className="mt-2 mb-6 text-balance text-ink-soft">{body}</p>
       {action}
     </div>
   );
