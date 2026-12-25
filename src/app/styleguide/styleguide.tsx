@@ -44,6 +44,7 @@ import { FOOD, type LifestyleId } from "@/lib/lifestyle";
 import { areaOf } from "@/lib/places";
 import { DURATION, EASE } from "@/lib/tokens";
 import { HOMIES, INCOMING_REQUESTS, ME, ROOMS, SENT_REQUESTS, STORIES } from "@/lib/mock-data";
+import type { Homie as PersonCard } from "@/lib/types";
 import type { HomieLook } from "@/lib/types";
 
 const COLOURS = [
@@ -63,6 +64,9 @@ const INSTALL: { mode: InstallMode; label: string }[] = [
 const SECTIONS = ["Brand", "Foundations", "Buttons", "Chips", "Inputs", "Overlays", "Feedback", "Photos", "Homie cards", "Room cards", "Requests", "Stories", "Navigation", "Accounts", "Homie Pulse"];
 const slug = (s: string) => s.toLowerCase().replace(/\s/g, "-");
 const noop = () => {};
+
+/** No photo, budget or score, as real profiles can be. */
+const SPARSE: PersonCard = { id: "sparse", name: "Example", age: 24, area: "Brampton", spots: [], budget: null, match: null, verified: false, lifestyle: ["veg", "tidy", "hindi"], habits: { tidiness: "super" } };
 
 export function Styleguide() {
   return (
@@ -425,6 +429,8 @@ function HomieSection() {
         </Demo>
         <div className="space-y-8">
           <Demo name="List row"><HomieRow homie={HOMIES[2]} onOpen={noop} /></Demo>
+          <Demo name="A real person who has only said a little"><div className="space-y-4"><HomieRow homie={SPARSE} onOpen={noop} /><div className="h-120"><HomieSwipeCard homie={SPARSE} mine={["hindi"]} /></div></div></Demo>
+          <Demo name="A labelled sample, for visitors"><HomieRow homie={{ ...HOMIES[0], sample: true }} onOpen={noop} /></Demo>
           <Demo name="Actions: nothing to undo"><SwipeActions yes={yes} canUndo={false} /></Demo>
           <Demo name="Actions: deck finished"><SwipeActions yes={yes} canUndo disabled /></Demo>
         </div>

@@ -2,6 +2,7 @@ import { MapPin } from "lucide-react";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { buttonClass } from "@/components/ui/button";
+import { Nobody } from "@/components/ui/nobody";
 import { Photo } from "@/components/ui/photo";
 import { cn } from "@/lib/cn";
 import partyHats from "../../../designs/04-onboarding/assets/quiz/party-hats.png";
@@ -48,9 +49,4 @@ export function AllSet({ profile, home, edit }: { profile: ProfilePreview; home:
       <Link href={edit} className="mx-auto mt-2 inline-flex min-h-11 items-center rounded-full px-4 font-display font-semibold text-primary">Edit my profile</Link>
     </main>
   );
-}
-
-/** A plain outline of a person, for someone without a photo. */
-function Nobody() {
-  return <svg viewBox="0 0 152 152" aria-hidden="true" className="size-full bg-mint/60 text-surface"><g fill="currentColor"><circle cx="76" cy="58" r="32" /><ellipse cx="76" cy="146" rx="57" ry="44" /></g></svg>;
 }

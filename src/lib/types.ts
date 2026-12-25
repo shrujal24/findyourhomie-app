@@ -28,22 +28,30 @@ export type Homie = {
   id: string;
   name: string;
   age: number;
-  role: string;
+  role?: string;
   area: string;
-  spot: Spot;
-  budget: [number, number];
-  moveIn: string;
-  match: number;
+  /** Everywhere they want to live. */
+  spots: Spot[];
+  budget: [number, number] | null;
+  moveIn?: string;
+  /** null when there isn't enough to compare yet. */
+  match: number | null;
   verified: boolean;
   /** One short line for the swipe card. */
-  headline: string;
-  bio: string;
+  headline?: string;
+  bio?: string;
   lifestyle: LifestyleId[];
   /** Quiz answers. A missing one means they haven't answered. */
   habits: Habits;
   photo?: PhotoSource;
-  look: HomieLook;
+  /** Sample people are drawn. A real person without a photo gets a plain outline. */
+  look?: HomieLook;
+  /** Made up, and labelled as such. Shown to visitors without an account. */
+  sample?: boolean;
 };
+
+/** A made-up person, who has everything filled in. */
+export type SampleHomie = Homie & Required<Pick<Homie, "role" | "moveIn" | "headline" | "bio" | "look">> & { match: number; budget: [number, number] };
 
 export type RoomLook = {
   wall: string;

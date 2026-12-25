@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
   // so a swipe deck keeps its place when you switch tabs and come back.
   cacheComponents: true,
   partialPrefetching: true,
+  // Homies and Me load for each person. Without this, every switch back to them would show the placeholder
+  // again. Saving an answer or signing out still refreshes them straight away.
+  experimental: { staleTimes: { dynamic: 300 } },
   // Lets a phone on the same Wi-Fi load the dev server. Development only.
   allowedDevOrigins: ["192.168.*.*", "10.*.*.*"],
   turbopack: {

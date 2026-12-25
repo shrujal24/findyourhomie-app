@@ -405,7 +405,7 @@ async function photoAndMe() {
   await page.getByRole("button", { name: "Make photo 3 the main one" }).click();
   check("photos: another can be the main one, with its own colour", (await until(() => row().photo === third)) && stored().length === 6 && (row().photo_hue < 40 || row().photo_hue > 330), row().photo_hue);
   await tile(1).click();
-  check("photos: removing the main one makes the next one main", (await until(() => stored().length === 5)) && row().photo === first && row().photo_hue > 200 && row().photo_hue < 290 && !supabase.files.has(third), `${row().photo_hue}`);
+  check("photos: removing the main one makes the next one main", (await until(() => stored().length === 5)) && row().photo === first && row().photo_hue > 200 && row().photo_hue < 290 && (await until(() => !supabase.files.has(third))), `${row().photo_hue}`);
   supabase.control.dataFailFor = p.id;
   await tile(2).click();
   check("photos: one that couldn't be removed comes back", (await p.says("We couldn't save that")) && (await tile(5).isVisible()) && stored().length === 5);

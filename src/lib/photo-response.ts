@@ -1,0 +1,15 @@
+import "server-only";
+import type { Db } from "./db";
+
+export const PHOTO_FILE = /^[0-9a-f-]{36}\.jpg$/;
+export const noPhoto = () => new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
+
+/** A private photo, opened as the signed-in person, so storage decides whether they may see it. `seconds` is how long their own browser keeps it. */
+export async function photoResponse(db: Db, path: string, seconds: number) {
+  const file = await db.photos.download(path);
+  if (file.error) {
+    console.error("photo: could not be opened", file.error.name);
+    return noPhoto();
+  }
+  return new Response(file.data, { headers: { "Content-Type": "image/jpeg", "X-Content-Type-Options": "nosniff", "Cache-Control": `private, max-age=${seconds}` } });
+}

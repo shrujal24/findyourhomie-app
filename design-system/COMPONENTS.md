@@ -20,7 +20,8 @@ Look here before building anything. All of these are live, in every state, at `/
 | `EmptyState` | Empty, error and offline | `icon` now, `art` for supplied characters |
 | `Skeleton`, `SwipeCardSkeleton`, `RoomCardSkeleton` | Loading | |
 | `Photo` | Every photo. Reserves space, fades in, falls back | |
-| `Avatar` | People, with a drawn fallback | any size |
+| `Avatar` | People. Without a photo: a drawing for samples, a plain outline for real people | any size |
+| `Nobody` | The outline of a person, where a photo would be | |
 | `Countdown` | Time left on a room request | |
 | `MenuGroup`, `MenuRow` | Settings-style lists | note, badge |
 
@@ -29,7 +30,7 @@ Look here before building anything. All of these are live, in every state, at `/
 | Component | Use |
 | --- | --- |
 | `SwipeDeck`, `SwipeActions`, `useDeck` | Swiping: drag, buttons, arrow keys, undo |
-| `HomieSwipeCard`, `HomieRow`, `HomieDetails` | A person: in the deck, in a list, in full. The deck card is tinted by its photo: save `photoHue` at upload |
+| `HomieSwipeCard`, `HomieRow`, `HomieDetails` | A person: in the deck, in a list, in full. The deck card is tinted by its photo: save `photoHue` at upload. Anything a person hasn't said is left out. `mine` is the viewer's own lifestyle; `sample` on a homie shows the Sample tag |
 | `RoomSwipeCard`, `RoomCard`, `RoomDetails` | A room: in the deck, in a list, in full |
 | `HabitList` | Quiz answers in full, for a person or a whole home |
 | `IncomingRequestCard`, `RoomRequests`, `SentRequestRow`, `SentRequests` | Room requests, both sides |

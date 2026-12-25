@@ -43,11 +43,11 @@ export function VerifyPromo({ onHide }: { onHide?: () => void }) {
 }
 
 /** The search in words, with the way to change it. */
-export function SearchSummary({ filters, moveIn, count, edit }: { filters: Filters; moveIn: string; count: number; edit: ReactNode }) {
+export function SearchSummary({ filters, moveIn, count, edit }: { filters: Filters; moveIn?: string; count: number; edit: ReactNode }) {
   return (
     <section aria-labelledby="search-title" className="rounded-panel bg-surface px-4 pt-4 pb-2 shadow-card">
       <h2 id="search-title" className="text-body font-semibold">Your search</h2>
-      <p className="mt-1 text-small">{describeSearch(filters)}. Moving in {moveIn}.</p>
+      <p className="mt-1 text-small">{describeSearch(filters)}.{moveIn && ` Moving in ${moveIn}.`}</p>
       <div className="flex items-center justify-between gap-3">
         <p role="status" className="text-small">{count === 0 ? "No homies match yet" : <><b className="font-semibold text-primary">{count} {count === 1 ? "homie" : "homies"}</b> {count === 1 ? "matches" : "match"}</>}</p>
         {edit}

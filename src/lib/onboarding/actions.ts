@@ -2,11 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { randomUUID } from "node:crypto";
-import { getDb } from "@/lib/db";
+import { getDb, type Db } from "@/lib/db";
 import { isLanguages } from "@/lib/languages";
 import { areaOf } from "@/lib/places";
 import { isBudget, rentProblem } from "./amounts";
-import { bornProblem, COMMUTE_MAX, dayProblem, isAreas, isDealBreakers, isFood, isGender, isHabit, isHabitId, isIntents, isOccupation, isStay, isWhen, NAME_MAX, PHOTO_COUNT, photoSrc, PROMPT_MAX, promptProblem, PROMPTS, ROOM_AREA_MAX, tidy, today, WORKPLACE_MAX, type PhotosResult, type SaveResult } from "./questions";
+import { bornProblem, COMMUTE_MAX, dayProblem, isAreas, isDealBreakers, isFood, isGender, isHabit, isHabitId, isIntents, isOccupation, isStatus, isStay, isWhen, NAME_MAX, PHOTO_COUNT, photoSrc, PROMPT_MAX, promptProblem, PROMPTS, ROOM_AREA_MAX, tidy, today, WORKPLACE_MAX, type PhotosResult, type SaveResult } from "./questions";
 
 // Server Actions can be called with anything, so each one checks its answer before saving it.
 
@@ -19,7 +19,9 @@ async function save(answers: Row): Promise<SaveResult> {
   if ("problem" in db) return { ok: false, problem: db.problem! };
   const { error } = await db.from("profiles").upsert({ user_id: db.userId, ...answers }, { onConflict: "user_id" });
   if (!error) {
-    revalidatePath("/me"); // It shows these answers.
+    // Both show these answers.
+    revalidatePath("/me");
+    revalidatePath("/homies");
     return { ok: true };
   }
   console.error("onboarding: an answer was not saved", error.code);
@@ -63,7 +65,7 @@ const FAILED = { ok: false, problem: "unavailable" } as const;
 const isHue = (value: unknown): value is number | null => value === null || (Number.isInteger(value) && (value as number) >= 0 && (value as number) < 360);
 
 /** Someone's photos as they are stored now, the main one first. */
-async function readPhotos(db: Extract<Awaited<ReturnType<typeof getDb>>, { userId: string }>) {
+async function readPhotos(db: Db) {
   const { data, error } = await db.from("profiles").select("photo, more_photos").eq("user_id", db.userId).retry(false).maybeSingle();
   return error ? null : ([data?.photo, ...(data?.more_photos ?? [])].filter(Boolean) as string[]);
 }
@@ -131,6 +133,9 @@ export async function saveHabit(habit: unknown, answer: unknown): Promise<SaveRe
 }
 export async function saveDealBreakers(picks: unknown): Promise<SaveResult> {
   return isDealBreakers(picks) ? save({ deal_breakers: picks }) : FAILED;
+}
+export async function saveStatus(status: unknown): Promise<SaveResult> {
+  return isStatus(status) ? save({ looking_status: status }) : FAILED;
 }
 export async function saveAboutMe(prompts: unknown): Promise<SaveResult> {
   const given = (prompts ?? {}) as Record<string, unknown>;

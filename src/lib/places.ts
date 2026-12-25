@@ -49,9 +49,9 @@ export type CityId = (typeof CITIES)[number]["id"];
 
 /** Parts of Toronto people name instead of the city. */
 const DISTRICTS = [
-  { id: "etobicoke", name: "Etobicoke" },
-  { id: "north-york", name: "North York" },
-  { id: "scarborough", name: "Scarborough" },
+  { id: "etobicoke", name: "Etobicoke", lat: 43.654, lng: -79.567 },
+  { id: "north-york", name: "North York", lat: 43.762, lng: -79.411 },
+  { id: "scarborough", name: "Scarborough", lat: 43.773, lng: -79.258 },
 ] as const;
 export type AreaId = CityId | (typeof DISTRICTS)[number]["id"];
 
@@ -66,6 +66,13 @@ export const areaOf = (id: string | null | undefined) => AREAS.find((a) => a.id 
 
 /** Roughly where a home or person is: the middle of their neighbourhood, never an exact address. */
 export type Spot = Point & { city: CityId };
+
+/** Where an area is on the map. Parts of Toronto count as Toronto. */
+export function spotOf(id: AreaId): Spot {
+  const part = DISTRICTS.find((d) => d.id === id);
+  const { lat, lng } = part ?? CITIES.find((c) => c.id === id)!;
+  return { lat, lng, city: part ? "toronto" : (id as CityId) };
+}
 
 /** Where to look: everywhere (null), a whole province, or a city. */
 export type PlaceId = ProvinceId | CityId | null;

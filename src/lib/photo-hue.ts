@@ -17,6 +17,7 @@ function toOklch(r: number, g: number, b: number) {
 /** The hue to tint someone's card with: from their photo, or from the clothes in their illustration. */
 export function cardHue({ photo, look }: Pick<Homie, "photo" | "look">) {
   if (photo) return photo.hue ?? null;
+  if (!look) return null;
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(look.top.slice(i, i + 2), 16));
   return photoHue([r, g, b, 255]);
 }

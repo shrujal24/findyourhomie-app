@@ -24,6 +24,11 @@ export function startAuthServer(port) {
   };
   const emailFrom = (req) => { try { return JSON.parse(Buffer.from(req.headers.authorization.split(".")[1], "base64url")).email; } catch { return null; } };
 
+  // The `homies` database function. It is tested for real against the database; this one hands over private
+  // answers on purpose, to prove that the app wouldn't pass them on either.
+  const homiesFor = (me) => [...profiles].filter(([id, p]) => id !== me && p.looking_status !== "found" && p.name && p.born && p.areas && p.intents?.some((i) => i !== "have"))
+    .map(([id, p]) => ({ budget_min: null, budget_max: null, food: null, languages: null, photo: null, photo_hue: null, ...p, id, age: 26 }));
+
   const server = createServer(async (req, res) => {
     const parts = [];
     for await (const part of req) parts.push(part);
@@ -46,11 +51,18 @@ export function startAuthServer(port) {
       const me = emailFrom(req) && `id-${emailFrom(req)}/`, name = decodeURIComponent(path.slice("/storage/v1/object/photos/".length));
       if (control.fileFail) return error(500, "InternalError");
       if (req.method === "DELETE") { for (const p of body.prefixes) if (p.startsWith(me)) files.delete(p); return send(200, []); }
-      if (!me || !name.startsWith(me)) return error(403, "AccessDenied");
+      const main = me && req.method === "GET" && homiesFor(me.slice(0, -1)).some((h) => h.photo === name);
+      if (!me || !(main || name.startsWith(me))) return error(403, "AccessDenied");
       if (req.method === "POST") { files.set(name, bytes); return send(200, { Id: "1", Key: `photos/${name}` }); }
       if (!files.has(name)) return error(404, "NoSuchKey");
       res.writeHead(200, { "Content-Type": "image/jpeg" });
       return res.end(files.get(name));
+    }
+    if (path === "/rest/v1/rpc/homies") {
+      const me = emailFrom(req) && `id-${emailFrom(req)}`;
+      if (control.dataDelay) await new Promise((r) => setTimeout(r, control.dataDelay));
+      if (control.dataFail || control.homiesFail) return error(503, "PGRST000", "Could not connect with the database");
+      return me ? send(200, homiesFor(me)) : error(401, "42501", "permission denied for function homies");
     }
     if (path === "/rest/v1/profiles") {
       // The profiles table, reachable only with your own session and the public key, as its policies say.

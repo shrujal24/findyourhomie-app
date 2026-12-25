@@ -103,7 +103,7 @@ const READ_MS = 7500;
  * seconds, and waits while a mouse is over it, the keyboard is on it or a sheet is open. With reduced motion
  * the words still change, but nothing slides.
  */
-export function HappeningTicker({ items, busy, onOpen, className }: { items: Happening[]; busy: boolean; onOpen: () => void; className?: string }) {
+export function HappeningTicker({ items, sample, busy, onOpen, className }: { items: Happening[]; sample?: boolean; busy: boolean; onOpen: () => void; className?: string }) {
   const [turn, setTurn] = useState(0);
   const [held, setHeld] = useState(false);
   const count = Math.min(items.length, 5);
@@ -130,7 +130,7 @@ export function HappeningTicker({ items, busy, onOpen, className }: { items: Hap
       <span className="sr-only">Happening near you:</span>
       <Dot key={turn} />
       <span key={item.id + turn} className={cn("min-w-0 flex-1 truncate", turn > 0 && "animate-rise")}><b className="font-semibold">{item.who}</b> {item.short}</span>
-      <span className="shrink-0 text-caption text-ink-soft">{agoShort(item.minutesAgo)}</span>
+      <span className={cn("shrink-0 text-caption", sample ? "rounded-full bg-surface-soft px-2 py-1 font-semibold" : "text-ink-soft")}>{sample ? "Sample" : agoShort(item.minutesAgo)}</span>
       <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-ink-soft" />
     </button>
   );

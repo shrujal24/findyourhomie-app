@@ -12,6 +12,10 @@ export type Gender = (typeof GENDER_IDS)[number];
 export const OCCUPATION_IDS = ["student", "working", "both", "looking"] as const;
 export type Occupation = (typeof OCCUPATION_IDS)[number];
 
+export const STATUS_IDS = ["looking", "open", "found"] as const;
+export type LookingStatus = (typeof STATUS_IDS)[number];
+export const isStatus = (value: unknown): value is LookingStatus => STATUS_IDS.includes(value as LookingStatus);
+
 export const WHEN_IDS = ["soon", "date", "flexible"] as const;
 export type When = (typeof WHEN_IDS)[number];
 export const STAY_IDS = ["short", "medium", "long", "unsure"] as const;
@@ -43,6 +47,8 @@ export type Answers = Record<HabitId, string | null> & {
   languages: LanguageId[] | null;
   /** Must-haves. An empty list means there are none. */
   dealBreakers: DealBreaker[] | null;
+  /** "found" takes them out of the deck. */
+  status: LookingStatus;
   /** The addresses of their photos, the main one first. */
   photos: string[];
   /** Sentences they finished. null when there are none. */

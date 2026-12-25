@@ -145,3 +145,15 @@ Answers are saved in the `profiles` table. Create it once per Supabase project: 
 `supabase/migrations/20261222230000_profiles.sql`, Run. Then run the newer
 files in that folder the same way, oldest first. Until then the questions can't load, and say so. People can
 only read and change their own row, and it is deleted with their account.
+
+## Who sees what in Homies
+
+Signed-in people see each other's first name, age, main photo, areas, budget and lifestyle answers. Those
+come from one database function, `homies` (`20261225120000_real_homies.sql`). Date of birth, gender, commute,
+workplace, room details and extra photos are never sent. Don't add a column to it without Shrujal's approval.
+
+- In the deck: anyone looking for a home who has given a name, date of birth and at least one area.
+- "Found my homie" on the Me page takes someone out, and closes their photo to others.
+- Deal-breakers hide people; everything else only ranks (`src/lib/matching.ts`). "Same-gender home" is applied
+  inside the database, both ways. Someone could still work out a gender by switching that deal-breaker on and off.
+- Visitors without an account see made-up people, each tagged "Sample".

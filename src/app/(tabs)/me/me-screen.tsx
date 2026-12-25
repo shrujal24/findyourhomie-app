@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, Bookmark, ChevronRight, CircleHelp, Download, Eye, House, Palette, Pencil, Send, Settings, type LucideIcon } from "lucide-react";
+import { Bell, Bookmark, ChevronRight, CircleHelp, Download, House, Palette, Pencil, Send, Settings, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
@@ -13,25 +13,17 @@ import { EmptyState } from "@/components/ui/feedback";
 import { MenuGroup, MenuRow } from "@/components/ui/menu";
 import { Photo } from "@/components/ui/photo";
 import { useToast } from "@/components/ui/toast";
-import { cn } from "@/lib/cn";
 import { money } from "@/lib/filters";
 import { INCOMING_REQUESTS, MY_LISTING, ROOMS, SENT_REQUESTS } from "@/lib/mock-data";
 
-const STATUS = {
-  looking: { label: "Actively looking", note: "Homies nearby can see you" },
-  open: { label: "Open to offers", note: "You're visible, but in no rush" },
-  found: { label: "Found my homie", note: "You're hidden from the deck" },
-};
-type Status = keyof typeof STATUS;
-type Sheet = "status" | "listings" | "requests" | "saved";
-const TITLES: Record<Sheet, string> = { status: "Looking status", listings: "My listings", requests: "My requests", saved: "Saved rooms" };
+type Sheet = "listings" | "requests" | "saved";
+const TITLES: Record<Sheet, string> = { listings: "My listings", requests: "My requests", saved: "Saved rooms" };
 
-/** `profile` and `logOut` come from the server, which knows who is signed in. */
-export function MeScreen({ profile, logOut }: { profile: ReactNode; logOut?: ReactNode }) {
+/** `profile`, `status` and `logOut` come from the server, which knows who is signed in. */
+export function MeScreen({ profile, status, logOut }: { profile: ReactNode; status: ReactNode; logOut?: ReactNode }) {
   const router = useRouter();
   const { savedRooms, openInstall } = useAppState();
   const toast = useToast();
-  const [status, setStatus] = useState<Status>("looking");
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const pending = SENT_REQUESTS.filter((r) => r.status === "pending").length;
   const soon = (name: string) => () => toast({ text: `${name} is coming in a later build.` });
@@ -45,7 +37,7 @@ export function MeScreen({ profile, logOut }: { profile: ReactNode; logOut?: Rea
 
         <MenuGroup>
           <MenuRow icon={icon(Pencil)} title="Edit profile" note="Your answers and photo" onClick={() => router.push("/onboarding")} />
-          <MenuRow icon={icon(Eye)} title="Looking status" note={STATUS[status].label} onClick={() => setSheet("status")} />
+          {status}
           <MenuRow icon={icon(House)} title="My listings" note="1 active room" badge={INCOMING_REQUESTS.length} badgeLabel="new requests" onClick={() => setSheet("listings")} />
           <MenuRow icon={icon(Send)} title="My requests" note={`${pending} waiting for an answer`} onClick={() => setSheet("requests")} />
           <MenuRow icon={icon(Bookmark)} title="Saved" note={savedRooms.length === 1 ? "1 room" : `${savedRooms.length} rooms`} onClick={() => setSheet("saved")} />
@@ -66,25 +58,11 @@ export function MeScreen({ profile, logOut }: { profile: ReactNode; logOut?: Rea
       </div>
 
       <BottomSheet open={sheet !== null} onClose={() => setSheet(null)} title={sheet ? TITLES[sheet] : "Me"}>
-        {sheet === "status" && <StatusPicker value={status} onChange={(s) => { setStatus(s); setSheet(null); }} />}
         {sheet === "listings" && <MyListing onOpen={() => setSheet(null)} />}
         {sheet === "requests" && <SentRequests />}
         {sheet === "saved" && <SavedRooms ids={savedRooms} />}
       </BottomSheet>
     </>
-  );
-}
-
-function StatusPicker({ value, onChange }: { value: Status; onChange: (s: Status) => void }) {
-  return (
-    <div role="group" aria-label="Looking status" className="space-y-3">
-      {(Object.keys(STATUS) as Status[]).map((s) => (
-        <button key={s} type="button" aria-pressed={s === value} onClick={() => onChange(s)} className={cn("flex min-h-16 w-full items-center gap-4 rounded-panel border-2 px-4 py-2 text-left transition", s === value ? "border-primary bg-surface-soft" : "border-line bg-surface")}>
-          <span className={cn("size-5 shrink-0 rounded-full border-2", s === value ? "border-[6px] border-primary" : "border-line-strong")} aria-hidden="true" />
-          <span><span className="block font-display text-lead font-semibold">{STATUS[s].label}</span><span className="block text-small text-ink-soft">{STATUS[s].note}</span></span>
-        </button>
-      ))}
-    </div>
   );
 }
 
