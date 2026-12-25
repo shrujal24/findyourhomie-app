@@ -32,7 +32,7 @@ Private room, shared room, whole apartment, whole house, basement unit, sublet o
 | Food | Vegetarian, eggetarian, Jain, halal, non-veg, veg-only kitchen |
 | Language | Languages spoken (Hindi, Gujarati, Punjabi, Tamil, Telugu, Urdu, Bengali, Marathi, Malayalam, English, French and more) |
 | Lifestyle | Work or study (mostly out, a mix, mostly home), bedtime, tidiness, guests and parties, smoking and drinking, pets. Same answers as the quiz, in `src/lib/habits.ts`. A home fits only if everyone in it does. People who haven't answered are hidden while that filter is on, and the filter says how many |
-| Person | Student or working, age range, gender preference for the home |
+| Person | Gender (women, men, non-binary people; never for whole units), student or working, age range |
 | Room only | Room type, furnished, utilities included, private bathroom, parking, laundry, near transit |
 
 Sort options: Best match (default), Newest, Price low to high, Price high to low, Nearest, Move-in soonest.

@@ -21,7 +21,7 @@ export const ME: SampleHomie = {
 
 export const HOMIES: SampleHomie[] = [
   {
-    id: "diya", name: "Diya", age: 23, role: "Nursing student, Humber", area: "Etobicoke", spots: [{ city: "toronto", lat: 43.654, lng: -79.567 }],
+    id: "diya", gender: "woman", name: "Diya", age: 23, role: "Nursing student, Humber", area: "Etobicoke", spots: [{ city: "toronto", lat: 43.654, lng: -79.567 }],
     budget: [750, 900], moveIn: "Feb 1", match: 94, verified: true,
     headline: "Dal dhokli Sundays and a clean kitchen.",
     photo: { src: "/mock/homie-meadow.jpg", hue: 263, focus: "50% 25%" },
@@ -31,7 +31,7 @@ export const HOMIES: SampleHomie[] = [
     look: { face: "heart", expression: "grin", skin: "#d3a077", hair: "long", hairColor: "#33201a", outfit: "kurta", top: "#d9584a", backdrop: "#a4d4cf", turn: -4, earrings: true, softBrows: true },
   },
   {
-    id: "harman", name: "Harman", age: 25, role: "Civil engineer in training", area: "Brampton", spots: [{ city: "brampton", lat: 43.686, lng: -79.76 }],
+    id: "harman", gender: "man", name: "Harman", age: 25, role: "Civil engineer in training", area: "Brampton", spots: [{ city: "brampton", lat: 43.686, lng: -79.76 }],
     budget: [800, 1000], moveIn: "Jan 15", match: 88, verified: true,
     headline: "First to shovel, first to make paratha.",
     bio: "I'm the roommate who shovels the driveway first and makes paratha after.",
@@ -40,7 +40,7 @@ export const HOMIES: SampleHomie[] = [
     look: { face: "square", expression: "grin", skin: "#bd8259", hair: "turban", hairColor: "#c94a3b", outfit: "collar", top: "#2f6f8f", backdrop: "#ffe1a8", turn: 5, beard: "full" },
   },
   {
-    id: "meera", name: "Meera", age: 26, role: "UX designer, hybrid", area: "Port Credit", spots: [{ city: "mississauga", lat: 43.551, lng: -79.586 }],
+    id: "meera", gender: "woman", name: "Meera", age: 26, role: "UX designer, hybrid", area: "Port Credit", spots: [{ city: "mississauga", lat: 43.551, lng: -79.586 }],
     budget: [900, 1200], moveIn: "Mar 1", match: 82, verified: false,
     headline: "Plants, quiet mornings, board game nights.",
     photo: { src: "/mock/homie-straw-hat.jpg", hue: 128, focus: "72% 70%" },
@@ -50,7 +50,7 @@ export const HOMIES: SampleHomie[] = [
     look: { face: "round", expression: "calm", skin: "#8f5b3a", hair: "curly", hairColor: "#1f1412", outfit: "crew", top: "#e9b949", backdrop: "#cfe8e4", turn: 4, glasses: "#7b3f2a", softBrows: true },
   },
   {
-    id: "zain", name: "Zain", age: 22, role: "Computer science, Sheridan", area: "Mississauga", spots: [{ city: "mississauga", lat: 43.589, lng: -79.644 }],
+    id: "zain", gender: "man", name: "Zain", age: 22, role: "Computer science, Sheridan", area: "Mississauga", spots: [{ city: "mississauga", lat: 43.589, lng: -79.644 }],
     budget: [650, 850], moveIn: "Feb 1", match: 76, verified: true,
     headline: "Biryani Fridays. Everyone gets a plate.",
     photo: { src: "/mock/homie-beanie.jpg", hue: 83, focus: "10% 60%" },
@@ -60,7 +60,7 @@ export const HOMIES: SampleHomie[] = [
     look: { face: "long", expression: "smirk", skin: "#e0b48c", hair: "fade", hairColor: "#2d1d17", outfit: "crew", top: "#4d7ea8", backdrop: "#ffe4d6", turn: -6, beard: "stubble" },
   },
   {
-    id: "ananya", name: "Ananya", age: 24, role: "Data analyst, downtown", area: "High Park", spots: [{ city: "toronto", lat: 43.647, lng: -79.464 }],
+    id: "ananya", gender: "woman", name: "Ananya", age: 24, role: "Data analyst, downtown", area: "High Park", spots: [{ city: "toronto", lat: 43.647, lng: -79.464 }],
     budget: [950, 1300], moveIn: "Feb 15", match: 71, verified: true,
     headline: "I label leftovers and love lake walks.",
     bio: "Looking for a homie who labels leftovers and is up for a walk by the lake.",
@@ -69,7 +69,7 @@ export const HOMIES: SampleHomie[] = [
     look: { face: "round", expression: "laugh", skin: "#b97a4f", hair: "wavy", hairColor: "#4a2a1e", outfit: "crew", top: "#8c5a9e", backdrop: "#ffd9cc", turn: 6, earrings: true, softBrows: true },
   },
   {
-    id: "rohit", name: "Rohit", age: 27, role: "Pharmacist", area: "Erin Mills", spots: [{ city: "mississauga", lat: 43.55, lng: -79.7 }],
+    id: "rohit", gender: "man", name: "Rohit", age: 27, role: "Pharmacist", area: "Erin Mills", spots: [{ city: "mississauga", lat: 43.55, lng: -79.7 }],
     budget: [800, 1100], moveIn: "Mar 1", match: 67, verified: false,
     headline: "Early shifts and a grocery spreadsheet.",
     bio: "Early shifts, early dinners. I keep a spreadsheet for shared groceries and I'm proud of it.",

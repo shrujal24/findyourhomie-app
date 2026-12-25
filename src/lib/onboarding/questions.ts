@@ -9,6 +9,7 @@ export type Intent = (typeof INTENT_IDS)[number];
 
 export const GENDER_IDS = ["woman", "man", "nonbinary", "unsaid"] as const;
 export type Gender = (typeof GENDER_IDS)[number];
+export type SaidGender = Exclude<Gender, "unsaid">;
 export const OCCUPATION_IDS = ["student", "working", "both", "looking"] as const;
 export type Occupation = (typeof OCCUPATION_IDS)[number];
 

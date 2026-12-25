@@ -1,5 +1,6 @@
 import type { HabitFilter, Habits } from "./habits";
 import type { LifestyleId } from "./lifestyle";
+import type { SaidGender } from "./onboarding/questions";
 import type { Distance, PlaceId, Spot } from "./places";
 
 /** Any size or shape works. `focus` is the CSS position to keep in view, e.g. "50% 20%". */
@@ -44,6 +45,8 @@ export type Homie = {
   /** Quiz answers. A missing one means they haven't answered. */
   habits: Habits;
   photo?: PhotoSource;
+  /** Only for the filter, never shown on a card. Missing when they haven't said, or would rather not. */
+  gender?: SaidGender;
   /** Sample people are drawn. A real person without a photo gets a plain outline. */
   look?: HomieLook;
   /** Made up, and labelled as such. Shown to visitors without an account. */
@@ -109,6 +112,8 @@ export type Story = {
 };
 
 export type Filters = {
+  /** Who to live with. None picked means anyone. */
+  genders: SaidGender[];
   habits: HabitFilter;
   place: PlaceId;
   /** Only used when `place` is a city. */

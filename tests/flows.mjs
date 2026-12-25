@@ -120,6 +120,10 @@ async function habits() {
   const group = (name) => sheet.getByRole("group", { name }), count = async () => Number((await show.textContent()).match(/\d+/)[0]);
   const start = async () => { await page.getByRole("button", { name: /^Filters/ }).filter({ visible: true }).click(); await pause(page); };
   await start();
+  const lives = sheet.getByRole("group", { name: "Who lives there" });
+  await lives.getByRole("checkbox", { name: "Women" }).check();
+  check("gender: everyone in a home has to fit, and whole units stay", await shows("Show 2 rooms"));
+  await lives.getByRole("checkbox", { name: "Women" }).uncheck();
   const more = sheet.getByRole("button", { name: /^More filters/ });
   check("habits: tucked away at first", !(await group(/works? or stud/).isVisible()));
   await more.click();

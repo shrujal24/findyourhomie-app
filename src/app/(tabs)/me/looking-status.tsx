@@ -54,7 +54,7 @@ export function LookingStatusRow({ saved, missing }: { saved?: LookingStatus; mi
           ))}
         </div>
         {missing && <p className="mt-4 text-small">{missing.why}{missing.fix && <> <Link href={missing.fix.href} className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-2">{missing.fix.label}</Link></>}</p>}
-        {saved && <p className="mt-4 text-small text-ink-soft">Homies see your first name, age, main photo, areas, budget and lifestyle answers. Your date of birth, gender and commute stay private.</p>}
+        {saved && <p className="mt-4 text-small text-ink-soft">Homies see your first name, age, main photo, areas, budget and lifestyle answers. They can filter by gender, but it isn&apos;t shown on your profile. Your date of birth and commute stay private.</p>}
       </BottomSheet>
     </>
   );

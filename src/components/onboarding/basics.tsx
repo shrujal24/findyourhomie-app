@@ -67,7 +67,8 @@ export function AboutQuestion({ value, onChange, onContinue, nameHint, ...step }
             />
           </div>
           <div data-part="gender">
-            <h2 id={`${id}g`} className="mb-2 font-sans text-body font-bold">Gender</h2>
+            <h2 id={`${id}g`} className="font-sans text-body font-bold">Gender</h2>
+            <p className="mb-2 text-small text-ink-soft">Only used for filters, never shown.</p>
             <ChoiceTiles options={GENDERS} value={value.gender} onChange={(gender) => onChange({ ...value, gender })} labelledBy={`${id}g`} describedBy={tried && wrong.gender ? `${id}e` : undefined} />
             {tried && wrong.gender && <p id={`${id}e`} className="mt-2 text-small text-danger">{wrong.gender}</p>}
           </div>

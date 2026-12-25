@@ -7,12 +7,16 @@ import { Button, IconButton } from "@/components/ui/button";
 import { ChipSelect, PillChoice, PillSelect } from "@/components/ui/chips";
 import { RangeSlider, SelectField } from "@/components/ui/fields";
 import { cn } from "@/lib/cn";
-import { BUDGET_MAX, BUDGET_MIN, countFilters, money, NO_FILTERS } from "@/lib/filters";
-import { countHabits, HABITS, type HabitId } from "@/lib/habits";
+import { BUDGET_MAX, BUDGET_MIN, countFilters, money, NO_FILTERS, type Asked } from "@/lib/filters";
+import { countHabits, HABITS } from "@/lib/habits";
 import { FOOD, LANGUAGES } from "@/lib/lifestyle";
 import { CITIES, cityOf, DISTANCES, PROVINCES, type PlaceId } from "@/lib/places";
+import type { SaidGender } from "@/lib/onboarding/questions";
 import type { Filters } from "@/lib/types";
 import { useAppState } from "./app-state";
+
+const GENDER_ASK = { homie: "I'd like to live with", home: "Who lives there" };
+const GENDERS: { id: SaidGender; label: string }[] = [{ id: "woman", label: "Women" }, { id: "man", label: "Men" }, { id: "nonbinary", label: "Non-binary people" }];
 
 // Every heading says whose habits these are, so nobody fills them in about themselves.
 const FOOD_ASK = { homie: "What your homie eats", home: "What your housemates eat" };
@@ -21,8 +25,8 @@ const LANGUAGE_ASK = { homie: "Languages your homie speaks", home: "Languages yo
 type Props = {
   /** Who the filters describe: one homie, or everyone living in a home. */
   about: "homie" | "home";
-  /** How many match. With `unknownFits`, also counts those who haven't answered that habit. */
-  count: (f: Filters, unknownFits?: HabitId) => number;
+  /** How many match. With `unknownFits`, also counts those who haven't answered that question. */
+  count: (f: Filters, unknownFits?: Asked) => number;
   noun: [one: string, many: string];
   /** Says how many a habit hides because nobody has answered it yet. */
   hidden: (n: number) => string;
@@ -40,6 +44,7 @@ export function FilterControl({ about, count, noun, hidden, trigger }: Props) {
   const picked = draft.languages.length + countHabits(draft.habits);
   const results = count(draft);
   const city = cityOf(draft.place);
+  const unsaid = draft.genders.length ? count(draft, "gender") - results : 0;
   const start = () => { setDraft(filters); setMore(filters.languages.length + countHabits(filters.habits) > 0); setOpen(true); };
 
   return (
@@ -82,6 +87,7 @@ export function FilterControl({ about, count, noun, hidden, trigger }: Props) {
               </div>
             )}
           </div>
+          <PillSelect legend={GENDER_ASK[about]} hint={unsaid ? hidden(unsaid) : "Pick any, or leave empty for everyone"} options={GENDERS} value={draft.genders} onChange={(v) => setDraft({ ...draft, genders: GENDERS.map((g) => g.id).filter((id) => v.includes(id)) })} />
           <RangeSlider label="Budget" min={BUDGET_MIN} max={BUDGET_MAX} value={draft.budget} format={money} onChange={(budget) => setDraft({ ...draft, budget })} />
           <ChipSelect legend={FOOD_ASK[about]} hint="Show anyone who fits at least one" options={FOOD} value={draft.food} onChange={(food) => setDraft({ ...draft, food })} />
           <div>

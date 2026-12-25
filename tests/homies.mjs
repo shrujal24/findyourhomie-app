@@ -16,7 +16,7 @@ const browser = await chromium.launch({ channel: "chrome" });
 let failed = 0;
 const check = (name, ok, detail = "") => { if (!ok) failed++; console.log(`${ok ? "pass" : "FAIL"}  ${name}${ok || detail === "" ? "" : ` (${detail})`}`); };
 
-const PRIVATE = { born: "1999-03-07", gender: "nonbinary", commute: "Secret Office", workplace: "Secret Works", occupation: "both", about_sunday: "Secret Sunday" };
+const PRIVATE = { born: "1999-03-07", gender: "unsaid", commute: "Secret Office", workplace: "Secret Works", occupation: "both", about_sunday: "Secret Sunday" };
 const MINE = { intents: ["need"], name: "Mehul", born: "2000-01-01", areas: ["brampton"], budget_min: 700, budget_max: 1000, food: ["veg"], languages: ["english", "gujarati"], bedtime: "early", tidiness: "super", guests: "rarely", smoking: "neither", pets: "happy", work_from: "home" };
 async function add(name, row = {}) {
   const id = randomUUID();
@@ -25,10 +25,10 @@ async function add(name, row = {}) {
 }
 const twin = await add("Aasha", { ...MINE, ...PRIVATE, name: "Aasha", areas: ["etobicoke", "brampton", "ajax"], languages: ["gujarati", "nepali", "english"], photo_hue: 215 });
 const photo = `${twin}/${randomUUID()}.jpg`, extra = `${twin}/${randomUUID()}.jpg`;
-Object.assign(supabase.profiles.get(twin), { photo, more_photos: [extra] });
+Object.assign(supabase.profiles.get(twin), { gender: "woman", photo, more_photos: [extra] });
 const jpg = await sharp({ create: { width: 600, height: 800, channels: 3, background: "#2060c0" } }).jpeg().toBuffer();
 supabase.files.set(photo, jpg).set(extra, jpg);
-await add("Bilal", { ...MINE, ...PRIVATE, name: "Bilal", smoking: "both", tidiness: "relaxed", bedtime: "late", food: ["nonveg"], budget_min: 300, budget_max: 380 });
+await add("Bilal", { ...MINE, ...PRIVATE, name: "Bilal", gender: "man", smoking: "both", tidiness: "relaxed", bedtime: "late", food: ["nonveg"], budget_min: 300, budget_max: 380 });
 await add("Chandni");
 await add("Dev", { looking_status: "found" });
 
@@ -101,6 +101,16 @@ async function deck() {
   await page.getByRole("button", { name: /^Filters/ }).click();
   await sheet.locator("select").selectOption("ajax");
   check("filters: any of someone's areas counts", await says("Show 1 homie"));
+  await sheet.locator("select").selectOption("");
+  const live = sheet.getByRole("group", { name: "I'd like to live with" });
+  await live.getByRole("checkbox", { name: "Women" }).tap();
+  check("gender: women only", (await says("Show 1 homie")) && (await live.getByRole("status").innerText()) === "1 person hasn't answered this yet");
+  await live.getByRole("checkbox", { name: "Men", exact: true }).tap();
+  check("gender: more than one can be picked", await says("Show 2 homies"));
+  await live.getByRole("checkbox", { name: "Women" }).tap();
+  await sheet.getByRole("button", { name: "Show 1 homie" }).click();
+  await page.waitForTimeout(500);
+  check("gender: only who was asked for is listed", (await page.locator("article h2:visible").allInnerTexts()).join() === "Bilal, 26" && !/\bman\b|\bmale\b/i.test(await page.locator("article:visible").innerText()));
   await context.close();
 }
 
@@ -119,7 +129,7 @@ async function hiding() {
   const row = page.getByRole("button", { name: /^Looking status/ });
   await row.click();
   check("status: says why a host isn't in the deck", await says("Homies is for people looking for a home."));
-  check("status: says what others see", await says("Your date of birth, gender and commute stay private."));
+  check("status: says what others see", await says("They can filter by gender, but it isn't shown on your profile."));
   await page.getByRole("button", { name: /^Found my homie/ }).click();
   await page.waitForTimeout(900);
   check("status: is saved", supabase.profiles.get(id).looking_status === "found" && /Found my homie/.test(await row.innerText()));

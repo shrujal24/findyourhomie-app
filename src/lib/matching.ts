@@ -29,7 +29,7 @@ const MEATLESS: LifestyleId[] = ["veg", "eggetarian", "jain", "vegan"];
 
 /**
  * Whether someone clashes with a must-have. Only an answer they gave can clash: not having answered never does.
- * "samegender" is missing on purpose. The database applies it, so that nobody's gender is ever sent out.
+ * "samegender" is missing on purpose. The database applies it, because it counts both ways and only the database knows other people's deal-breakers.
  */
 const CLASHES: Record<Exclude<DealBreaker, "samegender">, (them: Living, me: Living) => boolean> = {
   smokefree: ({ habits: { smoking } }) => smoking === "smoke" || smoking === "both",

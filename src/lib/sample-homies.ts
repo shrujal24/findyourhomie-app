@@ -3,7 +3,7 @@ import { LANGUAGE_NAMES, type LanguageId } from "./languages";
 import { FOOD, type LifestyleId } from "./lifestyle";
 import { clashes, matchScore, traitsOf, type Living } from "./matching";
 import { HOMIES, ME } from "./mock-data";
-import type { DealBreaker } from "./onboarding/questions";
+import type { Answers } from "./onboarding/questions";
 import { areaOf, spotOf, type AreaId } from "./places";
 import type { Homie, HomieLook, SampleHomie } from "./types";
 
@@ -67,6 +67,7 @@ function invent(i: number): Sample {
     homie: {
       id: `sample-${i}`, name: (woman ? WOMEN : MEN)[Math.floor(i / 2)], age: 19 + Math.floor(random() * 13), role: one(ROLES), area: areas.map((id) => areaOf(id)!.name).join(", "), spots: areas.map(spotOf), budget,
       moveIn: one(MOVING), match: 0, verified: false, headline, bio: headline, lifestyle: traitsOf(living), habits, look: look(woman),
+      gender: i % 31 === 30 ? "nonbinary" : woman ? "woman" : "man",
     },
   };
 }
@@ -82,8 +83,9 @@ const EVERYONE: Sample[] = [...HAND_WRITTEN, ...Array.from({ length: DECK_SIZE -
 const best = (a: Homie, b: Homie) => (b.match ?? -1) - (a.match ?? -1);
 
 /** Up to `room` samples for someone signed in, compared with their own answers. Nobody made up gets a blue tick. */
-export function samplesFor(me: Living, dealBreakers: DealBreaker[], room: number): Homie[] {
-  return EVERYONE.filter(({ living }) => !clashes(dealBreakers, living, me))
+export function samplesFor(me: Living, { dealBreakers, gender }: Pick<Answers, "dealBreakers" | "gender">, room: number): Homie[] {
+  const picks = dealBreakers ?? [], same = picks.includes("samegender") && gender && gender !== "unsaid" ? gender : null;
+  return EVERYONE.filter(({ homie, living }) => !clashes(picks, living, me) && (!same || homie.gender === same))
     .map(({ homie, living }): Homie => ({ ...homie, lifestyle: traitsOf(living), match: matchScore(me, living), verified: false, sample: true })).sort(best).slice(0, Math.max(0, room));
 }
 

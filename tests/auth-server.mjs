@@ -27,7 +27,7 @@ export function startAuthServer(port) {
   // The `homies` database function. It is tested for real against the database; this one hands over private
   // answers on purpose, to prove that the app wouldn't pass them on either.
   const homiesFor = (me) => [...profiles].filter(([id, p]) => id !== me && p.looking_status !== "found" && p.name && p.born && p.areas && p.intents?.some((i) => i !== "have"))
-    .map(([id, p]) => ({ budget_min: null, budget_max: null, food: null, languages: null, photo: null, photo_hue: null, ...p, id, age: 26 }));
+    .map(([id, p]) => ({ budget_min: null, budget_max: null, food: null, languages: null, photo: null, photo_hue: null, ...p, gender: p.gender === "unsaid" ? null : p.gender, id, age: 26 }));
 
   const server = createServer(async (req, res) => {
     const parts = [];

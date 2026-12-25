@@ -149,13 +149,14 @@ only read and change their own row, and it is deleted with their account.
 ## Who sees what in Homies
 
 Signed-in people see each other's first name, age, main photo, areas, budget and lifestyle answers. Those
-come from one database function, `homies` (`20261225120000_real_homies.sql`). Date of birth, gender, commute,
+come from one database function, `homies` (newest version in `20261225150000_filter_by_gender.sql`). Gender comes
+with them for the filter, isn't shown on profiles, and "Prefer not to say" is never sent. Date of birth, commute,
 workplace, room details and extra photos are never sent. Don't add a column to it without Shrujal's approval.
 
 - In the deck: anyone looking for a home who has given a name, date of birth and at least one area.
 - "Found my homie" on the Me page takes someone out, and closes their photo to others.
 - Deal-breakers hide people; everything else only ranks (`src/lib/matching.ts`). "Same-gender home" is applied
-  inside the database, both ways. Someone could still work out a gender by switching that deal-breaker on and off.
+  inside the database, both ways.
 - Made-up people, each tagged "Sample", keep the deck at 100 until enough real ones join. They live in
   `src/lib/sample-homies.ts`, never in the database. Real people come first, and each takes a sample's place.
   Set `SAMPLE_HOMIES=off` in Vercel to remove them for signed-in people.
