@@ -7,9 +7,10 @@ import { Button, IconButton } from "@/components/ui/button";
 import { ChipSelect, PillChoice, PillSelect } from "@/components/ui/chips";
 import { RangeSlider, SelectField } from "@/components/ui/fields";
 import { cn } from "@/lib/cn";
-import { BUDGET_MAX, BUDGET_MIN, countFilters, money, NO_FILTERS, type Asked } from "@/lib/filters";
+import { BUDGET_MAX, BUDGET_MIN, countFilters, countRoomFilters, money, NO_FILTERS, type Asked } from "@/lib/filters";
 import { countHabits, HABITS } from "@/lib/habits";
 import { FOOD, LANGUAGES } from "@/lib/lifestyle";
+import { FEATURE_FILTERS, KINDS } from "@/lib/rooms";
 import { CITIES, cityOf, DISTANCES, PROVINCES, type PlaceId } from "@/lib/places";
 import type { SaidGender } from "@/lib/onboarding/questions";
 import type { Filters } from "@/lib/types";
@@ -21,6 +22,8 @@ const GENDERS: { id: SaidGender; label: string }[] = [{ id: "woman", label: "Wom
 // Every heading says whose habits these are, so nobody fills them in about themselves.
 const FOOD_ASK = { homie: "What your homie eats", home: "What your housemates eat" };
 const LANGUAGE_ASK = { homie: "Languages your homie speaks", home: "Languages your housemates speak" };
+
+const EXTRAS = [{ id: "utilities", label: "Utilities included" }, { id: "transit", label: "Near transit" }] as const;
 
 type Props = {
   /** Who the filters describe: one homie, or everyone living in a home. */
@@ -50,7 +53,7 @@ export function FilterControl({ about, count, noun, hidden, trigger }: Props) {
   return (
     <>
       {trigger ? trigger(start) : (
-        <IconButton label="Filters" badge={countFilters(filters)} onClick={start}>
+        <IconButton label="Filters" badge={countFilters(filters) + (about === "home" ? countRoomFilters(filters) : 0)} onClick={start}>
           <SlidersHorizontal size={21} aria-hidden="true" />
         </IconButton>
       )}
@@ -87,6 +90,16 @@ export function FilterControl({ about, count, noun, hidden, trigger }: Props) {
               </div>
             )}
           </div>
+          {about === "home" && (
+            <>
+              <PillSelect legend="Kind of place" hint="Pick any, or leave empty for all" options={KINDS.map(({ label }) => ({ id: label, label }))} value={draft.types} onChange={(v) => setDraft({ ...draft, types: KINDS.map((k) => k.label).filter((l) => v.includes(l)) })} />
+              <PillSelect
+                legend="Must have" hint="Only shows rooms with all of these" options={[...FEATURE_FILTERS.map(({ label }) => ({ id: label, label })), ...EXTRAS]}
+                value={[...draft.features, ...EXTRAS.filter((e) => draft[e.id]).map((e) => e.id)]}
+                onChange={(v) => setDraft({ ...draft, features: FEATURE_FILTERS.map((f) => f.label).filter((l) => v.includes(l)), transit: v.includes("transit"), utilities: v.includes("utilities") })}
+              />
+            </>
+          )}
           <PillSelect legend={GENDER_ASK[about]} hint={unsaid ? hidden(unsaid) : "Pick any, or leave empty for everyone"} options={GENDERS} value={draft.genders} onChange={(v) => setDraft({ ...draft, genders: GENDERS.map((g) => g.id).filter((id) => v.includes(id)) })} />
           <RangeSlider label="Budget" min={BUDGET_MIN} max={BUDGET_MAX} value={draft.budget} format={money} onChange={(budget) => setDraft({ ...draft, budget })} />
           <ChipSelect legend={FOOD_ASK[about]} hint="Show anyone who fits at least one" options={FOOD} value={draft.food} onChange={(food) => setDraft({ ...draft, food })} />

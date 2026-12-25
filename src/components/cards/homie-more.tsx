@@ -1,0 +1,32 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Gallery } from "@/components/ui/gallery";
+import { PROMPTS, type Prompts } from "@/lib/onboarding/questions";
+import type { Homie } from "@/lib/types";
+
+type More = { photos: string[]; prompts: Prompts };
+
+/** The rest of someone's profile: other photos, and the lines they finished. Loaded only when their profile is open. */
+export function HomieMore({ homie }: { homie: Homie }) {
+  const [more, setMore] = useState<More | null>(null);
+  useEffect(() => {
+    const stop = new AbortController();
+    // Nothing shows if it can't be read: the profile above is complete without it.
+    fetch(`/homie-more?of=${homie.id}`, { signal: stop.signal, cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then(setMore, () => {});
+    return () => stop.abort();
+  }, [homie.id]);
+  if (!more) return null;
+  const lines = PROMPTS.filter((p) => more.prompts[p.id]);
+  return (
+    <>
+      {lines.length > 0 && (
+        <section className="animate-rise">
+          <h3 className="mb-2 text-lead font-semibold">In their words</h3>
+          <dl className="space-y-3">{lines.map((p) => <div key={p.id} className="rounded-panel bg-surface-warm p-4"><dt className="text-small text-ink-soft">{p.label}</dt><dd className="mt-1 font-medium break-words">{more.prompts[p.id]}</dd></div>)}</dl>
+        </section>
+      )}
+      {more.photos.length > 0 && <section className="animate-rise"><h3 className="mb-2 text-lead font-semibold">More photos</h3><Gallery name={homie.name} photos={more.photos.map((src) => ({ src, direct: true }))} /></section>}
+    </>
+  );
+}

@@ -4,6 +4,8 @@ import { useSyncExternalStore } from "react";
 import { PAGE, type ChatFeed, type ChatProblem, type Match, type Message } from "@/lib/chat";
 import { readChat, sendMessage, sendPhoto } from "@/lib/chat-actions";
 import type { LifestyleId } from "@/lib/lifestyle";
+import type { IncomingRequest, SentRequest } from "@/lib/types";
+import { newId } from "@/lib/new-id";
 import { shrinkPhoto } from "@/lib/shrink-photo";
 
 /**
@@ -33,9 +35,13 @@ type State = {
   samples: boolean;
   mine: LifestyleId[];
   matches: Match[];
+  incoming: IncomingRequest[];
+  sent: SentRequest[];
+  notices: number;
+  suspended: boolean;
   threads: Record<string, Thread>;
 };
-const EMPTY: State = { status: "loading", me: null, mark: "", samples: false, mine: [], matches: [], threads: {} };
+const EMPTY: State = { status: "loading", me: null, mark: "", samples: false, mine: [], matches: [], incoming: [], sent: [], notices: 0, suspended: false, threads: {} };
 
 let state = EMPTY;
 /** Goes up with every change made here, so an answer that was already on its way can't undo it. */
@@ -83,7 +89,7 @@ async function load(): Promise<boolean> {
     if ("same" in feed) return true;
     // Something changed here while this was on its way, so ask once more.
     if (asked !== version) { set({ mark: "" }); return load(); }
-    set({ ...(state.me && state.me !== feed.me ? EMPTY : {}), status: "ready", me: feed.me, mark: feed.mark, samples: feed.samples, mine: feed.mine, matches: settled(feed.matches) });
+    set({ ...(state.me && state.me !== feed.me ? EMPTY : {}), status: "ready", me: feed.me, mark: feed.mark, samples: feed.samples, mine: feed.mine, matches: settled(feed.matches), incoming: feed.incoming, sent: feed.sent, notices: feed.notices, suspended: feed.suspended });
     return true;
   } catch {
     if (mine === life && state.status === "loading") set({ status: "failed" });
@@ -102,6 +108,12 @@ export function dropMatch(id: string) {
   set({ mark: "", matches: state.matches.filter((m) => m.id !== id), threads });
 }
 export const dropHomie = (homie: string) => state.matches.filter((m) => m.homie.id === homie).forEach((m) => dropMatch(m.id));
+/** I answered a request, or took mine back. The rest follows with the next answer from our server. */
+export function dropRequest(id: string) {
+  version++;
+  set({ mark: "", incoming: state.incoming.filter((r) => r.id !== id), sent: state.sent.filter((r) => r.id !== id) });
+}
+export function sawNotices() { version++; set({ mark: "", notices: 0 }); }
 export const sawMatch = (id: string) => patchMatch(id, { seen: true });
 
 export const draftFor = (id: string) => drafts.get(id) ?? "";
@@ -166,13 +178,6 @@ export function markRead(id: string) {
   readChat(id, newest).catch(() => false).then((ok) => { if (!ok) readTo.delete(id); });
 }
 
-/** Works everywhere, unlike crypto.randomUUID, which needs https. */
-function newId() {
-  const b = crypto.getRandomValues(new Uint8Array(16));
-  b[6] = (b[6] & 0x0f) | 0x40;
-  b[8] = (b[8] & 0x3f) | 0x80;
-  return [...b].map((v) => v.toString(16).padStart(2, "0")).join("").replace(/^(.{8})(.{4})(.{4})(.{4})/, "$1-$2-$3-$4-");
-}
 const patchBubble = (chat: string, id: string, change: Partial<Bubble>) => {
   const thread = state.threads[chat];
   if (thread) patchThread(chat, { bubbles: thread.bubbles.map((b) => (b.id === id ? { ...b, ...change } : b)) });

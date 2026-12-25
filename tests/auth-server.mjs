@@ -65,7 +65,7 @@ export function startAuthServer(port) {
       const them = m.people.find((p) => p !== me), last = messages.findLast((x) => x.match === m.id), p = profiles.get(them);
       return { budget_min: null, budget_max: null, food: null, languages: null, photo: null, photo_hue: null, ...p, gender: null, id: them, age: 26, match_id: m.id, matched_at: m.at, seen: Boolean(m.seen[me]), last_body: last?.body ?? null, last_photo: Boolean(last?.photo), last_mine: last ? last.sender === me : null, last_at: last?.sent_at ?? null, unread: functions.unread(me, m) };
     }).sort((x, y) => (y.last_at ?? y.matched_at).localeCompare(x.last_at ?? x.matched_at)),
-    chat_pulse: (me) => { const mine = functions.mine(me); return { fresh: mine.filter((m) => !m.seen[me]).length, unread: mine.reduce((n, m) => n + functions.unread(me, m), 0), mark: `${mine.length}-${Math.max(0, ...messages.filter((x) => mine.some((m) => m.id === x.match)).map((x) => x.seq))}` }; },
+    chat_pulse: (me) => { const mine = functions.mine(me); return { fresh: mine.filter((m) => !m.seen[me]).length, unread: mine.reduce((n, m) => n + functions.unread(me, m), 0), requests: 0, notices: 0, suspended: false, mark: `${mine.length}-${Math.max(0, ...messages.filter((x) => mine.some((m) => m.id === x.match)).map((x) => x.seq))}` }; },
     see_match: (me, { match }) => { const m = functions.mine(me).find((x) => x.id === match); if (m) m.seen[me] = true; },
     read_chat: (me, { match, up_to }) => { const m = functions.mine(me).find((x) => x.id === match); if (m) { m.seen[me] = true; m.read[me] = Math.max(m.read[me] ?? 0, up_to); } },
     chat_messages: (me, { match, after, before }) => {
@@ -81,6 +81,10 @@ export function startAuthServer(port) {
     unmatch: (me, { match }) => { const m = functions.mine(me).find((x) => x.id === match); if (m) m.ended = true; },
     block_homie: (me, { target }) => { blocks.push([me, target]); const m = between(me, target); if (m) m.ended = true; },
     report_homie: (me, { target, why, words }) => { reports.push({ from: me, about: target, why, words }); },
+    // Rooms, stories and the rest are tested against the real rules in rooms.mjs. Here there are none yet.
+    ...Object.fromEntries(["open_rooms", "my_rooms", "my_saved_rooms", "incoming_requests", "sent_requests", "my_notices", "shown_stories", "my_stories", "my_blocks"].map((name) => [name, () => []])),
+    my_account: () => ({ admin: false, suspended: null }),
+    homie_more: () => null,
   };
 
   const server = createServer(async (req, res) => {

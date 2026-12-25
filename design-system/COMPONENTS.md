@@ -132,10 +132,22 @@ order and who sees it.
 | `HomiePulse` | Logo, heartbeat and rings on their own. `size`, `tone="light"` on cream. A new `key` replays it |
 | `SplashLayers` | The full-screen picture. `SplashReplay` plays it in the style guide |
 
-## Not built yet
+## Rooms, stories and the rest
 
-Chat bubbles. Each arrives with the first
-approved screen that needs it.
+| Component | Where | Use |
+| --- | --- | --- |
+| `PostRoom` | `rooms/post-room.tsx` | The six-step listing form, for a new room or changing one. Unfinished ones stay on the phone |
+| `RequestSheet`, `useTakeBack` | `rooms/ask.tsx` | Asking about a room, and undoing it |
+| `Gallery` | `ui/gallery.tsx` | Several photos to swipe through |
+| `usePicker`, `PhotoGrid` | `ui/photo-picker.tsx` | Adding, ordering and removing photos, each saved as it is chosen |
+| `ShareButton`, `useShare` | `ui/share-button.tsx` | The phone's own share menu, or copying the link |
+| `When`, `Countdown` | `ui/when.tsx`, `ui/countdown.tsx` | How long ago, and how long is left |
+| `MenuGroup`, `MenuRow` | `ui/menu.tsx` | Rows of actions. `href` makes a real link, `danger` is for what can't be undone |
+| `HomieMore` | `cards/homie-more.tsx` | More photos and the lines about them, loaded when a full profile opens |
+| `ReportForm`, `ReportThing` | `chat/report-form.tsx` | Reporting a person, room or story |
+| `PageTrouble`, `ListWaiting`, `PAGE` | `shell/page-trouble.tsx` | Signed out, unavailable and loading, for the pages under Me |
+| `TextPage`, `HelpForm` | `legal` | Long reading pages, and writing to us |
+| `Act`, `Suspend`, `ReadChat` | `admin/buttons.tsx` | Buttons for the admin area only |
 
 ## Adding one
 

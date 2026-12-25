@@ -3,6 +3,7 @@
 import { Clock } from "lucide-react";
 import { useSyncExternalStore } from "react";
 import { cn } from "@/lib/cn";
+import type { TimeLeft } from "@/lib/types";
 
 // One shared clock for every countdown on the page.
 let now = 0;
@@ -25,15 +26,19 @@ function subscribe(listener: () => void) {
   };
 }
 
-/** Minutes since the app opened. The mock deadlines count down from there. */
-const useMinutesPassed = () => useSyncExternalStore(subscribe, () => Math.floor((now - openedAt) / 60_000), () => 0);
-
+const MINUTE = 60_000;
 const WINDOW = 48 * 60;
 const URGENT = 4 * 60;
 
+/** Minutes left. Samples count down from when the app opened. Until the clock starts, a real one shows the full time. */
+function useMinutesLeft(time: TimeLeft) {
+  const read = () => ("until" in time ? (now ? Math.ceil((Date.parse(time.until) - now) / MINUTE) : WINDOW) : time.minutesLeft - Math.floor((now - openedAt) / MINUTE));
+  return Math.max(0, useSyncExternalStore(subscribe, read, () => ("until" in time ? WINDOW : time.minutesLeft)));
+}
+
 /** Time left to answer a room request, out of 48 hours. Turns coral in the last 4. */
-export function Countdown({ minutesLeft }: { minutesLeft: number }) {
-  const left = Math.max(0, minutesLeft - useMinutesPassed());
+export function Countdown({ time }: { time: TimeLeft }) {
+  const left = useMinutesLeft(time);
   const urgent = left <= URGENT;
   return (
     <div>

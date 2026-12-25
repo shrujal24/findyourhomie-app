@@ -129,7 +129,7 @@ async function hiding() {
   const row = page.getByRole("button", { name: /^Looking status/ });
   await row.click();
   check("status: says why a host isn't in the deck", await says("Homies is for people looking for a home."));
-  check("status: says what others see", await says("They can filter by gender, but it isn't shown on your profile."));
+  check("status: says what others see", await says("They can filter by gender, but it isn't shown."));
   await page.getByRole("button", { name: /^Found my homie/ }).click();
   await page.waitForTimeout(900);
   check("status: is saved", supabase.profiles.get(id).looking_status === "found" && /Found my homie/.test(await row.innerText()));

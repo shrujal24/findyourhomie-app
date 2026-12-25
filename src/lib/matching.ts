@@ -40,6 +40,9 @@ const CLASHES: Record<Exclude<DealBreaker, "samegender">, (them: Living, me: Liv
   fewguests: ({ habits: { guests } }) => guests === "often" || guests === "hosting",
   language: (them, me) => Boolean(them.languages?.length && me.languages?.length) && !share(them.languages!, me.languages!),
 };
+/** For a shared home. `mine` is my own gender. */
+export const homeClashes = (picks: DealBreaker[], home: Living, genders: string[], me: Living, mine: string | null) =>
+  clashes(picks, home, me) || (picks.includes("samegender") && Boolean(mine) && mine !== "unsaid" && genders.some((g) => g !== mine));
 export const clashes = (picks: DealBreaker[], them: Living, me: Living) => picks.some((id) => id !== "samegender" && CLASHES[id](them, me));
 
 /** How close two answers on a scale are: 1 for the same, 0 for opposite ends. An answer off the scale is halfway. */

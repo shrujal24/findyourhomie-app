@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Bell, Hand, Mail, Plus, Send, SlidersHorizontal } from "lucide-react";
+import { ArrowLeft, Bell, Bookmark, Hand, Mail, Plus, Send, SlidersHorizontal, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { AboutChips, FormError, ScreenHeading, SubmitButton } from "@/components/account/parts";
@@ -36,6 +36,8 @@ import { AddButton, Button, IconButton } from "@/components/ui/button";
 import { ChipSelect, PillChoice, PillSelect, LifestyleChips } from "@/components/ui/chips";
 import { EmptyState, RoomCardSkeleton, SwipeCardSkeleton } from "@/components/ui/feedback";
 import { DateField, OtpInput, PasswordField, RangeSlider, SearchBar, SelectField, TextField } from "@/components/ui/fields";
+import { Gallery } from "@/components/ui/gallery";
+import { MenuGroup, MenuRow } from "@/components/ui/menu";
 import { Photo } from "@/components/ui/photo";
 import { Segmented } from "@/components/ui/segmented";
 import { Toast, useToast } from "@/components/ui/toast";
@@ -66,7 +68,7 @@ const INSTALL: { mode: InstallMode; label: string }[] = [
   { mode: "ios-chrome", label: "iPhone, Chrome" }, { mode: "native", label: "Android prompt" }, { mode: "manual", label: "Browser menu" },
   { mode: "in-app", label: "Inside Instagram" }, { mode: "installed", label: "Installed" },
 ];
-const SECTIONS = ["Brand", "Foundations", "Buttons", "Chips", "Inputs", "Overlays", "Feedback", "Photos", "Homie cards", "Chats", "Room cards", "Requests", "Stories", "Navigation", "Accounts", "Homie Pulse"];
+const SECTIONS = ["Brand", "Foundations", "Buttons", "Chips", "Inputs", "Overlays", "Feedback", "Photos", "Homie cards", "Chats", "Room cards", "Requests", "Stories", "Menus and galleries", "Navigation", "Accounts", "Homie Pulse"];
 const slug = (s: string) => s.toLowerCase().replace(/\s/g, "-");
 const noop = () => {};
 
@@ -96,6 +98,7 @@ export function Styleguide() {
       <RoomSection />
       <RequestSection />
       <StorySection />
+      <MenuSection />
       <NavSection />
       <AccountSection />
       <PulseSection />
@@ -415,6 +418,23 @@ function RequestSection() {
 
 function StorySection() {
   return <Section title="Stories"><div className="max-w-107"><StoryCard story={STORIES[0]} /></div></Section>;
+}
+
+function MenuSection() {
+  const room = ROOMS[0];
+  return (
+    <Section title="Menus and galleries">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <Demo name="Rows of actions">
+          <MenuGroup>
+            <MenuRow icon={<Bookmark size={21} aria-hidden="true" />} title="A page" note="With a note and a count" badge={2} badgeLabel="new" href="/me/saved" />
+            <MenuRow danger icon={<Trash2 size={21} aria-hidden="true" />} title="Something that can't be undone" onClick={() => {}} />
+          </MenuGroup>
+        </Demo>
+        <Demo name="Several photos"><Gallery photos={ROOMS.slice(0, 3).flatMap((r) => (r.photo ? [r.photo] : []))} name={room.title} /></Demo>
+      </div>
+    </Section>
+  );
 }
 
 function HomieSection() {

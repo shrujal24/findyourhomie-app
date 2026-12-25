@@ -1,5 +1,5 @@
 import type { LifestyleId } from "./lifestyle";
-import type { Homie } from "./types";
+import type { Homie, IncomingRequest, SentRequest } from "./types";
 
 /** What the phone and our server say to each other about matches and messages. */
 
@@ -12,9 +12,15 @@ export type Match = {
   homie: Homie;
   last: { text: string; photo: boolean; mine: boolean; at: string } | null;
   unread: number;
+  /** The room it is about, when it began with a room request. `mine` when I posted it. */
+  room?: { id: string; title: string; price: number; mine: boolean };
 };
 /** `mark` changes whenever there is anything new, so an unchanged one gets a tiny answer. */
-export type ChatFeed = { me: string; mark: string; samples: boolean; /** My own stickers, to show what we share. */ mine: LifestyleId[]; matches: Match[] };
+export type ChatFeed = { me: string; mark: string; samples: boolean; /** My own stickers, to show what we share. */ mine: LifestyleId[]; matches: Match[];
+  /** Room requests waiting for my answer, and the ones I sent. */
+  incoming: IncomingRequest[]; sent: SentRequest[];
+  /** How many things are new behind the bell. */
+  notices: number; suspended: boolean };
 
 export type Message = { seq: number; id: string; mine: boolean; text: string | null; photo: string | null; at: string };
 export const PAGE = 50;

@@ -1,8 +1,8 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { clearChats, isVisitor, syncChats } from "./store";
+import { clearChats, isVisitor, syncChats, useChats } from "./store";
 
 const IDLE_MS = 15_000;
 const LIST_MS = 6_000;
@@ -13,7 +13,9 @@ const SLOWEST_MS = 60_000;
  * (page scripts never see the session), so it asks our server instead of keeping a live connection open.
  */
 export function ChatSync() {
-  const onList = usePathname() === "/chats";
+  const onList = usePathname() === "/chats", router = useRouter(), { suspended } = useChats();
+  // The database already closes everything to them. This says why.
+  useEffect(() => { if (suspended) router.replace("/suspended"); }, [suspended, router]);
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined, stopped = false, misses = 0;
     async function ask() {

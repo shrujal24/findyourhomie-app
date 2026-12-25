@@ -1,5 +1,5 @@
 // Made-up people and homes for the design phase. Replaced by Supabase later.
-import type { Chat, SampleHomie, IncomingRequest, Room, SentRequest, Story } from "./types";
+import type { Chat, Homie, SampleHomie, IncomingRequest, Room, SentRequest, Story } from "./types";
 
 export const ME: SampleHomie = {
   id: "me",
@@ -80,11 +80,11 @@ export const HOMIES: SampleHomie[] = [
 ];
 
 
-export const ROOMS: Room[] = [
+const DRAWN_ROOMS: Room[] = [
   {
     id: "r1", title: "Sunny room, veg kitchen", type: "Private room", area: "Bramalea, Brampton", spot: { city: "brampton", lat: 43.716, lng: -79.72 },
     price: 850, utilities: true, moveIn: "Feb 1", lease: "8 months", transit: "6 min walk to Züm",
-    features: ["Furnished", "Laundry in unit", "Parking"],
+    features: ["Furnished", "Laundry", "Parking"],
     household: ["diya", "harman"],
     lifestyle: ["veg", "gujarati", "hindi", "tidy", "smokefree"], match: 93,
     photo: { src: "/mock/room-sunny.jpg", focus: "50% 60%" },
@@ -127,6 +127,8 @@ export const ROOMS: Room[] = [
   },
 ];
 
+export const ROOMS: Room[] = DRAWN_ROOMS.map((r) => ({ ...r, sample: true }));
+
 export const CHATS: Chat[] = [
   { id: "c1", homieId: "diya", kind: "homie", last: "Haha yes, chai before anything else", time: "2m", unread: 2 },
   { id: "c2", homieId: "harman", kind: "homie", last: "Saturday works! Want to meet at the library?", time: "1h", unread: 0 },
@@ -136,7 +138,8 @@ export const CHATS: Chat[] = [
 
 export const NEW_MATCHES = ["ananya", "rohit"];
 
-export const STORIES: Story[] = [
+const pair = (...ids: string[]): Pick<Story, "names" | "people" | "sample"> => { const people: Homie[] = ids.map(homieById); return { names: people.map((p) => p.name).join(" and "), people, sample: true }; };
+const DRAWN_STORIES: (Omit<Story, "names"> & { homieIds: string[] })[] = [
   {
     id: "s1", homieIds: ["diya", "ananya"], title: "Two strangers, one pressure cooker", city: "Etobicoke",
     body: "We matched over veg kitchens. Eight months later we host Sunday thali for the whole floor.",
@@ -157,21 +160,21 @@ export const STORIES: Story[] = [
   },
 ];
 
-export const homieById = (id: string) => HOMIES.find((h) => h.id === id)!;
+export const STORIES: Story[] = DRAWN_STORIES.map(({ homieIds, ...s }) => ({ ...s, ...pair(...homieIds) }));
+
+export function homieById(id: string) { return HOMIES.find((h) => h.id === id)!; }
 export const roomById = (id: string) => ROOMS.find((r) => r.id === id)!;
 
-/** My own listing, so the owner side of room requests can be designed too. */
-export const MY_LISTING = { title: "Spare room near Bramalea GO", price: 800, views: 46, photo: { src: "/mock/room-mine.jpg", focus: "50% 60%" } };
-
+const MY_LISTING = "Spare room near Bramalea GO";
 const HOURS = 60;
 
 export const INCOMING_REQUESTS: IncomingRequest[] = [
-  { id: "q1", homieId: "zain", listing: MY_LISTING.title, note: "Co-op at Sheridan from February. Happy to cook!", minutesLeft: 3 * HOURS + 20 },
-  { id: "q2", homieId: "ananya", listing: MY_LISTING.title, note: "New job downtown, home most evenings.", minutesLeft: 41 * HOURS + 5 },
+  { id: "q1", homie: { ...homieById("zain"), sample: true }, listing: MY_LISTING, note: "Co-op at Sheridan from February. Happy to cook!", time: { minutesLeft: 3 * HOURS + 20 } },
+  { id: "q2", homie: { ...homieById("ananya"), sample: true }, listing: MY_LISTING, note: "New job downtown, home most evenings.", time: { minutesLeft: 41 * HOURS + 5 } },
 ];
 
 export const SENT_REQUESTS: SentRequest[] = [
-  { id: "t1", roomId: "r2", status: "accepted", minutesLeft: 0 },
-  { id: "t2", roomId: "r1", status: "pending", minutesLeft: 26 * HOURS + 40 },
-  { id: "t3", roomId: "r5", status: "closed", minutesLeft: 0 },
+  { id: "t1", room: roomById("r2"), status: "accepted", time: { minutesLeft: 0 } },
+  { id: "t2", room: roomById("r1"), status: "pending", time: { minutesLeft: 26 * HOURS + 40 } },
+  { id: "t3", room: roomById("r5"), status: "closed", time: { minutesLeft: 0 } },
 ];

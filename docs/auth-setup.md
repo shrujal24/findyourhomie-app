@@ -151,7 +151,7 @@ only read and change their own row, and it is deleted with their account.
 Signed-in people see each other's first name, age, main photo, areas, budget, move-in date and lifestyle answers.
 Those come from two database functions, `homies` and `my_matches` (in `20261226100000_matches_and_chat.sql`). Gender comes
 with them for the filter, isn't shown on profiles, and "Prefer not to say" is never sent. Date of birth, commute,
-workplace, room details and extra photos are never sent. Don't add a column to them without Shrujal's approval.
+workplace and room details are never sent. Extra photos and the lines about someone go only to the full profile. Don't add a column to them without Shrujal's approval.
 
 - In the deck: anyone looking for a home who has given a name, date of birth and at least one area.
 - "Found my homie" on the Me page takes someone out, and closes their photo to others.
@@ -172,7 +172,28 @@ directly by anyone, not even for their own rows: every action goes through a fun
   it for both, for good. Neither is told who did it.
 - The browser never gets a session it could use to reach Supabase, so there is no live connection. An open chat asks
   our server for news every 3 seconds, the Chats tab every 6 and the other tabs every 15, and only while on screen.
-- **Reports** are in Supabase: Table Editor, `reports`. Check it often. Nothing alerts you yet.
-- To unblock someone for now, delete their row in `blocks`. The match stays ended.
-- Deleting an account deletes its swipes, matches and messages. Reports about it stay. Chat photo files aren't
-  cleaned up yet, but nobody can open them.
+- **Reports** are in the admin area. Check it often. Nothing alerts you yet.
+- People unblock from Settings. The match stays ended.
+- Deleting an account deletes its swipes, matches and messages. Reports about it stay. Their
+  photos go too.
+
+## Rooms, requests, stories and the admin area
+
+Run `supabase/migrations/20261227100000_rooms_and_the_rest.sql` like the others. As with chat, everything goes through
+functions that check who is asking. Owners can read and change only their own listings.
+
+- **Exact addresses are never asked for.** The form refuses phone numbers and emails in a listing's public words.
+- **Whole apartments and houses** never say anything about people, and their requests hide the seeker's age, food,
+  languages and lifestyle. The database enforces it. Have a lawyer check this before launch.
+- A request closes after 48 hours. One person can send 15 a day, and ask about the same room again after 30 days.
+- **More photos and the lines about someone** are sent only when a signed-in person opens the full profile.
+- A story that names a homie stays hidden until they agree.
+- **Admins:** in the SQL Editor, run this once for each admin, with their login email. Never put the email in this repo.
+  `insert into public.admins select id from auth.users where email = 'THEIR EMAIL';`
+  The admin area is then at `/admin`, and under Settings. It holds reports, help messages, people, listings and stories.
+  An admin can read a chat only when it was reported. Nothing alerts you to a new report yet.
+- **Deleting an account** deletes the person, their rooms, stories, chats and every photo.
+- **Closing the app for repairs:** set `MAINTENANCE=on` in Vercel and redeploy. Remove it and redeploy to open again.
+
+These rules have browser tests that run on the real database scripts, without Supabase: `npm i --no-save @electric-sql/pglite`,
+then `npm run build` and `npm run test:rooms`.

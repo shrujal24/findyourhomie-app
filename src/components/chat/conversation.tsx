@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ChevronDown, CloudOff, EllipsisVertical, MessageCircle, ShieldCheck } from "lucide-react";
+import { ArrowLeft, BedDouble, ChevronDown, ChevronRight, CloudOff, EllipsisVertical, MessageCircle, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
@@ -11,8 +11,8 @@ import { Button, buttonClass, IconButton } from "@/components/ui/button";
 import { EmptyState, Skeleton } from "@/components/ui/feedback";
 import { useToast } from "@/components/ui/toast";
 import type { Match } from "@/lib/chat";
-import { compare } from "@/lib/filters";
-import { icebreakers } from "@/lib/icebreakers";
+import { compare, money, nameAge } from "@/lib/filters";
+import { icebreakers, roomQuestions } from "@/lib/icebreakers";
 import { sampleChat, type SampleChat } from "@/lib/sample-chats";
 import type { Homie } from "@/lib/types";
 import { useLast } from "@/lib/use-last";
@@ -41,7 +41,7 @@ export function Conversation({ id }: { id: string }) {
   }, [sample, match, status, looked]);
 
   if (sample) return <Panel id={id} kind={sample.kind}><SampleTalk chat={sample} /></Panel>;
-  if (match) return <Panel id={id}><Talk match={match} /></Panel>;
+  if (match) return <Panel id={id} kind={match.room ? "room" : "homie"}><Talk match={match} /></Panel>;
   if (status === "visitor") return <Notice title="Log in to see this chat" body="Your chats are only for you and the homie you matched with." action={<Link href="/log-in" className={buttonClass()}>Log in</Link>} />;
   if (status === "failed") return <Notice icon={CloudOff} title="We couldn't load this chat" body="Check your connection and try again." action={<Again />} />;
   if (status === "loading" || !looked) return <ConversationSkeleton />;
@@ -117,7 +117,7 @@ function SafetyTips() {
 }
 
 function Talk({ match }: { match: Match }) {
-  const { id, homie } = match;
+  const { id, homie, room } = match;
   const { threads: { [id]: thread }, mine } = useChats();
   const toast = useToast();
   const router = useRouter();
@@ -215,6 +215,13 @@ function Talk({ match }: { match: Match }) {
   return (
     <>
       <Header homie={homie} onProfile={() => setSheet("profile")} onMore={() => setSheet("safety")} />
+      {room && (
+        <Link href={room.mine ? "/me/listings" : `/r/${room.id}`} className="flex min-h-12 shrink-0 items-center gap-3 border-b border-line bg-surface-soft px-4 text-small transition active:opacity-70 lg:px-6">
+          <BedDouble size={19} className="shrink-0 text-primary" aria-hidden="true" />
+          <span className="min-w-0 flex-1 truncate"><strong className="font-semibold">{room.title}</strong>, {money(room.price)}</span>
+          <ChevronRight size={18} className="shrink-0 text-ink-soft" aria-hidden="true" />
+        </Link>
+      )}
       <div className="relative flex min-h-0 flex-1 flex-col">
         <div ref={list} onScroll={onScroll} className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 pt-4 [overflow-anchor:none] lg:px-6">
           {!bubbles ? (trouble ? <div className="m-auto"><EmptyState icon={CloudOff} title="We couldn't load this chat" body="We'll keep trying. Check your connection." /></div> : <Waiting />) : (
@@ -226,7 +233,7 @@ function Talk({ match }: { match: Match }) {
                   <h2 className="mt-4 text-heading font-semibold">Say hi to {homie.name}</h2>
                   <p className="mt-1 mb-6 text-ink-soft">Not sure how to start? Try one of these.</p>
                   <ul className="flex flex-col items-center gap-2">
-                    {icebreakers(compare(homie.lifestyle, mine).shared).map((line) => (
+                    {(room ? roomQuestions(room.mine) : icebreakers(compare(homie.lifestyle, mine).shared)).map((line) => (
                       <li key={line}><button type="button" onClick={() => { write(line); box.current?.focus(); }} className="min-h-11 rounded-panel border-2 border-line bg-surface px-4 py-2 font-semibold transition hover:border-primary active:scale-[0.97]">{line}</button></li>
                     ))}
                   </ul>
@@ -243,7 +250,7 @@ function Talk({ match }: { match: Match }) {
       {trouble && bubbles && <p role="status" className="shrink-0 bg-surface-warm px-4 py-2 text-center text-small">No connection. We&apos;ll keep trying.</p>}
       <Composer name={homie.name} text={text} onText={write} onSend={send} boxRef={box} onPhoto={(file) => { atEnd.current = true; void after(sendTo(id, { photo: file })); }} />
 
-      <BottomSheet open={sheet === "profile"} onClose={() => setSheet(null)} title={`${homie.name}, ${homie.age}`}>
+      <BottomSheet open={sheet === "profile"} onClose={() => setSheet(null)} title={nameAge(homie)}>
         <HomieDetails homie={homie} mine={mine} />
         <div className="mt-4 text-center"><Button variant="ghost" onClick={() => setSheet("safety")}>Unmatch, block or report</Button></div>
       </BottomSheet>
@@ -278,7 +285,7 @@ function SampleTalk({ chat: { homie, lines } }: { chat: SampleChat }) {
         <p className="mb-3 text-small">This is a sample chat. {homie.name} isn&apos;t a real person.</p>
         <Link href={status === "visitor" ? "/sign-up" : "/homies"} className={buttonClass({ full: true })}>{status === "visitor" ? "Sign up to chat for real" : "Find real homies"}</Link>
       </div>
-      <BottomSheet open={profile} onClose={() => setProfile(false)} title={`${homie.name}, ${homie.age}`}><HomieDetails homie={homie} /></BottomSheet>
+      <BottomSheet open={profile} onClose={() => setProfile(false)} title={nameAge(homie)}><HomieDetails homie={homie} /></BottomSheet>
     </>
   );
 }

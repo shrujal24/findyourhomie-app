@@ -1,20 +1,20 @@
 import "server-only";
 import { getDb } from "./db";
-import { HABITS, type Habits } from "./habits";
 import { readLanguages } from "./languages";
 import { FOOD, type LifestyleId } from "./lifestyle";
 import { clashes, matchScore, traitsOf, type Living } from "./matching";
 import { loadAnswers } from "./onboarding/answers";
 import { isBudget } from "./onboarding/amounts";
-import { isGender, isHabit, today, type Answers } from "./onboarding/questions";
+import { isGender, today, type Answers } from "./onboarding/questions";
 import { hiddenBecause, type Hidden } from "./onboarding/visible";
 import { areaOf, spotOf, type AreaId } from "./places";
+import { monthDay, pick } from "./said";
 import { DECK_SIZE, samplesFor } from "./sample-homies";
 import type { Homie } from "./types";
 
 /** Everything about someone that other people may see, as the `homies` and `my_matches` database functions give it. */
 export type Row = {
-  id: string; name: string; age: number; photo: string | null; photo_hue: number | null; areas: string[]; budget_min: number | null; budget_max: number | null;
+  id: string; name: string; age: number | null; photo: string | null; photo_hue: number | null; areas: string[]; budget_min: number | null; budget_max: number | null;
   food: string[] | null; languages: string[] | null; bedtime: string | null; tidiness: string | null; guests: string | null; smoking: string | null; pets: string | null; work_from: string | null; gender: string | null;
   move_when: string | null; move_date: string | null;
 };
@@ -31,12 +31,10 @@ export type HomieFeed = {
   hidden: Hidden | null;
 };
 
-const pick = (said: Record<string, unknown>): Habits => Object.fromEntries(HABITS.flatMap(({ id }) => (isHabit(id, said[id]) ? [[id, said[id]]] : [])));
 const AREAS_SHOWN = 2;
 /** "Brampton, Ajax +2" */
 const placeNames = (areas: AreaId[]) => areas.slice(0, AREAS_SHOWN).map((id) => areaOf(id)!.name).join(", ") + (areas.length > AREAS_SHOWN ? ` +${areas.length - AREAS_SHOWN}` : "");
 
-const monthDay = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateString("en-CA", { month: "short", day: "numeric", timeZone: "UTC" });
 /** A day that has passed says nothing about when they'll move, so it is left out. */
 function moveIn({ move_when, move_date }: Row) {
   if (move_when === "date" && move_date) return move_date >= today() ? monthDay(move_date) : undefined;

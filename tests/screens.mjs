@@ -15,8 +15,12 @@ mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ channel: "chrome" });
 const problems = [];
 
+// Four windows at a time, since all eleven can use up a computer's memory. WINDOWS=2 when it is busy.
+const waiting = [...SIZES];
 await Promise.all(
-  SIZES.map(async ([width, height]) => {
+  Array.from({ length: Number(process.env.WINDOWS ?? 4) }, async () => { for (let next; (next = waiting.shift()); ) await look(next); }),
+);
+async function look([width, height]) {
     const context = await browser.newContext({ viewport: { width, height }, hasTouch: width < 1024, isMobile: width < 768, serviceWorkers: "block" });
     // The splash screen has its own test (launch.mjs), so it counts as already seen here.
     await context.addInitScript(() => sessionStorage.setItem("fyh-launched", "1"));
@@ -30,9 +34,8 @@ await Promise.all(
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(700);
       // Give images on screen up to 8 seconds, then report any that never appear.
-      await page
-        .waitForFunction(() => [...document.images].every((i) => i.complete || i.getBoundingClientRect().top > innerHeight), null, { timeout: 8000 })
-        .catch(() => {});
+      // Hidden ones never load, so they don't count. Waiting on them for long also made Chrome 160 crash here.
+      for (let i = 0; i < 40 && !(await page.evaluate(() => [...document.images].every((i) => i.complete || !i.checkVisibility() || i.getBoundingClientRect().top > innerHeight))); i++) await page.waitForTimeout(200);
       const found = await page.evaluate(() => {
         const limit = document.documentElement.clientWidth;
         const issues = [];
@@ -58,8 +61,7 @@ await Promise.all(
       await page.screenshot({ path: `${out}/${route.slice(1).replaceAll("/", "-") || "home"}-${width}.png` });
     }
     await context.close();
-  }),
-);
+}
 
 await browser.close();
 console.log(problems.length ? problems.join("\n") : `No layout problems. Screenshots are in ${out}/`);

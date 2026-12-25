@@ -8,10 +8,15 @@ import { authConfig, HOME } from "@/lib/auth/config";
 /** Signed-in people skip these. */
 const SIGNED_OUT_ONLY = ["/", "/sign-up", "/verify-email", "/create-password", "/log-in", "/forgot-password", "/reset-password"];
 
-/** Answers are saved to an account, so onboarding needs one. */
-const needsAccount = (path: string) => path === "/onboarding" || path.startsWith("/onboarding/");
+/** These save to an account, or show what is in one. */
+const ACCOUNT_ONLY = ["/onboarding", "/post-room", "/share-story", "/admin", "/suspended", "/me/listings", "/me/notifications", "/me/stories", "/me/settings"];
+const needsAccount = (path: string) => ACCOUNT_ONLY.some((page) => path === page || path.startsWith(`${page}/`));
+
+/** Set MAINTENANCE=on in Vercel and redeploy to close every page while something big is fixed. */
+const closed = () => process.env.MAINTENANCE === "on";
 
 export async function proxy(request: NextRequest) {
+  if (closed()) return NextResponse.rewrite(new URL("/maintenance", request.url), { status: 503, headers: { "Retry-After": "600", "Cache-Control": "no-store" } });
   let response = NextResponse.next({ request });
   // No session cookie means nobody to look up, so visitors don't wait for Supabase.
   if (!request.cookies.getAll().some(({ name }) => name.startsWith("sb-") && name.includes("-auth-token"))) {

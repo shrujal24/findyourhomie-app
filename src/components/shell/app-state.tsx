@@ -5,15 +5,18 @@ import { quietInstall, shouldSuggestInstall } from "@/components/pwa/install";
 import { InstallSheet } from "@/components/pwa/install-sheet";
 import { useToast } from "@/components/ui/toast";
 import { NO_FILTERS } from "@/lib/filters";
-import type { Filters } from "@/lib/types";
+import { saveRoom } from "@/lib/room-actions";
+import type { Filters, Room } from "@/lib/types";
 import { PostSheet } from "./post-sheet";
 
 type AppState = {
   /** One set of filters shared by Homies and Rooms, as the blueprint asks. */
   filters: Filters;
   setFilters: (f: Filters) => void;
-  savedRooms: string[];
-  toggleSaved: (id: string) => void;
+  /** What I saved or removed since the app opened, on top of what our server said. */
+  saves: Record<string, { room: Room; keep: boolean }>;
+  isSaved: (room: Room) => boolean;
+  toggleSaved: (room: Room) => void;
   /** Which side of Chats is open. Shared so Me can link straight to room requests. */
   chatTab: "homie" | "room";
   setChatTab: (tab: "homie" | "room") => void;
@@ -33,7 +36,7 @@ export function useAppState() {
 export function AppStateProvider({ children }: { children: ReactNode }) {
   const toast = useToast();
   const [filters, setFilters] = useState(NO_FILTERS);
-  const [savedRooms, setSavedRooms] = useState<string[]>([]);
+  const [saves, setSaves] = useState<AppState["saves"]>({});
   const [chatTab, setChatTab] = useState<"homie" | "room">("homie");
   const [sheet, setSheet] = useState<"install" | "post" | null>(null);
 
@@ -41,13 +44,19 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     () => ({
       filters,
       setFilters,
-      savedRooms,
-      toggleSaved(id) {
-        const saved = savedRooms.includes(id);
-        setSavedRooms(saved ? savedRooms.filter((r) => r !== id) : [...savedRooms, id]);
+      saves,
+      isSaved: (room) => saves[room.id]?.keep ?? room.saved ?? false,
+      toggleSaved(room) {
+        const keep = !(saves[room.id]?.keep ?? room.saved ?? false), mark = (value: boolean) => setSaves((s) => ({ ...s, [room.id]: { room, keep: value } }));
+        mark(keep);
         // The first saved room is a good moment to suggest installing.
-        if (!saved && shouldSuggestInstall()) setSheet("install");
-        else toast({ text: saved ? "Removed from saved" : "Saved for this visit" });
+        if (keep && shouldSuggestInstall()) setSheet("install");
+        else toast({ text: !keep ? "Removed from saved" : room.sample ? "Saved for this visit" : "Saved" });
+        if (!room.sample) void saveRoom(room.id, keep).catch(() => false).then((ok) => {
+          if (ok) return;
+          mark(!keep);
+          toast({ tone: "error", text: navigator.onLine ? "That didn't save. Please try again." : "You're offline, so that didn't save." });
+        });
       },
       chatTab,
       setChatTab,
@@ -57,7 +66,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       },
       openPost: () => setSheet("post"),
     }),
-    [filters, savedRooms, chatTab, toast],
+    [filters, saves, chatTab, toast],
   );
 
   return (

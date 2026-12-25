@@ -28,7 +28,8 @@ export type HomieLook = {
 export type Homie = {
   id: string;
   name: string;
-  age: number;
+  /** null only for someone asking about a whole place: their age isn't the landlord's to choose by. */
+  age: number | null;
   role?: string;
   area: string;
   /** Everywhere they want to live. */
@@ -54,7 +55,7 @@ export type Homie = {
 };
 
 /** A made-up person, who has everything filled in. */
-export type SampleHomie = Homie & Required<Pick<Homie, "role" | "moveIn" | "headline" | "bio" | "look">> & { match: number; budget: [number, number] };
+export type SampleHomie = Homie & Required<Pick<Homie, "role" | "moveIn" | "headline" | "bio" | "look">> & { match: number; age: number; budget: [number, number] };
 
 export type RoomLook = {
   wall: string;
@@ -67,22 +68,39 @@ export type RoomLook = {
 export type Room = {
   id: string;
   title: string;
-  type: "Private room" | "Shared room" | "Basement unit" | "Sublet" | "Whole apartment";
+  type: "Private room" | "Shared room" | "Basement unit" | "Sublet" | "Whole apartment" | "Whole house";
   area: string;
   spot: Spot;
   price: number;
   utilities: boolean;
   moveIn: string;
   lease: string;
-  transit: string;
+  transit?: string;
   features: string[];
-  /** Homie ids of people already living there. Empty for whole-unit listings. */
+  /** Sample homes only: ids of the sample people living there. */
   household: string[];
+  /** Real shared homes: what the owner said about the people living there. */
+  home?: { people: number | null; genders: SaidGender[]; habits: Habits };
   lifestyle: LifestyleId[];
   /** Whole units have no housemates to match with, so there is no score. */
   match: number | null;
   photo?: PhotoSource;
-  look: RoomLook;
+  /** Every photo, the cover first. */
+  photos?: PhotoSource[];
+  /** Only sample rooms are drawn. */
+  look?: RoomLook;
+  deposit?: number;
+  rules?: string[];
+  about?: string;
+  /** Who posted it. Missing for visitors without an account. */
+  owner?: { id: string; name: string; age: number | null; photo?: PhotoSource };
+  postedAt?: string;
+  /** For sorting only: the day it's free, "0" for now and "9" for flexible. */
+  freeFrom?: string;
+  /** Kept by me on the server. */
+  saved?: boolean;
+  /** Made up, and labelled as such. */
+  sample?: boolean;
 };
 
 export type Chat = {
@@ -94,21 +112,29 @@ export type Chat = {
   unread: number;
 };
 
+/** Time to answer a request: when it runs out, or minutes left for a sample. */
+export type TimeLeft = { until: string } | { minutesLeft: number };
 /** A request someone sent to join my place. */
-export type IncomingRequest = { id: string; homieId: string; listing: string; note?: string; minutesLeft: number };
+export type IncomingRequest = { id: string; homie: Homie; roomId?: string; listing: string; note?: string | null; time: TimeLeft };
 
-/** A request I sent to a room owner. */
-export type SentRequest = { id: string; roomId: string; status: "pending" | "accepted" | "closed"; minutesLeft: number };
+/** A request I sent to a room owner. `chat` is there once they said yes. */
+export type SentRequest = { id: string; room: Room; status: "pending" | "accepted" | "closed"; time: TimeLeft; chat?: string | null };
 
 export type Story = {
   id: string;
-  homieIds: [string, string];
+  /** "Diya and Ananya" */
+  names: string;
+  /** The two sample people, to draw them. */
+  people?: Homie[];
   title: string;
   body: string;
   city: string;
   tags: string[];
   likes: number;
-  photo: PhotoSource & { alt: string };
+  liked?: boolean;
+  photo?: PhotoSource & { alt: string };
+  mine?: boolean;
+  sample?: boolean;
 };
 
 export type Filters = {
@@ -121,4 +147,9 @@ export type Filters = {
   budget: [number, number];
   food: LifestyleId[];
   languages: LifestyleId[];
+  /** Rooms only: the kinds, the features by name, and whether it must be close to transit or include utilities. */
+  types: Room["type"][];
+  features: string[];
+  transit: boolean;
+  utilities: boolean;
 };

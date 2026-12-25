@@ -24,7 +24,7 @@ import { Segmented } from "@/components/ui/segmented";
 import { useToast } from "@/components/ui/toast";
 import { forgetPasses, seeMatch, swipe, undoSwipe } from "@/lib/chat-actions";
 import { cn } from "@/lib/cn";
-import { filterHomies, NO_FILTERS } from "@/lib/filters";
+import { filterHomies, nameAge, NO_FILTERS } from "@/lib/filters";
 import { HAPPENINGS, type Happening } from "@/lib/happening";
 import type { HomieFeed } from "@/lib/homies";
 import { ME } from "@/lib/mock-data";
@@ -214,7 +214,7 @@ export function HomiesScreen({ homies: given, feed: real }: { homies: Homie[]; f
         </div>
       </div>
 
-      <BottomSheet open={open !== null} onClose={() => setOpen(null)} title={profile ? `${profile.name}, ${profile.age}` : "Homie"}
+      <BottomSheet open={open !== null} onClose={() => setOpen(null)} title={profile ? nameAge(profile) : "Homie"}
         footer={profile && (
           <div className="flex gap-3">
             <Button variant="secondary" className="flex-1" icon={<X size={20} strokeWidth={2.6} aria-hidden="true" />} onClick={() => choose(profile, "left")}>Pass</Button>

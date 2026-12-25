@@ -162,16 +162,16 @@ async function meAndRequests() {
   await page.getByRole("button", { name: /^Found my homie/ }).click();
   await pause(page);
   check("looking status updates", (await page.getByRole("button", { name: /^Looking status.*Found my homie/s }).count()) === 1);
-  await page.getByRole("button", { name: /^My listings/ }).click();
+  await page.getByRole("link", { name: /^My listings/ }).click();
+  check("My listings asks visitors to log in", await page.waitForURL("**/log-in", { timeout: 8000 }).then(() => true, () => false));
+  await page.goto(`${base}/chats`);
+  await page.getByRole("button", { name: /^Rooms/ }).filter({ visible: true }).first().click();
   await pause(page);
-  await page.getByRole("link", { name: /requests to answer/ }).click();
-  await page.waitForURL("**/chats");
-  await pause(page);
-  check("My listings leads to room requests", await page.getByText("Waiting for your answer").isVisible());
+  check("sample room requests show for visitors", await page.getByText("Waiting for your answer").isVisible());
   check("open requests show a countdown", (await page.getByText(/\d+h \d+m left/).count()) === 3);
   await page.getByRole("button", { name: "Accept Zain" }).click();
   await pause(page, 300);
-  check("mock actions never claim success", await page.getByText("nothing was sent").isVisible());
+  check("mock actions never claim success", await page.getByText("so nothing was sent").isVisible());
   await context.close();
 }
 

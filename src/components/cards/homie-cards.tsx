@@ -6,12 +6,13 @@ import { LifestyleChips } from "@/components/ui/chips";
 import { Nobody } from "@/components/ui/nobody";
 import { Photo } from "@/components/ui/photo";
 import { cn } from "@/lib/cn";
-import { compare, money } from "@/lib/filters";
+import { compare, money, nameAge } from "@/lib/filters";
 import { cardHue } from "@/lib/photo-hue";
 import type { LifestyleId } from "@/lib/lifestyle";
 import type { Homie } from "@/lib/types";
 import { Fact } from "./fact";
 import { HabitList } from "./habit-list";
+import { HomieMore } from "./homie-more";
 import { MatchBadge } from "./match-badge";
 
 /** The blue tick. Blue is used for this and nothing else. */
@@ -45,7 +46,7 @@ export function HomieSwipeCard({ homie, mine, onOpen }: Shown & { onOpen?: () =>
         <div className={cn("flex min-h-0 flex-col justify-between overflow-hidden px-2 pt-3 pb-2 [@container(max-height:470px)]:pt-2", homie.headline ? "flex-1 gap-2 [@container(max-height:470px)]:gap-1" : "gap-4 [@container(max-height:470px)]:gap-2 [@container(max-height:330px)]:gap-1")}>
           <div>
             <h2 className="flex items-center gap-2 text-heading leading-tight font-semibold">
-              <span className="truncate">{homie.name}, {homie.age}</span> {homie.verified && <Verified />}
+              <span className="truncate">{nameAge(homie)}</span> {homie.verified && <Verified />}
             </h2>
             {homie.role && <p className="truncate text-small [@container(max-height:430px)]:hidden">{homie.role}</p>}
             <HomieFacts homie={homie} />
@@ -77,7 +78,7 @@ export function HomieRow({ homie, onOpen }: { homie: Homie; onOpen: () => void }
     <article className="relative flex items-center gap-4 rounded-card bg-surface p-4 shadow-card transition active:scale-[0.99] max-xs:gap-2 max-xs:p-3">
       <Avatar person={homie} size={58} />
       <div className="min-w-0 flex-1">
-        <h2 className="flex items-center gap-1 text-lead leading-tight font-semibold"><span className="truncate">{homie.name}, {homie.age}</span> {homie.verified && <Verified />}{homie.sample && <SampleTag />}</h2>
+        <h2 className="flex items-center gap-1 text-lead leading-tight font-semibold"><span className="truncate">{nameAge(homie)}</span> {homie.verified && <Verified />}{homie.sample && <SampleTag />}</h2>
         <p className="mt-1 truncate text-small text-ink-soft">{homie.area}</p>
         {homie.budget && <p className="truncate text-small">{money(homie.budget[0])} to {money(homie.budget[1])}</p>}
       </div>
@@ -114,6 +115,7 @@ export function HomieDetails({ homie, mine }: Shown) {
         </section>
       )}
       <HabitList people={[homie.habits]} />
+      {!homie.sample && <HomieMore key={homie.id} homie={homie} />}
     </div>
   );
 }

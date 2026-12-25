@@ -30,12 +30,14 @@ export type StepProps = {
   label?: string;
   /** A quieter choice under Continue. */
   later?: { label: string; onClick: () => void };
+  /** What the bar measures, for screen readers. */
+  bar?: string;
   /** Decoration resting on Continue. It only gets space that nothing else needs. */
   foot?: ReactNode;
 };
 
 /** The frame around every onboarding question: progress on top, one question, Continue at the foot. */
-export function Step({ title, hint, progress, onBack, onSkip, onContinue, ready = true, nudge, saving = false, problem, wide = false, steady = false, label = "Continue", later, foot, children }: StepProps & { children: (ids: { labelledBy: string; describedBy?: string }) => ReactNode }) {
+export function Step({ title, hint, progress, onBack, onSkip, onContinue, ready = true, nudge, saving = false, problem, wide = false, steady = false, label = "Continue", later, foot, bar: measures, children }: StepProps & { children: (ids: { labelledBy: string; describedBy?: string }) => ReactNode }) {
   const id = useId();
   const ids = { labelledBy: `${id}q`, describedBy: hint && `${id}h` };
   const reach = wide && "-mx-1 xs:-mx-3 md:mx-0";
@@ -44,7 +46,7 @@ export function Step({ title, hint, progress, onBack, onSkip, onContinue, ready 
     <main className={cn("mx-auto flex w-full max-w-[30rem] flex-col px-(--gutter)", css.step)}>
       <header className="flex items-center gap-3">
         <button type="button" aria-label="Back" onClick={go(onBack)} className="flex size-11 shrink-0 items-center rounded-full transition active:scale-95"><ArrowLeft size={28} strokeWidth={2.2} aria-hidden="true" /></button>
-        <Progress value={progress} />
+        <Progress value={progress} label={measures} />
         {onSkip && <button type="button" onClick={go(onSkip)} className="min-h-11 min-w-11 rounded-full text-right font-display font-semibold transition active:scale-95">Skip</button>}
       </header>
       <div className={cn(css.question, steady && css.steady)}>
@@ -81,7 +83,7 @@ export function Heading({ id, title }: { id?: string; title: string }) {
 // Where the bar last stood, so the next question can carry on from there, forwards or back.
 const bar = { at: 0 };
 
-export function Progress({ value }: { value: number }) {
+export function Progress({ value, label = "Onboarding" }: { value: number; label?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const to = value - 100;
@@ -89,7 +91,7 @@ export function Progress({ value }: { value: number }) {
     bar.at = value;
   }, [value]);
   return (
-    <div role="progressbar" aria-label="Onboarding" aria-valuemin={0} aria-valuemax={100} aria-valuenow={value} className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-mint/50">
+    <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={value} className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-mint/50">
       <div ref={ref} className="size-full rounded-full bg-primary" style={{ transform: `translateX(${value - 100}%)` }} />
     </div>
   );

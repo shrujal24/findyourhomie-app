@@ -4,8 +4,15 @@ import type { Db } from "./db";
 import { livingFrom, showSamples, toHomie, type Row } from "./homies";
 import { traitsOf } from "./matching";
 import { loadAnswers } from "./onboarding/answers";
+import { toRoom, type RoomRow } from "./room-view";
 
-type MatchRow = Row & { match_id: string; matched_at: string; seen: boolean; last_body: string | null; last_photo: boolean; last_mine: boolean | null; last_at: string | null; unread: number };
+type MatchRow = Row & { match_id: string; matched_at: string; seen: boolean; last_body: string | null; last_photo: boolean; last_mine: boolean | null; last_at: string | null; unread: number; room_id: string | null; room_title: string | null; room_price: number | null; room_mine: boolean | null };
+type AskedRow = Row & { request_id: string; room_id: string; room_title: string; note: string | null; asked_at: string };
+type SentRow = { request_id: string; status: "pending" | "accepted" | "closed"; asked_at: string; match_id: string | null; room: RoomRow };
+type Pulse = { fresh: number; unread: number; requests: number; notices: number; suspended: boolean; mark: string };
+
+const HOURS_TO_ANSWER = 48;
+const until = (asked: string) => ({ until: new Date(Date.parse(asked) + HOURS_TO_ANSWER * 3_600_000).toISOString() });
 type MessageRow = { seq: number; id: string; mine: boolean; body: string | null; photo: string | null; sent_at: string };
 
 /** My matches, or `same` when nothing has changed since `mark`. null when they couldn't be read. */
@@ -13,18 +20,22 @@ export async function loadChatFeed(db: Db, mark: string | null): Promise<ChatFee
   // Asked every few seconds, so a failure isn't retried here: the next ask is the retry.
   const pulse = await db.rpc("chat_pulse").retry(false);
   if (pulse.error) return failed("the pulse", pulse.error.code);
-  const { fresh, unread, mark: latest } = pulse.data as { fresh: number; unread: number; mark: string };
-  const now = `${latest}-${fresh}-${unread}`;
+  const { fresh, unread, requests, notices, suspended, mark: latest } = pulse.data as Pulse;
+  const now = [latest, fresh, unread, requests, notices, suspended].join("-");
   if (now === mark) return { same: true };
-  const [rows, mine] = await Promise.all([db.rpc("my_matches").retry(false), loadAnswers(db)]);
-  if (rows.error) return failed("matches", rows.error.code);
+  const [rows, asked, sent, mine] = await Promise.all([db.rpc("my_matches").retry(false), db.rpc("incoming_requests").retry(false), db.rpc("sent_requests").retry(false), loadAnswers(db)]);
+  const wrong = rows.error ?? asked.error ?? sent.error;
+  if (wrong) return failed("matches and requests", wrong.code);
   if ("problem" in mine) return null;
   const me = livingFrom(mine.answers);
   return {
-    me: db.userId, mark: now, samples: showSamples(), mine: traitsOf(me),
+    me: db.userId, mark: now, samples: showSamples(), mine: traitsOf(me), notices, suspended,
+    incoming: (asked.data as AskedRow[]).map((row) => ({ id: row.request_id, homie: toHomie(row, me).homie, roomId: row.room_id, listing: row.room_title, note: row.note, time: until(row.asked_at) })),
+    sent: (sent.data as SentRow[]).map((row) => ({ id: row.request_id, room: toRoom(row.room, me), status: row.status, time: until(row.asked_at), chat: row.match_id })),
     matches: (rows.data as MatchRow[]).map((row) => ({
       id: row.match_id, at: row.matched_at, seen: row.seen, homie: toHomie(row, me).homie, unread: row.unread,
       last: row.last_at ? { text: row.last_body ?? "", photo: row.last_photo, mine: Boolean(row.last_mine), at: row.last_at } : null,
+      room: row.room_id ? { id: row.room_id, title: row.room_title!, price: row.room_price!, mine: Boolean(row.room_mine) } : undefined,
     })),
   };
 }

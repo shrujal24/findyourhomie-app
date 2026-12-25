@@ -25,9 +25,9 @@ const TIPS = {
 } as const;
 
 type Tab = (typeof TABS)[number];
-/** What's waiting for me: unread messages, and whether there's a match I haven't seen. */
-export type News = { unread: number; match: boolean };
-const withNews = (news?: News): Tab[] => TABS.map((tab) => (tab.href === "/chats" ? { ...tab, count: news?.unread ?? 0 } : tab.href === "/homies" ? { ...tab, dot: news?.match ?? false } : tab));
+/** What's waiting for me: unread messages and room requests, a match I haven't seen, and anything new behind the bell. */
+export type News = { unread: number; match: boolean; notices?: boolean };
+const withNews = (news?: News): Tab[] => TABS.map((tab) => (tab.href === "/chats" ? { ...tab, count: news?.unread ?? 0 } : tab.href === "/homies" ? { ...tab, dot: news?.match ?? false } : tab.href === "/me" ? { ...tab, dot: news?.notices ?? false } : tab));
 
 function TabIcon({ tab, active }: { tab: Tab; active: boolean }) {
   return (
@@ -41,7 +41,7 @@ function TabIcon({ tab, active }: { tab: Tab; active: boolean }) {
   );
 }
 
-const srNote = (tab: Tab) => (tab.count ? `, ${tab.count} unread` : tab.dot ? ", new matches" : "");
+const srNote = (tab: Tab) => (tab.count ? `, ${tab.count} unread` : tab.dot ? (tab.href === "/me" ? ", new notifications" : ", new matches") : "");
 
 /** Bottom tab bar on phones and tablets. */
 export function TabBar({ active, inline = false, news }: { active: string; inline?: boolean; news?: News }) {
@@ -101,8 +101,8 @@ export function Sidebar({ active, inline = false, onPost, news }: { active: stri
 export function AppNav() {
   const pathname = usePathname();
   const { openPost } = useAppState();
-  const { matches } = useChats();
-  const news: News = { unread: unreadIn({ matches }), match: matches.some((m) => !m.seen) };
+  const { matches, incoming, notices } = useChats();
+  const news: News = { unread: unreadIn({ matches }) + incoming.length, match: matches.some((m) => !m.seen), notices: notices > 0 };
   return (
     <>
       {/* Outside the sidebar, which would lift it above the page. It is wider, so the light fades out softly. */}

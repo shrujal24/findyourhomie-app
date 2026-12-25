@@ -1,20 +1,30 @@
-import { Bookmark, CalendarDays, FileText, MapPin, TrainFront } from "lucide-react";
+import { Banknote, BedDouble, Bookmark, CalendarDays, FileText, MapPin, TrainFront } from "lucide-react";
 import { RoomArt } from "@/components/brand/room-art";
 import { Avatar } from "@/components/ui/avatar";
 import { LifestyleChips, StickerChip } from "@/components/ui/chips";
+import { Gallery } from "@/components/ui/gallery";
 import { Photo } from "@/components/ui/photo";
 import { cn } from "@/lib/cn";
-import { compare, money, housemates } from "@/lib/filters";
+import { compare, money, housemates, nameAge } from "@/lib/filters";
+import type { LifestyleId } from "@/lib/lifestyle";
 import { homieById } from "@/lib/mock-data";
+import { isWhole } from "@/lib/rooms";
 import type { Room } from "@/lib/types";
 import { Fact } from "./fact";
 import { HabitList } from "./habit-list";
+import { SampleTag } from "./homie-cards";
 import { MatchBadge } from "./match-badge";
 
-type SaveProps = { saved: boolean; onSave: () => void };
+/** `mine` is my own lifestyle, to show what we share. Leave it out for samples. */
+type SaveProps = { saved: boolean; onSave: () => void; mine?: LifestyleId[] };
+
+/** Sample rooms are drawn. A real one whose photo is missing gets a plain bed. */
+export const NoRoomPhoto = ({ room, tall }: { room: Pick<Room, "look">; tall?: boolean }) => room.look
+  ? <RoomArt look={room.look} tall={tall} className="size-full" />
+  : <div className="grid size-full place-items-center bg-sage text-primary"><BedDouble size={32} strokeWidth={1.75} aria-hidden="true" /></div>;
 
 /** Bookmark and match badge, side by side in the photo's top right corner. */
-function CornerActions({ room, saved, onSave, small = false }: SaveProps & { room: Room; small?: boolean }) {
+function CornerActions({ room, saved, onSave, small = false }: Pick<SaveProps, "saved" | "onSave"> & { room: Room; small?: boolean }) {
   return (
     <div className="absolute top-5 right-5 z-10 flex items-center gap-2">
       <button
@@ -34,7 +44,8 @@ function CornerActions({ room, saved, onSave, small = false }: SaveProps & { roo
 function RoomPhoto({ room, className, tall, priority }: { room: Room; className?: string; tall?: boolean; priority?: boolean }) {
   return (
     <div className={cn("relative", className)}>
-      <Photo photo={room.photo} alt={`Photo of ${room.title}`} sizes="(min-width: 768px) 400px, 100vw" priority={priority} className="size-full rounded-panel" fallback={<RoomArt look={room.look} tall={tall} className="size-full" />} />
+      <Photo photo={room.photo} alt={`Photo of ${room.title}`} sizes="(min-width: 768px) 400px, 100vw" priority={priority} className="size-full rounded-panel" fallback={<NoRoomPhoto room={room} tall={tall} />} />
+      {room.sample && <SampleTag className="absolute top-2.5 left-2.5" />}
       <span className="absolute bottom-2.5 left-2.5 rounded-full bg-ink px-3 py-1 text-small font-semibold text-surface">{room.type}</span>
     </div>
   );
@@ -58,8 +69,19 @@ function RoomFacts({ room }: { room: Room }) {
   );
 }
 
+/** More people than this is "or more". */
+const PEOPLE_SHOWN = 7;
 function Housemates({ room }: { room: Room }) {
-  if (room.household.length === 0) return <p className="text-small text-ink-soft">The whole place is yours</p>;
+  if (isWhole(room)) return <p className="text-small text-ink-soft">The whole place is yours</p>;
+  if (room.home) {
+    const count = room.home.people, homies = !count ? "" : count === 1 ? "1 homie lives here" : `${count >= PEOPLE_SHOWN ? `${PEOPLE_SHOWN} or more` : count} homies live here`;
+    return (
+      <div className="flex min-w-0 items-center gap-2">
+        {room.owner && <Avatar person={room.owner} size={30} />}
+        <span className="truncate text-small">{[room.owner && `Posted by ${room.owner.name}`, homies].filter(Boolean).join(", ")}</span>
+      </div>
+    );
+  }
   const people = room.household.map(homieById);
   return (
     <div className="flex min-w-0 items-center gap-2">
@@ -72,24 +94,25 @@ function Housemates({ room }: { room: Room }) {
 }
 
 /** Shared lifestyle, or features for a whole unit, where there is nobody to match with. */
-function RoomChips({ room }: { room: Room }) {
+function RoomChips({ room, mine }: { room: Room; mine?: LifestyleId[] }) {
   const list = "gap-2 [@container(max-height:520px)]:*:nth-3:nth-last-2:hidden";
-  if (room.household.length === 0)
+  const { shared } = compare(room.lifestyle, mine);
+  if (isWhole(room) || room.lifestyle.length === 0)
     return (
       <div>
         <h3 className="mb-2 text-small font-semibold [@container(max-height:380px)]:hidden">What you get</h3>
-        <ul className={cn("flex flex-wrap", list)}>{room.features.map((f) => <li key={f}><StickerChip label={f} size="sm" /></li>)}</ul>
+        <ul className={cn("flex flex-wrap", list)}>{room.features.slice(0, 4).map((f) => <li key={f}><StickerChip label={f} size="sm" /></li>)}</ul>
       </div>
     );
   return (
     <div>
-      <h3 className="mb-2 text-small font-semibold [@container(max-height:380px)]:hidden">Where you match</h3>
-      <LifestyleChips ids={compare(room.lifestyle).shared} shared size="sm" max={4} className={list} />
+      <h3 className="mb-2 text-small font-semibold [@container(max-height:380px)]:hidden">{shared.length ? "Where you match" : "At home"}</h3>
+      <LifestyleChips ids={shared.length ? shared : room.lifestyle} shared={shared.length > 0} size="sm" max={4} className={list} />
     </div>
   );
 }
 
-export function RoomSwipeCard({ room, onOpen, saved, onSave }: { room: Room; onOpen?: () => void } & SaveProps) {
+export function RoomSwipeCard({ room, onOpen, saved, onSave, mine }: { room: Room; onOpen?: () => void } & SaveProps) {
   return (
     <article className="relative h-full rounded-card bg-surface shadow-card [container-type:size]">
       <div className="flex h-full flex-col p-2">
@@ -101,7 +124,7 @@ export function RoomSwipeCard({ room, onOpen, saved, onSave }: { room: Room; onO
             <RoomFacts room={room} />
           </div>
           <div className="shrink-0 [@container(max-height:400px)]:hidden [@container(min-height:520px)]:rounded-control [@container(min-height:520px)]:bg-surface-warm [@container(min-height:520px)]:px-3 [@container(min-height:520px)]:py-2"><Housemates room={room} /></div>
-          <RoomChips room={room} />
+          <RoomChips room={room} mine={mine} />
         </div>
       </div>
       {onOpen && <button type="button" onClick={onOpen} aria-label={`See details for ${room.title}`} className="absolute inset-0 rounded-card" />}
@@ -126,30 +149,36 @@ export function RoomCard({ room, onOpen, saved, onSave }: { room: Room; onOpen: 
   );
 }
 
-export function RoomDetails({ room }: { room: Room }) {
-  const { shared, different } = compare(room.lifestyle);
+/** Everything about a room, used in the phone sheet, the desktop side panel and on its own page. */
+export function RoomDetails({ room, mine }: { room: Room; mine?: LifestyleId[] }) {
+  const { shared, different } = compare(room.lifestyle, mine);
   return (
     <div className="space-y-6">
-      <Price room={room} />
+      {room.photos && room.photos.length > 0 && <Gallery photos={room.photos} name={room.title} />}
+      <div className="flex flex-wrap items-start justify-between gap-2"><Price room={room} />{room.sample && <SampleTag />}</div>
       <ul className="grid gap-2">
         <Fact icon={<MapPin size={18} />}>{room.area}</Fact>
-        <Fact icon={<TrainFront size={18} />}>{room.transit}</Fact>
-        <Fact icon={<CalendarDays size={18} />}>Move in {room.moveIn}</Fact>
-        <Fact icon={<FileText size={18} />}>{room.lease} lease</Fact>
+        {room.transit && <Fact icon={<TrainFront size={18} />}>{room.transit}</Fact>}
+        <Fact icon={<CalendarDays size={18} />}>{room.sample ? `Move in ${room.moveIn}` : room.moveIn}</Fact>
+        <Fact icon={<FileText size={18} />}>Length of stay: {room.lease}</Fact>
+        {room.deposit !== undefined && <Fact icon={<Banknote size={18} />}>{room.deposit ? `${money(room.deposit)} deposit` : "No deposit"}</Fact>}
       </ul>
-      <section>
+      {room.about && <p className="rounded-panel bg-surface-warm p-4 leading-relaxed break-words whitespace-pre-line">{room.about}</p>}
+      {room.features.length > 0 && <section>
         <h3 className="mb-2 text-lead font-semibold">What you get</h3>
         <ul className="flex flex-wrap gap-2">{room.features.map((f) => <li key={f} className="rounded-full bg-surface-soft px-4 py-2 text-small font-medium">{f}</li>)}</ul>
-      </section>
-      {room.household.length > 0 && (
+      </section>}
+      {!isWhole(room) && (
         <section>
           <h3 className="mb-2 text-lead font-semibold">Who lives here</h3>
           <Housemates room={room} />
           {shared.length > 0 && <><h4 className="mt-4 mb-2 font-semibold">Where you match</h4><LifestyleChips ids={shared} shared size="sm" /></>}
-          {different.length > 0 && <><h4 className="mt-4 mb-2 font-semibold">Also in this home</h4><LifestyleChips ids={different} size="sm" tilted={false} /></>}
+          {different.length > 0 && <><h4 className="mt-4 mb-2 font-semibold">{shared.length ? "Also in this home" : "In this home"}</h4><LifestyleChips ids={different} size="sm" tilted={false} /></>}
         </section>
       )}
-      <HabitList people={housemates(room).map((h) => h.habits)} />
+      {!isWhole(room) && <HabitList people={room.home ? [room.home.habits] : housemates(room).map((h) => h.habits)} />}
+      {room.rules && room.rules.length > 0 && <section><h3 className="mb-2 text-lead font-semibold">House rules</h3><ul className="list-disc space-y-1 pl-6">{room.rules.map((r) => <li key={r}>{r}</li>)}</ul></section>}
+      {room.owner && <section className="flex items-center gap-3"><Avatar person={room.owner} size={48} /><div className="min-w-0"><h3 className="text-small font-normal text-ink-soft">Posted by</h3><p className="truncate font-display text-lead font-semibold">{nameAge(room.owner)}</p></div></section>}
       <p className="text-small text-ink-soft">The exact address stays private until the owner shares it.</p>
     </div>
   );

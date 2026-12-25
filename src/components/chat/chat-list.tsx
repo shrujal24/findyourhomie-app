@@ -1,6 +1,6 @@
 "use client";
 
-import { CloudOff, MessageCircle } from "lucide-react";
+import { BedDouble, CloudOff, MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { SampleTag } from "@/components/cards/homie-cards";
@@ -12,6 +12,7 @@ import { SearchBar } from "@/components/ui/fields";
 import type { Match } from "@/lib/chat";
 import { shortTime } from "@/lib/chat-time";
 import { cn } from "@/lib/cn";
+import { INCOMING_REQUESTS, SENT_REQUESTS } from "@/lib/mock-data";
 import { SAMPLE_CHATS } from "@/lib/sample-chats";
 import { syncChats, useChats } from "./store";
 
@@ -20,35 +21,39 @@ const lastWords = ({ last }: Row) => (last ? `${last.mine ? "You: " : ""}${last.
 
 /** New matches and conversations. `current` marks the open one, beside a conversation on wide screens. */
 export function ChatList({ kind, current }: { kind: "homie" | "room"; current?: string }) {
-  const { status, matches, samples } = useChats();
+  const { status, matches: every, samples, incoming, sent, mine } = useChats();
+  const forRooms = kind === "room", matches = every.filter((m) => Boolean(m.room) === forRooms);
   const [search, setSearch] = useState("");
   const [trying, setTrying] = useState(false);
 
   // Samples only while there is nothing real to show, so the two never mix.
-  const visitor = status === "visitor", pretend = kind === "room" || visitor || (status === "ready" && samples && matches.length === 0);
+  const nothing = matches.length === 0 && !(forRooms && (incoming.length || sent.length));
+  const visitor = status === "visitor", pretend = visitor || (status === "ready" && samples && nothing);
+  const requests = forRooms && !search && (pretend ? { incoming: INCOMING_REQUESTS, sent: SENT_REQUESTS } : { incoming, sent, mine });
   const rows: Row[] = pretend ? SAMPLE_CHATS.filter((c) => c.kind === kind) : matches;
   const found = rows.filter((m) => m.homie.name.toLowerCase().includes(search.trim().toLowerCase()));
   const fresh = found.filter((m) => !m.last), chats = found.filter((m) => m.last);
 
-  if (kind === "homie" && status === "loading") return <ChatListSkeleton />;
-  if (kind === "homie" && status === "failed") {
+  if (status === "loading") return <ChatListSkeleton />;
+  if (status === "failed") {
     const again = async () => { setTrying(true); await syncChats(); setTrying(false); };
     return <EmptyState icon={CloudOff} title="We couldn't load your chats" body="Check your connection and try again." action={<Button variant="secondary" loading={trying} onClick={() => void again()}>Try again</Button>} />;
   }
-  if (rows.length === 0) return <EmptyState icon={MessageCircle} title="No matches yet" body="When you and a homie both say yes, your chat opens here." action={<Link href="/homies" className={buttonClass()}>Find homies</Link>} />;
+  if (nothing && !pretend && forRooms) return <EmptyState icon={BedDouble} title="No room requests yet" body="Ask about a room, or post yours, and it all happens here." action={<Link href="/rooms" className={buttonClass()}>Browse rooms</Link>} />;
+  if (nothing && !pretend) return <EmptyState icon={MessageCircle} title="No matches yet" body="When you and a homie both say yes, your chat opens here." action={<Link href="/homies" className={buttonClass()}>Find homies</Link>} />;
 
   return (
     <>
-      <SearchBar label="Search chats" placeholder="Search by name" value={search} onChange={setSearch} />
+      {rows.length > 0 && <SearchBar label="Search chats" placeholder="Search by name" value={search} onChange={setSearch} />}
       {pretend && !search && (
         <p className="mt-4 rounded-panel bg-surface-soft px-4 py-3 text-small">
-          {kind === "room" ? "These are samples, to show how it works. Real room requests come once people can post rooms." : visitor ? "These are samples, to show how it works. Sign up to match and chat with real people." : "These are samples, to show how it works. They go away with your first match."}
+          {visitor ? "These are samples, to show how it works. Sign up to match and chat with real people." : forRooms ? "These are samples, to show how it works. They go away with your first room request." : "These are samples, to show how it works. They go away with your first match."}
         </p>
       )}
-      {kind === "room" && !search && <RoomRequests />}
+      {requests && <RoomRequests {...requests} />}
       {fresh.length > 0 && (
         <section className="mt-6">
-          <h2 className="text-lead font-semibold">New matches</h2>
+          <h2 className="text-lead font-semibold">{forRooms ? "Accepted, say hi" : "New matches"}</h2>
           <ul className="no-scrollbar -mx-(--gutter) mt-3 flex gap-4 overflow-x-auto px-(--gutter) py-1">
             {fresh.map((m) => (
               <li key={m.id} className="shrink-0">
@@ -61,9 +66,9 @@ export function ChatList({ kind, current }: { kind: "homie" | "room"; current?: 
           </ul>
         </section>
       )}
-      {kind === "room" && !search && <h2 className="mt-8 text-lead font-semibold">Room chats</h2>}
+      {forRooms && !search && chats.length > 0 && <h2 className="mt-8 text-lead font-semibold">Room chats</h2>}
       {chats.length > 0 && (
-        <ul aria-label="Chats" className={cn("overflow-hidden rounded-card bg-surface shadow-card", kind === "room" && !search ? "mt-3" : "mt-6")}>
+        <ul aria-label="Chats" className={cn("overflow-hidden rounded-card bg-surface shadow-card", forRooms && !search ? "mt-3" : "mt-6")}>
           {chats.map((m) => (
             <li key={m.id} className="border-line not-last:border-b">
               <Link href={`/chats/${m.id}`} aria-current={m.id === current ? "page" : undefined} className={cn("flex w-full items-center gap-4 p-4 text-left transition focus-visible:-outline-offset-3", m.id === current ? "bg-surface-soft" : "hover:bg-surface-soft active:bg-surface-soft")}>
@@ -73,6 +78,7 @@ export function ChatList({ kind, current }: { kind: "homie" | "room"; current?: 
                     <span className="flex min-w-0 items-baseline gap-2 font-display text-lead font-semibold"><span className="truncate">{m.homie.name}</span>{m.homie.sample && <SampleTag />}</span>
                     <span className="shrink-0 text-small text-ink-soft">{m.when ?? shortTime(m.last!.at)}</span>
                   </span>
+                  {m.room && <span className="block truncate text-small text-ink-soft">{m.room.title}</span>}
                   <span className="flex items-center gap-2">
                     <span className={cn("min-w-0 flex-1 truncate", m.unread ? "font-semibold" : "text-ink-soft")}>{lastWords(m)}</span>
                     {m.unread > 0 && (
@@ -85,8 +91,8 @@ export function ChatList({ kind, current }: { kind: "homie" | "room"; current?: 
           ))}
         </ul>
       )}
-      {found.length === 0 && <EmptyState icon={MessageCircle} title="No chats here" body="Try another name. Chats open once you both say yes." />}
-      {found.length > 0 && chats.length === 0 && !search && <p className="mt-8 text-center text-ink-soft">Say hi to a new match to start your first chat.</p>}
+      {rows.length > 0 && found.length === 0 && <EmptyState icon={MessageCircle} title="No chats here" body="Try another name. Chats open once you both say yes." />}
+      {!forRooms && found.length > 0 && chats.length === 0 && !search && <p className="mt-8 text-center text-ink-soft">Say hi to a new match to start your first chat.</p>}
     </>
   );
 }
