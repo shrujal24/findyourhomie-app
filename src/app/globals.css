@@ -311,3 +311,25 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* "It's a match": the whole screen on phones, a card from 768px. */
+.moment {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--ink);
+  background:
+    radial-gradient(closest-side, color-mix(in srgb, var(--mint) 60%, transparent), transparent) -150px -130px / 440px 400px no-repeat,
+    radial-gradient(closest-side, color-mix(in srgb, var(--accent) 22%, transparent), transparent) calc(100% + 160px) calc(100% + 130px) / 440px 400px no-repeat,
+    var(--canvas);
+}
+.moment[open] { animation: rise var(--motion-slow) var(--ease-out) both; }
+.moment::backdrop { background: var(--scrim); }
+@media (min-width: 768px) {
+  .moment { margin: auto; width: 480px; height: fit-content; max-height: calc(100dvh - 48px); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+}

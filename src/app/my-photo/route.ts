@@ -9,5 +9,5 @@ export async function GET(request: Request) {
   const db = await getDb();
   const name = new URL(request.url).searchParams.get("v") ?? "";
   // Only ever from your own folder, and storage checks that again.
-  return "problem" in db || !PHOTO_FILE.test(name) ? noPhoto() : photoResponse(db, `${db.userId}/${name}`, 86_400);
+  return "problem" in db || !PHOTO_FILE.test(name) ? noPhoto() : photoResponse(db.photos, `${db.userId}/${name}`, 86_400);
 }

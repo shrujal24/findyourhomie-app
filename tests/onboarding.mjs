@@ -3,7 +3,7 @@
 import { spawn } from "node:child_process";
 import { chromium } from "playwright-core";
 import sharp from "sharp";
-import { startAuthServer } from "./auth-server.mjs";
+import { idOf, startAuthServer } from "./auth-server.mjs";
 
 const PORT = 3260, base = `http://localhost:${PORT}`;
 const supabase = await startAuthServer(PORT + 100);
@@ -25,7 +25,7 @@ async function person(email, options = {}) {
   });
   const page = await context.newPage();
   page.on("pageerror", (e) => check(`no page error (${e.message})`, false));
-  const id = `id-${email}`;
+  const id = idOf(email);
   const box = (name, role = "checkbox") => page.getByRole(role, { name, exact: true });
   const picked = () => page.locator("input:checked:visible").evaluateAll((all) => all.map((el) => el.value).join());
   const tap = (name) => page.getByRole("button", { name, exact: true }).click({ force: true });

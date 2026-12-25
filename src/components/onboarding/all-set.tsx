@@ -1,25 +1,17 @@
 import { MapPin } from "lucide-react";
 import Link from "next/link";
-import type { CSSProperties } from "react";
 import { buttonClass } from "@/components/ui/button";
 import { Nobody } from "@/components/ui/nobody";
 import { Photo } from "@/components/ui/photo";
 import { cn } from "@/lib/cn";
 import partyHats from "../../../designs/04-onboarding/assets/quiz/party-hats.png";
+import { Confetti } from "./confetti";
 import { Homie } from "./homie";
 import css from "./onboarding.module.css";
 import { Progress } from "./step";
 
 /** Only what someone has really told us. Anything missing is left out. */
 export type ProfilePreview = { title?: string; photo?: string | null; place?: string; money?: string; traits: string[] };
-
-// Where each piece of confetti lands around the photo, from the mockup: x, y, turn, colour. No turn means a dot.
-const PIECES: [number, number, number | null, string][] = [
-  [0, -96, null, "bg-primary"], [-56, -79, 25, "bg-mint"], [55, -79, -18, "bg-accent"], [-79, -68, null, "bg-accent"], [79, -68, null, "bg-mint"],
-  [-134, -32, 72, "bg-primary"], [133, -32, -62, "bg-primary"], [-112, 0, null, "bg-mint"], [113, 0, null, "bg-primary"],
-  [-134, 37, -66, "bg-accent"], [133, 37, 66, "bg-accent"], [-79, 67, null, "bg-primary"], [79, 67, null, "bg-mint"],
-  [-55, 83, -22, "bg-mint"], [55, 83, 25, "bg-primary"], [0, 95, null, "bg-accent"],
-];
 
 /** The end of onboarding: your profile as homies will see it, with one small burst of confetti. */
 export function AllSet({ profile, home, edit }: { profile: ProfilePreview; home: string; edit: string }) {
@@ -34,9 +26,7 @@ export function AllSet({ profile, home, edit }: { profile: ProfilePreview; home:
       </div>
       <section aria-label="Your profile" className="flex flex-col items-center">
         <div className="relative isolate mt-6 mb-8">
-          <div aria-hidden="true" className={css.confetti}>
-            {PIECES.map(([x, y, turn, color], i) => <i key={i} data-dot={turn === null || undefined} className={color} style={{ "--x": `${x}px`, "--y": `${y}px`, "--turn": `${turn ?? 0}deg`, "--wait": `${(i % 4) * 30}ms` } as CSSProperties} />)}
-          </div>
+          <Confetti />
           <Photo alwaysFill photo={photo ? { src: photo, direct: true } : undefined} alt="Your main photo" sizes="152px" className="size-38 animate-lift rounded-full" fallback={<Nobody />} />
         </div>
         {title && <h2 className="max-w-full truncate text-heading font-semibold">{title}</h2>}

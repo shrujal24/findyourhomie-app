@@ -2,7 +2,7 @@
 
 import { ArrowLeft, Bell, Hand, Mail, Plus, Send, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { AboutChips, FormError, ScreenHeading, SubmitButton } from "@/components/account/parts";
 import { HomiePulse } from "@/components/launch/homie-pulse";
 import { SplashReplay } from "@/components/launch/splash-replay";
@@ -15,6 +15,11 @@ import { SearchSummary, VerifyPromo } from "@/components/happening/rail";
 import { NO_FILTERS } from "@/lib/filters";
 import { HAPPENINGS } from "@/lib/happening";
 import { HomieRow, HomieSwipeCard } from "@/components/cards/homie-cards";
+import { Bubbles } from "@/components/chat/bubbles";
+import { Composer } from "@/components/chat/composer";
+import { MatchMoment } from "@/components/chat/match-moment";
+import { SafetySheet } from "@/components/chat/safety-sheet";
+import type { Bubble } from "@/components/chat/store";
 import { MatchBadge } from "@/components/cards/match-badge";
 import { IncomingRequestCard, SentRequestRow } from "@/components/cards/request-cards";
 import { RoomCard, RoomSwipeCard } from "@/components/cards/room-cards";
@@ -61,7 +66,7 @@ const INSTALL: { mode: InstallMode; label: string }[] = [
   { mode: "ios-chrome", label: "iPhone, Chrome" }, { mode: "native", label: "Android prompt" }, { mode: "manual", label: "Browser menu" },
   { mode: "in-app", label: "Inside Instagram" }, { mode: "installed", label: "Installed" },
 ];
-const SECTIONS = ["Brand", "Foundations", "Buttons", "Chips", "Inputs", "Overlays", "Feedback", "Photos", "Homie cards", "Room cards", "Requests", "Stories", "Navigation", "Accounts", "Homie Pulse"];
+const SECTIONS = ["Brand", "Foundations", "Buttons", "Chips", "Inputs", "Overlays", "Feedback", "Photos", "Homie cards", "Chats", "Room cards", "Requests", "Stories", "Navigation", "Accounts", "Homie Pulse"];
 const slug = (s: string) => s.toLowerCase().replace(/\s/g, "-");
 const noop = () => {};
 
@@ -86,6 +91,7 @@ export function Styleguide() {
       <FeedbackSection />
       <PhotoSection />
       <HomieSection />
+      <ChatSection />
       <HappeningSection />
       <RoomSection />
       <RequestSection />
@@ -424,7 +430,7 @@ function HomieSection() {
         <Demo name="Live deck: drag, tap or use arrow keys">
           <div className="h-150 overflow-x-clip px-1">
             <SwipeDeck label="Example homies" deck={deck} yes={yes} onSwiped={noop} renderCard={(h) => <HomieSwipeCard homie={h} />}
-              empty={<EmptyState title="Deck finished" body="Undo, or start again." action={<Button onClick={deck.reset}>Start again</Button>} />} />
+              empty={<EmptyState title="Deck finished" body="Undo, or start again." action={<Button onClick={() => deck.reset()}>Start again</Button>} />} />
           </div>
         </Demo>
         <div className="space-y-8">
@@ -435,6 +441,38 @@ function HomieSection() {
           <Demo name="Actions: deck finished"><SwipeActions yes={yes} canUndo disabled /></Demo>
         </div>
       </div>
+    </Section>
+  );
+}
+
+const SAID: Bubble[] = [
+  { id: "1", seq: 1, mine: false, text: "Hey! Saw you're in Brampton too", photo: null, at: "2026-12-24T18:05:00" },
+  { id: "2", seq: 2, mine: true, text: "Yes! Near Bramalea.", photo: null, at: "2026-12-24T18:06:00" },
+  { id: "3", seq: 3, mine: false, text: "The owner wants a deposit by e-transfer today", photo: null, at: "2026-12-25T09:12:00" },
+  { id: "4", seq: 4, mine: true, text: null, photo: "/mock/room-sunny.jpg", at: "2026-12-25T09:20:00" },
+  { id: "5", seq: null, mine: true, text: "Let's go see it first", photo: null, at: "2026-12-25T09:21:00", state: "failed" },
+];
+
+function ChatSection() {
+  const toast = useToast();
+  const [match, setMatch] = useState(false);
+  const [safety, setSafety] = useState(false);
+  const [text, setText] = useState("");
+  const box = useRef<HTMLTextAreaElement>(null);
+  // Days are counted from today, which is only known in the browser.
+  const here = useSyncExternalStore(() => noop, () => true, () => false);
+  return (
+    <Section title="Chats">
+      <Demo name="It's a match, and the safety sheet" row>
+        <Button variant="secondary" onClick={() => setMatch(true)}>Show the match moment</Button>
+        <Button variant="secondary" onClick={() => setSafety(true)}>Unmatch, block or report</Button>
+      </Demo>
+      <Demo name="Messages: grouped, by day, a photo, a money reminder, not sent">
+        <div className="max-w-107 rounded-panel border border-line p-4"><ol>{here && <Bubbles bubbles={SAID} onPhoto={noop} onRetry={noop} onRemove={noop} />}</ol></div>
+      </Demo>
+      <Demo name="Message box: grows as you type"><div className="max-w-107"><Composer name="Diya" text={text} onText={setText} onSend={() => { setText(""); toast({ text: "Nothing is sent from here." }); }} onPhoto={noop} boxRef={box} /></div></Demo>
+      <MatchMoment homie={match ? HOMIES[0] : null} chat="/chats/sample-diya" me={{}} onClose={() => setMatch(false)} />
+      <SafetySheet open={safety} onClose={() => setSafety(false)} person={{ id: "example", name: "Diya" }} match="example" onGone={noop} />
     </Section>
   );
 }
@@ -454,7 +492,7 @@ function RoomSection() {
         <div className="h-150 max-w-105 overflow-x-clip px-1">
           <SwipeDeck label="Example rooms" deck={deck} yes={{ label: "Request", icon: <Send size={20} aria-hidden="true" /> }} onSwiped={noop}
             renderCard={(r) => <RoomSwipeCard room={r} {...save(r.id)} />}
-            empty={<EmptyState title="Deck finished" body="Undo, or start again." action={<Button onClick={deck.reset}>Start again</Button>} />} />
+            empty={<EmptyState title="Deck finished" body="Undo, or start again." action={<Button onClick={() => deck.reset()}>Start again</Button>} />} />
         </div>
       </Demo>
     </Section>

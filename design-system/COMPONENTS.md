@@ -25,6 +25,19 @@ Look here before building anything. All of these are live, in every state, at `/
 | `Countdown` | Time left on a room request | |
 | `MenuGroup`, `MenuRow` | Settings-style lists | note, badge |
 
+## Chats: `src/components/chat`
+
+| Component | Use |
+| --- | --- |
+| `MatchMoment` | "It's a match." Full screen on phones, a card from 768 px. Only when both people said yes |
+| `ChatList` | New matches and conversations: loading, empty, error, search, labelled samples |
+| `Conversation` | One chat. Full screen on phones, beside the list from 1280 px |
+| `Bubbles` | Messages, grouped by sender and day: sending, not sent, photo, money reminder |
+| `Composer` | The message box. Enter sends with a real keyboard, and starts a new line on phones |
+| `SafetySheet` | Unmatch, block and report, for a match or anyone in the deck |
+| `useChats` and `store.ts` | The one place matches, messages and unread counts live |
+| `Confetti` (in `onboarding`) | One burst behind a photo that lands and stays |
+
 ## Cards: `src/components/cards`
 
 | Component | Use |

@@ -7,15 +7,13 @@ import { LifestyleIcon } from "@/components/brand/lifestyle-icon";
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
-import { CHATS, NEW_MATCHES } from "@/lib/mock-data";
+import { unreadIn, useChats } from "@/components/chat/store";
 import { useAppState } from "./app-state";
 
-const unread = CHATS.reduce((sum, c) => sum + c.unread, 0);
-
 const TABS = [
-  { href: "/homies", label: "Homies", icon: Users, count: 0, dot: NEW_MATCHES.length > 0 },
+  { href: "/homies", label: "Homies", icon: Users, count: 0, dot: false },
   { href: "/rooms", label: "Rooms", icon: BedDouble, count: 0, dot: false },
-  { href: "/chats", label: "Chats", icon: MessageCircle, count: unread, dot: false },
+  { href: "/chats", label: "Chats", icon: MessageCircle, count: 0, dot: false },
   { href: "/stories", label: "Stories", icon: BookOpen, count: 0, dot: false },
   { href: "/me", label: "Me", icon: UserRound, count: 0, dot: false },
 ];
@@ -27,13 +25,16 @@ const TIPS = {
 } as const;
 
 type Tab = (typeof TABS)[number];
+/** What's waiting for me: unread messages, and whether there's a match I haven't seen. */
+export type News = { unread: number; match: boolean };
+const withNews = (news?: News): Tab[] => TABS.map((tab) => (tab.href === "/chats" ? { ...tab, count: news?.unread ?? 0 } : tab.href === "/homies" ? { ...tab, dot: news?.match ?? false } : tab));
 
 function TabIcon({ tab, active }: { tab: Tab; active: boolean }) {
   return (
     <span className="relative">
       <tab.icon size={24} strokeWidth={active ? 2.5 : 2} aria-hidden="true" />
       {tab.count > 0 && (
-        <span className="absolute -top-1.5 -right-2.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-accent-fill px-1 text-caption leading-none font-bold text-on-accent" aria-hidden="true">{tab.count}</span>
+        <span className="absolute -top-1.5 -right-2.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-accent-fill px-1 text-caption leading-none font-bold text-on-accent" aria-hidden="true">{tab.count > 99 ? "99+" : tab.count}</span>
       )}
       {tab.dot && <span className="absolute -top-0.5 -right-1 size-2.5 rounded-full border-2 border-surface bg-accent" aria-hidden="true" />}
     </span>
@@ -43,11 +44,11 @@ function TabIcon({ tab, active }: { tab: Tab; active: boolean }) {
 const srNote = (tab: Tab) => (tab.count ? `, ${tab.count} unread` : tab.dot ? ", new matches" : "");
 
 /** Bottom tab bar on phones and tablets. */
-export function TabBar({ active, inline = false }: { active: string; inline?: boolean }) {
+export function TabBar({ active, inline = false, news }: { active: string; inline?: boolean; news?: News }) {
   return (
     <nav aria-label="Main" className={cn("glass rounded-t-panel shadow-nav", !inline && "fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom)] lg:hidden")}>
       <ul className="mx-auto flex h-(--nav-h) max-w-130 items-center px-2">
-        {TABS.map((tab) => {
+        {withNews(news).map((tab) => {
           const on = active.startsWith(tab.href);
           return (
             <li key={tab.href} className="min-w-0 flex-1">
@@ -74,13 +75,13 @@ function Tip({ active }: { active: string }) {
 }
 
 /** Left sidebar from 1024px: a frosted pane that floats just inside the window. */
-export function Sidebar({ active, inline = false, onPost }: { active: string; inline?: boolean; onPost?: () => void }) {
+export function Sidebar({ active, inline = false, onPost, news }: { active: string; inline?: boolean; onPost?: () => void; news?: News }) {
   return (
     <div className={cn("w-(--sidebar-w)", inline ? "relative isolate overflow-hidden p-3" : "sticky top-0 hidden h-dvh shrink-0 py-3 pl-3 lg:block")}>
       {inline && <div aria-hidden="true" className="sidebar-glow absolute inset-0 -z-10" />}
       <nav aria-label="Main" className="glass-pane flex h-full flex-col gap-2 rounded-card p-4">
         <Link href="/homies" aria-label="findyourhomie home" className="mt-2 mb-4 ml-1 flex min-h-11 w-fit items-center rounded-control"><Logo /></Link>
-        {TABS.map((tab) => {
+        {withNews(news).map((tab) => {
           const on = active.startsWith(tab.href);
           return (
             <Link key={tab.href} href={tab.href} aria-current={on ? "page" : undefined} className={cn("flex min-h-13 items-center gap-4 rounded-control px-4 font-display text-lead transition", on ? "glass-tab font-semibold" : "font-medium text-ink-soft hover:bg-surface/70 hover:text-ink")}>
@@ -100,12 +101,15 @@ export function Sidebar({ active, inline = false, onPost }: { active: string; in
 export function AppNav() {
   const pathname = usePathname();
   const { openPost } = useAppState();
+  const { matches } = useChats();
+  const news: News = { unread: unreadIn({ matches }), match: matches.some((m) => !m.seen) };
   return (
     <>
       {/* Outside the sidebar, which would lift it above the page. It is wider, so the light fades out softly. */}
       <div aria-hidden="true" className="sidebar-glow pointer-events-none fixed inset-y-0 left-0 -z-10 hidden w-90 lg:block" />
-      <Sidebar active={pathname} onPost={openPost} />
-      <TabBar active={pathname} />
+      <Sidebar active={pathname} onPost={openPost} news={news} />
+      {/* An open chat fills a phone's screen, so the message box can sit at the bottom. */}
+      {!pathname.startsWith("/chats/") && <TabBar active={pathname} news={news} />}
     </>
   );
 }

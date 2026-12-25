@@ -2,7 +2,7 @@
 // Needs a production build first: npm run build && npm run test:auth
 import { spawn } from "node:child_process";
 import { chromium } from "playwright-core";
-import { CODE, startAuthServer } from "./auth-server.mjs";
+import { CODE, idOf, startAuthServer } from "./auth-server.mjs";
 
 const PASSWORD = "chai-and-samosa";
 const browser = await chromium.launch({ channel: "chrome" });
@@ -48,7 +48,7 @@ async function world(env = {}) {
   const lands = (path) => page.waitForURL(base + path, { timeout: 6000 }).then(() => true, () => false);
   const signedIn = async () => (await context.cookies()).some((c) => /^sb-.*-auth-token(\.\d+)?$/.test(c.name) && c.value);
   // Someone who has been here before: they have answered the first onboarding question.
-  const answered = (email) => supabase.profiles.set(`id-${email}`, { intents: ["need"] });
+  const answered = (email) => supabase.profiles.set(idOf(email), { intents: ["need"] });
   const addUser = (email, confirmed = true, password = PASSWORD) => { supabase.users.set(email, { password, confirmed }); if (confirmed) answered(email); };
   const count = (path) => supabase.log.filter((l) => l.path === path).length;
   const close = async () => {

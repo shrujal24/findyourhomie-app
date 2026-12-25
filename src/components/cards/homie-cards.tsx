@@ -21,7 +21,7 @@ export function Verified({ decorative = false }: { decorative?: boolean }) {
 }
 
 /** Marks made-up people, so nobody mistakes them for real ones. */
-function SampleTag({ className }: { className?: string }) {
+export function SampleTag({ className }: { className?: string }) {
   return <span className={cn("shrink-0 rounded-full bg-surface px-3 py-1 text-caption font-semibold text-ink shadow-sticker", className)}>Sample</span>;
 }
 

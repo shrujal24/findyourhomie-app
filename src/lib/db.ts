@@ -29,7 +29,7 @@ export async function getDb() {
   const { data, error } = await client.auth.getClaims();
   if (error && isAuthRetryableFetchError(error)) return { problem: "unavailable" } as const;
   if (!data) return { problem: "signed_out" } as const;
-  return { userId: data.claims.sub, claims: data.claims, photos: client.storage.from("photos"), from: client.from.bind(client) as typeof client.from, rpc: client.rpc.bind(client) as typeof client.rpc } as const;
+  return { userId: data.claims.sub, claims: data.claims, photos: client.storage.from("photos"), chatPhotos: client.storage.from("chat-photos"), from: client.from.bind(client) as typeof client.from, rpc: client.rpc.bind(client) as typeof client.rpc } as const;
 }
 
 /** A signed-in connection. */

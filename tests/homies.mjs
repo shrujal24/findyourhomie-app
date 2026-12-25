@@ -4,7 +4,7 @@ import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { chromium } from "playwright-core";
 import sharp from "sharp";
-import { startAuthServer } from "./auth-server.mjs";
+import { idOf, startAuthServer } from "./auth-server.mjs";
 
 const PORT = 3270, base = `http://localhost:${PORT}`;
 const supabase = await startAuthServer(PORT + 100);
@@ -45,7 +45,7 @@ async function visit(email, row, options = {}) {
   const top = () => page.locator("div:not([inert]) > article h2").first().innerText({ timeout: 6000 }).catch(() => "");
   if (email) {
     supabase.users.set(email, { password: "chai-and-samosa", confirmed: true });
-    if (row) supabase.profiles.set(`id-${email}`, { ...row });
+    if (row) supabase.profiles.set(idOf(email), { ...row });
     await page.goto(`${base}/log-in`);
     await page.waitForTimeout(800);
     await page.getByLabel("Email", { exact: true }).fill(email);
@@ -53,7 +53,7 @@ async function visit(email, row, options = {}) {
     await page.getByRole("button", { name: "Log in", exact: true }).click();
     await page.waitForURL(`${base}/homies`, { timeout: 8000 }).catch(() => {});
   }
-  return { page, context, says, top, id: `id-${email}` };
+  return { page, context, says, top, id: email && idOf(email) };
 }
 // People in these tests would otherwise turn up in each other's decks, so they are all hosts to others.
 const host = { ...MINE, looking_status: "found" };
@@ -77,7 +77,7 @@ async function deck() {
   check("deck: nothing moved while loading", (await page.evaluate(() => window.shift)) < 0.02, await page.evaluate(() => window.shift));
 
   await page.getByRole("button", { name: "Homie", exact: true }).click();
-  check("swipe: says plainly that nothing was sent", await says("You picked Aasha. Matching opens soon, so nothing was sent."));
+  check("swipe: says that Aasha can't see someone who is hidden", await says("You picked Aasha, but they can't see you yet."));
   await page.waitForTimeout(500);
   const second = await top();
   await page.getByRole("link", { name: /^Chats/ }).click();
@@ -90,7 +90,7 @@ async function deck() {
 
   await page.getByRole("button", { name: "List" }).click();
   const names = await page.locator("article h2:visible").allInnerTexts();
-  check("list: everyone but the person who found their homie", names.join() === "Aasha, 26,Bilal, 26,Chandni, 26", names.join());
+  check("list: only people still to decide on, and nobody who found their homie", names.join() === "Bilal, 26,Chandni, 26", names.join());
   check("list: too little to go on means no score", (await page.locator("article", { hasText: "Chandni" }).getByRole("img", { name: /match/ }).count()) === 0);
   await page.getByRole("button", { name: "See Chandni's profile" }).click();
   await page.waitForTimeout(400);
@@ -100,13 +100,13 @@ async function deck() {
   await page.waitForTimeout(400);
   await page.getByRole("button", { name: /^Filters/ }).click();
   await sheet.locator("select").selectOption("ajax");
-  check("filters: any of someone's areas counts", await says("Show 1 homie"));
+  check("filters: people already swiped aren't counted", await says("Show 0 homies"));
   await sheet.locator("select").selectOption("");
   const live = sheet.getByRole("group", { name: "I'd like to live with" });
   await live.getByRole("checkbox", { name: "Women" }).tap();
-  check("gender: women only", (await says("Show 1 homie")) && (await live.getByRole("status").innerText()) === "1 person hasn't answered this yet");
+  check("gender: women only", (await says("Show 0 homies")) && (await live.getByRole("status").innerText()) === "1 person hasn't answered this yet");
   await live.getByRole("checkbox", { name: "Men", exact: true }).tap();
-  check("gender: more than one can be picked", await says("Show 2 homies"));
+  check("gender: more than one can be picked", await says("Show 1 homie"));
   await live.getByRole("checkbox", { name: "Women" }).tap();
   await sheet.getByRole("button", { name: "Show 1 homie" }).click();
   await page.waitForTimeout(500);
@@ -225,7 +225,7 @@ async function troubles() {
   for (const p of supabase.profiles.values()) p.looking_status = "found";
   await page.goto(`${base}/homies`);
   check("empty: says so honestly", (await says("No homies to show yet")) && (await page.getByRole("button", { name: "Check again" }).isVisible()));
-  Object.assign(supabase.profiles.get("id-late@example.com"), { looking_status: "looking", areas: null });
+  Object.assign(supabase.profiles.get(idOf("late@example.com")), { looking_status: "looking", areas: null });
   await page.reload();
   check("empty: offers to finish the profile", (await says("Add where you want to live")) && (await page.getByRole("link", { name: "Add your areas" }).isVisible()));
   await context.close();

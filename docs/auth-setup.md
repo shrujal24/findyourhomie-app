@@ -148,10 +148,10 @@ only read and change their own row, and it is deleted with their account.
 
 ## Who sees what in Homies
 
-Signed-in people see each other's first name, age, main photo, areas, budget and lifestyle answers. Those
-come from one database function, `homies` (newest version in `20261225150000_filter_by_gender.sql`). Gender comes
+Signed-in people see each other's first name, age, main photo, areas, budget, move-in date and lifestyle answers.
+Those come from two database functions, `homies` and `my_matches` (in `20261226100000_matches_and_chat.sql`). Gender comes
 with them for the filter, isn't shown on profiles, and "Prefer not to say" is never sent. Date of birth, commute,
-workplace, room details and extra photos are never sent. Don't add a column to it without Shrujal's approval.
+workplace, room details and extra photos are never sent. Don't add a column to them without Shrujal's approval.
 
 - In the deck: anyone looking for a home who has given a name, date of birth and at least one area.
 - "Found my homie" on the Me page takes someone out, and closes their photo to others.
@@ -161,3 +161,18 @@ workplace, room details and extra photos are never sent. Don't add a column to i
   `src/lib/sample-homies.ts`, never in the database. Real people come first, and each takes a sample's place.
   Set `SAMPLE_HOMIES=off` in Vercel to remove them for signed-in people.
 - Visitors without an account only ever see samples.
+
+## Swipes, matches and chat
+
+Run `supabase/migrations/20261226100000_matches_and_chat.sql` like the others. Its tables can't be read or written
+directly by anyone, not even for their own rows: every action goes through a function that checks who is asking.
+
+- Nobody is ever told that someone picked them. A match appears only when both have.
+- Only the two people in an open match can read or write its chat, or open its photos. Unmatching or blocking ends
+  it for both, for good. Neither is told who did it.
+- The browser never gets a session it could use to reach Supabase, so there is no live connection. An open chat asks
+  our server for news every 3 seconds, the Chats tab every 6 and the other tabs every 15, and only while on screen.
+- **Reports** are in Supabase: Table Editor, `reports`. Check it often. Nothing alerts you yet.
+- To unblock someone for now, delete their row in `blocks`. The match stays ended.
+- Deleting an account deletes its swipes, matches and messages. Reports about it stay. Chat photo files aren't
+  cleaned up yet, but nobody can open them.

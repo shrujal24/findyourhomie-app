@@ -1,7 +1,7 @@
 "use client";
 
 import { Undo2, X } from "lucide-react";
-import { useEffect, useRef, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useRef, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode, type RefObject } from "react";
 import { cn } from "@/lib/cn";
 import { DURATION, EASE } from "@/lib/tokens";
 import type { Deck, SwipeDirection } from "./use-deck";
@@ -13,6 +13,10 @@ type Props<T extends { id: string }> = {
   onSwiped: (item: T, direction: SwipeDirection) => void;
   yes: { label: string; icon: ReactNode };
   empty: ReactNode;
+  /** Undo, when there is more to do than bring the card back. */
+  onUndo?: () => void;
+  /** Lets the page swipe the top card, such as from an open profile. */
+  controlRef?: RefObject<((direction: SwipeDirection) => void) | null>;
 };
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -22,7 +26,7 @@ const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)"
  * While dragging we write styles straight to the element instead of using React state,
  * so there is no re-render per frame and it stays smooth on older phones.
  */
-export function SwipeDeck<T extends { id: string }>({ label, deck, renderCard, onSwiped, yes, empty }: Props<T>) {
+export function SwipeDeck<T extends { id: string }>({ label, deck, renderCard, onSwiped, yes, empty, onUndo, controlRef }: Props<T>) {
   const cardRef = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; y: number; t: number; active: boolean } | null>(null);
   const moved = useRef(false);
@@ -68,6 +72,12 @@ export function SwipeDeck<T extends { id: string }>({ label, deck, renderCard, o
     onSwiped(current, direction);
   }
 
+  useEffect(() => {
+    if (!controlRef) return;
+    controlRef.current = (direction) => void fly(direction);
+    return () => { controlRef.current = null; };
+  });
+
   function onPointerDown(e: PointerEvent<HTMLDivElement>) {
     if (busy.current || (e.pointerType === "mouse" && e.button !== 0)) return;
     drag.current = { x: e.clientX, y: e.clientY, t: e.timeStamp, active: false };
@@ -110,7 +120,8 @@ export function SwipeDeck<T extends { id: string }>({ label, deck, renderCard, o
     e.preventDefault();
   }
   function undo() {
-    if (!busy.current) deck.undo();
+    if (busy.current || !deck.canUndo) return;
+    if (onUndo) onUndo(); else deck.undo();
   }
   function onKeyDown(e: KeyboardEvent) {
     if (e.key === "ArrowRight") void fly("right");
