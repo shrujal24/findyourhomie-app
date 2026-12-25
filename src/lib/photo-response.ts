@@ -6,7 +6,9 @@ export const noPhoto = () => new Response(null, { status: 404, headers: { "Cache
 
 /** A private photo, opened as the signed-in person, so storage decides whether they may see it. `seconds` is how long their own browser keeps it. */
 export async function photoResponse(bucket: Db["photos"], path: string, seconds: number) {
-  const file = await bucket.download(path);
+  // Supabase keeps its own copy of a photo for up to an hour, and would hand it out even after an unmatch or a block. A new
+  // value each time skips that copy, so it checks who may see the photo on every request.
+  const file = await bucket.download(path, { cacheNonce: crypto.randomUUID() });
   if (file.error) {
     console.error("photo: could not be opened", file.error.name);
     return noPhoto();
