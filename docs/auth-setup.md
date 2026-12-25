@@ -156,4 +156,7 @@ workplace, room details and extra photos are never sent. Don't add a column to i
 - "Found my homie" on the Me page takes someone out, and closes their photo to others.
 - Deal-breakers hide people; everything else only ranks (`src/lib/matching.ts`). "Same-gender home" is applied
   inside the database, both ways. Someone could still work out a gender by switching that deal-breaker on and off.
-- Visitors without an account see made-up people, each tagged "Sample".
+- Made-up people, each tagged "Sample", keep the deck at 100 until enough real ones join. They live in
+  `src/lib/sample-homies.ts`, never in the database. Real people come first, and each takes a sample's place.
+  Set `SAMPLE_HOMIES=off` in Vercel to remove them for signed-in people.
+- Visitors without an account only ever see samples.

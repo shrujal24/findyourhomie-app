@@ -6,6 +6,7 @@ import { TopBar } from "@/components/shell/top-bar";
 import { TryAgain } from "@/components/shell/try-again";
 import { EmptyState, Skeleton, SwipeCardSkeleton } from "@/components/ui/feedback";
 import { loadHomies } from "@/lib/homies";
+import { samplesForVisitors } from "@/lib/sample-homies";
 import { HomiesScreen } from "./homies-screen";
 
 export const metadata: Metadata = { title: "Homies" };
@@ -17,10 +18,10 @@ export default function HomiesPage() {
 async function Deck() {
   await connection();
   const feed = await loadHomies();
-  if (!("problem" in feed)) return <HomiesScreen feed={feed} />;
+  if (!("problem" in feed)) return <HomiesScreen homies={feed.homies} feed={feed} />;
   // A failed read says so. Showing sample people here could pass them off as real.
   if (feed.problem === "unavailable") return <Frame><div className="clear-space mx-auto w-full max-w-105"><EmptyState icon={CloudOff} title="We couldn't load your homies" body="Check your connection and try again." action={<TryAgain />} /></div></Frame>;
-  return <HomiesScreen />;
+  return <HomiesScreen homies={samplesForVisitors()} />;
 }
 
 /** The shape of the deck, so nothing moves when it arrives. */

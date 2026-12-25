@@ -9,7 +9,7 @@ import { startAuthServer } from "./auth-server.mjs";
 const PORT = 3270, base = `http://localhost:${PORT}`;
 const supabase = await startAuthServer(PORT + 100);
 const app = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(PORT)], {
-  env: { ...process.env, SUPABASE_URL: `http://localhost:${PORT + 100}`, SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test", SUPABASE_SECRET_KEY: "sb_secret_test", VERCEL_ENV: "production", ACCOUNT_PREVIEW: "" },
+  env: { ...process.env, SUPABASE_URL: `http://localhost:${PORT + 100}`, SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test", SUPABASE_SECRET_KEY: "sb_secret_test", VERCEL_ENV: "production", ACCOUNT_PREVIEW: "", SAMPLE_HOMIES: "off" },
   stdio: "ignore",
 });
 const browser = await chromium.launch({ channel: "chrome" });
@@ -142,6 +142,33 @@ async function visitors() {
   await context.close();
 }
 
+/** With samples on, as the app runs: real people first, then labelled made-up ones up to 100. */
+async function filledUp() {
+  const at = PORT + 1, filled = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(at)], { env: { ...process.env, SUPABASE_URL: `http://localhost:${PORT + 100}`, SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test", SUPABASE_SECRET_KEY: "sb_secret_test", VERCEL_ENV: "production", ACCOUNT_PREVIEW: "", SAMPLE_HOMIES: "" }, stdio: "ignore" });
+  try {
+    for (let i = 0; i < 100 && !(await fetch(`http://localhost:${at}/offline`).then((r) => r.ok, () => false)); i++) await new Promise((r) => setTimeout(r, 200));
+    const { page, context, says } = await visit("filled@example.com", { ...host, deal_breakers: ["smokefree"] });
+    await page.goto(`http://localhost:${at}/homies`); // Cookies are shared between ports.
+    await page.getByRole("button", { name: "List" }).click();
+    const rows = await page.locator("article:visible").evaluateAll((all) => all.map((e) => ({ name: e.querySelector("h2 span").innerText, sample: /Sample/.test(e.innerText), score: Number(e.innerText.match(/(\d+)%/)?.[1] ?? -1) })));
+    const real = rows.filter((r) => !r.sample), fake = rows.filter((r) => r.sample);
+    check("samples: real people come first, untagged", real.map((r) => r.name).join() === "Aasha, 26,Chandni, 26" && !rows[0].sample && !rows[1].sample, JSON.stringify(rows.slice(0, 3)));
+    check("samples: the rest are tagged and fill the deck", fake.length > 50 && rows.length <= 100, rows.length);
+    check("samples: best match first, all different names", fake.every((r, i) => !i || r.score <= fake[i - 1].score) && new Set(fake.map((r) => r.name.split(",")[0])).size === fake.length);
+    check("samples: nobody made up has a blue tick", (await page.locator("article").getByRole("img", { name: "Verified" }).count()) === 0);
+    await page.locator("article:visible", { hasText: "Sample" }).first().getByRole("button").click();
+    await page.waitForTimeout(400);
+    check("samples: tagged in the full profile too", await page.locator("dialog[open]").getByText("Sample", { exact: true }).isVisible());
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(400);
+    await page.getByRole("button", { name: "Swipe" }).click();
+    for (let i = 0; i < 2; i++) { await page.getByRole("button", { name: "Pass", exact: true }).click(); await page.waitForTimeout(600); }
+    await page.getByRole("button", { name: "Homie", exact: true }).click();
+    check("samples: picking one says it's a sample", await says("is a sample, so nothing was sent."));
+    await context.close();
+  } finally { filled.kill(); }
+}
+
 /** Pages are kept for a few minutes, which must never carry one person's deck over to another visit. */
 async function comingAndGoing() {
   const { page, context, top } = await visit("swap@example.com", host);
@@ -197,6 +224,7 @@ async function troubles() {
 try {
   for (let i = 0; i < 100 && !(await fetch(`${base}/offline`).then((r) => r.ok, () => false)); i++) await new Promise((r) => setTimeout(r, 200));
   await Promise.all([deck(), dealBreakers(), hiding(), visitors(), comingAndGoing()]);
+  await filledUp();
   await troubles();
 } finally {
   await browser.close(); app.kill(); supabase.close();

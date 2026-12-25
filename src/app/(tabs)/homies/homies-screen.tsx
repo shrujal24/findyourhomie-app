@@ -22,15 +22,12 @@ import { cn } from "@/lib/cn";
 import { filterHomies, NO_FILTERS } from "@/lib/filters";
 import { HAPPENINGS, type Happening } from "@/lib/happening";
 import type { HomieFeed } from "@/lib/homies";
-import { HOMIES, ME } from "@/lib/mock-data";
+import { ME } from "@/lib/mock-data";
 import type { Homie } from "@/lib/types";
 
-/** For visitors without an account, who never see real people. */
-const SAMPLES = HOMIES.map((h) => ({ ...h, sample: true }));
-
-/** `feed` holds real people for someone signed in. Without it, everyone here is a labelled sample. */
-export function HomiesScreen({ feed: real }: { feed?: HomieFeed }) {
-  const people: Homie[] = real?.homies ?? SAMPLES, mine = real?.mine;
+/** `feed` is there for someone signed in. Visitors only ever get labelled samples in `homies`. */
+export function HomiesScreen({ homies: people, feed: real }: { homies: Homie[]; feed?: HomieFeed }) {
+  const mine = real?.mine;
   const { filters, setFilters } = useAppState();
   const toast = useToast();
   const [view, setView] = useState<"swipe" | "list">("swipe");
@@ -84,7 +81,7 @@ export function HomiesScreen({ feed: real }: { feed?: HomieFeed }) {
                   yes={{ label: "Homie", icon: <Hand size={22} aria-hidden="true" /> }}
                   renderCard={(h) => <HomieSwipeCard homie={h} mine={mine} onOpen={() => setOpen(h)} />}
                   onSwiped={(h, direction) => {
-                    if (direction === "right") toast({ text: real ? `You picked ${h.name}. Matching opens soon, so nothing was sent.` : `You picked ${h.name}. This is a preview, so nothing was sent.`, action: { label: "Undo", onClick: deck.undo } });
+                    if (direction === "right") toast({ text: h.sample ? `${h.name} is a sample, so nothing was sent.` : `You picked ${h.name}. Matching opens soon, so nothing was sent.`, action: { label: "Undo", onClick: deck.undo } });
                   }}
                   empty={
                     homies.length === 0
@@ -111,7 +108,7 @@ export function HomiesScreen({ feed: real }: { feed?: HomieFeed }) {
             promo={!ME.verified}
             search={
               <SearchSummary
-                filters={filters} moveIn={real ? real.moveIn : ME.moveIn} count={homies.length}
+                filters={filters} moveIn={real ? real.moveIn : ME.moveIn} count={homies.length} samples={homies.some((h) => h.sample)}
                 edit={<FilterControl {...filterProps} trigger={(start) => <button type="button" onClick={start} className="min-h-11 shrink-0 font-display text-small font-semibold text-primary underline underline-offset-2 transition active:opacity-70">Edit filters</button>} />}
               />
             }

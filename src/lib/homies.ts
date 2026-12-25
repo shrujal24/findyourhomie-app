@@ -9,6 +9,7 @@ import { isBudget } from "./onboarding/amounts";
 import { isHabit, type Answers } from "./onboarding/questions";
 import { hiddenBecause, type Hidden } from "./onboarding/visible";
 import { areaOf, spotOf, type AreaId } from "./places";
+import { DECK_SIZE, samplesFor } from "./sample-homies";
 import type { Homie } from "./types";
 
 /** One row of the `homies` database function: everything about someone that other people may see. */
@@ -17,6 +18,7 @@ type Row = {
   food: string[] | null; languages: string[] | null; bedtime: string | null; tidiness: string | null; guests: string | null; smoking: string | null; pets: string | null; work_from: string | null;
 };
 export type HomieFeed = {
+  /** Real people first, then labelled samples while there are few of them. */
   homies: Homie[];
   /** My own stickers, to show what we share. */
   mine: LifestyleId[];
@@ -56,8 +58,9 @@ export async function loadHomies(): Promise<HomieFeed | { problem: "signed_out" 
   if (people.error || "problem" in mine) return { problem: "unavailable" };
   const { answers } = mine;
   const me: Living = { ...answers, habits: pick(answers) };
+  const real = (people.data as Row[]).flatMap((row) => toHomie(row, me, answers)).sort((a, b) => (b.match ?? -1) - (a.match ?? -1));
   return {
-    homies: (people.data as Row[]).flatMap((row) => toHomie(row, me, answers)).sort((a, b) => (b.match ?? -1) - (a.match ?? -1)),
+    homies: process.env.SAMPLE_HOMIES === "off" ? real : [...real, ...samplesFor(me, answers.dealBreakers ?? [], DECK_SIZE - real.length)],
     mine: traitsOf(me),
     moveIn: answers.moving?.when === "date" && answers.moving.date ? monthDay(answers.moving.date) : answers.moving?.when === "soon" ? "soon" : undefined,
     dealBreakers: Boolean(answers.dealBreakers?.length),

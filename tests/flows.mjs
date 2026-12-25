@@ -108,7 +108,7 @@ async function rooms() {
   await page.waitForURL("**/homies");
   await page.getByRole("button", { name: /^Filters/ }).click();
   await pause(page);
-  check("location: Homies shares it", (await page.locator("dialog[open] select").inputValue()) === "brampton" && (await page.locator("dialog[open]").getByRole("button", { name: /^Show \d/ }).textContent()).trim() === "Show 1 homie");
+  check("location: Homies shares it", (await page.locator("dialog[open] select").inputValue()) === "brampton" && (await page.locator("dialog[open]").getByRole("button", { name: /^Show \d/ }).textContent()).trim().match(/^Show ([1-9]\d?) homies?$/) !== null);
   await context.close();
 }
 
@@ -117,7 +117,7 @@ async function habits() {
   const { page, context } = await open("/rooms");
   const sheet = page.locator("dialog[open]"), show = sheet.getByRole("button", { name: /^Show \d/ });
   const shows = async (text) => { const now = (await show.textContent()).trim(); return now === text || console.log("  got", now); };
-  const group = (name) => sheet.getByRole("group", { name });
+  const group = (name) => sheet.getByRole("group", { name }), count = async () => Number((await show.textContent()).match(/\d+/)[0]);
   const start = async () => { await page.getByRole("button", { name: /^Filters/ }).filter({ visible: true }).click(); await pause(page); };
   await start();
   const more = sheet.getByRole("button", { name: /^More filters/ });
@@ -135,13 +135,14 @@ async function habits() {
   await page.getByRole("link", { name: "Homies" }).first().click();
   await page.waitForURL("**/homies");
   await start();
-  check("habits: Homies shares them, already open", (await group(/works? or stud/).getByRole("checkbox", { name: "Mostly out" }).isChecked()) && (await shows("Show 4 homies")));
+  check("habits: Homies shares them, already open", (await group(/works? or stud/).getByRole("checkbox", { name: "Mostly out" }).isChecked()) && (await count()) > 0 && (await count()) < 100);
+  const one = await count();
   await group(/works? or stud/).getByRole("checkbox", { name: "A mix" }).check();
   check("habits: headings are about the other person", (await group("Where your homie works or studies").isVisible()) && (await group("Your homie's bedtime").count()) === 1 && (await group("What your homie eats").count()) === 1);
-  check("habits: a second answer adds people", await shows("Show 5 homies"));
-  check("habits: one person hasn't answered", (await group(/works? or stud/).getByRole("status").textContent()) === "1 person hasn't answered this yet");
+  check("habits: a second answer adds people", (await count()) > one);
+  check("habits: says how many haven't answered", (await group(/works? or stud/).getByRole("status").textContent()).match(/^\d+ people haven't answered this yet$/) !== null);
   await sheet.getByRole("button", { name: "Clear", exact: true }).click();
-  check("habits: Clear empties them", (await sheet.getByRole("checkbox", { checked: true }).count()) === 0 && (await shows("Show 6 homies")));
+  check("habits: Clear empties them", (await sheet.getByRole("checkbox", { checked: true }).count()) === 0 && (await shows("Show 100 homies")));
   await show.click();
   await pause(page);
   await page.getByRole("button", { name: "See Diya's profile" }).first().click();
