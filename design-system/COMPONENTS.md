@@ -84,9 +84,9 @@ photos only, never illustration.
 
 | Component | Use |
 | --- | --- |
-| `WelcomeArt` | The space for the three friends |
-| `CornerShapes`, `Underline`, `Sparks`, `Wave`, `Tree`, `Tower` | Simple shapes for emotional screens |
-| `TopCorner` | The soft teal corner |
+| `HomiesHouse` | Real housemates in the house from our logo, on the welcome screen. Swap `designs/01-welcome/assets/homies-photo.webp` for another cut-out to change the photo |
+| `WelcomeGoogle` | Continue with Google, for a screen with no form (`account/google.tsx`) |
+| `Sparks`, `Tree`, `Tower` | Simple shapes for emotional screens |
 | `ComingNext` | Holds the place of onboarding, terms and privacy until they exist |
 
 ## Accounts: `src/components/account`

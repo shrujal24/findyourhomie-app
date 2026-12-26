@@ -269,6 +269,9 @@ async function google() {
   await w.open("/sign-up");
   await w.tap("Continue with Google");
   check("google: or to Sign up, if they started there", (await w.lands("/sign-up?problem=google_cancelled")) && (await w.says("was cancelled")));
+  await w.page.goto(w.base + "/");
+  await w.tap("Continue with Google");
+  check("google: works from the first screen too, and explains itself on Sign up", (await w.lands("/sign-up?problem=google_cancelled")) && (await w.says("was cancelled")));
   w.supabase.control.google = "code=bad";
   await w.open("/log-in");
   await w.tap("Continue with Google");
@@ -366,7 +369,7 @@ async function notConnected() {
   await w.page.goto(`${w.base}/account-preview`);
   check("production: the approval preview doesn't exist", !(await w.page.getByText("Sample only").count()));
   await w.page.goto(`${w.base}/`);
-  check("not connected: Welcome still opens", await w.page.getByRole("link", { name: "Get started" }).isVisible());
+  check("not connected: Welcome still opens", await w.page.getByRole("link", { name: "Sign up with email" }).isVisible());
   await w.open("/sign-up");
   await w.send("Continue", { [EMAIL]: "a@example.com" });
   check("not connected: sign up says accounts aren't open", await w.says("Accounts aren't open yet"));

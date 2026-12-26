@@ -16,6 +16,12 @@ Mockups: `handoff-v2.png` for phones (replaces v1) and `handoff-desktop.png`, wi
 - Artwork comes from its own file, never cropped or redrawn.
 - Phones and tablets also get the "Roommates • Rooms • Community" label and the three chips, as on desktop.
 
+## Redesign (25 December 2026)
+
+Shrujal asked for a sign-in screen like Meetup's: real people first, then the ways in. So Welcome now has housemates in the house
+from our logo on painted teal, and Google, Sign up with email and Log in with email right there. Apple and Facebook are left out
+because we don't have them. The photo is a stand-in Shrujal will replace. This replaces the character artwork and layout below.
+
 ## Purpose
 
 Introduce findyourhomie and its value, then lead people to sign up. For new and returning users.

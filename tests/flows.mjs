@@ -214,9 +214,9 @@ async function offline() {
 
 async function welcome() {
   const { page, context } = await open("/");
-  await page.getByRole("link", { name: "Get started" }).click();
+  await page.getByRole("link", { name: "Sign up with email" }).click();
   await page.waitForURL("**/sign-up");
-  check("Get started opens sign up", await page.getByRole("heading", { name: "Find your people." }).isVisible());
+  check("Sign up with email opens sign up", await page.getByRole("heading", { name: "Find your people." }).isVisible());
   await page.goBack();
   await page.getByRole("link", { name: /Log in/ }).click();
   await page.waitForURL("**/log-in");

@@ -19,3 +19,8 @@ None show a clear face, because the profiles they stand in for are made up.
 | story-kitchen.jpg | Matt Bango | [source](https://stocksnap.io/photo/kitchen-interior-3ZX53UFU8B) |
 
 The `test-*` files are crops of these, used on /styleguide to check extreme sizes.
+
+## Welcome screen
+
+`designs/01-welcome/assets/homies-photo.webp` is a placeholder cut from [this Pexels photo](https://www.pexels.com/photo/a-group-of-friends-spending-time-together-7219233/) (free Pexels licence, no credit needed).
+The people in it are models, not users, so never write anything that suggests otherwise. Shrujal will replace it.

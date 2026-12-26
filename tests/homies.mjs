@@ -166,7 +166,7 @@ async function visitors() {
   const { page, context } = await visit();
   for (const tab of ["homies", "rooms", "chats", "stories", "me"]) {
     await page.goto(`${base}/${tab}`);
-    check(`visitors: ${tab} starts at Welcome, with Get started and Log in`, new URL(page.url()).pathname === "/" && (await page.getByRole("link", { name: "Get started" }).filter({ visible: true }).first().isVisible()) && (await page.getByRole("link", { name: /Log in/ }).filter({ visible: true }).first().isVisible()), page.url());
+    check(`visitors: ${tab} starts at Welcome, with Sign up and Log in`, new URL(page.url()).pathname === "/" && (await page.getByRole("link", { name: "Sign up with email" }).filter({ visible: true }).first().isVisible()) && (await page.getByRole("link", { name: /Log in/ }).filter({ visible: true }).first().isVisible()), page.url());
   }
   for (const inside of ["me/saved", "me/listings", "post-room"]) {
     await page.goto(`${base}/${inside}`);

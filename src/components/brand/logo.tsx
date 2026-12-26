@@ -5,10 +5,11 @@ export function LogoMark({ size = 36, className }: { size?: number; className?: 
   return <Image src="/brand/logo-mark.png" alt="" width={size} height={size} priority className={className} />;
 }
 
-export function Wordmark({ className }: { className?: string }) {
+/** `onDark` is the approved lettering for deep teal, as in public/brand/logo-horizontal-tagline-dark.png. */
+export function Wordmark({ className, onDark = false }: { className?: string; onDark?: boolean }) {
   return (
     <span className={cn("font-wordmark text-[1.375rem] leading-none font-black tracking-tight", className)}> {/* design-ok: logo lockup size */}
-      <span className="text-primary">findyour</span>
+      <span className={onDark ? "text-canvas" : "text-primary"}>findyour</span>
       <span className="text-accent">homie</span>
     </span>
   );
@@ -18,7 +19,7 @@ export function Wordmark({ className }: { className?: string }) {
 export const TAGLINE = "People who live like you do";
 
 export function Tagline({ className }: { className?: string }) {
-  return <span className={cn("block pl-px font-display text-caption leading-tight font-medium whitespace-nowrap text-ink", className)}>{TAGLINE}</span>;
+  return <span className={cn("block pl-px font-display text-caption leading-tight font-medium whitespace-nowrap", !className?.includes("text-canvas") && "text-ink", className)}>{TAGLINE}</span>;
 }
 
 export function Logo({ size = 34 }: { size?: number }) {

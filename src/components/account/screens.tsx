@@ -1,15 +1,14 @@
 "use client";
 
 import { LockKeyhole, Mail } from "lucide-react";
-import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Suspense, useState, type ReactNode } from "react";
-import { GoogleMark } from "@/components/brand/google-mark";
+import { useState, type ReactNode } from "react";
 import { OtpInput, PasswordField, TextField } from "@/components/ui/fields";
 import * as server from "@/lib/auth/actions";
-import { isProblem, PROBLEMS, type AuthState } from "@/lib/auth/problems";
+import type { AuthState } from "@/lib/auth/problems";
 import { useAuthAction } from "@/lib/auth/use-auth-action";
 import { PASSWORD_MIN } from "@/lib/auth/validate";
+import { Google } from "./google";
 import { AboutChips, BackLink, FormError, Fresh, LINK, ResendCode, ScreenHeading, StartAgain, SubmitButton, useFocusOnShow } from "./parts";
 
 /** The preview pages swap in sample actions and starting states. The real pages pass neither. */
@@ -59,28 +58,6 @@ export function LogIn({ actions = server, initial }: ScreenProps) {
       </div>
     </>
   );
-}
-
-function Google({ from, google, blocked }: { from: string; google: ReturnType<typeof useAuthAction>; blocked: boolean }) {
-  const start = () => {
-    if (blocked) return;
-    const form = new FormData();
-    form.set("from", from);
-    google.run(form);
-  };
-  return (
-    <>
-      <SubmitButton auth={google} blocked={blocked} glass icon={<GoogleMark />} onClick={start}>Continue with Google</SubmitButton>
-      {google.error ? <FormError message={google.error} /> : !google.loading && <Suspense><GoogleProblem /></Suspense>}
-      <div className="my-6 flex items-center gap-3 text-small text-ink-soft"><span className="h-px flex-1 bg-line" />or<span className="h-px flex-1 bg-line" /></div>
-    </>
-  );
-}
-
-/** Google's answer arrives in the address, after a trip to another site. */
-function GoogleProblem() {
-  const problem = useSearchParams().get("problem");
-  return isProblem(problem) ? <FormError message={PROBLEMS[problem].message} /> : null;
 }
 
 export function VerifyEmail(props: ScreenProps & { email: string | null }) {
