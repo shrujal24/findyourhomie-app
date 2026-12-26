@@ -3,12 +3,14 @@
 import { ChevronDown, SlidersHorizontal } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
-import { Button, IconButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
+import { LifestyleIcon } from "@/components/brand/lifestyle-icon";
 import { ChipSelect, PillChoice, PillSelect } from "@/components/ui/chips";
 import { RangeSlider, SelectField } from "@/components/ui/fields";
 import { cn } from "@/lib/cn";
 import { BUDGET_MAX, BUDGET_MIN, countFilters, countRoomFilters, money, NO_FILTERS, type Asked } from "@/lib/filters";
 import { countHabits, HABITS } from "@/lib/habits";
+import { KEYWORDS } from "@/lib/keywords";
 import { FOOD, LANGUAGES } from "@/lib/lifestyle";
 import { FEATURE_FILTERS, KINDS } from "@/lib/rooms";
 import { CITIES, cityOf, DISTANCES, PROVINCES, type PlaceId } from "@/lib/places";
@@ -33,9 +35,30 @@ type Props = {
   noun: string;
   /** Says that a filter also hides those who haven't answered it yet. */
   hidden: string;
-  /** Something else to open the sheet with, instead of the round button. */
+  /** Something else to open the sheet with, instead of the Filters button. */
   trigger?: (open: () => void) => ReactNode;
 };
+
+const PILL = "relative inline-flex h-9 shrink-0 items-center gap-1 rounded-full border px-3 font-display text-small font-semibold whitespace-nowrap transition duration-fast after:absolute after:-inset-x-1 after:-inset-y-1 active:scale-95";
+
+/** One row under the top bar: every filter behind a button, then the popular ones as words that switch on with a tap. */
+export function FilterRow(props: Omit<Props, "trigger">) {
+  const { filters, setFilters } = useAppState();
+  return (
+    <div className="flex shrink-0 items-center gap-2 pb-2 pl-(--gutter)">
+      <FilterControl {...props} />
+      <ul aria-label="Quick filters" className="no-scrollbar flex min-w-0 flex-1 gap-2 overflow-x-auto py-1 pr-(--gutter) pl-1 [mask-image:linear-gradient(to_right,transparent,black_6px)]">
+        {KEYWORDS[props.about].map(({ id, icon, label, on, flip }) => (
+          <li key={id} className="shrink-0">
+            <button type="button" aria-pressed={on(filters)} onClick={() => setFilters(flip(filters))} className={cn(PILL, on(filters) ? "border-primary bg-primary text-on-primary" : "border-line bg-surface text-ink")}>
+              {icon && <LifestyleIcon name={icon} size={18} />}{label}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 /** The filter button plus its sheet. Changes only apply when you tap the main button. */
 export function FilterControl({ about, count, noun, hidden, trigger }: Props) {
@@ -48,14 +71,16 @@ export function FilterControl({ about, count, noun, hidden, trigger }: Props) {
   const results = count(draft);
   const city = cityOf(draft.place);
   const unsaid = draft.genders.length ? count(draft, "gender") - results : 0;
+  const active = countFilters(filters) + (about === "home" ? countRoomFilters(filters) : 0);
   const start = () => { setDraft(filters); setMore(filters.languages.length + countHabits(filters.habits) > 0); setOpen(true); };
 
   return (
     <>
       {trigger ? trigger(start) : (
-        <IconButton label="Filters" badge={countFilters(filters) + (about === "home" ? countRoomFilters(filters) : 0)} onClick={start}>
-          <SlidersHorizontal size={21} aria-hidden="true" />
-        </IconButton>
+        <button type="button" aria-label={active ? `Filters, ${active} active` : "Filters"} onClick={start} className={cn(PILL, "border-primary bg-primary text-on-primary")}>
+          <SlidersHorizontal size={16} aria-hidden="true" />Filters
+          {active > 0 ? <span className="grid h-5 min-w-5 place-items-center rounded-full bg-surface px-1 text-caption font-bold text-primary">{active}</span> : <ChevronDown size={16} aria-hidden="true" />}
+        </button>
       )}
       <BottomSheet
         open={open}

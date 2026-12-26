@@ -14,7 +14,7 @@ import { QuickCard } from "@/components/quick/quick-card";
 import { useQuickQuestion } from "@/components/quick/use-quick-question";
 import { RequestSheet, useTakeBack } from "@/components/rooms/ask";
 import { useAppState } from "@/components/shell/app-state";
-import { FilterControl } from "@/components/shell/filter-sheet";
+import { FilterRow } from "@/components/shell/filter-sheet";
 import { Neighbourhood } from "@/components/shell/neighbourhood";
 import { DeckSearch, NoneFound } from "@/components/shell/deck-search";
 import { TopBar } from "@/components/shell/top-bar";
@@ -104,14 +104,14 @@ export function RoomsScreen({ rooms: given, mine, ask }: { rooms: Room[]; mine?:
       : <EmptyState art={<ClayArt name="moon" />} title="That's every room for now" body="Bring back rooms you passed on, or check back tomorrow." action={<Button loading={restarting} onClick={startAgain}>Start again</Button>} />;
 
   return (
-    <div className="flex h-[calc(100dvh-var(--nav-h)-env(safe-area-inset-bottom))] flex-col overflow-x-clip lg:h-dvh">
+    <div className="flex h-[calc(100dvh-var(--nav-space))] flex-col overflow-x-clip lg:h-dvh">
       <Neighbourhood />
       {/* Capped and centred, so nothing drifts apart on very wide screens. */}
       <div className="mx-auto flex min-h-0 w-full max-w-400 flex-1 flex-col">
       <TopBar title="Rooms" search={<DeckSearch kind="rooms" value={search} onSearch={setSearch} />}>
-        <Link href="/post-room" aria-label="Post a room" className="grid size-11 shrink-0 place-items-center rounded-full bg-accent-fill text-on-accent shadow-sticker transition duration-fast hover:bg-accent-press active:scale-90 lg:hidden"><Plus size={24} strokeWidth={2.6} aria-hidden="true" /></Link>
-        <FilterControl about="home" count={(f, unknown) => searchRooms(filterRooms(all.filter((r) => !deck.has(r.id)), f, unknown), search).length} noun="rooms" hidden="In some homes, someone hasn't answered yet" />
+        <Link href="/post-room" aria-label="Post a room" className="relative grid size-10 shrink-0 place-items-center rounded-full bg-accent-fill after:absolute after:-inset-0.5 text-on-accent shadow-sticker transition duration-fast hover:bg-accent-press active:scale-90 lg:hidden"><Plus size={22} strokeWidth={2.6} aria-hidden="true" /></Link>
       </TopBar>
+      <FilterRow about="home" count={(f, unknown) => searchRooms(filterRooms(all.filter((r) => !deck.has(r.id)), f, unknown), search).length} noun="rooms" hidden="In some homes, someone hasn't answered yet" />
 
         <div className="flex min-h-0 flex-1 justify-center gap-6 px-(--gutter) pt-1 lg:pb-6">
           <div className="min-h-0 w-full max-w-105 lg:max-h-190 lg:min-w-0 lg:max-w-none lg:flex-1 xl:flex-[1.6]">

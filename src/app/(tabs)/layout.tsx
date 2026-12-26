@@ -11,7 +11,7 @@ export default function TabsLayout({ children }: { children: React.ReactNode }) 
       <div className="lg:flex">
         {/* Only an open chat has an address that isn't known when the page is built. */}
         <Suspense fallback={<Sidebar active="/chats" />}><AppNav /></Suspense>
-        <main className="min-w-0 flex-1 pb-[calc(var(--nav-h)+env(safe-area-inset-bottom))] lg:pb-0">{children}</main>
+        <main className="min-w-0 flex-1 pb-(--nav-space) lg:pb-0">{children}</main>
       </div>
     </AppStateProvider>
   );

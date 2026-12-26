@@ -279,9 +279,12 @@ html[data-intro] .intro .intro-stage:active .intro-track { animation-play-state:
 
 /* Teal liquid glass, for the tab bar only. White labels sit on it, so it is a deeper teal than the brand's and 84% solid:
    that keeps them at 4.5 or better even while a white card passes underneath. Don't make it clearer. */
+/* The floating tab bar and the space around it: what a page keeps free at its foot. */
+:root { --nav-gap: max(12px, calc(env(safe-area-inset-bottom) - 10px)); --nav-space: calc(var(--nav-h) + var(--nav-gap) + 8px); }
+
 @utility glass-teal {
   --glass-teal: color-mix(in srgb, var(--primary) 55%, var(--ink));
-  border-top: 1px solid color-mix(in srgb, var(--surface) 45%, transparent);
+  border: 1px solid color-mix(in srgb, var(--surface) 30%, transparent);
   background: var(--primary);
   color: var(--surface);
   @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {

@@ -18,7 +18,7 @@ import { SearchSummary, SideRail } from "@/components/happening/rail";
 import { QuickCard } from "@/components/quick/quick-card";
 import { useQuickQuestion } from "@/components/quick/use-quick-question";
 import { useAppState } from "@/components/shell/app-state";
-import { FilterControl } from "@/components/shell/filter-sheet";
+import { FilterControl, FilterRow } from "@/components/shell/filter-sheet";
 import { Neighbourhood } from "@/components/shell/neighbourhood";
 import { DeckSearch, NoneFound } from "@/components/shell/deck-search";
 import { TopBar } from "@/components/shell/top-bar";
@@ -167,15 +167,14 @@ export function HomiesScreen({ homies: given, feed: real }: { homies: Homie[]; f
   };
 
   return (
-    <div className="flex h-[calc(100dvh-var(--nav-h)-env(safe-area-inset-bottom))] flex-col overflow-x-clip lg:h-dvh">
+    <div className="flex h-[calc(100dvh-var(--nav-space))] flex-col overflow-x-clip lg:h-dvh">
       <Neighbourhood />
       {/* Capped and centred, so nothing drifts apart on very wide screens. */}
       <div className="mx-auto flex min-h-0 w-full max-w-400 flex-1 flex-col">
-        <TopBar title="Homies" search={<DeckSearch kind="homies" value={search} onSearch={setSearch} />}>
-          <FilterControl {...filterProps} />
-        </TopBar>
+        <TopBar title="Homies" search={<DeckSearch kind="homies" value={search} onSearch={setSearch} />} />
+        <FilterRow {...filterProps} />
 
-        <div className="flex shrink-0 px-(--gutter) pt-1 pb-3 md:justify-center xl:hidden">
+        <div className="flex shrink-0 px-(--gutter) pb-3 md:justify-center xl:hidden [@media(max-height:639px)]:hidden">
           <HappeningTicker items={HAPPENINGS} sample busy={feed || news !== null || open !== null} onOpen={() => setFeed(true)} className="flex w-full max-w-105" />
         </div>
 

@@ -68,9 +68,10 @@ Look here before building anything. All of these are live, in every state, at `/
 
 | Component | Use |
 | --- | --- |
-| `AppNav` (`TabBar`, `Sidebar`) | Five tabs, or a sidebar from 1024 px |
+| `AppNav` (`TabBar`, `Sidebar`) | Five tabs in a floating pill, or a sidebar from 1024 px. Pages leave `--nav-space` free for the pill |
 | `TopBar` | Page title and actions. Ends with `NoticeBell` unless it has a way `back` |
 | `NoticeBell` | Opens all notifications and counts the new ones (`shell/notice-bell.tsx`) |
+| `FilterRow` | The Filters button, then popular filters as words to tap (`lib/keywords.ts`). Sits under `TopBar` on both decks |
 | `FilterControl`, `PostSheet`, `InstallSheet` | Shared sheets. `InstallSheet` is glass, with a real button or steps to suit the browser |
 | `InstallPrompt` | In the root layout. On phones, offers the app 10 seconds after opening (on Android, once the browser's own install button is ready), on Welcome and the tabs only. Waits for a calm moment; quiet for 7 days after Not now, 90 after Got it |
 | `Neighbourhood` | Faint line drawing behind Homies and Rooms, from 768 px. Discovery screens only, never behind forms or chat |

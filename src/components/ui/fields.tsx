@@ -119,13 +119,13 @@ export function SelectField({ label, hint, className, id, ...rest }: ComponentPr
   );
 }
 
-type SearchBarProps = { label: string; placeholder: string; value: string; onChange: (value: string) => void; disabled?: boolean; className?: string };
+type SearchBarProps = { /** 40px high, for the top bar. */ small?: boolean; label: string; placeholder: string; value: string; onChange: (value: string) => void; disabled?: boolean; className?: string };
 
-export function SearchBar({ label, placeholder, value, onChange, disabled, className }: SearchBarProps) {
+export function SearchBar({ label, placeholder, value, onChange, disabled, small = false, className }: SearchBarProps) {
   const ref = useRef<HTMLInputElement>(null);
   return (
-    <div className={cn("flex min-h-12 items-center gap-2 rounded-full bg-surface pl-4 shadow-sticker ring-primary focus-within:ring-3 has-disabled:opacity-50 w-full", !value && "pr-4", className)}>
-      <Search size={20} className="shrink-0 text-ink-soft" aria-hidden="true" />
+    <div className={cn("flex items-center gap-2 rounded-full bg-surface shadow-sticker ring-primary focus-within:ring-3 has-disabled:opacity-50 w-full", small ? "h-10 pl-3" : "min-h-12 pl-4", !value && (small ? "pr-3" : "pr-4"), className)}>
+      <Search size={small ? 18 : 20} className="shrink-0 text-ink-soft" aria-hidden="true" />
       <input
         ref={ref}
         type="search"
@@ -135,7 +135,7 @@ export function SearchBar({ label, placeholder, value, onChange, disabled, class
         value={value}
         disabled={disabled}
         onChange={(e) => onChange(e.target.value)}
-        className="min-h-12 w-full min-w-0 bg-transparent text-body outline-none placeholder:text-ink-soft [&::-webkit-search-cancel-button]:hidden"
+        className={cn(small ? "-my-0.5 h-11" : "min-h-12", "w-full min-w-0 bg-transparent text-body outline-none placeholder:text-ink-soft [&::-webkit-search-cancel-button]:hidden")} // design-ok: lets the touch area reach past the 40px box
       />
       {value && <button
         type="button"

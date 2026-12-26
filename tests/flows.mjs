@@ -92,7 +92,7 @@ async function rooms() {
   check("no list to browse", !(await page.getByRole("button", { name: "List", exact: true }).count()));
   await page.getByRole("button", { name: /^Filters/ }).click();
   await pause(page);
-  await page.getByRole("button", { name: "Vegetarian" }).click();
+  await page.locator("dialog[open]").getByRole("button", { name: "Vegetarian" }).click();
   await page.locator("dialog[open] [data-count]").click();
   await pause(page);
   check("food filters keep whole units", (await page.locator("article h2", { hasText: "One bedroom" }).count()) === 1);
@@ -307,7 +307,7 @@ async function searching() {
   const text = async () => (await card.innerText({ timeout: 2000 }).catch(() => "")), find = async (words) => { await box.fill(words); await pause(page, 500); };
   const budget = async () => (await text()).match(/\$([\d,]+) to \$([\d,]+)/).slice(1).map((n) => Number(n.replace(",", "")));
   await box.click();
-  await page.getByRole("button", { name: "Vegetarian", exact: true }).click();
+  await page.getByRole("search").getByRole("button", { name: "Vegetarian", exact: true }).click();
   await pause(page, 500);
   check("search: an idea is one tap, and puts the keyboard away", (await box.inputValue()) === "Vegetarian" && !(await box.evaluate((e) => e === document.activeElement)) && !(await page.getByText("Try", { exact: true }).count()));
   await page.getByRole("button", { name: /^See / }).filter({ visible: true }).last().click(); await pause(page);
@@ -365,6 +365,20 @@ async function intro() {
   check("intro: Next opens the sign-in screen", !(await next.isVisible()) && await page.getByRole("link", { name: "Sign up with email" }).isVisible() && !(await page.locator("#welcome").evaluate((e) => e.inert)));
   await page.reload(); await pause(page, 500);
   check("intro: doesn't come back while the app is open", !(await next.isVisible()));
+  await context.close();
+}
+
+/** The words under the top bar, the search that grows, and the floating tab bar. */
+async function topRow() {
+  const { page, context } = await open("/homies");
+  const word = page.getByRole("list", { name: "Quick filters" }).getByRole("button", { name: "Vegetarian" }), filters = page.getByRole("button", { name: /^Filters/ }).filter({ visible: true }), title = page.getByRole("heading", { level: 1 });
+  await word.click(); check("keywords: one tap switches a filter on", (await word.getAttribute("aria-pressed")) === "true" && (await filters.getAttribute("aria-label")) === "Filters, 1 active");
+  await filters.click(); await pause(page); check("keywords: the sheet agrees", (await page.locator("dialog[open]").getByRole("button", { name: "Vegetarian" }).getAttribute("aria-pressed")) === "true"); await page.keyboard.press("Escape"); await pause(page);
+  await word.click(); check("keywords: another tap switches it off", (await word.getAttribute("aria-pressed")) === "false" && (await filters.getAttribute("aria-label")) === "Filters");
+  const box = page.getByRole("searchbox"), small = (await box.boundingBox()).width, shown = (await title.boundingBox()).width > 40;
+  await box.click(); const wide = (await box.boundingBox()).width; check("search: small, and grows over the title in use", shown && wide > small + 60, `${small} ${wide}`);
+  const bar = await page.getByRole("navigation", { name: "Main" }).filter({ visible: true }).boundingBox(), { width, height } = page.viewportSize();
+  check("tab bar: floats clear of every edge, in the middle", bar.x >= 12 && Math.abs(bar.x * 2 + bar.width - width) < 2 && height - bar.y - bar.height >= 10, JSON.stringify(bar));
   await context.close();
 }
 
@@ -501,7 +515,7 @@ async function rail() {
   await context.close();
 }
 
-await Promise.all([deck, searching, onPhoto, intro, happening, rail, beside, rooms, habits, meAndRequests, inputs, offline, iphone, suggestInstall, welcome].map((run) => run().catch((e) => check(`${run.name} (${e.message.split("\n")[0]})`, false))));
+await Promise.all([deck, searching, topRow, onPhoto, intro, happening, rail, beside, rooms, habits, meAndRequests, inputs, offline, iphone, suggestInstall, welcome].map((run) => run().catch((e) => check(`${run.name} (${e.message.split("\n")[0]})`, false))));
 await browser.close();
 console.log(failed ? `\n${failed} failed` : "\nAll flows pass");
 process.exit(failed ? 1 : 0);

@@ -32,7 +32,7 @@ function Waiting() {
   return (
     <Frame>
       <div className="mx-auto flex w-full max-w-105 min-h-0 flex-1 flex-col pt-1">
-        <Skeleton className="mb-3 h-11 shrink-0 rounded-full xl:hidden" />
+        <Skeleton className="mb-3 h-11 shrink-0 rounded-full xl:hidden [@media(max-height:639px)]:hidden" />
         <div className="min-h-0 flex-1"><SwipeCardSkeleton /></div>
         <div aria-hidden="true" className="flex shrink-0 justify-center gap-3 pt-6 pb-4"><Skeleton className="size-12 rounded-full" /><Skeleton className="h-14 w-25 rounded-full" /><Skeleton className="h-14 w-32 rounded-full" /></div>
       </div>
@@ -42,8 +42,8 @@ function Waiting() {
 
 function Frame({ children }: { children: ReactNode }) {
   return (
-    <div className="flex h-[calc(100dvh-var(--nav-h)-env(safe-area-inset-bottom))] flex-col overflow-x-clip lg:h-dvh">
-      <div className="mx-auto w-full max-w-400"><TopBar title="Homies" search={<Skeleton className="h-12 w-full rounded-full" />} /></div>
+    <div className="flex h-[calc(100dvh-var(--nav-space))] flex-col overflow-x-clip lg:h-dvh">
+      <div className="mx-auto w-full max-w-400"><TopBar title="Homies" search={<Skeleton className="h-10 w-full rounded-full" />} /><Skeleton className="mx-(--gutter) mb-3 h-9 rounded-full" /></div>
       <div className="flex min-h-0 flex-1 flex-col px-(--gutter)">{children}</div>
     </div>
   );

@@ -43,8 +43,8 @@ function Waiting() {
 
 function Frame({ children }: { children: ReactNode }) {
   return (
-    <div className="flex h-[calc(100dvh-var(--nav-h)-env(safe-area-inset-bottom))] flex-col overflow-x-clip lg:h-dvh">
-      <div className="mx-auto flex min-h-0 w-full max-w-400 flex-1 flex-col"><TopBar title="Rooms" search={<Skeleton className="h-12 w-full rounded-full" />} /><div className="flex min-h-0 flex-1 flex-col px-(--gutter)">{children}</div></div>
+    <div className="flex h-[calc(100dvh-var(--nav-space))] flex-col overflow-x-clip lg:h-dvh">
+      <div className="mx-auto flex min-h-0 w-full max-w-400 flex-1 flex-col"><TopBar title="Rooms" search={<Skeleton className="h-10 w-full rounded-full" />} /><Skeleton className="mx-(--gutter) mb-3 h-9 rounded-full" /><div className="flex min-h-0 flex-1 flex-col px-(--gutter)">{children}</div></div>
     </div>
   );
 }

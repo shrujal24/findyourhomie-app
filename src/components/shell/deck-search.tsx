@@ -45,7 +45,7 @@ export function DeckSearch({ kind, value, onSearch }: { kind: keyof typeof IDEAS
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setBusy(false); }}
       onKeyDown={(e) => { if (e.key === "Escape") setBusy(false); }}
     >
-      <SearchBar label={kind === "homies" ? "Search homies" : "Search rooms"} placeholder={kind === "homies" ? "Area, budget" : "Search"} value={text} onChange={type} />
+      <SearchBar small label={kind === "homies" ? "Search homies" : "Search rooms"} placeholder={kind === "homies" ? "Area, budget" : "Search"} value={text} onChange={type} />
       {ideas.length > 0 && (
         <div className="absolute inset-x-(--gutter) top-full mt-1 animate-rise rounded-panel bg-surface p-4 shadow-card lg:left-auto lg:w-112">
           <p className="mb-2 text-small text-ink-soft">{text.trim() ? "Did you mean" : "Try"}</p>
