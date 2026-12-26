@@ -13,6 +13,8 @@ type Props<T extends { id: string }> = {
   onSwiped: (item: T, direction: SwipeDirection) => void;
   yes: { label: string; icon: ReactNode };
   empty: ReactNode;
+  /** Fills the width it is given on computers, instead of staying phone-shaped. */
+  wide?: boolean;
   /** Undo, when there is more to do than bring the card back. */
   onUndo?: () => void;
   /** Lets the page swipe the top card, such as from an open profile. */
@@ -26,7 +28,7 @@ const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)"
  * While dragging we write styles straight to the element instead of using React state,
  * so there is no re-render per frame and it stays smooth on older phones.
  */
-export function SwipeDeck<T extends { id: string }>({ label, deck, renderCard, onSwiped, yes, empty, onUndo, controlRef }: Props<T>) {
+export function SwipeDeck<T extends { id: string }>({ label, deck, renderCard, onSwiped, yes, empty, onUndo, controlRef, wide = false }: Props<T>) {
   const cardRef = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; y: number; t: number; active: boolean } | null>(null);
   const moved = useRef(false);
@@ -101,7 +103,7 @@ export function SwipeDeck<T extends { id: string }>({ label, deck, renderCard, o
     if (!d?.active) return;
     const dx = e.clientX - d.x;
     const speed = dx / Math.max(1, e.timeStamp - d.t);
-    const far = Math.abs(dx) > e.currentTarget.offsetWidth * 0.3;
+    const far = Math.abs(dx) > Math.min(140, e.currentTarget.offsetWidth * 0.3);
     const flick = Math.abs(speed) > 0.55 && Math.abs(dx) > 40;
     if (e.type === "pointerup" && (far || flick)) {
       void fly(dx > 0 ? "right" : "left");
@@ -132,7 +134,7 @@ export function SwipeDeck<T extends { id: string }>({ label, deck, renderCard, o
   }
 
   return (
-    <div role="group" aria-label={label} onKeyDown={onKeyDown} className="mx-auto flex size-full min-h-0 max-w-105 flex-col xl:max-w-115">
+    <div role="group" aria-label={label} onKeyDown={onKeyDown} className={cn("mx-auto flex size-full min-h-0 max-w-105 flex-col", wide ? "lg:max-w-none" : "xl:max-w-115")}>
       <div className="relative min-h-0 flex-1">
         {!current && <div className="absolute inset-0 grid animate-rise overflow-y-auto"><div className="clear-space self-start">{empty}</div></div>}
         {[next, current].map((item) => {

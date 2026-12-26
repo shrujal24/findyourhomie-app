@@ -28,9 +28,12 @@ async function Deck() {
 function Waiting() {
   return (
     <Frame>
-      <div className="mx-auto flex w-full max-w-105 min-h-0 flex-1 flex-col pt-1">
+      <div className="flex min-h-0 flex-1 justify-center gap-6 pt-1 lg:pb-6">
+      <div className="flex min-h-0 w-full max-w-105 flex-col lg:max-h-190 lg:min-w-0 lg:max-w-none lg:flex-1 xl:flex-[1.6]">
         <div className="min-h-0 flex-1"><SwipeCardSkeleton /></div>
         <div aria-hidden="true" className="flex shrink-0 justify-center gap-3 pt-6 pb-4"><Skeleton className="size-12 rounded-full" /><Skeleton className="h-14 w-25 rounded-full" /><Skeleton className="h-14 w-32 rounded-full" /></div>
+      </div>
+      <Skeleton className="hidden h-100 w-85 shrink-0 rounded-card lg:block xl:w-auto xl:flex-1" />
       </div>
     </Frame>
   );
@@ -39,8 +42,7 @@ function Waiting() {
 function Frame({ children }: { children: ReactNode }) {
   return (
     <div className="flex h-[calc(100dvh-var(--nav-h)-env(safe-area-inset-bottom))] flex-col overflow-x-clip lg:h-dvh">
-      <TopBar title="Rooms" />
-      <div className="flex min-h-0 flex-1 flex-col px-(--gutter)">{children}</div>
+      <div className="mx-auto flex min-h-0 w-full max-w-400 flex-1 flex-col"><TopBar title="Rooms" /><div className="flex min-h-0 flex-1 flex-col px-(--gutter)">{children}</div></div>
     </div>
   );
 }

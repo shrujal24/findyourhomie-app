@@ -162,8 +162,6 @@ async function meAndRequests() {
   await page.getByRole("button", { name: /^Found my homie/ }).click();
   await pause(page);
   check("looking status updates", (await page.getByRole("button", { name: /^Looking status.*Found my homie/s }).count()) === 1);
-  await page.getByRole("link", { name: /^My listings/ }).click();
-  check("My listings asks visitors to log in", await page.waitForURL("**/log-in", { timeout: 8000 }).then(() => true, () => false));
   await page.goto(`${base}/chats`);
   await page.getByRole("button", { name: /^Rooms/ }).filter({ visible: true }).first().click();
   await pause(page);
@@ -368,6 +366,21 @@ async function happening() {
   await still.context.close();
 }
 
+/** On computers a panel sits next to the card, and must only add to it. */
+async function beside() {
+  const { page, context } = await open("/homies", { viewport: { width: 1440, height: 900 } });
+  const more = await page.getByRole("complementary", { name: "More about Diya" }).innerText();
+  check("beside: the panel doesn't repeat the card", more.includes("dal dhokli") && !/Etobicoke|\$750|Nursing|Where you match|Early bird/.test(more), more.slice(0, 200));
+  await page.goto(`${base}/rooms`);
+  await pause(page, 900);
+  const room = await page.getByRole("complementary", { name: "More about this room" }).innerText(), card = await page.locator("article:visible").first().boundingBox();
+  check("beside: nor does the one next to a room", room.includes("Transit") && !/\$850|Bramalea, Brampton|Where you match/.test(room), room.slice(0, 200));
+  check("beside: the room card uses the width", card.width > 600, card.width);
+  await page.mouse.move(card.x + 300, card.y + 200); await page.mouse.down(); await page.mouse.move(card.x + 480, card.y + 205, { steps: 14 }); await pause(page, 150); await page.mouse.up();
+  check("beside: a normal drag is enough to swipe the wide card", await page.getByText("This is a sample, so no request was sent.").waitFor({ timeout: 3000 }).then(() => true, () => false));
+  await context.close();
+}
+
 async function rail() {
   const { page, context } = await open("/homies", { viewport: { width: 1440, height: 900 } });
   const side = page.getByRole("complementary", { name: "Around you" });
@@ -393,7 +406,7 @@ async function rail() {
   await context.close();
 }
 
-await Promise.all([deck, tint, happening, rail, rooms, habits, meAndRequests, inputs, offline, iphone, suggestInstall, welcome].map((run) => run().catch((e) => check(`${run.name} (${e.message.split("\n")[0]})`, false))));
+await Promise.all([deck, tint, happening, rail, beside, rooms, habits, meAndRequests, inputs, offline, iphone, suggestInstall, welcome].map((run) => run().catch((e) => check(`${run.name} (${e.message.split("\n")[0]})`, false))));
 await browser.close();
 console.log(failed ? `\n${failed} failed` : "\nAll flows pass");
 process.exit(failed ? 1 : 0);

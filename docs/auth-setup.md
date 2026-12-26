@@ -160,7 +160,9 @@ workplace and room details are never sent. Extra photos and the lines about some
 - Made-up people, each tagged "Sample", keep the deck at 100 until enough real ones join. They live in
   `src/lib/sample-homies.ts`, never in the database. Real people come first, and each takes a sample's place.
   Set `SAMPLE_HOMIES=off` in Vercel to remove them for signed-in people.
-- Visitors without an account only ever see samples.
+- Visitors start at Welcome: the five tabs send them there, and `/me/…` or `/chats/…` to Log in (`src/proxy.ts`).
+  Shared rooms (`/r/…`) and stories (`/s/…`) do too, and open right after they log in or finish onboarding.
+  Only Help, the legal pages and the account screens open for everyone. Without Supabase keys the app runs on samples.
 
 ## Swipes, matches and chat
 

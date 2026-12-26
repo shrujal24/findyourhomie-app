@@ -298,6 +298,12 @@
   }
 }
 
+/* A slim bar in brand colours, with no track or arrows. */
+@utility thin-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
 @utility no-scrollbar {
   scrollbar-width: none;
   &::-webkit-scrollbar { display: none; }

@@ -1,5 +1,7 @@
 import "server-only";
+import { cookies } from "next/headers";
 import { HOME, ONBOARDING } from "@/lib/auth/config";
+import { LINK_COOKIE, sharedLink } from "@/lib/auth/cookies";
 import { getDb } from "@/lib/db";
 
 /** Someone is waiting on a blank step here, so one quick try and no repeats. */
@@ -11,6 +13,15 @@ const WAIT_MS = 3000;
  * way to tell them apart. If it can't be read, people still get into the app.
  */
 export async function firstStop() {
+  const stop = await newOrHome();
+  if (stop !== HOME) return stop;
+  // They came for a shared room or story. A new account sees it after onboarding instead.
+  const store = await cookies(), link = sharedLink(store.get(LINK_COOKIE)?.value);
+  if (link) store.delete(LINK_COOKIE);
+  return link ?? HOME;
+}
+
+async function newOrHome() {
   try {
     const db = await getDb();
     if ("problem" in db) return HOME;

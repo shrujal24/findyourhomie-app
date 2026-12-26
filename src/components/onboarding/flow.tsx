@@ -285,9 +285,9 @@ export function NotificationsStep(props: Props) {
   return <NotificationsQuestion {...frame} progress={progress} saving={asking} onAllow={allow} onLater={leave} />;
 }
 
-/** The finished profile, from what is saved. The tab that opens first follows why they came. */
-export function AllSetStep({ saved }: Props) {
-  return <AllSet profile={previewOf(saved)} home={saved.intents?.includes("need") ? "/rooms" : "/homies"} edit="/onboarding" />;
+/** The finished profile, from what is saved. What opens first is the shared `link` they came for, or else the tab that fits why they came. */
+export function AllSetStep({ saved, link }: Props & { link: string | null }) {
+  return <AllSet profile={previewOf(saved)} home={link ?? (saved.intents?.includes("need") ? "/rooms" : "/homies")} edit="/onboarding" />;
 }
 
 /** Answers couldn't be read. We never show an empty question here: it would look like they had been lost. */

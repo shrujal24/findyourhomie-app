@@ -2,6 +2,7 @@
 
 import { Ban, Camera, FileText, HeartHandshake, KeyRound, ListChecks, Mail, Settings2, ShieldCheck, Trash2, Users, type LucideIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
+import { LogOutButton } from "@/components/account/log-out-button";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/fields";
@@ -80,6 +81,7 @@ export function Settings({ email, google, admin, blocked, status }: Props) {
         </MenuGroup>
       </section>
       <MenuGroup><MenuRow danger icon={icon(Trash2)} title="Delete my account" onClick={() => { setTyped(""); setSheet("delete"); }} /></MenuGroup>
+      <LogOutButton />
 
       <BottomSheet open={sheet === "password"} onClose={() => setSheet(null)} title="Change password" footer={<Button full loading={busy === "password"} onClick={() => void password()}>Email me a code</Button>}>
         <p>We&apos;ll sign you out here and email a six-digit code to <strong className="break-all">{email}</strong>. Enter it, then choose a new password.</p>

@@ -144,9 +144,15 @@ async function hiding() {
 }
 
 async function visitors() {
-  const { page, context, top } = await visit();
-  await page.goto(`${base}/homies`);
-  check("visitors: see sample people, marked as samples", (await top()) === "Diya, 23" && (await page.locator("article").getByText("Sample", { exact: true }).first().isVisible()));
+  const { page, context } = await visit();
+  for (const tab of ["homies", "rooms", "chats", "stories", "me"]) {
+    await page.goto(`${base}/${tab}`);
+    check(`visitors: ${tab} starts at Welcome, with Get started and Log in`, new URL(page.url()).pathname === "/" && (await page.getByRole("link", { name: "Get started" }).filter({ visible: true }).first().isVisible()) && (await page.getByRole("link", { name: /Log in/ }).filter({ visible: true }).first().isVisible()), page.url());
+  }
+  for (const inside of ["me/saved", "me/listings", "post-room"]) {
+    await page.goto(`${base}/${inside}`);
+    check(`visitors: ${inside} asks to log in`, new URL(page.url()).pathname === "/log-in", page.url());
+  }
   check("visitors: no real person reaches them", !(await page.content()).includes("Aasha"));
   check("visitors: can't open a photo", (await page.request.get(`${base}/homie-photo?of=${photo.replace("/", "&v=")}`).then((r) => r.status())) === 404);
   await context.close();
@@ -188,12 +194,10 @@ async function comingAndGoing() {
   await page.getByRole("button", { name: /^Log out/ }).click();
   await page.waitForURL((url) => !url.pathname.startsWith("/me"), { timeout: 8000 }).catch(() => {});
   await page.waitForTimeout(500);
-  // Move inside the app where possible, because a full reload would hide the problem.
-  const link = page.getByRole("link", { name: /Homies|Look around|Explore/ }).first();
-  if (await link.isVisible().catch(() => false)) await link.click(); else await page.evaluate(() => window.next.router.push("/homies"));
-  await page.waitForURL("**/homies");
-  await page.waitForTimeout(700);
-  check("log out: real people are gone, samples show", (await top()) === "Diya, 23" && !(await page.locator("article h2:visible").allInnerTexts()).join().includes("Aasha"), await top());
+  // Move inside the app, because a full reload would hide the problem.
+  await page.evaluate(() => window.next.router.push("/homies"));
+  await page.waitForTimeout(1500);
+  check("log out: real people are gone, and Welcome shows", new URL(page.url()).pathname === "/" && !(await page.locator("article h2:visible").allInnerTexts()).join().includes("Aasha"), page.url());
   await page.evaluate(() => window.next.router.push("/log-in"));
   await page.waitForURL("**/log-in");
   await page.waitForTimeout(800);
@@ -202,7 +206,7 @@ async function comingAndGoing() {
   await page.getByRole("button", { name: "Log in", exact: true }).click();
   await page.waitForURL("**/homies", { timeout: 8000 });
   await page.waitForTimeout(700);
-  check("log in: real people replace the samples", (await top()) === "Aasha, 26", await top());
+  check("log in: real people are back", (await top()) === "Aasha, 26", await top());
   await context.close();
 }
 

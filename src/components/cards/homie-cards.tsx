@@ -31,19 +31,20 @@ type Shown = { homie: Homie; mine?: LifestyleId[] };
 
 // The card is a "size container": the @container rules below react to the height of the
 // card itself, so it adapts to Safari's toolbars and not just to the phone model.
-export function HomieSwipeCard({ homie, mine, onOpen }: Shown & { onOpen?: () => void }) {
+// `beside`: on computers a panel next to it says the rest, so the headline goes and the photo takes the space.
+export function HomieSwipeCard({ homie, mine, onOpen, beside }: Shown & { onOpen?: () => void; beside?: boolean }) {
   const { shared } = compare(homie.lifestyle, mine);
   const hue = cardHue(homie);
   return (
     <article style={hue === null ? undefined : ({ "--hue": hue } as CSSProperties)} className={cn("relative h-full rounded-card shadow-card [container-type:size]", hue === null ? "bg-surface" : "photo-tint")}>
       <div className="flex h-full flex-col p-2">
         {/* Without a headline to fit, the photo takes the space instead. */}
-        <div className={cn("relative", homie.headline ? "h-[41%] shrink-0 [@container(min-height:560px)]:h-1/2 [@container(min-height:700px)]:h-[58%] [@container(max-height:380px)]:h-[34%]" : "min-h-[34%] flex-1")}>
+        <div className={cn("relative", homie.headline ? "h-[41%] shrink-0 [@container(min-height:560px)]:h-1/2 [@container(min-height:700px)]:h-[58%] [@container(max-height:380px)]:h-[34%]" : "min-h-[34%] flex-1", beside && "lg:h-auto! lg:min-h-[34%] lg:flex-1")}>
           <Photo photo={homie.photo} alt={`${homie.name}'s photo`} sizes="400px" priority className="size-full rounded-panel" fallback={homie.look ? <HomieArt look={homie.look} crop="card" className="size-full" /> : <Nobody />} />
           {homie.sample && <SampleTag className="absolute top-2.5 left-2.5" />}
           {homie.match !== null && <MatchBadge value={homie.match} className="absolute top-2.5 right-2.5" />}
         </div>
-        <div className={cn("flex min-h-0 flex-col justify-between overflow-hidden px-2 pt-3 pb-2 [@container(max-height:470px)]:pt-2", homie.headline ? "flex-1 gap-2 [@container(max-height:470px)]:gap-1" : "gap-4 [@container(max-height:470px)]:gap-2 [@container(max-height:330px)]:gap-1")}>
+        <div className={cn("flex min-h-0 flex-col justify-between overflow-hidden px-2 pt-3 pb-2 [@container(max-height:470px)]:pt-2", homie.headline ? "flex-1 gap-2 [@container(max-height:470px)]:gap-1" : "gap-4 [@container(max-height:470px)]:gap-2 [@container(max-height:330px)]:gap-1", beside && "lg:flex-none lg:gap-4")}>
           <div>
             <h2 className="flex items-center gap-2 text-heading leading-tight font-semibold">
               <span className="truncate">{nameAge(homie)}</span> {homie.verified && <Verified />}
@@ -51,7 +52,7 @@ export function HomieSwipeCard({ homie, mine, onOpen }: Shown & { onOpen?: () =>
             {homie.role && <p className="truncate text-small [@container(max-height:430px)]:hidden">{homie.role}</p>}
             <HomieFacts homie={homie} />
           </div>
-          {homie.headline && <p className="shrink-0 truncate rounded-control bg-surface/70 px-3 py-2 text-small [@container(max-height:430px)]:py-1">{homie.headline}</p>}
+          {homie.headline && <p className={cn("shrink-0 truncate rounded-control bg-surface/70 px-3 py-2 text-small [@container(max-height:430px)]:py-1", beside && "lg:hidden")}>{homie.headline}</p>}
           {homie.lifestyle.length === 0 ? <p className="text-small text-ink-soft">Hasn&apos;t shared how they live yet.</p> : <div>
             <h3 className="mb-2 text-small font-semibold [@container(max-height:380px)]:hidden">{shared.length ? "Where you match" : `About ${homie.name}`}</h3>
             <LifestyleChips ids={shared.length ? shared : homie.lifestyle} shared={shared.length > 0} size="sm" max={4} className="gap-2 [@container(max-height:520px)]:*:nth-3:nth-last-2:hidden" />
@@ -88,7 +89,7 @@ export function HomieRow({ homie, onOpen }: { homie: Homie; onOpen: () => void }
   );
 }
 
-/** Profile summary, used in the phone sheet and the desktop side panel. */
+/** Profile summary, used in sheets and beside a chat. */
 export function HomieDetails({ homie, mine }: Shown) {
   const { shared, different } = compare(homie.lifestyle, mine);
   return (

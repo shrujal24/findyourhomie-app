@@ -27,10 +27,7 @@ async function open(at, email, options = {}) {
   page.on("pageerror", (e) => check(`no page error (${e.message.slice(0, 200)})`, false));
   page.on("console", (m) => { if (/hydrat/i.test(m.text())) check(`no hydration trouble (${m.text().slice(0, 200)})`, false); });
   if (email) {
-    await page.goto(`${base}/log-in`); await page.waitForTimeout(800);
-    await page.getByLabel("Email", { exact: true }).fill(email);
-    await page.getByLabel("Password", { exact: true }).fill("chai-and-samosa");
-    await page.getByRole("button", { name: "Log in", exact: true }).click();
+    await logIn(page, email);
     await page.waitForURL(`${base}/homies`);
   }
   if (at !== "/homies" || !email) await page.goto(base + at);
@@ -100,6 +97,13 @@ async function posting() {
   await a.context.close();
 }
 
+async function logIn(page, email) {
+  await page.goto(`${base}/log-in`); await page.waitForTimeout(800);
+  await page.getByLabel("Email", { exact: true }).fill(email);
+  await page.getByLabel("Password", { exact: true }).fill("chai-and-samosa");
+  await page.getByRole("button", { name: "Log in", exact: true }).click();
+}
+
 /** Two people: one asks about a room, the other answers. */
 async function asking() {
   const owner = await supabase.add("owner@example.com", { ...LIFE, name: "Ojas", gender: "man", intents: ["have"] }), seeker = await supabase.add("seeker@example.com", { ...LIFE, name: "Sana", gender: "woman" });
@@ -139,8 +143,10 @@ async function asking() {
   check("ask: closing without sending brings it back", (await top()) === "Quiet basement"); await s.tap("Request"); await s.tap("Send request"); await s.says(/Request sent/); await s.tap("Undo"); await s.page.waitForTimeout(1200);
   check("ask: undo takes it back", (await supabase.rows("select status from public.room_requests where room = $1", [third]))[0].status === "withdrawn" && (await top().catch(() => "")) === "Quiet basement", await top().catch(() => "none"));
   await s.go("/me/saved"); check("saved: shows it", await s.says("Sunny room")); await s.page.getByRole("button", { name: /^Remove Sunny/ }).click(); check("saved: and lets go", await s.says("Nothing saved yet"));
-  // A shared link, without an account.
-  const v = await open(`/r/${room}`); check("shared link: a visitor sees the room, not the owner", (await v.says("Sunny room")) && (await v.says("Sign up to ask about it")) && !/Ojas/.test(await v.page.content()));
+  // A shared link, before signing in.
+  await supabase.add("linked@example.com", { ...LIFE, name: "Lina" });
+  const v = await open(`/r/${room}`); check("shared link: a visitor starts at Welcome and sees nothing of the room", new URL(v.page.url()).pathname === "/" && !/Sunny room|Ojas/.test(await v.page.content()), v.page.url());
+  await logIn(v.page, "linked@example.com"); await v.page.waitForURL(`**/r/${room}`).catch(() => {}); check("shared link: logging in opens the room they came for", await v.says("Sunny room"), v.page.url());
   check("shared link: its photo opens", await v.page.locator("ul img").first().evaluate((i) => i.complete && i.naturalWidth > 0 || new Promise((r) => { i.onload = () => r(true); i.onerror = () => r(false); })));
   check("shared link: has a preview card", (await v.page.locator('meta[property="og:title"]').getAttribute("content", { timeout: 4000 }).catch(() => "")).includes("Sunny room"));
   await supabase.rows("update public.rooms set status = 'paused' where id = $1", [room]); await v.page.reload(); check("shared link: closes with the room", await v.says("This room isn't open any more"));
@@ -150,18 +156,19 @@ async function asking() {
 /** Sharing a story, a tagged homie saying yes, likes, and taking it down. */
 async function stories() {
   const [x, y] = [await supabase.add("asha@example.com", { ...LIFE, name: "Asha" }), await supabase.add("bela@example.com", { ...LIFE, name: "Bela" })].sort();
+  await supabase.add("cara@example.com", { ...LIFE, name: "Cara" });
   await supabase.rows("insert into public.matches (a, b) values ($1, $2)", [x, y]);
   const a = await open("/share-story", "asha@example.com"), { page } = a;
   await a.says("How did you find"); await a.tap("Share story"); check("story: says what's missing", (await a.says("Give it a short title.")) && await a.says("Pick a city from the list."));
   await page.getByLabel("Title").fill("We bonded over chai"); await page.getByRole("textbox", { name: "Your story" }).fill("We matched on a Tuesday and moved in by the weekend."); await page.getByLabel("City", { exact: true }).fill("Brampton"); await a.pick("Chai buddies");
   await page.locator("input[type=file]").setInputFiles(await photo("us", "#c86428")); await a.seen(page.getByAltText("Your photo")); await page.getByLabel("Who's it with?").selectOption("Bela");
   check("story: nothing is wider than the phone", !(await a.wide())); await a.tap("Share story"); check("story: waits for the tagged homie", await a.says("Sent to your homie"));
-  const v = await open("/stories"); check("story: nobody sees it yet", !(await v.says("We bonded over chai", 1500)));
+  const [{ id }] = await supabase.rows("select id from public.stories"), v = await open(`/s/${id}`, "cara@example.com"); check("story: nobody sees it yet", !(await v.says("We bonded over chai", 1500)));
   const b = await open("/me/notifications", "bela@example.com"); check("story: Bela hears about it", await b.says(/tagged you in a story/)); await b.link(/tagged you in a story/).click(); await b.tap("OK to share"); check("story: and says yes", await b.says("Shared. Thank you both!"));
   await v.page.reload(); check("story: now anyone can read it", (await v.says("We bonded over chai")) && await v.says("Asha and Bela, Brampton"));
   await b.go("/stories"); await b.page.getByRole("button", { name: "Like We bonded over chai" }).click(); await b.page.waitForTimeout(700); check("story: a like is kept", (await supabase.rows("select 1 from public.story_likes")).length === 1);
   await b.page.reload(); check("story: and shows after a reload", (await b.page.getByRole("button", { name: "Like We bonded over chai" }).getAttribute("aria-pressed")) === "true");
-  const [{ id }] = await supabase.rows("select id from public.stories"); await v.go(`/s/${id}`); check("story: its own page", (await v.says("We bonded over chai")) && await v.says("Find your own homie"));
+  
   await b.page.getByRole("button", { name: /^Report We bonded/ }).click(); await b.page.getByRole("radio").first().click(); await b.tap("Send report"); check("story: can be reported", (await b.says(/Report sent/)) && (await supabase.rows("select 1 from public.reports where story = $1", [id])).length === 1);
   await b.go("/me/stories"); await b.tap("Remove my name"); check("story: Bela can take their name off", await b.says("Your name is off that story."));
   await a.go("/me/stories"); await a.tap("Delete"); await a.page.locator("dialog[open]").getByRole("button", { name: "Delete" }).click(); check("story: deleted, photo too", (await a.says("Story deleted.")) && (await supabase.rows("select 1 from storage.objects where bucket_id = 'story-photos'")).length === 0);

@@ -293,11 +293,11 @@ async function samples() {
     await empty.page.waitForURL((url) => !url.pathname.startsWith("/me"), { timeout: 8000 }).catch(() => {});
     await settle(empty.page);
     await empty.page.evaluate(() => window.next.router.push("/chats"));
-    await empty.page.waitForURL("**/chats");
-    check("log out: chats are gone, samples show", (await empty.says("Sign up to match and chat with real people.")) && !/Real Rhea/.test(await empty.page.innerText("body")));
+    await empty.page.waitForTimeout(1500);
+    check("log out: chats are gone, and Welcome shows", new URL(empty.page.url()).pathname === "/" && !/Real Rhea/.test(await empty.page.innerText("body")));
     check("visitors: can't read anything", (await empty.page.request.get(`${base}/chat-feed`).then((r) => r.text())) === '{"visitor":true}' && (await empty.page.request.get(`${base}/chat-messages?in=${match.id}`)).status() === 401);
     await empty.page.goto(`${base}/chats/${match.id}`);
-    check("visitors: are asked to log in", await empty.says("Log in to see this chat"));
+    check("visitors: are asked to log in", new URL(empty.page.url()).pathname === "/log-in", empty.page.url());
     await empty.context.close();
   } finally { filled.kill(); }
 }

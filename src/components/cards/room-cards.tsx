@@ -24,6 +24,9 @@ export const NoRoomPhoto = ({ room, tall }: { room: Pick<Room, "look">; tall?: b
   ? <RoomArt look={room.look} tall={tall} className="size-full" />
   : <div className="grid size-full place-items-center bg-sage text-primary"><BedDouble size={32} strokeWidth={1.75} aria-hidden="true" /></div>;
 
+/** How many chips a swipe card has space for. */
+export const CARD_CHIPS = 4;
+
 /** Bookmark and match badge, side by side in the photo's top right corner. */
 function CornerActions({ room, saved, onSave, small = false }: Pick<SaveProps, "saved" | "onSave"> & { room: Room; small?: boolean }) {
   return (
@@ -42,10 +45,10 @@ function CornerActions({ room, saved, onSave, small = false }: Pick<SaveProps, "
   );
 }
 
-function RoomPhoto({ room, className, tall, priority }: { room: Room; className?: string; tall?: boolean; priority?: boolean }) {
+function RoomPhoto({ room, className, tall, priority, sizes = "(min-width: 768px) 400px, 100vw" }: { room: Room; className?: string; tall?: boolean; priority?: boolean; sizes?: string }) {
   return (
     <div className={cn("relative", className)}>
-      <Photo photo={room.photo} alt={`Photo of ${room.title}`} sizes="(min-width: 768px) 400px, 100vw" priority={priority} className="size-full rounded-panel" fallback={<NoRoomPhoto room={room} tall={tall} />} />
+      <Photo photo={room.photo} alt={`Photo of ${room.title}`} sizes={sizes} priority={priority} className="size-full rounded-panel" fallback={<NoRoomPhoto room={room} tall={tall} />} />
       {room.sample && <SampleTag className="absolute top-2.5 left-2.5" />}
       <span className="absolute bottom-2.5 left-2.5 rounded-full bg-ink px-3 py-1 text-small font-semibold text-surface">{room.type}</span>
     </div>
@@ -102,23 +105,24 @@ function RoomChips({ room, mine }: { room: Room; mine?: LifestyleId[] }) {
     return (
       <div>
         <h3 className="mb-2 text-small font-semibold [@container(max-height:380px)]:hidden">What you get</h3>
-        <ul className={cn("flex flex-wrap", list)}>{room.features.slice(0, 4).map((f) => <li key={f}><StickerChip label={f} size="sm" /></li>)}</ul>
+        <ul className={cn("flex flex-wrap", list)}>{room.features.slice(0, CARD_CHIPS).map((f) => <li key={f}><StickerChip label={f} size="sm" /></li>)}</ul>
       </div>
     );
   return (
     <div>
       <h3 className="mb-2 text-small font-semibold [@container(max-height:380px)]:hidden">{shared.length ? "Where you match" : "At home"}</h3>
-      <LifestyleChips ids={shared.length ? shared : room.lifestyle} shared={shared.length > 0} size="sm" max={4} className={list} />
+      <LifestyleChips ids={shared.length ? shared : room.lifestyle} shared={shared.length > 0} size="sm" max={CARD_CHIPS} className={list} />
     </div>
   );
 }
 
-export function RoomSwipeCard({ room, onOpen, saved, onSave, mine }: { room: Room; onOpen?: () => void } & SaveProps) {
+/** `beside`: wide, with a panel next to it on computers. The photo takes whatever space the words don't need. */
+export function RoomSwipeCard({ room, onOpen, saved, onSave, mine, beside }: { room: Room; onOpen?: () => void; beside?: boolean } & SaveProps) {
   return (
     <article className="relative h-full rounded-card bg-surface shadow-card [container-type:size]">
       <div className="flex h-full flex-col p-2">
-        <RoomPhoto room={room} tall priority className="h-[41%] shrink-0 [@container(min-height:560px)]:h-1/2 [@container(min-height:700px)]:h-[58%] [@container(max-height:380px)]:h-[34%]" />
-        <div className="flex min-h-0 flex-1 flex-col justify-between gap-2 overflow-hidden px-2 pt-3 pb-2 [@container(max-height:470px)]:gap-1 [@container(max-height:470px)]:pt-2">
+        <RoomPhoto room={room} tall priority sizes={beside ? "(min-width: 1024px) 60vw, (min-width: 768px) 400px, 100vw" : undefined} className={cn("h-[41%] shrink-0 [@container(min-height:560px)]:h-1/2 [@container(min-height:700px)]:h-[58%] [@container(max-height:380px)]:h-[34%]", beside && "lg:h-auto! lg:min-h-[34%] lg:flex-1")} />
+        <div className={cn("flex min-h-0 flex-1 flex-col justify-between gap-2 overflow-hidden px-2 pt-3 pb-2 [@container(max-height:470px)]:gap-1 [@container(max-height:470px)]:pt-2", beside && "lg:flex-none lg:gap-3")}>
           <div>
             <Price room={room} />
             <h2 className="truncate font-sans text-body font-semibold">{room.title}</h2>
@@ -150,7 +154,7 @@ export function RoomCard({ room, onOpen, saved, onSave }: { room: Room; onOpen: 
   );
 }
 
-/** Everything about a room, used in the phone sheet and the desktop side panel. Its own page lays out the same parts. */
+/** Everything about a room, used in sheets. Its own page lays out the same parts. */
 export function RoomDetails({ room, mine }: { room: Room; mine?: LifestyleId[] }) {
   return (
     <div className="space-y-6">
@@ -162,12 +166,13 @@ export function RoomDetails({ room, mine }: { room: Room; mine?: LifestyleId[] }
   );
 }
 
-export function RoomFactGrid({ room }: { room: Room }) {
+/** `onCard`: the swipe card beside it already gives the area and the date. */
+export function RoomFactGrid({ room, onCard = false }: { room: Room; onCard?: boolean }) {
   return (
     <dl className="grid grid-cols-2 gap-x-4 gap-y-4">
-      <Detail icon={MapPin} label="Area">{room.area}</Detail>
+      {!onCard && <Detail icon={MapPin} label="Area">{room.area}</Detail>}
       {room.transit && <Detail icon={TrainFront} label="Transit">{room.transit}</Detail>}
-      <Detail icon={CalendarDays} label="Move in">{room.moveIn}</Detail>
+      {!onCard && <Detail icon={CalendarDays} label="Move in">{room.moveIn}</Detail>}
       <Detail icon={FileText} label="Stay">{room.lease}</Detail>
       {room.deposit !== undefined && <Detail icon={Banknote} label="Deposit">{room.deposit ? money(room.deposit) : "None"}</Detail>}
     </dl>

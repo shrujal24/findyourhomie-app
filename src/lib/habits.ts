@@ -25,6 +25,11 @@ export type HabitFilter = Partial<Record<HabitId, string[]>>;
 /** Work shows as a sticker on profiles, like the other lifestyle traits. */
 export const WORK_CHIP: Record<NonNullable<Habits["work"]>, LifestyleId> = { home: "wfh", out: "out", mix: "mix" };
 
+/** Answers a sticker already gives in full, so a list beside that sticker can leave them out. */
+export const SAID_BY_CHIP: Partial<Record<HabitId, Record<string, LifestyleId>>> = {
+  work: WORK_CHIP, bedtime: { early: "early", late: "night" }, tidiness: { super: "tidy", relaxed: "relaxed" }, guests: { hosting: "social" }, pets: { happy: "pets" },
+};
+
 /** Whether everyone here fits. `unknownFits` names one habit where a missing answer is let through. */
 export function fitsHabits(people: Habits[], wanted: HabitFilter, unknownFits?: HabitId) {
   return HABITS.every(({ id }) => {

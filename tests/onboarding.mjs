@@ -475,6 +475,12 @@ async function finish() {
   check("all set: Back skips the settled question", await p.lands("/onboarding/about-me"));
   await page.goto(`${base}/onboarding/notifications`);
   check("notifications: never asks someone twice", await p.lands("/onboarding/all-set"));
+  const shared = "/r/00000000-0000-4000-8000-000000000001";
+  for (const [value, href] of [[shared, shared], ["//evil.example", "/rooms"]]) {
+    await p.context.addCookies([{ name: "fyh-link", value, url: base }]);
+    await page.reload();
+    check(`all set: ${value === shared ? "opens the shared room they came for" : "never leads off our site"}`, (await page.getByRole("link", { name: "Start exploring" }).getAttribute("href")) === href);
+  }
   await page.getByRole("link", { name: "Start exploring" }).click();
   check("all set: someone who needs a room starts on Rooms", await p.lands("/rooms"));
   await p.context.close();

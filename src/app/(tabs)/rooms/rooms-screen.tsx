@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { ClayArt } from "@/components/brand/clay-art";
+import { RoomBeside } from "@/components/cards/beside";
 import { RoomCard, RoomDetails, RoomSwipeCard } from "@/components/cards/room-cards";
 import { SwipeDeck } from "@/components/cards/swipe-deck";
 import { useDeck, type SwipeDirection } from "@/components/cards/use-deck";
@@ -21,6 +22,7 @@ import { SearchBar } from "@/components/ui/fields";
 import { Segmented } from "@/components/ui/segmented";
 import { ShareButton } from "@/components/ui/share-button";
 import { useToast } from "@/components/ui/toast";
+import { cn } from "@/lib/cn";
 import { filterRooms, NO_FILTERS } from "@/lib/filters";
 import type { LifestyleId } from "@/lib/lifestyle";
 import { forgetRoomPasses, passRoom, unpassRoom, viewedRoom } from "@/lib/room-actions";
@@ -110,6 +112,8 @@ export function RoomsScreen({ rooms: given, mine }: { rooms: Room[]; mine?: Life
   return (
     <div className={view === "swipe" ? "flex h-[calc(100dvh-var(--nav-h)-env(safe-area-inset-bottom))] flex-col overflow-x-clip lg:h-dvh" : ""}>
       <Neighbourhood />
+      {/* Capped and centred, so nothing drifts apart on very wide screens. */}
+      <div className={cn("mx-auto w-full max-w-400", view === "swipe" && "flex min-h-0 flex-1 flex-col")}>
       <TopBar title="Rooms">
         <Segmented
           label="View"
@@ -124,24 +128,21 @@ export function RoomsScreen({ rooms: given, mine }: { rooms: Room[]; mine?: Life
       </TopBar>
 
       {view === "swipe" ? (
-        <div className="flex min-h-0 flex-1 justify-center gap-8 px-(--gutter) pt-1 lg:pb-6">
-          <div className="min-h-0 w-full max-w-105 lg:max-h-190">
+        <div className="flex min-h-0 flex-1 justify-center gap-6 px-(--gutter) pt-1 lg:pb-6">
+          <div className="min-h-0 w-full max-w-105 lg:max-h-190 lg:min-w-0 lg:max-w-none lg:flex-1 xl:flex-[1.6]">
             <SwipeDeck
+              wide
               label="Rooms for you"
               deck={deck}
               yes={{ label: "Request", icon: <Send size={20} aria-hidden="true" /> }}
-              renderCard={(r) => <RoomSwipeCard room={r} onOpen={() => look(r)} {...saveProps(r)} />}
+              renderCard={(r) => <RoomSwipeCard beside room={r} onOpen={() => look(r)} {...saveProps(r)} />}
               onSwiped={(r, direction) => void swiped(r, direction)}
               onUndo={undoLast}
               controlRef={fly}
               empty={nothing}
             />
           </div>
-          {deck.current && (
-            <aside key={deck.current.id} aria-label={`About ${deck.current.title}`} className="hidden w-85 shrink-0 animate-rise self-start overflow-y-auto rounded-card bg-surface p-6 shadow-card lg:block lg:max-h-full">
-              <RoomDetails room={deck.current} mine={mine} />
-            </aside>
-          )}
+          {deck.current && <RoomBeside key={deck.current.id} room={deck.current} mine={mine} />}
         </div>
       ) : (
         <div className="px-(--gutter) pt-1 pb-8">
@@ -164,6 +165,7 @@ export function RoomsScreen({ rooms: given, mine }: { rooms: Room[]; mine?: Life
           )}
         </div>
       )}
+      </div>
 
       <BottomSheet
         open={open !== null} onClose={() => setOpen(null)} title={shown?.title ?? "Room"}

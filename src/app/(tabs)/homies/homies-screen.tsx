@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition, type ComponentProps } from "react";
 import { ClayArt } from "@/components/brand/clay-art";
+import { HomieBeside } from "@/components/cards/beside";
 import { HomieDetails, HomieRow, HomieSwipeCard } from "@/components/cards/homie-cards";
 import { SwipeDeck } from "@/components/cards/swipe-deck";
 import { useDeck, type SwipeDirection } from "@/components/cards/use-deck";
@@ -183,18 +184,14 @@ export function HomiesScreen({ homies: given, feed: real }: { homies: Homie[]; f
                   label="Homies near you"
                   deck={deck}
                   yes={{ label: "Homie", icon: <Hand size={22} aria-hidden="true" /> }}
-                  renderCard={(h) => <HomieSwipeCard homie={h} mine={mine} onOpen={() => setOpen(h)} />}
+                  renderCard={(h) => <HomieSwipeCard beside homie={h} mine={mine} onOpen={() => setOpen(h)} />}
                   onSwiped={(h, direction) => void swiped(h, direction)}
                   onUndo={undoLast}
                   controlRef={fly}
                   empty={homies.length === 0 ? nobody : seenAll}
                 />
               </div>
-              {deck.current && (
-                <aside key={deck.current.id} aria-label={`About ${deck.current.name}`} className="hidden w-85 shrink-0 animate-rise self-start overflow-y-auto rounded-card bg-surface p-6 shadow-card lg:block lg:max-h-full xl:w-auto xl:max-w-120 xl:min-w-0 xl:flex-1 xl:shrink xl:p-4">
-                  <HomieDetails homie={deck.current} mine={mine} />
-                </aside>
-              )}
+              {deck.current && <HomieBeside key={deck.current.id} homie={deck.current} mine={mine} />}
             </div>
           ) : deck.left.length === 0 ? (
             <div className="clear-space flex-1">{homies.length === 0 ? nobody : seenAll}</div>

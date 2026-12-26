@@ -36,6 +36,12 @@ export const FOOD: LifestyleId[] = ["veg", "eggetarian", "jain", "halal", "nonve
 /** The languages offered as filters. */
 export const LANGUAGES: LanguageId[] = ["english", "hindi", "gujarati", "punjabi", "tamil", "telugu", "urdu", "bengali", "marathi", "malayalam", "french"];
 
+/** What `toChips` leaves out at this `max`, so another place can show it. */
+export function leftOut(ids: readonly LifestyleId[], max: number): LifestyleId[] {
+  const plain = ids.filter((id) => !(id in SPOKEN));
+  return plain.slice(plain.length < ids.length ? max - 1 : max);
+}
+
 export type Chip = Entry & { key: string };
 
 /**

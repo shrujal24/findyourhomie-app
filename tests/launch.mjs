@@ -4,7 +4,8 @@ import { spawn } from "node:child_process";
 import { chromium } from "playwright-core";
 
 const PORT = 3190, base = `http://localhost:${PORT}`;
-const app = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(PORT)], { stdio: "ignore" });
+// Without keys the app opens on samples, so the tabs can be reached without an account.
+const app = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(PORT)], { stdio: "ignore", env: { ...process.env, SUPABASE_URL: "", SUPABASE_PUBLISHABLE_KEY: "", SUPABASE_SECRET_KEY: "" } });
 for (let i = 0; i < 100 && !(await fetch(`${base}/offline`).then((r) => r.ok, () => false)); i++) await new Promise((r) => setTimeout(r, 200));
 const browser = await chromium.launch({ channel: "chrome" });
 let failed = 0;

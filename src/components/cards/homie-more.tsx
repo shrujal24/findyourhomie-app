@@ -1,14 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Gallery } from "@/components/ui/gallery";
 import { PROMPTS, type Prompts } from "@/lib/onboarding/questions";
 import type { Homie } from "@/lib/types";
 
 type More = { photos: string[]; prompts: Prompts };
 
-/** The rest of someone's profile: other photos, and the lines they finished. Loaded only when their profile is open. */
-export function HomieMore({ homie }: { homie: Homie }) {
+/** The rest of someone's profile: other photos, and the lines they finished. Loaded only when their profile is open. `nothing` shows if they haven't added any. */
+export function HomieMore({ homie, nothing }: { homie: Homie; nothing?: ReactNode }) {
   const [more, setMore] = useState<More | null>(null);
   useEffect(() => {
     const stop = new AbortController();
@@ -18,6 +18,7 @@ export function HomieMore({ homie }: { homie: Homie }) {
   }, [homie.id]);
   if (!more) return null;
   const lines = PROMPTS.filter((p) => more.prompts[p.id]);
+  if (lines.length + more.photos.length === 0) return nothing;
   return (
     <>
       {lines.length > 0 && (
