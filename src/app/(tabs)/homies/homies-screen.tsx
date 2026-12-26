@@ -187,7 +187,7 @@ export function HomiesScreen({ homies: given, feed: real }: { homies: Homie[]; f
                   label="Homies near you"
                   deck={deck}
                   yes={{ label: "Homie", icon: <Hand size={22} aria-hidden="true" /> }}
-                  renderCard={(h) => <HomieSwipeCard beside homie={h} mine={mine} onOpen={() => setOpen(h)} />}
+                  renderCard={(h) => <HomieSwipeCard homie={h} mine={mine} onOpen={() => setOpen(h)} />}
                   onSwiped={(h, direction) => void swiped(h, direction)}
                   onUndo={undoLast}
                   controlRef={fly}
@@ -214,8 +214,8 @@ export function HomiesScreen({ homies: given, feed: real }: { homies: Homie[]; f
         open={open !== null} onClose={() => setOpen(null)} homie={profile} mine={mine}
         safety={profile && real && !profile.sample ? { label: "Block or report", onClick: () => { setSafety(profile); setOpen(null); } } : undefined}
         footer={profile && <>
-          <Button size="lg" variant="secondary" icon={<X size={22} strokeWidth={2.6} aria-hidden="true" />} onClick={() => choose(profile, "left")}>Pass</Button>
-          <Button size="lg" className="flex-1" icon={<Hand size={22} aria-hidden="true" />} onClick={() => choose(profile, "right")}>Homie</Button>
+          <Button size="lg" variant="secondary" className="max-xs:px-6!" icon={<X size={22} strokeWidth={2.6} aria-hidden="true" />} onClick={() => choose(profile, "left")}>Pass</Button>
+          <Button size="lg" className="flex-1 max-xs:px-6!" icon={<Hand size={22} aria-hidden="true" />} onClick={() => choose(profile, "right")}>Homie</Button>
         </>}
       />
       <SafetySheet open={safety !== null} onClose={() => setSafety(null)} person={concern ?? { id: "", name: "" }} onGone={() => { if (concern) { deck.settle(concern.id); dropHomie(concern.id); } }} />

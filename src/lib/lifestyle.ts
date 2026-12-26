@@ -36,6 +36,15 @@ export const FOOD: LifestyleId[] = ["veg", "eggetarian", "jain", "halal", "nonve
 /** The languages offered as filters. */
 export const LANGUAGES: LanguageId[] = ["english", "hindi", "gujarati", "punjabi", "tamil", "telugu", "urdu", "bengali", "marathi", "malayalam", "french"];
 
+/** The one row of chips on a person's card: two that always fit, and languages only when there is nothing else. */
+export function onHomieCard(ids: readonly LifestyleId[]): LifestyleId[] {
+  const plain = ids.filter((id) => !(id in SPOKEN));
+  return (plain.length ? plain : ids).slice(0, 2);
+}
+
+/** How many chips fit on a room's swipe card. The panel beside it on computers shows the rest. */
+export const CARD_CHIPS = 4;
+
 /** What `toChips` leaves out at this `max`, so another place can show it. */
 export function leftOut(ids: readonly LifestyleId[], max: number): LifestyleId[] {
   const plain = ids.filter((id) => !(id in SPOKEN));

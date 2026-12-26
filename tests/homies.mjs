@@ -78,7 +78,7 @@ async function deck() {
   check("deck: the closest match comes first", (await top()) === "Aasha, 26", await top());
   const card = page.locator("div:not([inert]) > article").first();
   const text = await card.innerText();
-  check("deck: shows areas, budget and what we share", ["Etobicoke, Brampton +1", "$700 to $1,000", "Vegetarian", "Super tidy", "Where you match", "Speaks Gujarati · English"].every((t) => text.includes(t)), text.replace(/\n/g, " | "));
+  check("deck: shows areas, budget and what we share", ["Etobicoke, Brampton +1", "$700 to $1,000", "Vegetarian", "Super tidy", "Where you match"].every((t) => text.includes(t)), text.replace(/\n/g, " | "));
   check("deck: a real score, and no made-up badges", (await card.getByRole("img", { name: "100% match" }).count()) === 1 && (await card.getByRole("img", { name: "Verified" }).count()) === 0);
   check("deck: nobody is marked as a sample, and no sample people", (await card.getByText("Sample").count()) === 0 && !(await page.content()).includes("Diya"));
   await page.waitForTimeout(600);

@@ -2,12 +2,12 @@ import type { ReactNode } from "react";
 import { LifestyleChips } from "@/components/ui/chips";
 import { Gallery } from "@/components/ui/gallery";
 import { compare, housemates } from "@/lib/filters";
-import { leftOut, type LifestyleId } from "@/lib/lifestyle";
+import { CARD_CHIPS, leftOut, onHomieCard, type LifestyleId } from "@/lib/lifestyle";
 import { isWhole } from "@/lib/rooms";
 import type { Homie, Room } from "@/lib/types";
 import { HabitList } from "./habit-list";
 import { HomieMore } from "./homie-more";
-import { CARD_CHIPS, RoomFactGrid } from "./room-cards";
+import { RoomFactGrid } from "./room-cards";
 
 /** The panel beside the swipe card on computers. It never repeats what the card already says: tap the card for everything in one place. */
 export function Beside({ label, children }: { label: string; children: ReactNode }) {
@@ -20,9 +20,9 @@ export function Beside({ label, children }: { label: string; children: ReactNode
 }
 
 /** Chips there was no space for on the card, then everything we don't share. */
-function restOf(lifestyle: LifestyleId[], mine?: LifestyleId[]) {
+function restOf(lifestyle: LifestyleId[], mine?: LifestyleId[], left = (ids: LifestyleId[]) => leftOut(ids, CARD_CHIPS)) {
   const { shared, different } = compare(lifestyle, mine);
-  return shared.length ? { also: leftOut(shared, CARD_CHIPS), rest: different } : { also: [], rest: leftOut(lifestyle, CARD_CHIPS) };
+  return shared.length ? { also: left(shared), rest: different } : { also: [], rest: left(lifestyle) };
 }
 
 function Chips({ title, ids, shared }: { title: string; ids: LifestyleId[]; shared?: boolean }) {
@@ -31,10 +31,10 @@ function Chips({ title, ids, shared }: { title: string; ids: LifestyleId[]; shar
 }
 
 export function HomieBeside({ homie, mine }: { homie: Homie; mine?: LifestyleId[] }) {
-  const { also, rest } = restOf(homie.lifestyle, mine);
+  const { also, rest } = restOf(homie.lifestyle, mine, (ids) => { const seen = onHomieCard(ids); return ids.filter((id) => !seen.includes(id)); });
   return (
     <Beside label={`More about ${homie.name}`}>
-      {homie.bio && <p className="rounded-panel bg-surface-warm p-4 text-body leading-relaxed">{homie.bio}</p>}
+      {homie.bio && homie.bio !== homie.headline && <p className="rounded-panel bg-surface-warm p-4 text-body leading-relaxed">{homie.bio}</p>}
       <Chips title="You also share" ids={also} shared />
       <Chips title="Good to know" ids={rest} />
       <HabitList people={[homie.habits]} chips={homie.lifestyle} />

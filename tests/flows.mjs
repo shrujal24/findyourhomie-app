@@ -336,17 +336,49 @@ async function searching() {
   await context.close();
 }
 
-/** Cards are plain white, whatever the photo. */
-async function whiteCards() {
+/** Words on the photo: each layer takes its colour from its own photo, and white stays readable on all of them. */
+async function onPhoto() {
   const { page, context } = await open("/homies");
-  const card = page.locator("div:not([inert]) > article").first(), seen = [];
-  for (let i = 0; i < 3; i++) {
-    seen.push(await card.evaluate((e) => { const c = getComputedStyle(e); return `${c.backgroundColor} ${c.backgroundImage}`; }));
+  const card = page.locator("div:not([inert]) > article").first(), shades = [];
+  let worst = 99, clear = true;
+  const box = await card.locator("img").first().boundingBox({ timeout: 3000 }).catch(() => null), frame = await card.boundingBox();
+  check("on the photo: the photo fills the card", !box || (box.height >= frame.height - 1 && box.width >= frame.width - 1), JSON.stringify(box));
+  for (let i = 0; i < 6; i++) {
+    await pause(page, 500);
+    shades.push(await card.locator(".photo-veil").evaluate((e) => getComputedStyle(e).getPropertyValue("--shade")));
+    const found = await contrast(page, card);
+    worst = Math.min(worst, found.worst);
+    clear &&= found.clear;
     await page.getByRole("button", { name: "Pass", exact: true }).click();
-    await pause(page, 700);
+    await pause(page, 600);
   }
-  check("cards: always plain white", seen.every((c) => c === "rgb(255, 255, 255) none"));
+  check("on the photo: each card takes its colour from its own photo", new Set(shades).size >= 4, shades.join());
+  check(`on the photo: white words are easy to read (${worst.toFixed(1)}, needs 4.5)`, worst >= 4.5);
+  check("on the photo: the words leave most of the photo clear", clear);
   await context.close();
+}
+
+/** Hides the words, photographs what is behind them, and measures white against it in small squares. */
+async function contrast(page, card) {
+  const boxes = await card.evaluate((e) => {
+    const veil = e.querySelector(".photo-veil"), words = [...veil.querySelectorAll("h2, p, h3, li")].filter((w) => w.checkVisibility()).map((w) => w.getBoundingClientRect()).map(({ x, y, width, height }) => ({ x, y, width, height }));
+    veil.querySelectorAll("*").forEach((w) => { w.dataset.was = w.style.cssText; w.style.cssText += ";color:transparent!important;stroke:transparent;fill:transparent"; });
+    return { words, clear: words[0].y - e.getBoundingClientRect().y > e.clientHeight * 0.45 };
+  });
+  const shot = (await page.screenshot({ scale: "css" })).toString("base64");
+  const worst = await page.evaluate(async ({ shot, words }) => {
+    const img = new Image(); img.src = `data:image/png;base64,${shot}`; await img.decode();
+    const pen = Object.assign(document.createElement("canvas"), { width: img.width, height: img.height }).getContext("2d"); pen.drawImage(img, 0, 0);
+    const lin = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); let worst = 99;
+    for (const w of words) for (let x = w.x; x + 6 < w.x + w.width; x += 6) for (let y = w.y; y + 6 < w.y + w.height; y += 6) {
+      const { data } = pen.getImageData(x, y, 6, 6), c = [0, 0, 0];
+      for (let i = 0; i < data.length; i += 4) for (let k = 0; k < 3; k++) c[k] += data[i + k] / 36;
+      worst = Math.min(worst, 1.05 / (0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]) + 0.05));
+    }
+    document.querySelectorAll("[data-was]").forEach((w) => { w.style.cssText = w.dataset.was; delete w.dataset.was; });
+    return worst;
+  }, { shot, words: boxes.words });
+  return { worst, clear: boxes.clear };
 }
 
 async function happening() {
@@ -401,7 +433,7 @@ async function happening() {
 async function beside() {
   const { page, context } = await open("/homies", { viewport: { width: 1440, height: 900 } });
   const more = await page.getByRole("complementary", { name: "More about Diya" }).innerText();
-  check("beside: the panel doesn't repeat the card", more.includes("dal dhokli") && !/Etobicoke|\$750|Nursing|Where you match|Early bird/.test(more), more.slice(0, 200));
+  check("beside: the panel doesn't repeat the card", more.includes("dal dhokli") && !/Etobicoke|\$750|Nursing|Where you match/.test(more), more.slice(0, 200));
   await page.goto(`${base}/rooms`);
   await pause(page, 900);
   const room = await page.getByRole("complementary", { name: "More about this room" }).innerText(), card = await page.locator("article:visible").first().boundingBox();
@@ -415,6 +447,7 @@ async function beside() {
 async function rail() {
   const { page, context } = await open("/homies", { viewport: { width: 1440, height: 900 } });
   const side = page.getByRole("complementary", { name: "Around you" });
+  await side.getByRole("listitem").nth(4).waitFor({ timeout: 8000 }).catch(() => {});
   check("rail: five items beside the deck, and no ticker", (await side.getByRole("listitem").count()) === 5 && !(await page.getByRole("button", { name: /^Happening near you/ }).isVisible()));
   await side.getByRole("button", { name: "Get verified" }).click();
   check("rail: Get verified says it isn't open yet", await page.getByText("ID checks aren't open yet").isVisible());
@@ -437,7 +470,7 @@ async function rail() {
   await context.close();
 }
 
-await Promise.all([deck, searching, whiteCards, happening, rail, beside, rooms, habits, meAndRequests, inputs, offline, iphone, suggestInstall, welcome].map((run) => run().catch((e) => check(`${run.name} (${e.message.split("\n")[0]})`, false))));
+await Promise.all([deck, searching, onPhoto, happening, rail, beside, rooms, habits, meAndRequests, inputs, offline, iphone, suggestInstall, welcome].map((run) => run().catch((e) => check(`${run.name} (${e.message.split("\n")[0]})`, false))));
 await browser.close();
 console.log(failed ? `\n${failed} failed` : "\nAll flows pass");
 process.exit(failed ? 1 : 0);

@@ -193,8 +193,14 @@
   .full-page[open] { opacity: 1; }
   @starting-style { .full-page[open] { opacity: 0; transform: translateY(16px); } }
 }
-/* Keeps white words readable over any photo, even a white one. */
-.photo-shade { background: linear-gradient(to top, color-mix(in srgb, var(--ink) 92%, transparent), color-mix(in srgb, var(--ink) 74%, transparent) 55%, transparent); }
+/* Behind words on a photo. `--shade` comes from the bottom of that photo (lib/photo-shade.ts), see-through and dark enough for
+   white text. It is even behind the words, then fades away above them over `--fade`. */
+@property --shade { syntax: "<color>"; inherits: true; initial-value: rgb(6 75 77 / 0.86); }
+.photo-veil {
+  padding-top: var(--fade);
+  background: linear-gradient(to top, var(--shade) calc(100% - var(--fade)), color-mix(in srgb, var(--shade) 50%, transparent) calc(100% - var(--fade) * 0.45), transparent);
+  transition: --shade var(--motion-base) var(--ease-out);
+}
 
 /* DateField. The real input lies unseen under our own wording of the date. With a mouse or keyboard it shows
    while in use, since the day, month and year are typed there. */

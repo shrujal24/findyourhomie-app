@@ -7,7 +7,7 @@ import { Gallery } from "@/components/ui/gallery";
 import { Photo } from "@/components/ui/photo";
 import { cn } from "@/lib/cn";
 import { compare, money, housemates, nameAge } from "@/lib/filters";
-import type { LifestyleId } from "@/lib/lifestyle";
+import { CARD_CHIPS, type LifestyleId } from "@/lib/lifestyle";
 import { homieById } from "@/lib/mock-data";
 import { isWhole } from "@/lib/rooms";
 import type { Room } from "@/lib/types";
@@ -24,8 +24,6 @@ export const NoRoomPhoto = ({ room, tall }: { room: Pick<Room, "look">; tall?: b
   ? <RoomArt look={room.look} tall={tall} className="size-full" />
   : <div className="grid size-full place-items-center bg-sage text-primary"><BedDouble size={32} strokeWidth={1.75} aria-hidden="true" /></div>;
 
-/** How many chips a swipe card has space for. */
-export const CARD_CHIPS = 4;
 
 /** Bookmark and match badge, side by side in the photo's top right corner. */
 function CornerActions({ room, saved, onSave, small = false }: Pick<SaveProps, "saved" | "onSave"> & { room: Room; small?: boolean }) {

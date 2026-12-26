@@ -2,10 +2,7 @@
 
 import { ArrowLeft, Briefcase, CalendarDays, Flag, MapPin, Utensils, Wallet } from "lucide-react";
 import { useEffect, useId, useRef, type ReactNode } from "react";
-import { HomieArt } from "@/components/brand/homie-art";
 import { LifestyleChips } from "@/components/ui/chips";
-import { Nobody } from "@/components/ui/nobody";
-import { Photo } from "@/components/ui/photo";
 import { useBackCloses } from "@/components/ui/use-back-closes";
 import { compare, money, nameAge } from "@/lib/filters";
 import { FOOD, LIFESTYLE, type LifestyleId } from "@/lib/lifestyle";
@@ -13,6 +10,7 @@ import type { Homie } from "@/lib/types";
 import { HabitList } from "./habit-list";
 import { SampleTag, Verified } from "./homie-cards";
 import { HomieMore } from "./homie-more";
+import { OnPhoto } from "./on-photo";
 
 type Props = {
   open: boolean;
@@ -48,20 +46,21 @@ export function HomiePage({ open, onClose, homie, mine, safety, footer }: Props)
       {homie && <>
         <div ref={top} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           <div className="mx-auto w-full max-w-300 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-12 lg:p-6">
-            <div className="relative h-[46dvh] max-h-120 min-h-72 lg:sticky lg:top-6 lg:h-[calc(100dvh-10rem)] lg:max-h-190 lg:self-start lg:overflow-hidden lg:rounded-card lg:shadow-card">
-              <Photo photo={homie.photo} alt={`${homie.name}'s photo`} sizes="(min-width: 1024px) 540px, 100vw" className="size-full" fallback={homie.look ? <HomieArt look={homie.look} crop="card" className="size-full" /> : <Nobody />} />
-              <div aria-hidden="true" className="photo-shade absolute inset-x-0 bottom-0 h-56" />
+            <div className="relative h-[56dvh] max-h-140 min-h-80 lg:sticky lg:top-6 lg:h-[calc(100dvh-10rem)] lg:max-h-190 lg:self-start lg:overflow-hidden lg:rounded-card lg:shadow-card">
+              <OnPhoto homie={homie} sizes="(min-width: 1024px) 540px, 100vw" className="px-6 pb-6 [--fade:88px]">
+                <h2 id={title} tabIndex={-1} className="flex items-center gap-2 text-display font-bold outline-none"><span className="truncate">{nameAge(homie)}</span>{homie.verified && <Verified />}</h2>
+                <div className="flex items-end justify-between gap-3">
+                <div className="min-w-0">
+                  {homie.headline && <p className="mt-1 text-pretty">{homie.headline}</p>}
+                  <p className="mt-1 flex items-start gap-1 text-body"><MapPin size={18} className="mt-1 shrink-0" aria-hidden="true" />{homie.area}</p>
+                </div>
+                {homie.match !== null && <p className="shrink-0 rounded-full bg-mint px-4 py-2 font-display text-small font-bold text-ink">{homie.match}% match</p>}
+                </div>
+              </OnPhoto>
               <div className="absolute inset-x-4 top-[max(16px,env(safe-area-inset-top))] flex items-center gap-3">
                 <button type="button" aria-label="Back" onClick={onClose} className={ROUND}><ArrowLeft size={22} aria-hidden="true" /></button>
                 {homie.sample && <SampleTag />}
                 {safety && <button type="button" aria-label={safety.label} onClick={safety.onClick} className={`${ROUND} ml-auto`}><Flag size={20} aria-hidden="true" /></button>}
-              </div>
-              <div className="absolute inset-x-6 bottom-6 flex items-end justify-between gap-3 text-surface">
-                <div className="min-w-0">
-                  <h2 id={title} tabIndex={-1} className="flex items-center gap-2 text-display font-bold outline-none"><span className="truncate">{nameAge(homie)}</span>{homie.verified && <Verified />}</h2>
-                  <p className="mt-1 flex items-start gap-1 text-body"><MapPin size={18} className="mt-1 shrink-0" aria-hidden="true" />{homie.area}</p>
-                </div>
-                {homie.match !== null && <p className="shrink-0 rounded-full bg-mint px-4 py-2 font-display text-small font-bold text-ink">{homie.match}% match</p>}
               </div>
             </div>
             <div className="min-w-0 pb-8 lg:pb-0">
@@ -108,7 +107,7 @@ function About({ homie, mine }: { homie: Homie; mine?: LifestyleId[] }) {
           <LifestyleChips ids={shared} shared size="sm" />
         </section>
       )}
-      {homie.bio && <section><h3 className="mb-2 text-title font-semibold">About {homie.name}</h3><p className="leading-relaxed">{homie.bio}</p></section>}
+      {homie.bio && homie.bio !== homie.headline && <section><h3 className="mb-2 text-title font-semibold">About {homie.name}</h3><p className="leading-relaxed">{homie.bio}</p></section>}
       {different.length > 0 && <section><h3 className="mb-3 text-title font-semibold">Lifestyle</h3><LifestyleChips ids={different} size="sm" tilted={false} /></section>}
       <HabitList people={[homie.habits]} chips={homie.lifestyle} />
       {!homie.sample && <HomieMore key={homie.id} homie={homie} />}
