@@ -59,13 +59,25 @@ async function deck() {
   await page.mouse.click(195, 250);
   await pause(page);
   check("a tap opens the profile", (await sheets(page)) === 1);
-  const box = await page.locator("dialog[open]").boundingBox();
-  await page.mouse.move(195, box.y + 14);
-  await page.mouse.down();
-  await page.mouse.move(195, box.y + 200, { steps: 8 });
-  await page.mouse.up();
+  const profile = page.locator("dialog[open]"), box = await profile.boundingBox(), who = await top();
+  check("profile: fills the whole screen", box.x === 0 && box.y === 0 && box.width === 390 && box.height === 844);
+  check("profile: says who it is first", (await profile.locator("h2").innerText()) === who);
+  await page.goBack();
   await pause(page);
-  check("dragging the sheet down closes it", (await sheets(page)) === 0);
+  check("profile: the phone's Back button closes it, on the same card", (await sheets(page)) === 0 && page.url().endsWith("/homies") && (await top()) === who);
+  await page.mouse.click(195, 250);
+  await pause(page);
+  await profile.getByRole("button", { name: "Back" }).click();
+  await pause(page);
+  check("profile: so does the arrow", (await sheets(page)) === 0 && page.url().endsWith("/homies"));
+  await page.mouse.click(195, 250);
+  await pause(page);
+  await profile.getByRole("button", { name: "Pass", exact: true }).click();
+  await pause(page, 900);
+  check("profile: Pass goes back and moves to the next card", (await sheets(page)) === 0 && (await top()) !== who);
+  await page.goBack();
+  await page.waitForURL("**/chats");
+  check("profile: leaves nothing behind in the history", true);
   await context.close();
 }
 
@@ -151,7 +163,7 @@ async function habits() {
   await pause(page);
   await page.locator("div:not([inert]) > article").getByRole("button", { name: /^See .*'s profile$/ }).filter({ visible: true }).first().click();
   await pause(page);
-  check("habits: a profile shows the answers", await sheet.locator("dl div", { hasText: "Work or study" }).isVisible());
+  check("habits: a profile shows the answers", /Mostly out|Mostly home|Day to day/.test(await sheet.innerText()));
   await context.close();
 }
 
@@ -288,6 +300,42 @@ async function suggestInstall() {
   ]);
 }
 
+/** Search in plain words, on both decks. */
+async function searching() {
+  const { page, context } = await open("/homies");
+  const box = page.getByRole("searchbox", { name: "Search homies" }), card = page.locator("div:not([inert]) > article:visible").first();
+  const text = async () => (await card.innerText({ timeout: 2000 }).catch(() => "")), find = async (words) => { await box.fill(words); await pause(page, 500); };
+  const budget = async () => (await text()).match(/\$([\d,]+) to \$([\d,]+)/).slice(1).map((n) => Number(n.replace(",", "")));
+  await box.click();
+  await page.getByRole("button", { name: "Vegetarian", exact: true }).click();
+  await pause(page, 500);
+  check("search: an idea is one tap, and puts the keyboard away", (await box.inputValue()) === "Vegetarian" && !(await box.evaluate((e) => e === document.activeElement)) && !(await page.getByText("Try", { exact: true }).count()));
+  await page.getByRole("button", { name: /^See / }).filter({ visible: true }).last().click(); await pause(page);
+  check("search: finds that food", /Vegetarian/.test(await page.locator("dialog[open]").innerText()));
+  await page.keyboard.press("Escape"); await pause(page);
+  await find("mississauga under 800");
+  check("search: a place and a budget", /Mississauga|Port Credit|Erin Mills/.test(await text()) && (await budget())[0] <= 800, await text());
+  await find("bramton");
+  check("search: forgives a slip in a place name", /Brampton/.test(await text()));
+  await find("hindu");
+  check("search: never guesses at religion", await page.getByText("Nothing new for that search").isVisible());
+  await page.getByRole("button", { name: "Clear search" }).last().click(); await pause(page);
+  check("search: clearing brings everyone back", (await box.inputValue()) === "" && (await card.isVisible()));
+  await box.pressSequentially("punj"); 
+  await page.getByRole("button", { name: "Punjabi", exact: true }).click(); await pause(page, 500);
+  check("search: finishes a word", (await box.inputValue()) === "Punjabi" && await card.isVisible());
+  check("search: no totals", !/\d+ (homies|results|people)( |$)/.test(await page.getByRole("search").innerText()));
+  await page.goto(`${base}/rooms`); await pause(page, 900);
+  const rooms = page.getByRole("searchbox", { name: "Search rooms" });
+  for (const [words, expected] of [["basement", /Basement/], ["whole apartment", /One bedroom/], ["furnished under 900", /\$[5-8]\d\d/]]) {
+    await rooms.fill(words); await pause(page, 500);
+    check(`search: rooms by "${words}"`, expected.test(await text()));
+  }
+  await page.setViewportSize({ width: 320, height: 568 }); await rooms.fill(""); await rooms.click(); await pause(page, 400);
+  check("search: fits the smallest phone", await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await context.close();
+}
+
 /** Cards are plain white, whatever the photo. */
 async function whiteCards() {
   const { page, context } = await open("/homies");
@@ -389,7 +437,7 @@ async function rail() {
   await context.close();
 }
 
-await Promise.all([deck, whiteCards, happening, rail, beside, rooms, habits, meAndRequests, inputs, offline, iphone, suggestInstall, welcome].map((run) => run().catch((e) => check(`${run.name} (${e.message.split("\n")[0]})`, false))));
+await Promise.all([deck, searching, whiteCards, happening, rail, beside, rooms, habits, meAndRequests, inputs, offline, iphone, suggestInstall, welcome].map((run) => run().catch((e) => check(`${run.name} (${e.message.split("\n")[0]})`, false))));
 await browser.close();
 console.log(failed ? `\n${failed} failed` : "\nAll flows pass");
 process.exit(failed ? 1 : 0);

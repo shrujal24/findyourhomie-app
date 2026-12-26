@@ -6,7 +6,6 @@ import { useState } from "react";
 import { dropRequest, syncChats } from "@/components/chat/store";
 import { useTakeBack } from "@/components/rooms/ask";
 import { Avatar } from "@/components/ui/avatar";
-import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Button, buttonClass } from "@/components/ui/button";
 import { LifestyleChips } from "@/components/ui/chips";
 import { Countdown } from "@/components/ui/countdown";
@@ -16,7 +15,8 @@ import { compare, money, nameAge } from "@/lib/filters";
 import type { LifestyleId } from "@/lib/lifestyle";
 import { answerRequest } from "@/lib/room-actions";
 import type { IncomingRequest, SentRequest } from "@/lib/types";
-import { HomieDetails, SampleTag, Verified } from "./homie-cards";
+import { SampleTag, Verified } from "./homie-cards";
+import { HomiePage } from "./homie-page";
 import { MatchBadge } from "./match-badge";
 import { NoRoomPhoto } from "./room-cards";
 
@@ -58,7 +58,7 @@ export function IncomingRequestCard({ request, mine }: { request: IncomingReques
         <Button variant="secondary" full loading={busy === "no"} disabled={busy !== null} onClick={() => void answer(false)} aria-label={`Decline ${homie.name}`}>Decline</Button>
         <Button full loading={busy === "yes"} disabled={busy !== null} onClick={() => void answer(true)} aria-label={`Accept ${homie.name}`}>Accept</Button>
       </div>
-      <BottomSheet open={profile} onClose={() => setProfile(false)} title={nameAge(homie)}><HomieDetails homie={homie} mine={mine} /></BottomSheet>
+      <HomiePage open={profile} onClose={() => setProfile(false)} homie={homie} mine={mine} />
     </article>
   );
 }

@@ -171,7 +171,8 @@ deck gains a details panel. Desktop is laid out on purpose, not a stretched phon
 
 | Technique | Use it for | Not for |
 | --- | --- | --- |
-| Liquid glass (`glass`) | The tab bar, controls floating over photos | Cards, forms, page sections |
+| Liquid glass (`glass`) | Controls floating over photos | Cards, forms, page sections |
+| Teal glass (`glass-teal`, `glass-drop` for the chosen tab) | The phone tab bar, with white icons and labels | Anything else |
 | Soft glass (`glass-soft`) | Secondary buttons and segmented controls on cream or sage | Anything over a photo, the main button, inputs, errors |
 | Frosted pane (`glass-pane`, on `sidebar-glow`) | The desktop sidebar | Anything else |
 | Glass sheet (`sheet-glass`, `<BottomSheet glass>`) | The install dialog: short floating messages with no fields | Forms, filters, long content |

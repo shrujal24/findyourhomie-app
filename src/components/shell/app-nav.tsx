@@ -43,17 +43,17 @@ function TabIcon({ tab, active }: { tab: Tab; active: boolean }) {
 
 const srNote = (tab: Tab) => (tab.count ? `, ${tab.count} unread` : tab.dot ? (tab.href === "/me" ? ", new notifications" : ", new matches") : "");
 
-/** Bottom tab bar on phones and tablets. */
+/** Bottom tab bar on phones and tablets: teal glass with white icons. */
 export function TabBar({ active, inline = false, news }: { active: string; inline?: boolean; news?: News }) {
   return (
-    <nav aria-label="Main" className={cn("glass rounded-t-panel shadow-nav", !inline && "fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom)] lg:hidden")}>
+    <nav aria-label="Main" className={cn("glass-teal rounded-t-panel shadow-nav", !inline && "fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom)] lg:hidden")}>
       <ul className="mx-auto flex h-(--nav-h) max-w-130 items-center px-2">
         {withNews(news).map((tab) => {
           const on = active.startsWith(tab.href);
           return (
             <li key={tab.href} className="min-w-0 flex-1">
-              <Link href={tab.href} aria-current={on ? "page" : undefined} className={cn("flex h-14 flex-col items-center justify-center gap-1 rounded-control", on ? "text-ink" : "text-ink-soft")}>
-                <span className={cn("grid h-8 w-14 place-items-center rounded-full transition duration-base", on && "bg-mint")}><TabIcon tab={tab} active={on} /></span>
+              <Link href={tab.href} aria-current={on ? "page" : undefined} className={cn("flex h-14 flex-col items-center justify-center gap-1 rounded-control transition duration-fast active:scale-95")}>
+                <span className={cn("grid h-8 w-14 place-items-center rounded-full transition duration-base", on && "glass-drop")}><TabIcon tab={tab} active={on} /></span>
                 <span className={cn("text-caption leading-none", on ? "font-bold" : "font-medium")}>{tab.label}<span className="sr-only">{srNote(tab)}</span></span>
               </Link>
             </li>

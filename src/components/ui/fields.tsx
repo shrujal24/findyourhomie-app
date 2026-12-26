@@ -124,7 +124,7 @@ type SearchBarProps = { label: string; placeholder: string; value: string; onCha
 export function SearchBar({ label, placeholder, value, onChange, disabled, className }: SearchBarProps) {
   const ref = useRef<HTMLInputElement>(null);
   return (
-    <div className={cn("flex min-h-12 items-center gap-2 rounded-full bg-surface pl-4 shadow-sticker ring-primary focus-within:ring-3 has-disabled:opacity-50", className)}>
+    <div className={cn("flex min-h-12 items-center gap-2 rounded-full bg-surface pl-4 shadow-sticker ring-primary focus-within:ring-3 has-disabled:opacity-50 w-full", !value && "pr-4", className)}>
       <Search size={20} className="shrink-0 text-ink-soft" aria-hidden="true" />
       <input
         ref={ref}
@@ -137,14 +137,14 @@ export function SearchBar({ label, placeholder, value, onChange, disabled, class
         onChange={(e) => onChange(e.target.value)}
         className="min-h-12 w-full min-w-0 bg-transparent text-body outline-none placeholder:text-ink-soft [&::-webkit-search-cancel-button]:hidden"
       />
-      <button
+      {value && <button
         type="button"
         aria-label="Clear search"
         onClick={() => { onChange(""); ref.current?.focus(); }}
-        className={cn("grid size-11 shrink-0 place-items-center rounded-full text-ink-soft", !value && "invisible")}
+        className="grid size-11 shrink-0 place-items-center rounded-full text-ink-soft"
       >
         <X size={18} aria-hidden="true" />
-      </button>
+      </button>}
     </div>
   );
 }

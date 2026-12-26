@@ -16,6 +16,7 @@ import { RequestSheet, useTakeBack } from "@/components/rooms/ask";
 import { useAppState } from "@/components/shell/app-state";
 import { FilterControl } from "@/components/shell/filter-sheet";
 import { Neighbourhood } from "@/components/shell/neighbourhood";
+import { DeckSearch, NoneFound } from "@/components/shell/deck-search";
 import { TopBar } from "@/components/shell/top-bar";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Button, buttonClass } from "@/components/ui/button";
@@ -23,6 +24,7 @@ import { EmptyState } from "@/components/ui/feedback";
 import { ShareButton } from "@/components/ui/share-button";
 import { useToast } from "@/components/ui/toast";
 import { filterRooms, NO_FILTERS } from "@/lib/filters";
+import { searchRooms } from "@/lib/search";
 import type { LifestyleId } from "@/lib/lifestyle";
 import { forgetRoomPasses, passRoom, unpassRoom, viewedRoom } from "@/lib/room-actions";
 import type { QuickId } from "@/lib/quick-questions";
@@ -43,7 +45,8 @@ export function RoomsScreen({ rooms: given, mine, ask }: { rooms: Room[]; mine?:
   // Rooms I brought back with Undo, in case a newer list has already left them out.
   const [kept, setKept] = useState<Room[]>([]);
   const all = [...kept.filter((k) => !given.some((r) => r.id === k.id)), ...given];
-  const rooms = filterRooms(all, filters);
+  const [search, setSearch] = useState("");
+  const rooms = searchRooms(filterRooms(all, filters), search);
   const deck = useDeck(rooms);
   const fly = useRef<((direction: SwipeDirection) => void) | null>(null);
   const [restarting, restart] = useTransition();
@@ -105,9 +108,9 @@ export function RoomsScreen({ rooms: given, mine, ask }: { rooms: Room[]; mine?:
       <Neighbourhood />
       {/* Capped and centred, so nothing drifts apart on very wide screens. */}
       <div className="mx-auto flex min-h-0 w-full max-w-400 flex-1 flex-col">
-      <TopBar title="Rooms">
+      <TopBar title="Rooms" search={<DeckSearch kind="rooms" value={search} onSearch={setSearch} />}>
         <Link href="/post-room" aria-label="Post a room" className="grid size-11 shrink-0 place-items-center rounded-full bg-accent-fill text-on-accent shadow-sticker transition duration-fast hover:bg-accent-press active:scale-90 lg:hidden"><Plus size={24} strokeWidth={2.6} aria-hidden="true" /></Link>
-        <FilterControl about="home" count={(f, unknown) => filterRooms(all.filter((r) => !deck.has(r.id)), f, unknown).length} noun="rooms" hidden="In some homes, someone hasn't answered yet" />
+        <FilterControl about="home" count={(f, unknown) => searchRooms(filterRooms(all.filter((r) => !deck.has(r.id)), f, unknown), search).length} noun="rooms" hidden="In some homes, someone hasn't answered yet" />
       </TopBar>
 
         <div className="flex min-h-0 flex-1 justify-center gap-6 px-(--gutter) pt-1 lg:pb-6">
@@ -121,7 +124,7 @@ export function RoomsScreen({ rooms: given, mine, ask }: { rooms: Room[]; mine?:
               onSwiped={(r, direction) => void swiped(r, direction)}
               onUndo={undoLast}
               controlRef={fly}
-              empty={nothing}
+              empty={search && all.length > 0 ? <NoneFound text={search} onClear={() => setSearch("")} /> : nothing}
               over={quick.showing && deck.current && <QuickCard key={quick.showing} id={quick.showing} from="rooms" onClose={quick.close} />}
             />
           </div>

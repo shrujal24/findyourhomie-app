@@ -1,12 +1,13 @@
 "use client";
 
-import { Flag, Hand, X } from "lucide-react";
+import { Hand, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition, type ComponentProps } from "react";
 import { ClayArt } from "@/components/brand/clay-art";
 import { HomieBeside } from "@/components/cards/beside";
-import { HomieDetails, HomieSwipeCard } from "@/components/cards/homie-cards";
+import { HomieSwipeCard } from "@/components/cards/homie-cards";
+import { HomiePage } from "@/components/cards/homie-page";
 import { SwipeDeck } from "@/components/cards/swipe-deck";
 import { useDeck, type SwipeDirection } from "@/components/cards/use-deck";
 import { MatchMoment } from "@/components/chat/match-moment";
@@ -19,14 +20,15 @@ import { useQuickQuestion } from "@/components/quick/use-quick-question";
 import { useAppState } from "@/components/shell/app-state";
 import { FilterControl } from "@/components/shell/filter-sheet";
 import { Neighbourhood } from "@/components/shell/neighbourhood";
+import { DeckSearch, NoneFound } from "@/components/shell/deck-search";
 import { TopBar } from "@/components/shell/top-bar";
-import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { TryAgain } from "@/components/shell/try-again";
 import { Button, buttonClass } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/feedback";
 import { useToast } from "@/components/ui/toast";
 import { forgetPasses, seeMatch, swipe, undoSwipe } from "@/lib/chat-actions";
-import { filterHomies, nameAge, NO_FILTERS } from "@/lib/filters";
+import { filterHomies, NO_FILTERS } from "@/lib/filters";
+import { searchHomies } from "@/lib/search";
 import { HAPPENINGS, type Happening } from "@/lib/happening";
 import type { HomieFeed } from "@/lib/homies";
 import { ME } from "@/lib/mock-data";
@@ -48,7 +50,8 @@ export function HomiesScreen({ homies: given, feed: real }: { homies: Homie[]; f
   // People I brought back with Undo, in case a newer deck has already left them out.
   const [kept, setKept] = useState<Homie[]>([]);
   const people = [...kept.filter((k) => !given.some((h) => h.id === k.id)), ...given];
-  const homies = filterHomies(people, filters);
+  const [search, setSearch] = useState("");
+  const homies = searchHomies(filterHomies(people, filters), search);
   const deck = useDeck(homies);
   const fly = useRef<((direction: SwipeDirection) => void) | null>(null);
   const router = useRouter();
@@ -158,7 +161,7 @@ export function HomiesScreen({ homies: given, feed: real }: { homies: Homie[]; f
 
   const filterProps: Omit<ComponentProps<typeof FilterControl>, "trigger"> = {
     about: "homie",
-    count: (f, unknown) => filterHomies(undecided, f, unknown).length,
+    count: (f, unknown) => searchHomies(filterHomies(undecided, f, unknown), search).length,
     noun: "homies",
     hidden: "Some people haven't answered this yet",
   };
@@ -168,7 +171,7 @@ export function HomiesScreen({ homies: given, feed: real }: { homies: Homie[]; f
       <Neighbourhood />
       {/* Capped and centred, so nothing drifts apart on very wide screens. */}
       <div className="mx-auto flex min-h-0 w-full max-w-400 flex-1 flex-col">
-        <TopBar title="Homies">
+        <TopBar title="Homies" search={<DeckSearch kind="homies" value={search} onSearch={setSearch} />}>
           <FilterControl {...filterProps} />
         </TopBar>
 
@@ -188,7 +191,7 @@ export function HomiesScreen({ homies: given, feed: real }: { homies: Homie[]; f
                   onSwiped={(h, direction) => void swiped(h, direction)}
                   onUndo={undoLast}
                   controlRef={fly}
-                  empty={homies.length === 0 ? nobody : seenAll}
+                  empty={search && people.length > 0 ? <NoneFound text={search} onClear={() => setSearch("")} /> : homies.length === 0 ? nobody : seenAll}
                   over={quick.showing && deck.current && <QuickCard key={quick.showing} id={quick.showing} from="homies" onClose={quick.close} />}
                 />
               </div>
@@ -199,7 +202,7 @@ export function HomiesScreen({ homies: given, feed: real }: { homies: Homie[]; f
             promo={!ME.verified}
             search={
               <SearchSummary
-                filters={filters} moveIn={real ? real.moveIn : ME.moveIn} none={deck.left.length === 0} samples={deck.left.some((h) => h.sample)}
+                filters={filters} text={search} moveIn={real ? real.moveIn : ME.moveIn} none={deck.left.length === 0} samples={deck.left.some((h) => h.sample)}
                 edit={<FilterControl {...filterProps} trigger={(start) => <button type="button" onClick={start} className="min-h-11 shrink-0 font-display text-small font-semibold text-primary underline underline-offset-2 transition active:opacity-70">Edit filters</button>} />}
               />
             }
@@ -207,17 +210,14 @@ export function HomiesScreen({ homies: given, feed: real }: { homies: Homie[]; f
         </div>
       </div>
 
-      <BottomSheet open={open !== null} onClose={() => setOpen(null)} title={profile ? nameAge(profile) : "Homie"}
-        footer={profile && (
-          <div className="flex gap-3">
-            <Button variant="secondary" className="flex-1" icon={<X size={20} strokeWidth={2.6} aria-hidden="true" />} onClick={() => choose(profile, "left")}>Pass</Button>
-            <Button className="flex-1" icon={<Hand size={20} aria-hidden="true" />} onClick={() => choose(profile, "right")}>Homie</Button>
-          </div>
-        )}
-      >
-        {profile && <HomieDetails homie={profile} mine={mine} />}
-        {profile && real && !profile.sample && <div className="mt-4 text-center"><Button variant="ghost" icon={<Flag size={18} aria-hidden="true" />} onClick={() => { setSafety(profile); setOpen(null); }}>Block or report</Button></div>}
-      </BottomSheet>
+      <HomiePage
+        open={open !== null} onClose={() => setOpen(null)} homie={profile} mine={mine}
+        safety={profile && real && !profile.sample ? { label: "Block or report", onClick: () => { setSafety(profile); setOpen(null); } } : undefined}
+        footer={profile && <>
+          <Button size="lg" variant="secondary" icon={<X size={22} strokeWidth={2.6} aria-hidden="true" />} onClick={() => choose(profile, "left")}>Pass</Button>
+          <Button size="lg" className="flex-1" icon={<Hand size={22} aria-hidden="true" />} onClick={() => choose(profile, "right")}>Homie</Button>
+        </>}
+      />
       <SafetySheet open={safety !== null} onClose={() => setSafety(null)} person={concern ?? { id: "", name: "" }} onGone={() => { if (concern) { deck.settle(concern.id); dropHomie(concern.id); } }} />
       <MatchMoment homie={moment?.homie ?? null} chat={moment?.chat ?? "/chats"} me={{ photo: real?.photo, lifestyle: mine }} onClose={() => setMoment(null)} />
       <HappeningSheet open={feed} onClose={() => setFeed(false)} items={HAPPENINGS} sample onOpen={setNews} />

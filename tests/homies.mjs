@@ -201,6 +201,7 @@ async function filledUp() {
     await page.waitForTimeout(400);
     await page.getByRole("button", { name: "Homie", exact: true }).click();
     check("samples: picking one says it's a sample", await says("is a sample, so nothing was sent."));
+    check("samples: the live site never shows the test photos", !(await page.request.get(`http://localhost:${at}/homies`).then((r) => r.text())).includes("sample-photo") && (await page.request.get(`http://localhost:${at}/sample-photo?n=1`)).status() === 404);
     await context.close();
     await quickQuestions(at);
   } finally { filled.kill(); }

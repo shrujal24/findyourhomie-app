@@ -1,6 +1,5 @@
 import { BadgeCheck, CalendarDays, MapPin, Wallet } from "lucide-react";
 import { HomieArt } from "@/components/brand/homie-art";
-import { Avatar } from "@/components/ui/avatar";
 import { LifestyleChips } from "@/components/ui/chips";
 import { Nobody } from "@/components/ui/nobody";
 import { Photo } from "@/components/ui/photo";
@@ -9,8 +8,6 @@ import { compare, money, nameAge } from "@/lib/filters";
 import type { LifestyleId } from "@/lib/lifestyle";
 import type { Homie } from "@/lib/types";
 import { Fact } from "./fact";
-import { HabitList } from "./habit-list";
-import { HomieMore } from "./homie-more";
 import { MatchBadge } from "./match-badge";
 
 /** The blue tick. Blue is used for this and nothing else. */
@@ -68,37 +65,5 @@ function HomieFacts({ homie }: { homie: Homie }) {
       {homie.budget && <Fact icon={<Wallet size={16} />}>{money(homie.budget[0])} to {money(homie.budget[1])}</Fact>}
       {homie.moveIn && <Fact icon={<CalendarDays size={16} />}>{homie.moveIn}</Fact>}
     </ul>
-  );
-}
-
-/** Profile summary, used in sheets and beside a chat. */
-export function HomieDetails({ homie, mine }: Shown) {
-  const { shared, different } = compare(homie.lifestyle, mine);
-  return (
-    <div className="space-y-6">
-      <div className="flex items-center gap-4">
-        <Avatar person={homie} size={64} />
-        <div className="min-w-0 flex-1">
-          {homie.sample && <SampleTag />}
-          {homie.role && <p className="mt-1 font-semibold">{homie.role}</p>}
-          <HomieFacts homie={homie} />
-        </div>
-      </div>
-      {homie.bio && <p className="rounded-panel bg-surface-warm p-4 text-body leading-relaxed">{homie.bio}</p>}
-      {shared.length > 0 && (
-        <section>
-          <h3 className="mb-2 text-lead font-semibold">Where you match</h3>
-          <LifestyleChips ids={shared} shared size="sm" />
-        </section>
-      )}
-      {different.length > 0 && (
-        <section>
-          <h3 className="mb-2 text-lead font-semibold">{shared.length ? "Also about" : "About"} {homie.name}</h3>
-          <LifestyleChips ids={different} size="sm" tilted={false} />
-        </section>
-      )}
-      <HabitList people={[homie.habits]} />
-      {!homie.sample && <HomieMore key={homie.id} homie={homie} />}
-    </div>
   );
 }

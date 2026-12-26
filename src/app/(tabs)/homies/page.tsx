@@ -43,7 +43,7 @@ function Waiting() {
 function Frame({ children }: { children: ReactNode }) {
   return (
     <div className="flex h-[calc(100dvh-var(--nav-h)-env(safe-area-inset-bottom))] flex-col overflow-x-clip lg:h-dvh">
-      <div className="mx-auto w-full max-w-400"><TopBar title="Homies" /></div>
+      <div className="mx-auto w-full max-w-400"><TopBar title="Homies" search={<Skeleton className="h-12 w-full rounded-full" />} /></div>
       <div className="flex min-h-0 flex-1 flex-col px-(--gutter)">{children}</div>
     </div>
   );

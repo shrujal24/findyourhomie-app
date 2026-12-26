@@ -4,14 +4,15 @@ import { ArrowLeft, BedDouble, ChevronDown, ChevronRight, CloudOff, EllipsisVert
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { HomieDetails, SampleTag } from "@/components/cards/homie-cards";
+import { SampleTag } from "@/components/cards/homie-cards";
+import { HomiePage } from "@/components/cards/homie-page";
 import { Avatar } from "@/components/ui/avatar";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Button, buttonClass, IconButton } from "@/components/ui/button";
 import { EmptyState, Skeleton } from "@/components/ui/feedback";
 import { useToast } from "@/components/ui/toast";
 import type { Match } from "@/lib/chat";
-import { compare, money, nameAge } from "@/lib/filters";
+import { compare, money } from "@/lib/filters";
 import { icebreakers, roomQuestions } from "@/lib/icebreakers";
 import { sampleChat, type SampleChat } from "@/lib/sample-chats";
 import type { Homie } from "@/lib/types";
@@ -250,10 +251,7 @@ function Talk({ match }: { match: Match }) {
       {trouble && bubbles && <p role="status" className="shrink-0 bg-surface-warm px-4 py-2 text-center text-small">No connection. We&apos;ll keep trying.</p>}
       <Composer name={homie.name} text={text} onText={write} onSend={send} boxRef={box} onPhoto={(file) => { atEnd.current = true; void after(sendTo(id, { photo: file })); }} />
 
-      <BottomSheet open={sheet === "profile"} onClose={() => setSheet(null)} title={nameAge(homie)}>
-        <HomieDetails homie={homie} mine={mine} />
-        <div className="mt-4 text-center"><Button variant="ghost" onClick={() => setSheet("safety")}>Unmatch, block or report</Button></div>
-      </BottomSheet>
+      <HomiePage open={sheet === "profile"} onClose={() => setSheet((s) => (s === "profile" ? null : s))} homie={homie} mine={mine} safety={{ label: "Unmatch, block or report", onClick: () => setSheet("safety") }} />
       <SafetySheet open={sheet === "safety"} onClose={() => setSheet(null)} person={homie} match={id} onGone={() => { left.current = true; router.replace("/chats"); }} />
       <PhotoSheet src={shown} open={photo !== null} onClose={() => setPhoto(null)} />
     </>
@@ -285,7 +283,7 @@ function SampleTalk({ chat: { homie, lines } }: { chat: SampleChat }) {
         <p className="mb-3 text-small">This is a sample chat. {homie.name} isn&apos;t a real person.</p>
         <Link href={status === "visitor" ? "/sign-up" : "/homies"} className={buttonClass({ full: true })}>{status === "visitor" ? "Sign up to chat for real" : "Find real homies"}</Link>
       </div>
-      <BottomSheet open={profile} onClose={() => setProfile(false)} title={nameAge(homie)}><HomieDetails homie={homie} /></BottomSheet>
+      <HomiePage open={profile} onClose={() => setProfile(false)} homie={homie} />
     </>
   );
 }

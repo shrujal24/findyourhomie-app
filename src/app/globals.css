@@ -170,6 +170,32 @@
   }
 }
 
+/* A page that opens over another one, such as a profile. It slides in from the side like a new screen. */
+.full-page {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  flex-direction: column;
+  background: var(--canvas);
+  color: var(--ink);
+  transform: translateX(100%);
+  transition: transform var(--motion-base) var(--ease-out), overlay var(--motion-base) allow-discrete, display var(--motion-base) allow-discrete;
+}
+.full-page[open] { display: flex; transform: none; }
+@starting-style { .full-page[open] { transform: translateX(100%); } }
+@media (min-width: 1024px) {
+  .full-page { opacity: 0; transform: translateY(16px); transition-property: transform, opacity, overlay, display; }
+  .full-page[open] { opacity: 1; }
+  @starting-style { .full-page[open] { opacity: 0; transform: translateY(16px); } }
+}
+/* Keeps white words readable over any photo, even a white one. */
+.photo-shade { background: linear-gradient(to top, color-mix(in srgb, var(--ink) 92%, transparent), color-mix(in srgb, var(--ink) 74%, transparent) 55%, transparent); }
+
 /* DateField. The real input lies unseen under our own wording of the date. With a mouse or keyboard it shows
    while in use, since the day, month and year are typed there. */
 .date-field input { opacity: 0; appearance: none; }
@@ -223,6 +249,30 @@
     background: var(--surface);
     backdrop-filter: none;
   }
+}
+
+/* Teal liquid glass, for the tab bar only. White labels sit on it, so it is a deeper teal than the brand's and 84% solid:
+   that keeps them at 4.5 or better even while a white card passes underneath. Don't make it clearer. */
+@utility glass-teal {
+  --glass-teal: color-mix(in srgb, var(--primary) 55%, var(--ink));
+  border-top: 1px solid color-mix(in srgb, var(--surface) 45%, transparent);
+  background: var(--primary);
+  color: var(--surface);
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    background: color-mix(in srgb, var(--glass-teal) 84%, transparent);
+    backdrop-filter: blur(20px) saturate(1.8);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--primary);
+    backdrop-filter: none;
+  }
+  & :focus-visible { outline-color: var(--surface); }
+}
+
+/* The chosen tab on teal glass: a clear drop with a lit rim. */
+@utility glass-drop {
+  background: linear-gradient(color-mix(in srgb, var(--surface) 26%, transparent), color-mix(in srgb, var(--surface) 12%, transparent));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--surface) 38%, transparent);
 }
 
 /* Soft glass, for secondary controls on a calm, light surface: the Google button and the sign up / log in

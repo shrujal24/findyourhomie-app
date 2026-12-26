@@ -12,6 +12,7 @@ import { areaOf, spotOf, type AreaId } from "./places";
 import { monthDay, pick } from "./said";
 import { stillToAsk, type QuickId } from "./quick-questions";
 import { DECK_SIZE, samplesFor } from "./sample-homies";
+import { withSamplePhotos } from "./sample-photos";
 import type { Homie } from "./types";
 
 /** Everything about someone that other people may see, as the `homies` and `my_matches` database functions give it. */
@@ -77,7 +78,7 @@ export async function loadHomies(): Promise<HomieFeed | { problem: "signed_out" 
   const real = (people.data as Row[]).map((row) => toHomie(row, me))
     .filter(({ homie, living }) => homie.spots.length > 0 && !clashes(picks, living, me)).map(({ homie }) => homie).sort((a, b) => (b.match ?? -1) - (a.match ?? -1));
   return {
-    homies: showSamples() ? [...real, ...samplesFor(me, answers, DECK_SIZE - real.length)] : real,
+    homies: showSamples() ? [...real, ...withSamplePhotos(samplesFor(me, answers, DECK_SIZE - real.length))] : real,
     mine: traitsOf(me),
     photo: answers.photos[0],
     moveIn: answers.moving?.when === "date" && answers.moving.date ? monthDay(answers.moving.date) : answers.moving?.when === "soon" ? "soon" : undefined,

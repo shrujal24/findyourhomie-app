@@ -72,7 +72,7 @@ export async function startDbServer(port) {
           const sql = "delete from storage.objects where bucket_id = $1 and name = any ($2) returning name", gone = server ? (await db.query(sql, [bucket, body.prefixes])).rows : await as(me, sql, [bucket, body.prefixes]);
           gone.forEach((g) => files.delete(`${bucket}/${g.name}`)); return send(200, gone);
         }
-        if (!(await as(me, "select 1 from storage.objects where bucket_id = $1 and name = $2", [bucket, name])).length) return error(404, "NoSuchKey");
+        if (!server && !(await as(me, "select 1 from storage.objects where bucket_id = $1 and name = $2", [bucket, name])).length) return error(404, "NoSuchKey");
         res.writeHead(200, { "Content-Type": "image/jpeg" }); return res.end(files.get(`${bucket}/${name}`));
       }
       if (path.startsWith("/auth/v1/admin/users/")) {

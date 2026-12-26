@@ -43,7 +43,7 @@ Look here before building anything. All of these are live, in every state, at `/
 | Component | Use |
 | --- | --- |
 | `SwipeDeck`, `SwipeActions`, `useDeck` | Swiping: drag, buttons, arrow keys, undo |
-| `HomieSwipeCard`, `HomieDetails` | A person: in the deck, in full. Cards are always white. Anything a person hasn't said is left out. `mine` is the viewer's own lifestyle; `sample` on a homie shows the Sample tag |
+| `HomieSwipeCard`, `HomiePage` | A person: in the deck, and on a full page that opens over any screen and closes with the phone's Back button (`useBackCloses`). Cards are always white. Anything a person hasn't said is left out. `mine` is the viewer's own lifestyle; `sample` on a homie shows the Sample tag |
 | `RoomSwipeCard`, `RoomCard`, `RoomDetails` | A room: in the deck, as others will see it while posting, in full |
 | `HomieBeside`, `RoomBeside` | `cards/beside.tsx`: the panel next to the swipe card on computers. Only what the card doesn't say. Pass `beside` to the swipe card with it |
 | `QuickCard`, `useQuickQuestion` | `quick/`: one question on a card over the deck, a few swipes in. A few a day at most, and Not now is remembered. Pass it to `SwipeDeck` as `over` |
@@ -61,6 +61,7 @@ Look here before building anything. All of these are live, in every state, at `/
 | `HappeningTicker` | One line of news below 1280 px. Changes every 7.5 seconds, and waits while in use. Opens the sheet |
 | `HappeningSheet`, `HappeningDetails` | The whole feed; the team or room behind an item |
 | `FeedStatus` | "Sample" for made-up data, "Live" for real data |
+| `DeckSearch`, `NoneFound` | `shell/deck-search.tsx`: search in plain words above a deck, with ideas to tap. Words are read in `lib/search.ts`. Pass it to `TopBar` as `search` |
 | `SideRail`, `VerifyPromo`, `SearchSummary` | The right column, the blue tick offer, the search in words |
 
 ## Shell: `src/components/shell` and `src/components/pwa`
