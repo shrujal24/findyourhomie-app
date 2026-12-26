@@ -29,7 +29,7 @@ export function HomieSwipeCard({ homie, mine, onOpen }: Shown & { onOpen?: () =>
   return (
     <article className="relative h-full overflow-hidden rounded-card bg-line shadow-card [container-type:size]">
       <OnPhoto homie={homie} sizes="460px" priority className="px-4 pb-4 [--fade:128px] [@container(max-height:430px)]:pb-3 [@container(max-height:430px)]:[--fade:80px]">
-        <h2 className="flex items-center gap-2 text-display leading-tight font-bold [@container(max-height:430px)]:text-heading">
+        <h2 className="flex items-center gap-2 text-heading leading-tight font-bold [@container(max-height:430px)]:text-title">
           <span className="truncate">{nameAge(homie)}</span> {homie.verified && <Verified />}
         </h2>
         {homie.role && <p className="truncate text-small font-medium [@container(max-height:470px)]:hidden">{homie.role}</p>}

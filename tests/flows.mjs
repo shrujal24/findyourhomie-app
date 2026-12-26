@@ -515,7 +515,9 @@ async function rail() {
   await context.close();
 }
 
-await Promise.all([deck, searching, topRow, onPhoto, intro, happening, rail, beside, rooms, habits, meAndRequests, inputs, offline, iphone, suggestInstall, welcome].map((run) => run().catch((e) => check(`${run.name} (${e.message.split("\n")[0]})`, false))));
+// WINDOWS=3 runs a few at a time, for a computer that is short of memory. ONLY=deck,rail runs just those.
+const queue = [deck, searching, topRow, onPhoto, intro, happening, rail, beside, rooms, habits, meAndRequests, inputs, offline, iphone, suggestInstall, welcome].filter((run) => !process.env.ONLY || process.env.ONLY.split(",").includes(run.name)), one = (run) => run().catch((e) => check(`${run.name} (${e.message.split("\n")[0]})`, false));
+await Promise.all(Array.from({ length: Number(process.env.WINDOWS) || queue.length }, async () => { while (queue.length) await one(queue.shift()); }));
 await browser.close();
 console.log(failed ? `\n${failed} failed` : "\nAll flows pass");
 process.exit(failed ? 1 : 0);

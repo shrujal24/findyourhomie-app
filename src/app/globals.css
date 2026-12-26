@@ -201,7 +201,8 @@
 }
 
 /* A photo kept as wide as its frame. One that is shorter than the frame melts into the black below it, under the words. */
-.photo-under { background: #000; }
+/* The black waits until the photo has faded in, so a card never flashes black. */
+.photo-under { background-color: #000; transition: background-color var(--motion-fast) var(--motion-base); }
 .photo-wide { height: auto !important; max-height: 100%; bottom: auto !important; mask-image: linear-gradient(#000 calc(100% - 72px), transparent); }
 
 /* The intro after the launch animation. A small script in the page decides if it shows, before anything is drawn. */
