@@ -16,20 +16,21 @@ export function MeScreen({ profile, status, logOut }: { profile: ReactNode; stat
 
   return (
     <>
-      <TopBar title="Me" />
-      <div className="grid max-w-5xl grid-cols-1 gap-4 px-(--gutter) pt-1 pb-8 lg:grid-cols-2 lg:items-start lg:gap-6">
+      {/* On a phone the photo starts at the very top, and carries the buttons itself. */}
+      <div className="max-md:hidden"><TopBar title="Me" /></div>
+      <h1 className="sr-only md:hidden">Me</h1>
+      <div className="max-w-5xl md:grid md:grid-cols-2 md:items-start md:gap-6 md:px-(--gutter) md:pt-1 md:pb-8">
         {profile}
+        <div className="grid gap-4 max-md:px-(--gutter) max-md:pt-4 max-md:pb-8 lg:gap-6">
+          <MenuGroup>
+            <MenuRow icon={icon(Pencil)} title="Edit profile" note="Your answers and photos" href="/me/profile" />
+            {status}
+            <MenuRow icon={icon(House)} title="My listings" note="Rooms you've posted" badge={incoming.length} badgeLabel="new requests" href="/me/listings" />
+            <MenuRow icon={icon(Send)} title="My requests" note={waiting ? `${waiting} waiting for an answer` : "Rooms you asked about"} href="/chats" onClick={() => setChatTab("room")} />
+            <MenuRow icon={icon(Bookmark)} title="Saved" note="Rooms you're thinking about" href="/me/saved" />
+            <MenuRow icon={icon(BookOpen)} title="My stories" note="Shared by you, or about you" href="/me/stories" />
+          </MenuGroup>
 
-        <MenuGroup>
-          <MenuRow icon={icon(Pencil)} title="Edit profile" note="Your answers and photos" href="/me/profile" />
-          {status}
-          <MenuRow icon={icon(House)} title="My listings" note="Rooms you've posted" badge={incoming.length} badgeLabel="new requests" href="/me/listings" />
-          <MenuRow icon={icon(Send)} title="My requests" note={waiting ? `${waiting} waiting for an answer` : "Rooms you asked about"} href="/chats" onClick={() => setChatTab("room")} />
-          <MenuRow icon={icon(Bookmark)} title="Saved" note="Rooms you're thinking about" href="/me/saved" />
-          <MenuRow icon={icon(BookOpen)} title="My stories" note="Shared by you, or about you" href="/me/stories" />
-        </MenuGroup>
-
-        <div className="grid gap-4 lg:gap-6">
           <MenuGroup>
             <MenuRow icon={icon(Bell)} title="Notifications" note="Matches, requests and stories" badge={notices} badgeLabel="new" href="/me/notifications" />
             <MenuRow icon={icon(Settings)} title="Settings" note="Account, privacy and preferences" href="/me/settings" />

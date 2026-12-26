@@ -5,7 +5,7 @@ import { FOOD, type LifestyleId } from "./lifestyle";
 import { clashes, matchScore, traitsOf, type Living } from "./matching";
 import { loadAnswers } from "./onboarding/answers";
 import { isBudget } from "./onboarding/amounts";
-import { isGender, today, type Answers } from "./onboarding/questions";
+import { ageOn, isGender, today, type Answers } from "./onboarding/questions";
 import { stillNeeded } from "./onboarding/steps";
 import { hiddenBecause, type Hidden } from "./onboarding/visible";
 import { areaOf, spotOf, type AreaId } from "./places";
@@ -43,7 +43,7 @@ const AREAS_SHOWN = 2;
 const placeNames = (areas: AreaId[]) => areas.slice(0, AREAS_SHOWN).map((id) => areaOf(id)!.name).join(", ") + (areas.length > AREAS_SHOWN ? ` +${areas.length - AREAS_SHOWN}` : "");
 
 /** A day that has passed says nothing about when they'll move, so it is left out. */
-function moveIn({ move_when, move_date }: Row) {
+function moveIn({ move_when, move_date }: Pick<Row, "move_when" | "move_date">) {
   if (move_when === "date" && move_date) return move_date >= today() ? monthDay(move_date) : undefined;
   return move_when === "soon" ? "Moving soon" : move_when === "flexible" ? "Flexible dates" : undefined;
 }
@@ -63,6 +63,15 @@ export function toHomie(row: Row, me: Living): { homie: Homie; living: Living } 
 
 /** Me, as I'm compared with other people. */
 export const livingFrom = (answers: Answers): Living => ({ ...answers, habits: pick(answers) });
+/** Me, with only what other people may see. */
+export function asOthersSee(answers: Answers): Homie | undefined {
+  const { name, born, areas, budget, moving, photos: [photo] } = answers, me = livingFrom(answers);
+  if (!name) return undefined;
+  return {
+    id: "me", name, age: born ? ageOn(born) : null, area: placeNames(areas ?? []), spots: [], budget, match: null, verified: false, lifestyle: traitsOf(me), habits: me.habits,
+    moveIn: moveIn({ move_when: moving?.when ?? null, move_date: moving?.date ?? null }), photo: photo ? { src: photo, direct: true } : undefined,
+  };
+}
 /** Made-up people fill gaps until enough real ones join. */
 export const showSamples = () => process.env.SAMPLE_HOMIES !== "off";
 

@@ -5,17 +5,18 @@ import { Gallery } from "@/components/ui/gallery";
 import { PROMPTS, type Prompts } from "@/lib/onboarding/questions";
 import type { Homie } from "@/lib/types";
 
-type More = { photos: string[]; prompts: Prompts };
+export type More = { photos: string[]; prompts: Prompts };
 
-/** The rest of someone's profile: other photos, and the lines they finished. Loaded only when their profile is open. `nothing` shows if they haven't added any. */
-export function HomieMore({ homie, nothing }: { homie: Homie; nothing?: ReactNode }) {
-  const [more, setMore] = useState<More | null>(null);
+/** The rest of someone's profile: other photos, and the lines they finished. Loaded only when their profile is open. `nothing` shows if they haven't added any. `given` skips the loading. */
+export function HomieMore({ homie, nothing, given }: { homie: Homie; nothing?: ReactNode; given?: More }) {
+  const [found, setMore] = useState<More | null>(null), more = given ?? found, known = Boolean(given);
   useEffect(() => {
+    if (known) return;
     const stop = new AbortController();
     // Nothing shows if it can't be read: the profile above is complete without it.
     fetch(`/homie-more?of=${homie.id}`, { signal: stop.signal, cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then(setMore, () => {});
     return () => stop.abort();
-  }, [homie.id]);
+  }, [homie.id, known]);
   if (!more) return null;
   const lines = PROMPTS.filter((p) => more.prompts[p.id]);
   if (lines.length + more.photos.length === 0) return nothing;

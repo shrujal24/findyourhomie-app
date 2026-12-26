@@ -5,7 +5,7 @@ import { Logo } from "@/components/brand/logo";
 import { buttonClass } from "@/components/ui/button";
 
 // Made up, and labelled "Examples" on the screen.
-const PEOPLE = [["ananya", "Ananya", "Brampton"], ["harpreet", "Harpreet", "Mississauga"], ["kavya", "Kavya", "Etobicoke"], ["dev", "Dev", "Brampton"], ["simran", "Simran", "Milton"], ["rohan", "Rohan", "Toronto"]] as const;
+const PEOPLE = [["ananya", "Ananya", "Brampton"], ["sam", "Sam", "Toronto"], ["harpreet", "Harpreet", "Mississauga"], ["emma", "Emma", "Oakville"], ["kavya", "Kavya", "Etobicoke"], ["dev", "Dev", "Brampton"], ["chloe", "Chloe", "Mississauga"], ["simran", "Simran", "Milton"], ["jake", "Jake", "Etobicoke"], ["rohan", "Rohan", "Toronto"]] as const;
 const HOMES = [["room-sunny", "Bright room", 850, "simran"], ["apartment", "Whole apartment", 2100, "rohan"], ["room-desk", "Room with a desk", 780, "ananya"], ["room-basement", "Basement unit", 1250, "harpreet"]] as const;
 
 /**

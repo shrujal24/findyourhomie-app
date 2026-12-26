@@ -39,7 +39,7 @@ export function Saved({ rooms }: { rooms: (Room & { open: boolean })[] }) {
           </li>
         ))}
       </ul>
-      <BottomSheet open={sample !== null} onClose={() => setSample(null)} title={shown?.title ?? "Room"}>{shown && <RoomDetails room={shown} />}</BottomSheet>
+      <BottomSheet glass open={sample !== null} onClose={() => setSample(null)} title={shown?.title ?? "Room"}>{shown && <RoomDetails room={shown} />}</BottomSheet>
     </>
   );
 }

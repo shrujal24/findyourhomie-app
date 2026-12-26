@@ -9,7 +9,7 @@ import { FOOD, LIFESTYLE, type LifestyleId } from "@/lib/lifestyle";
 import type { Homie } from "@/lib/types";
 import { HabitList } from "./habit-list";
 import { SampleTag, Verified } from "./homie-cards";
-import { HomieMore } from "./homie-more";
+import { HomieMore, type More } from "./homie-more";
 import { OnPhoto } from "./on-photo";
 
 type Props = {
@@ -19,6 +19,8 @@ type Props = {
   mine?: LifestyleId[];
   /** The flag in the corner. Left out for made-up people. */
   safety?: { label: string; onClick: () => void };
+  /** Their other photos and lines, if we have them already. */
+  more?: More;
   /** Buttons that stay at the bottom. */
   footer?: ReactNode;
 };
@@ -29,7 +31,7 @@ const ROUND = "grid size-12 shrink-0 place-items-center rounded-full bg-surface 
  * Someone's whole profile, filling the screen. It opens over the page it came from, so it is there at once, nothing has to
  * load, and going back lands on the same card. Built on <dialog> for its focus trap and Escape key.
  */
-export function HomiePage({ open, onClose, homie, mine, safety, footer }: Props) {
+export function HomiePage({ open, onClose, homie, mine, more, safety, footer }: Props) {
   const ref = useRef<HTMLDialogElement>(null), top = useRef<HTMLDivElement>(null), title = useId();
   useBackCloses(open, onClose);
   useEffect(() => {
@@ -65,7 +67,7 @@ export function HomiePage({ open, onClose, homie, mine, safety, footer }: Props)
             </div>
             <div className="min-w-0 pb-8 lg:pb-0">
               <Strip homie={homie} />
-              <About homie={homie} mine={mine} />
+              <About homie={homie} mine={mine} more={more} />
             </div>
           </div>
         </div>
@@ -97,7 +99,7 @@ function Strip({ homie }: { homie: Homie }) {
   );
 }
 
-function About({ homie, mine }: { homie: Homie; mine?: LifestyleId[] }) {
+function About({ homie, mine, more }: { homie: Homie; mine?: LifestyleId[]; more?: More }) {
   const { shared, different } = compare(homie.lifestyle, mine);
   return (
     <div className="space-y-8 px-6 pt-6 lg:px-0">
@@ -110,7 +112,7 @@ function About({ homie, mine }: { homie: Homie; mine?: LifestyleId[] }) {
       {homie.bio && homie.bio !== homie.headline && <section><h3 className="mb-2 text-title font-semibold">About {homie.name}</h3><p className="leading-relaxed">{homie.bio}</p></section>}
       {different.length > 0 && <section><h3 className="mb-3 text-title font-semibold">Lifestyle</h3><LifestyleChips ids={different} size="sm" tilted={false} /></section>}
       <HabitList people={[homie.habits]} chips={homie.lifestyle} />
-      {!homie.sample && <HomieMore key={homie.id} homie={homie} />}
+      {!homie.sample && <HomieMore key={homie.id} homie={homie} given={more} />}
       {homie.lifestyle.length === 0 && !homie.bio && <p className="text-ink-soft">{homie.name} hasn&apos;t shared how they live yet.</p>}
     </div>
   );

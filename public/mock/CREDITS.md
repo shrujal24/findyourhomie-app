@@ -28,4 +28,4 @@ The people in it are models, not users, so never write anything that suggests ot
 ## Intro screen
 
 `public/welcome/people/` holds placeholder portraits of models, not users (free Pexels licence, no credit needed): photos
-[6338266](https://www.pexels.com/photo/6338266/), [41293363](https://www.pexels.com/photo/41293363/), [4307927](https://www.pexels.com/photo/4307927/) (two people), [26423890](https://www.pexels.com/photo/26423890/) and [11297336](https://www.pexels.com/photo/11297336/). The screen labels them as examples: keep that label.
+[6338266](https://www.pexels.com/photo/6338266/), [41293363](https://www.pexels.com/photo/41293363/), [4307927](https://www.pexels.com/photo/4307927/) (two people), [26423890](https://www.pexels.com/photo/26423890/) [11297336](https://www.pexels.com/photo/11297336/), [3785079](https://www.pexels.com/photo/3785079/), [18668297](https://www.pexels.com/photo/18668297/), [3978587](https://www.pexels.com/photo/3978587/) and [10192350](https://www.pexels.com/photo/10192350/). The screen labels them as examples: keep that label.

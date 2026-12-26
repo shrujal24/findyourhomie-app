@@ -377,6 +377,8 @@ async function topRow() {
   await word.click(); check("keywords: another tap switches it off", (await word.getAttribute("aria-pressed")) === "false" && (await filters.getAttribute("aria-label")) === "Filters");
   const box = page.getByRole("searchbox"), small = (await box.boundingBox()).width, shown = (await title.boundingBox()).width > 40;
   await box.click(); const wide = (await box.boundingBox()).width; check("search: small, and grows over the title in use", shown && wide > small + 60, `${small} ${wide}`);
+  await page.goto(`${base}/stories`); await page.getByRole("link", { name: "findyourhomie home" }).filter({ visible: true }).click();
+  check("the logo leads to Homies", await page.waitForURL(/\/homies$/, { timeout: 5000 }).then(() => true, () => false)); await pause(page, 600);
   const bar = await page.getByRole("navigation", { name: "Main" }).filter({ visible: true }).boundingBox(), { width, height } = page.viewportSize();
   check("tab bar: floats clear of every edge, in the middle", bar.x >= 12 && Math.abs(bar.x * 2 + bar.width - width) < 2 && height - bar.y - bar.height >= 10, JSON.stringify(bar));
   await context.close();

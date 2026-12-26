@@ -10,7 +10,7 @@ type Props = { open: boolean; onClose: () => void; title: string; children: Reac
 /**
  * Bottom sheet on phones, centred dialog from 768px. Built on the native <dialog>,
  * which gives us focus trapping, the Escape key and an inert page behind for free.
- * `glass` makes it a floating frosted pane, for the install message and the filters.
+ * `glass` makes it a floating frosted pane, for the install message, the filters and a room's details.
  */
 export function BottomSheet({ open, onClose, title, children, footer, glass = false }: Props) {
   const ref = useRef<HTMLDialogElement>(null);

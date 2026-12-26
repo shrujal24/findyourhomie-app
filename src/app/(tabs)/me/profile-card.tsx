@@ -1,18 +1,17 @@
-import { UserRound } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Avatar } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/feedback";
-import { Photo } from "@/components/ui/photo";
 import { HABITS } from "@/lib/habits";
 import { FOOD_NAMES, OCCUPATION_NAMES } from "@/lib/onboarding/names";
 import { hasRoom, isLooking } from "@/lib/onboarding/steps";
 import { areaOf } from "@/lib/places";
 import { ageOn, type Answers } from "@/lib/onboarding/questions";
 import { money } from "@/lib/filters";
+import { asOthersSee } from "@/lib/homies";
 import { ME } from "@/lib/mock-data";
+import { Front, ProfileFront } from "./profile-front";
 
-const card = "rounded-card bg-surface p-4 shadow-card lg:col-span-2";
+const card = "mx-(--gutter) mt-[calc(env(safe-area-inset-top)+16px)] rounded-card bg-surface p-4 shadow-card md:mx-0 md:mt-0";
 
 /** What each part of a profile is worth, and where to add it. `for` leaves out what doesn't apply. */
 const PARTS: { for?: (a: Answers) => boolean; done: (a: Answers) => boolean; add: string; href: string }[] = [
@@ -32,7 +31,7 @@ const PARTS: { for?: (a: Answers) => boolean; done: (a: Answers) => boolean; add
 
 /** The signed-in person, from their own answers. Nothing here is made up: what they haven't said is left out. */
 export function ProfileCard({ answers }: { answers: Answers }) {
-  const { name, born, occupation, workplace, food, photos: [photo] } = answers;
+  const { name, born, occupation, workplace, food, photos } = answers, [photo] = photos;
   const work = [occupation && OCCUPATION_NAMES[occupation], workplace].filter(Boolean).join(", ");
   const eats = food?.map((id) => FOOD_NAMES[id]).join(", ");
   const { intents, areas, budget, roomCity, rent } = answers;
@@ -42,27 +41,23 @@ export function ProfileCard({ answers }: { answers: Answers }) {
   const missing = parts.filter((part) => !part.done(answers));
   const strength = Math.round(((parts.length - missing.length) / parts.length) * 100);
   return (
-    <section aria-label="Profile preview" className={card}>
-      <Person
-        picture={<Photo alwaysFill photo={photo ? { src: photo, direct: true } : undefined} alt="" sizes="72px" className="size-18 shrink-0 rounded-full" fallback={<span className="grid size-full place-items-center bg-sage text-primary"><UserRound size={34} strokeWidth={1.75} aria-hidden="true" /></span>} />}
-        title={name ? `${name}${born ? `, ${ageOn(born)}` : ""}` : "Your profile"}
-        // Two lines at most, so the card keeps the height of its placeholder.
-        lines={[work, looking || room || eats].filter((line): line is string => Boolean(line))}
-      />
+    <ProfileFront
+      photo={photo} title={name ? `${name}${born ? `, ${ageOn(born)}` : ""}` : "Your profile"} lines={[looking || room || eats, work].filter((line): line is string => Boolean(line))}
+      seen={asOthersSee(answers)} more={{ photos: photos.slice(1), prompts: answers.prompts ?? { sunday: null, roommate: null, meal: null } }}
+    >
       <Strength value={strength}>
         {missing[0] ? <Link href={`${missing[0].href}?from=me`} className="inline-flex min-h-11 items-center font-semibold text-primary">{missing[0].add}</Link> : <p className="flex min-h-11 items-center text-small text-ink-soft">Your profile is complete.</p>}
       </Strength>
-    </section>
+    </ProfileFront>
   );
 }
 
 /** For visitors looking around without an account. */
 export function SampleCard() {
   return (
-    <section aria-label="Sample profile" className={card}>
-      <Person picture={<Avatar person={ME} size={72} />} title={`${ME.name}, ${ME.age}`} lines={[ME.role, `${ME.area}, ${money(ME.budget[0])} to ${money(ME.budget[1])}`]} tag="Sample" />
+    <ProfileFront sample={ME.look} title={`${ME.name}, ${ME.age}`} lines={[`${ME.area}, ${money(ME.budget[0])} to ${money(ME.budget[1])}`, ME.role]}>
       <Strength value={80}><p className="flex min-h-11 items-center text-small text-ink-soft">Log in to see your own profile here.</p></Strength>
-    </section>
+    </ProfileFront>
   );
 }
 
@@ -79,24 +74,12 @@ export function ProfileTrouble({ retry }: { retry: ReactNode }) {
 
 export function ProfileSkeleton() {
   return (
-    <div role="status" aria-label="Loading your profile" className={card}>
-      <div className="flex items-center gap-4"><Skeleton className="size-18 shrink-0 rounded-full" /><div className="flex-1 space-y-1"><Skeleton className="h-7 w-32" /><Skeleton className="h-4 w-48" /><Skeleton className="h-4 w-40" /></div></div>
-      <Skeleton className="mt-4 h-6 w-32" /><Skeleton className="mt-2 h-2.5 rounded-full" /><Skeleton className="my-3 h-5 w-40" />
-    </div>
-  );
-}
-
-function Person({ picture, title, lines, tag }: { picture: ReactNode; title: string; lines: string[]; tag?: string }) {
-  return (
-    <div className="flex items-center gap-4">
-      {picture}
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-3">
-          <h2 className="truncate text-heading leading-tight font-semibold">{title}</h2>
-          {tag && <span className="shrink-0 rounded-full bg-surface-soft px-3 py-1 text-caption font-semibold">{tag}</span>}
-        </div>
-        {lines.map((line) => <p key={line} className="truncate text-small text-ink-soft">{line}</p>)}
-      </div>
+    <div role="status" aria-label="Loading your profile">
+      <Front label="Loading" busy picture={<Skeleton className="size-full rounded-none!" />}>
+        <div className="flex h-11 items-center"><Skeleton className="h-7 w-40" /></div>
+        <div className="h-12 space-y-2 pt-1"><Skeleton className="h-4 w-56" /><Skeleton className="h-4 w-44" /></div>
+        <Skeleton className="mt-4 h-6 w-32" /><Skeleton className="mt-2 h-2.5 rounded-full" /><div className="flex h-11 items-center"><Skeleton className="h-5 w-40" /></div>
+      </Front>
     </div>
   );
 }

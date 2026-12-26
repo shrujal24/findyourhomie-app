@@ -164,6 +164,7 @@
   background: color-mix(in srgb, var(--surface) 52%, transparent);
   box-shadow: var(--shadow-sticker);
 }
+.sheet-glass li.bg-surface-soft { background: color-mix(in srgb, var(--surface) 72%, transparent); box-shadow: var(--shadow-sticker); }
 .sheet-glass :is(.text-ink-soft, span.text-primary) { color: var(--ink); }
 .sheet-glass .border-line { border-color: color-mix(in srgb, var(--ink) 16%, transparent); }
 /* Glass has no solid footer to scroll under, so the content fades out at both ends. */
@@ -221,7 +222,7 @@
 html[data-intro] .intro { display: flex; }
 html[data-intro="out"] .intro { opacity: 0; transform: translateX(-24%); transition: opacity var(--motion-base) var(--ease-out), transform var(--motion-base) var(--ease-out); }
 .intro-stage { opacity: 0; visibility: hidden; transform: scale(0.97); transition: opacity var(--motion-base), transform var(--motion-base) var(--ease-out), visibility var(--motion-base); }
-.intro-track { animation: intro-x 36s linear infinite paused; }
+.intro-track { animation: intro-x 60s linear infinite paused; }
 .intro-homes .intro-track { animation-name: intro-y; animation-duration: 26s; }
 .intro:has([value="people"]:checked) .intro-people, .intro:has([value="homes"]:checked) .intro-homes { opacity: 1; visibility: visible; transform: none; }
 html[data-intro]:not([data-launch]) .intro:has([value="people"]:checked) .intro-people .intro-track, html[data-intro]:not([data-launch]) .intro:has([value="homes"]:checked) .intro-homes .intro-track { animation-play-state: running; }

@@ -133,7 +133,7 @@ export function RoomsScreen({ rooms: given, mine, ask }: { rooms: Room[]; mine?:
       </div>
 
       <BottomSheet
-        open={open !== null} onClose={() => setOpen(null)} title={shown?.title ?? "Room"}
+        glass open={open !== null} onClose={() => setOpen(null)} title={shown?.title ?? "Room"}
         footer={shown && (
           <div className="flex gap-3">
             <Button variant="secondary" className="flex-1" icon={<X size={20} strokeWidth={2.6} aria-hidden="true" />} onClick={() => choose(shown, "left")}>Pass</Button>

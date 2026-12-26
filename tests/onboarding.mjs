@@ -436,6 +436,12 @@ async function photoAndMe() {
   await page.goto(`${base}/me`);
   await page.waitForFunction(() => [...document.querySelectorAll("section img")].some((i) => i.naturalWidth > 0), null, { timeout: 5000 }).catch(() => {});
   check("me: shows the main photo, and 100%", (await card.locator("img").evaluate((i) => i.naturalWidth > 0).catch(() => false)) && (await card.innerText()).includes("100%"));
+  const front = await card.locator("img").boundingBox(), screen = page.viewportSize();
+  check("me: the photo is as wide as the phone, from the top", front.x === 0 && front.y === 0 && front.width === screen.width && front.height > screen.height * 0.4, JSON.stringify(front));
+  await page.getByRole("button", { name: "See my profile as others do" }).click(); await page.waitForTimeout(600);
+  const seen = page.locator("dialog[open]"), about = await seen.innerText();
+  check("me: the eye shows what others see, and nothing private", /This is what other people see/.test(about) && /Dev, /.test(about) && !/Humber|% match|Where you match/.test(about) && (await seen.locator("img").count()) > 1, about.replace(/\n/g, " | "));
+  await seen.getByRole("button", { name: "Back" }).click(); await page.waitForTimeout(500); check("me: and closes again", (await page.locator("dialog[open]").count()) === 0);
   const stranger = await browser.newContext();
   check("photos: nobody else can open one", (await stranger.request.get(`${base}/my-photo?v=${first.split("/")[1]}`)).status() === 404);
   await stranger.close();
