@@ -324,10 +324,28 @@ async function troubles() {
   await context.close();
 }
 
+/** My own photo stands in for the Me icon. */
+async function myFace() {
+  const row = { ...MINE, name: "Mira", areas: ["halifax"] };
+  const { page, context, id } = await visit("face@example.com", row), me = page.getByRole("navigation", { name: "Main" }).filter({ visible: true }).getByRole("link", { name: /^Me/ });
+  await me.locator("svg").waitFor({ timeout: 8000 }).catch(() => {});
+  check("me tab: the icon, without a photo", (await me.locator("svg").count()) === 1 && (await me.locator("img").count()) === 0);
+  const before = await me.boundingBox(), mine = `${id}/${randomUUID()}.jpg`;
+  supabase.files.set(mine, jpg); supabase.profiles.get(id).photo = mine;
+  await page.reload(); const face = me.locator("img"); await face.waitFor({ timeout: 8000 }).catch(() => {}); await page.waitForTimeout(800);
+  const box = await face.boundingBox(), after = await me.boundingBox();
+  check("me tab: my main photo, small and round", (await face.evaluate((i) => i.complete && i.naturalWidth > 0 && getComputedStyle(i.parentElement).borderRadius !== "0px")) && box.width === 28 && box.height === 28 && (await me.locator("svg").count()) === 0, JSON.stringify(box));
+  check("me tab: nothing moved to fit it", before.x === after.x && before.width === after.width && before.height === after.height && (await page.evaluate(() => window.shift)) < 0.02);
+  supabase.files.delete(mine); await page.route("**/my-photo**", (r) => r.fulfill({ status: 404 })); await page.reload(); await me.locator("svg").waitFor({ timeout: 8000 }).catch(() => {});
+  check("me tab: back to the icon if the photo can't open", (await me.locator("svg").count()) === 1);
+  await context.close();
+}
+
 try {
   for (let i = 0; i < 100 && !(await fetch(`${base}/offline`).then((r) => r.ok, () => false)); i++) await new Promise((r) => setTimeout(r, 200));
   await Promise.all([deck(), dealBreakers(), hiding(), visitors(), comingAndGoing()]);
   await filledUp();
+  await myFace();
   await troubles();
 } finally {
   await browser.close(); app.kill(); supabase.close();

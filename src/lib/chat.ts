@@ -16,7 +16,7 @@ export type Match = {
   room?: { id: string; title: string; price: number; mine: boolean };
 };
 /** `mark` changes whenever there is anything new, so an unchanged one gets a tiny answer. */
-export type ChatFeed = { me: string; mark: string; samples: boolean; /** My own stickers, to show what we share. */ mine: LifestyleId[]; matches: Match[];
+export type ChatFeed = { me: string; /** My main photo, for the Me tab. */ photo: string | null; mark: string; samples: boolean; /** My own stickers, to show what we share. */ mine: LifestyleId[]; matches: Match[];
   /** Room requests waiting for my answer, and the ones I sent. */
   incoming: IncomingRequest[]; sent: SentRequest[];
   /** How many things are new behind the bell. */

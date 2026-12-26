@@ -7,6 +7,7 @@ import { useEffect } from "react";
 import { LifestyleIcon } from "@/components/brand/lifestyle-icon";
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
+import { Photo } from "@/components/ui/photo";
 import { cn } from "@/lib/cn";
 import { unreadIn, useChats } from "@/components/chat/store";
 import { useAppState } from "./app-state";
@@ -25,15 +26,18 @@ const TIPS = {
   rooms: { icon: "bag", title: "See it first", text: "Visit the room, or video call, before you pay anything." },
 } as const;
 
-type Tab = (typeof TABS)[number];
+/** `picture` is my main photo, and stands in for the Me icon. "waiting" until we know whether there is one. */
+type Tab = (typeof TABS)[number] & { picture?: string | null };
 /** What's waiting for me: unread messages and room requests, a match I haven't seen, and anything new behind the bell. */
-export type News = { unread: number; match: boolean; notices?: boolean };
-const withNews = (news?: News): Tab[] => TABS.map((tab) => (tab.href === "/chats" ? { ...tab, count: news?.unread ?? 0 } : tab.href === "/homies" ? { ...tab, dot: news?.match ?? false } : tab.href === "/me" ? { ...tab, dot: news?.notices ?? false } : tab));
+export type News = { unread: number; match: boolean; notices?: boolean; picture?: string | null };
+const withNews = (news?: News): Tab[] => TABS.map((tab) => (tab.href === "/chats" ? { ...tab, count: news?.unread ?? 0 } : tab.href === "/homies" ? { ...tab, dot: news?.match ?? false } : tab.href === "/me" ? { ...tab, dot: news?.notices ?? false, picture: news?.picture } : tab));
 
-function TabIcon({ tab, active }: { tab: Tab; active: boolean }) {
+function TabIcon({ tab, active, face = "size-7" }: { tab: Tab; active: boolean; /** How big my photo is. */ face?: string }) {
   return (
     <span className="relative">
-      <tab.icon size={24} strokeWidth={active ? 2.5 : 2} aria-hidden="true" />
+      {tab.picture === "waiting" ? <span aria-hidden="true" className={cn(face, "block animate-pulse rounded-full bg-mint/60")} />
+        : tab.picture ? <Photo alwaysFill photo={{ src: tab.picture, direct: true }} alt="" sizes="28px" className={cn(face, "rounded-full ring-surface transition duration-base", active ? "ring-3" : "ring-1")} fallback={<span className="grid size-full place-items-center"><tab.icon size={24} aria-hidden="true" /></span>} />
+        : <tab.icon size={24} strokeWidth={active ? 2.5 : 2} aria-hidden="true" />}
       {tab.count > 0 && (
         <span className="absolute -top-1.5 -right-2.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-accent-fill px-1 text-caption leading-none font-bold text-on-accent" aria-hidden="true">{tab.count > 99 ? "99+" : tab.count}</span>
       )}
@@ -86,7 +90,7 @@ export function Sidebar({ active, inline = false, onPost, news }: { active: stri
           const on = active.startsWith(tab.href);
           return (
             <Link key={tab.href} href={tab.href} aria-current={on ? "page" : undefined} className={cn("flex min-h-13 items-center gap-4 rounded-control px-4 font-display text-lead transition", on ? "glass-tab font-semibold" : "font-medium text-ink-soft hover:bg-surface/70 hover:text-ink")}>
-              <TabIcon tab={tab} active={on} />
+              <TabIcon tab={tab} active={on} face="size-6" />
               {tab.label}<span className="sr-only">{srNote(tab)}</span>
             </Link>
           );
@@ -103,8 +107,8 @@ export function AppNav() {
   const pathname = usePathname();
   const { openPost, setLastTab } = useAppState();
   useEffect(() => { if (TABS.some((tab) => tab.href === pathname)) setLastTab(pathname); }, [pathname, setLastTab]);
-  const { matches, incoming, notices } = useChats();
-  const news: News = { unread: unreadIn({ matches }) + incoming.length, match: matches.some((m) => !m.seen), notices: notices > 0 };
+  const { matches, incoming, notices, photo, status } = useChats();
+  const news: News = { unread: unreadIn({ matches }) + incoming.length, match: matches.some((m) => !m.seen), notices: notices > 0, picture: status === "loading" ? "waiting" : photo };
   return (
     <>
       {/* Outside the sidebar, which would lift it above the page. It is wider, so the light fades out softly. */}

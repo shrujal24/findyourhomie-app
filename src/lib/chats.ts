@@ -29,7 +29,7 @@ export async function loadChatFeed(db: Db, mark: string | null): Promise<ChatFee
   if ("problem" in mine) return null;
   const me = livingFrom(mine.answers);
   return {
-    me: db.userId, mark: now, samples: showSamples(), mine: traitsOf(me), notices, suspended,
+    me: db.userId, photo: mine.answers.photos[0] ?? null, mark: now, samples: showSamples(), mine: traitsOf(me), notices, suspended,
     incoming: (asked.data as AskedRow[]).map((row) => ({ id: row.request_id, homie: toHomie(row, me).homie, roomId: row.room_id, listing: row.room_title, note: row.note, time: until(row.asked_at) })),
     sent: (sent.data as SentRow[]).map((row) => ({ id: row.request_id, room: toRoom(row.room, me), status: row.status, time: until(row.asked_at), chat: row.match_id })),
     matches: (rows.data as MatchRow[]).map((row) => ({

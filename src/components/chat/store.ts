@@ -34,6 +34,8 @@ type State = {
   mark: string;
   samples: boolean;
   mine: LifestyleId[];
+  /** My main photo. */
+  photo: string | null;
   matches: Match[];
   incoming: IncomingRequest[];
   sent: SentRequest[];
@@ -41,7 +43,7 @@ type State = {
   suspended: boolean;
   threads: Record<string, Thread>;
 };
-const EMPTY: State = { status: "loading", me: null, mark: "", samples: false, mine: [], matches: [], incoming: [], sent: [], notices: 0, suspended: false, threads: {} };
+const EMPTY: State = { status: "loading", me: null, photo: null, mark: "", samples: false, mine: [], matches: [], incoming: [], sent: [], notices: 0, suspended: false, threads: {} };
 
 let state = EMPTY;
 /** Goes up with every change made here, so an answer that was already on its way can't undo it. */
@@ -89,7 +91,7 @@ async function load(): Promise<boolean> {
     if ("same" in feed) return true;
     // Something changed here while this was on its way, so ask once more.
     if (asked !== version) { set({ mark: "" }); return load(); }
-    set({ ...(state.me && state.me !== feed.me ? EMPTY : {}), status: "ready", me: feed.me, mark: feed.mark, samples: feed.samples, mine: feed.mine, matches: settled(feed.matches), incoming: feed.incoming, sent: feed.sent, notices: feed.notices, suspended: feed.suspended });
+    set({ ...(state.me && state.me !== feed.me ? EMPTY : {}), status: "ready", me: feed.me, photo: feed.photo, mark: feed.mark, samples: feed.samples, mine: feed.mine, matches: settled(feed.matches), incoming: feed.incoming, sent: feed.sent, notices: feed.notices, suspended: feed.suspended });
     return true;
   } catch {
     if (mine === life && state.status === "loading") set({ status: "failed" });
