@@ -24,3 +24,8 @@ The `test-*` files are crops of these, used on /styleguide to check extreme size
 
 `designs/01-welcome/assets/homies-photo.webp` is a placeholder cut from [this Pexels photo](https://www.pexels.com/photo/a-group-of-friends-spending-time-together-7219233/) (free Pexels licence, no credit needed).
 The people in it are models, not users, so never write anything that suggests otherwise. Shrujal will replace it.
+
+## Intro screen
+
+`public/welcome/people/` holds placeholder portraits of models, not users (free Pexels licence, no credit needed): photos
+[6338266](https://www.pexels.com/photo/6338266/), [41293363](https://www.pexels.com/photo/41293363/), [4307927](https://www.pexels.com/photo/4307927/) (two people), [26423890](https://www.pexels.com/photo/26423890/) and [11297336](https://www.pexels.com/photo/11297336/). The screen labels them as examples: keep that label.

@@ -47,7 +47,7 @@ export function HomiePage({ open, onClose, homie, mine, safety, footer }: Props)
         <div ref={top} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           <div className="mx-auto w-full max-w-300 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-12 lg:p-6">
             <div className="relative h-[56dvh] max-h-140 min-h-80 lg:sticky lg:top-6 lg:h-[calc(100dvh-10rem)] lg:max-h-190 lg:self-start lg:overflow-hidden lg:rounded-card lg:shadow-card">
-              <OnPhoto homie={homie} sizes="(min-width: 1024px) 540px, 100vw" className="px-6 pb-6 [--fade:88px]">
+              <OnPhoto homie={homie} sizes="(min-width: 1024px) 540px, 100vw" className="px-6 pb-6 [--fade:128px]">
                 <h2 id={title} tabIndex={-1} className="flex items-center gap-2 text-display font-bold outline-none"><span className="truncate">{nameAge(homie)}</span>{homie.verified && <Verified />}</h2>
                 <div className="flex items-end justify-between gap-3">
                 <div className="min-w-0">

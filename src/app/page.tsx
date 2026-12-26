@@ -4,6 +4,7 @@ import { WelcomeGoogle } from "@/components/account/google";
 import { LINK } from "@/components/account/parts";
 import { LogoMark, Tagline, Wordmark } from "@/components/brand/logo";
 import { buttonClass } from "@/components/ui/button";
+import { Intro } from "@/components/welcome/intro";
 import { HomiesHouse } from "@/components/welcome/homies-house";
 import { COLOR } from "@/lib/tokens";
 
@@ -19,7 +20,9 @@ export const viewport: Viewport = { themeColor: COLOR.ink };
 // From lg: the picture on the left, the words and buttons on the right.
 export default function WelcomePage() {
   return (
-    <main className="relative flex min-h-svh flex-col overflow-x-clip lg:grid lg:grid-cols-[11fr_9fr]">
+    <>
+    <Intro />
+    <main id="welcome" suppressHydrationWarning className="relative flex min-h-svh flex-col overflow-x-clip bg-surface lg:grid lg:grid-cols-[11fr_9fr]">
       <div className="relative isolate flex min-h-56 flex-1 flex-col items-center px-(--gutter) pt-[calc(env(safe-area-inset-top)+24px)] [@media(max-height:700px)]:pt-[calc(env(safe-area-inset-top)+12px)] lg:p-12">
         <div aria-hidden="true" className="welcome-paint absolute inset-0 -z-10" />
         <div className="flex items-center gap-2">
@@ -47,5 +50,6 @@ export default function WelcomePage() {
         </p>
       </div>
     </main>
+    </>
   );
 }

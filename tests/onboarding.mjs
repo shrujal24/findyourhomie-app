@@ -19,7 +19,7 @@ async function person(email, options = {}) {
   supabase.users.set(email, { password: "chai-and-samosa", confirmed: true });
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", hasTouch: true, ...options });
   await context.addInitScript(() => {
-    sessionStorage.setItem("fyh-launched", "1");
+    sessionStorage.setItem("fyh-launched", "1"); sessionStorage.setItem("fyh-intro", "1");
     window.shift = 0;
     new PerformanceObserver((list) => list.getEntries().forEach((e) => { if (!e.hadRecentInput) window.shift += e.value; })).observe({ type: "layout-shift", buffered: true });
   });

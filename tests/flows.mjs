@@ -13,7 +13,7 @@ const check = (name, ok) => {
 async function open(route, options = {}) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", ...options });
   // The splash screen has its own test (launch.mjs), so it counts as already seen here.
-  await context.addInitScript(() => sessionStorage.setItem("fyh-launched", "1"));
+  await context.addInitScript(() => { sessionStorage.setItem("fyh-launched", "1"); sessionStorage.setItem("fyh-intro", "1"); });
   const page = await context.newPage();
   page.on("pageerror", (e) => check(`no page error (${e.message})`, false));
   await page.goto(base + route);
@@ -336,7 +336,33 @@ async function searching() {
   await context.close();
 }
 
-/** Words on the photo: each layer takes its colour from its own photo, and white stays readable on all of them. */
+/** Words on the photo: the same black fade everywhere, and white stays readable on every photo. */
+async function intro() {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", hasTouch: true });
+  await context.addInitScript(() => sessionStorage.setItem("fyh-launched", "1"));
+  const page = await context.newPage(), next = page.getByRole("button", { name: "Next" });
+  await page.goto(base); await next.waitFor();
+  const at = (s) => page.locator(`${s} .intro-track`).evaluate((e) => { const m = new DOMMatrix(getComputedStyle(e).transform); return [m.e, m.f]; });
+  const one = await at(".intro-people"); await pause(page, 600); const two = await at(".intro-people");
+  check("intro: people scroll sideways by themselves", two[0] < one[0] && two[1] === 0);
+  check("intro: sign up can't be used underneath", await page.locator("#welcome").evaluate((e) => e.inert));
+  await page.getByRole("radio", { name: "homes" }).check(); await page.locator(".intro-people").waitFor({ state: "hidden" });
+  const a = await at(".intro-homes"); await pause(page, 600); const b = await at(".intro-homes");
+  check("intro: homes scroll upwards", b[1] < a[1] && b[0] === 0 && !(await page.locator(".intro-people").isVisible()), `${a} ${b}`);
+  await pause(page, 5200);
+  check("intro: a tab they chose stays", await page.getByRole("radio", { name: "homes" }).isChecked());
+  check("intro: every picture opens", await page.locator("#intro img").evaluateAll((l) => l.every((i) => i.complete && i.naturalWidth > 0)));
+  await page.setViewportSize({ width: 320, height: 568 }); const box = await next.boundingBox();
+  check("intro: fits the smallest phone", box.y + box.height <= 568 && (await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)), JSON.stringify(box));
+  await page.setViewportSize({ width: 844, height: 390 }); await next.scrollIntoViewIfNeeded(); const flat = await next.boundingBox();
+  check("intro: Next can be reached with the phone on its side", flat.y >= 0 && flat.y + flat.height <= 390, JSON.stringify(flat));
+  await next.click(); await pause(page, 500);
+  check("intro: Next opens the sign-in screen", !(await next.isVisible()) && await page.getByRole("link", { name: "Sign up with email" }).isVisible() && !(await page.locator("#welcome").evaluate((e) => e.inert)));
+  await page.reload(); await pause(page, 500);
+  check("intro: doesn't come back while the app is open", !(await next.isVisible()));
+  await context.close();
+}
+
 async function onPhoto() {
   const { page, context } = await open("/homies");
   const card = page.locator("div:not([inert]) > article").first(), shades = [];
@@ -345,14 +371,14 @@ async function onPhoto() {
   check("on the photo: the photo fills the card", !box || (box.height >= frame.height - 1 && box.width >= frame.width - 1), JSON.stringify(box));
   for (let i = 0; i < 6; i++) {
     await pause(page, 500);
-    shades.push(await card.locator(".photo-veil").evaluate((e) => getComputedStyle(e).getPropertyValue("--shade")));
+    shades.push(await card.locator(".photo-veil").evaluate((e) => getComputedStyle(e).backgroundImage));
     const found = await contrast(page, card);
     worst = Math.min(worst, found.worst);
     clear &&= found.clear;
     await page.getByRole("button", { name: "Pass", exact: true }).click();
     await pause(page, 600);
   }
-  check("on the photo: each card takes its colour from its own photo", new Set(shades).size >= 4, shades.join());
+  check("on the photo: the same black fade on every card", new Set(shades).size === 1 && shades[0].includes("rgba(0, 0, 0"), shades[0]);
   check(`on the photo: white words are easy to read (${worst.toFixed(1)}, needs 4.5)`, worst >= 4.5);
   check("on the photo: the words leave most of the photo clear", clear);
   await context.close();
@@ -470,7 +496,7 @@ async function rail() {
   await context.close();
 }
 
-await Promise.all([deck, searching, onPhoto, happening, rail, beside, rooms, habits, meAndRequests, inputs, offline, iphone, suggestInstall, welcome].map((run) => run().catch((e) => check(`${run.name} (${e.message.split("\n")[0]})`, false))));
+await Promise.all([deck, searching, onPhoto, intro, happening, rail, beside, rooms, habits, meAndRequests, inputs, offline, iphone, suggestInstall, welcome].map((run) => run().catch((e) => check(`${run.name} (${e.message.split("\n")[0]})`, false))));
 await browser.close();
 console.log(failed ? `\n${failed} failed` : "\nAll flows pass");
 process.exit(failed ? 1 : 0);

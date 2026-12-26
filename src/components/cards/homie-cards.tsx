@@ -28,7 +28,7 @@ export function HomieSwipeCard({ homie, mine, onOpen }: Shown & { onOpen?: () =>
   const more = toChips(all.filter((id) => !chips.includes(id))).length;
   return (
     <article className="relative h-full overflow-hidden rounded-card bg-line shadow-card [container-type:size]">
-      <OnPhoto homie={homie} sizes="460px" priority className="px-4 pb-4 [--fade:88px] [@container(max-height:430px)]:pb-3 [@container(max-height:430px)]:[--fade:56px]">
+      <OnPhoto homie={homie} sizes="460px" priority className="px-4 pb-4 [--fade:128px] [@container(max-height:430px)]:pb-3 [@container(max-height:430px)]:[--fade:80px]">
         <h2 className="flex items-center gap-2 text-display leading-tight font-bold [@container(max-height:430px)]:text-heading">
           <span className="truncate">{nameAge(homie)}</span> {homie.verified && <Verified />}
         </h2>
@@ -39,11 +39,11 @@ export function HomieSwipeCard({ homie, mine, onOpen }: Shown & { onOpen?: () =>
           <h3 className="sr-only">{shared.length ? "Where you match" : `About ${homie.name}`}</h3>
           <ul className="mt-3 flex gap-2 [@container(max-height:340px)]:hidden">
             {chips.map((id) => (
-              <li key={id} className="flex h-7 min-w-0 items-center gap-1 rounded-full border border-surface/45 bg-ink/25 px-2 font-display text-caption font-semibold whitespace-nowrap">
+              <li key={id} className="flex h-7 min-w-0 items-center gap-1 rounded-full border border-surface/40 bg-surface/10 px-2 font-display text-caption font-semibold whitespace-nowrap">
                 {shared.length > 0 && <Check size={14} strokeWidth={3} className="shrink-0" aria-hidden="true" />}<span className="truncate">{LIFESTYLE[id].label}</span>
               </li>
             ))}
-            {more > 0 && <li className="flex h-7 shrink-0 items-center rounded-full border border-surface/45 bg-ink/25 px-2 font-display text-caption font-semibold"><span aria-hidden="true">+{more}</span><span className="sr-only">and {more} more</span></li>}
+            {more > 0 && <li className="flex h-7 shrink-0 items-center rounded-full border border-surface/40 bg-surface/10 px-2 font-display text-caption font-semibold"><span aria-hidden="true">+{more}</span><span className="sr-only">and {more} more</span></li>}
           </ul>
         </>}
       </OnPhoto>

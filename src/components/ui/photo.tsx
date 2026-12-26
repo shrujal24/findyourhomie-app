@@ -15,8 +15,6 @@ type PhotoProps = {
   priority?: boolean;
   /** Small thumbnails always fill, because letterboxing is unreadable at that size. */
   alwaysFill?: boolean;
-  /** Gets the picture itself once it has loaded. */
-  onReady?: (img: HTMLImageElement) => void;
 };
 
 // Every normal camera shape (up to 9:16 or 16:9 and a bit) is cropped to fill.
@@ -28,7 +26,7 @@ const WIDEST = 2.4;
  * point. Very tall or very wide ones (panoramas, long screenshots) would lose too much,
  * so those are shown whole on a blurred copy of themselves.
  */
-export function Photo({ photo, alt, fallback, sizes, className, priority, alwaysFill = false, onReady }: PhotoProps) {
+export function Photo({ photo, alt, fallback, sizes, className, priority, alwaysFill = false }: PhotoProps) {
   const [state, setState] = useState<{ src?: string; status: "ready" | "failed"; whole: boolean } | null>(null);
   // Only trust the result if it belongs to the photo showing now.
   const current = state?.src === photo?.src ? state : null;
@@ -54,7 +52,6 @@ export function Photo({ photo, alt, fallback, sizes, className, priority, always
           const img = e.currentTarget;
           const ratio = img.naturalWidth / Math.max(1, img.naturalHeight);
           setState({ src: photo.src, status: "ready", whole: ratio < TALLEST || ratio > WIDEST });
-          onReady?.(img);
         }}
         onError={() => setState({ src: photo.src, status: "failed", whole: false })}
       />

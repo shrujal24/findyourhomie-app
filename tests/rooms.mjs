@@ -19,7 +19,7 @@ const photo = async (name, color) => ({ name: `${name}.jpg`, mimeType: "image/jp
 async function open(at, email, options = {}) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", hasTouch: true, ...options });
   await context.addInitScript(() => {
-    sessionStorage.setItem("fyh-launched", "1"); window.shift = 0;
+    sessionStorage.setItem("fyh-launched", "1"); sessionStorage.setItem("fyh-intro", "1"); window.shift = 0;
     localStorage.setItem("fyh-quick", JSON.stringify({ day: new Date().toDateString(), asked: 99, later: {} })); // Those questions are tested in homies.mjs.
     new PerformanceObserver((list) => list.getEntries().forEach((e) => { if (!e.hadRecentInput) window.shift += e.value; })).observe({ type: "layout-shift", buffered: true });
   });

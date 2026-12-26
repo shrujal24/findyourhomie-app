@@ -28,7 +28,7 @@ async function world(env = {}) {
   for (let i = 0; i < 100 && !(await fetch(`${base}/offline`).then((r) => r.ok, () => false)); i++) await new Promise((r) => setTimeout(r, 200));
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
   // The splash screen has its own test (launch.mjs), so it counts as already seen here.
-  await context.addInitScript(() => sessionStorage.setItem("fyh-launched", "1"));
+  await context.addInitScript(() => { sessionStorage.setItem("fyh-launched", "1"); sessionStorage.setItem("fyh-intro", "1"); });
   const page = await context.newPage();
   page.on("pageerror", (e) => check(`no page error (${e.message})`, false));
   // Everything the browser receives, to prove the secret key is never in it.

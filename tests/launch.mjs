@@ -48,7 +48,8 @@ const tests = [
     check("first launch: time to read the name", log.out - log.named > 1800, `${Math.round(log.out - log.named)} ms`);
     check("first launch: the page can't be used underneath, then can", log.inert && log.freed);
     check("first launch: nothing shifts", log.cls < 0.01, log.cls.toFixed(4));
-    check("first launch: the phone's bars match the top of the page", await page.evaluate(() => document.querySelector("meta[name=theme-color]").content.toLowerCase() === "#064b4d"));
+    check("first launch: the phone's bars match the top of the page", await page.evaluate(() => document.querySelector("meta[name=theme-color]").content.toLowerCase() === "white"));
+    await page.getByRole("button", { name: "Next" }).tap();
     await page.getByRole("link", { name: "Sign up with email" }).tap();
     await page.waitForURL(`${base}/sign-up`);
     await page.getByRole("link", { name: "Log in", exact: true }).tap();
