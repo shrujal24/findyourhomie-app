@@ -6,7 +6,7 @@ import { buttonClass } from "@/components/ui/button";
 
 // Made up, and labelled "Examples" on the screen.
 const PEOPLE = [["ananya", "Ananya", "Brampton"], ["harpreet", "Harpreet", "Mississauga"], ["kavya", "Kavya", "Etobicoke"], ["dev", "Dev", "Brampton"], ["simran", "Simran", "Milton"], ["rohan", "Rohan", "Toronto"]] as const;
-const HOMES = [["room-sunny", "Sunny room", 850, "simran"], ["apartment", "Whole apartment", 2100, "rohan"], ["room-desk", "Room with a desk", 780, "ananya"], ["room-basement", "Basement unit", 1250, "harpreet"]] as const;
+const HOMES = [["room-sunny", "Bright room", 850, "simran"], ["apartment", "Whole apartment", 2100, "rohan"], ["room-desk", "Room with a desk", 780, "ananya"], ["room-basement", "Basement unit", 1250, "harpreet"]] as const;
 
 /**
  * Shows once each time someone signed out opens the app. It is plain HTML with this small script, not React, so it is there
