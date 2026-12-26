@@ -1,9 +1,10 @@
-import { BedDouble, BookOpen, ChevronRight, UserRound } from "lucide-react";
+import { BedDouble, BookOpen, ChevronRight, ClipboardPaste, UserRound } from "lucide-react";
 import Link from "next/link";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 
 const OPTIONS = [
   { icon: BedDouble, title: "Post a room", body: "Fill a room with someone who fits", href: "/post-room" },
+  { icon: ClipboardPaste, title: "Paste a post", body: "From WhatsApp or Facebook. We fill it in", href: "/post-room?paste=1" },
   { icon: BookOpen, title: "Share a story", body: "Tell us about a great homie", href: "/share-story" },
   { icon: UserRound, title: "Edit your profile", body: "Keep your matches fresh", href: "/me/profile" },
 ];

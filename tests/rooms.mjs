@@ -104,6 +104,28 @@ async function posting() {
   await a.context.close();
 }
 
+/** Starting a listing from a WhatsApp post, and being asked only for the rest. */
+async function pasting() {
+  const host = await supabase.add("paste@example.com", { ...LIFE, name: "Pooja", gender: "woman", intents: ["have"] });
+  const a = await open("/rooms", "paste@example.com"), { page } = a, sheet = page.locator("dialog[open]"), shot = async (n) => process.env.SHOTS && page.screenshot({ path: `${process.env.SHOTS}/${n}.png` });
+  await a.go("/post-room"); await a.says("Already have a post?"); await page.waitForTimeout(500); await shot("start"); check("paste: the page doesn't jump", (await a.shift()) < 0.02, await a.shift());
+  await a.tap(/^Already have a post/, false); await a.tap("Fill in my listing"); check("paste: empty says so", await a.says("Paste your post first."));
+  const box = page.getByRole("textbox", { name: "Your post" });
+  await box.fill("https://facebook.com/groups/1/posts/2"); await a.tap("Fill in my listing"); check("paste: a link is explained", await a.says(/That's a link/));
+  await box.fill("Beautiful large 4 1/2 available for lease transfer from Jan 1.\n-Two Spacious rooms. Master bedroom has a powder room and balcony.\n-One full washroom.\n-Large balcony with a beautiful view.\n-Heat, hotwater, stove and fridge are incuded.\n-One indoor parking spot.\n-Frequent buses to Villa Maria and Vendome metro station.\n-Families only. Call 514-555-1234.");
+  await shot("paste"); await a.tap("Fill in my listing"); await a.says("Here's what we found"); await page.waitForTimeout(400); await shot("found"); const words = await sheet.innerText();
+  check("paste: shows what it found, and what it will ask", /Whole apartment/.test(words) && /From Jan\.? 1/.test(words) && /The rent/.test(words) && /Length of stay/.test(words) && !/Who lives there/.test(words) && !(await a.wide()), words.replace(/\n/g, " | "));
+  await a.tap("Use this"); check("paste: a guessed city is checked", (await a.says(/We think it's in Montreal/)) && (await page.getByLabel("City", { exact: true }).inputValue()) === "Montreal"); await page.waitForTimeout(500); await shot("place");
+  await a.tap("Continue"); check("paste: then only what's missing", (await a.says("The details")) && (await a.says(/some bills are included/)) && await page.getByRole("radio", { name: "From a date" }).isChecked()); await shot("details");
+  await page.getByLabel("Rent a month").fill("1650"); await a.pick("6 to 12 months"); await a.tap("Continue"); await a.says("Show it off");
+  await page.locator("input[type=file]").setInputFiles([await photo("p", "#c86428")]); await a.says("Cover"); for (let i = 0; i < 80 && (await a.button("Continue").getAttribute("aria-disabled")); i++) await page.waitForTimeout(100);
+  await a.tap("Continue"); await a.says("Ready to post?"); await a.tap("Post my room"); check("paste: goes live", await a.says("Your room is live"));
+  const [room] = await supabase.rows("select * from public.rooms where owner = $1", [host]);
+  check("paste: saved right, without the phone number or who may apply", room?.kind === "apartment" && room.city === "montreal" && room.price === 1650 && room.title === "Whole apartment in Montreal" && room.features.includes("balcony") && /Spacious rooms/.test(room.about) && !/555|Famil/i.test(room.about), JSON.stringify(room));
+  await a.go("/rooms"); await a.go("/post-room?paste=1"); check("paste: opens straight from the Post menu", await a.seen(box)); await page.keyboard.press("Escape"); await page.waitForTimeout(400); check("paste: and closes to the usual questions", (await a.says("What are you")) && !page.url().includes("paste"));
+  await a.context.close();
+}
+
 async function logIn(page, email) {
   await page.goto(`${base}/log-in`); await page.waitForTimeout(800);
   await page.getByLabel("Email", { exact: true }).fill(email);
@@ -212,7 +234,7 @@ async function account() {
   await Promise.all([l, x, r].map((t) => t.context.close()));
 }
 
-const groups = { posting, asking, stories, account }, only = process.argv.slice(2);
+const groups = { posting, pasting, asking, stories, account }, only = process.argv.slice(2);
 for (const [name, run] of Object.entries(groups)) if (!only.length || only.includes(name)) await run().catch(async (e) => { for (const [i, p] of pages.entries()) if (!p.isClosed()) await p.screenshot({ path: `.screens/stuck-${name}-${i}.png` }).catch(() => {}); check(`${name} finished`, false, e.message.split("\n").slice(0, 3).join(" ")); });
 await browser.close(); app.kill(); supabase.close();
 console.log(failed ? `\n${failed} failed` : "\nAll passed");

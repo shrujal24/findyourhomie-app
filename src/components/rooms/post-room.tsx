@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, CircleCheck, MapPin, Minus, Plus, TrainFront } from "lucide-react";
+import { ChevronRight, CircleCheck, CircleHelp, ClipboardPaste, MapPin, Minus, Plus, TrainFront } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
@@ -25,8 +25,10 @@ import type { SaidGender, Stay, When } from "@/lib/onboarding/questions";
 import { today } from "@/lib/onboarding/questions";
 import { areaOf } from "@/lib/places";
 import { addRoomPhoto, dropRoomPhoto, publishRoom } from "@/lib/room-actions";
+import { withPost } from "@/lib/read-post";
 import { toRoom, type RoomRow } from "@/lib/room-view";
 import { ABOUT_MAX, FEATURES, fileSrc, firstGap, isWholeKind, KINDS, kindOf, PEOPLE_MAX, PLACE_MAX, readDraft, ROOM_PHOTOS, RULES, rowOf, startTitle, STAY_NAMES, stepsFor, TITLE, wrongIn, type PublishResult, type RoomDraft, type RoomStep } from "@/lib/rooms";
+import { PastePost } from "./paste-post";
 
 const TITLES: Record<RoomStep, string> = { type: "What are you\nrenting out?", place: "Where is it?", details: "The details", photos: "Show it off", household: "Who lives\nthere now?", preview: "Ready to post?" };
 const HINTS: Partial<Record<RoomStep, string>> = {
@@ -70,6 +72,8 @@ function Wizard({ who, start, changing = false }: Props) {
   const [problem, setProblem] = useState<keyof typeof PROBLEMS | null>(null);
   const [done, setDone] = useState(false);
   const [touched, setTouched] = useState(false);
+  // After pasting a post: what each step still has to settle. Continue then goes only to steps with something to answer.
+  const [asks, setAsks] = useState<Partial<Record<RoomStep, string>> | null>(null);
   const patch = (change: Partial<RoomDraft>) => { setDraft((d) => ({ ...d, ...change })); setProblem(null); setTouched(true); };
 
   useEffect(() => { if (!changing && touched && !done) remember(who, draft); }, [changing, touched, done, who, draft]);
@@ -78,7 +82,7 @@ function Wizard({ who, start, changing = false }: Props) {
   // Only leaving may do that: posting refreshes the page's data, so a new `start` arrives while "Your room is live" is up.
   const newest = useRef(start);
   useEffect(() => { newest.current = start; }, [start]);
-  useEffect(() => (done ? () => { const next = newest.current; setDone(false); setDraft({ ...next, id: newId() }); setCity(areaOf(next.city)?.name ?? ""); setTried(null); setTouched(false); } : undefined), [done]);
+  useEffect(() => (done ? () => { const next = newest.current; setDone(false); setDraft({ ...next, id: newId() }); setCity(areaOf(next.city)?.name ?? ""); setTried(null); setTouched(false); setAsks(null); } : undefined), [done]);
 
   const picker = usePicker({ paths: draft.photos, srcOf: (path) => fileSrc("room-photo", path), max: ROOM_PHOTOS, upload: addRoomPhoto, onPaths: (photos) => patch({ photos }), onGone: (path) => void dropRoomPhoto(path).catch(() => {}) });
 
@@ -93,6 +97,10 @@ function Wizard({ who, start, changing = false }: Props) {
 
   useEffect(() => { window.scrollTo(0, 0); }, [step]);
   const open = (next: RoomStep, back = false) => { window.history.pushState(null, "", `?${new URLSearchParams({ ...(changing ? { id: draft.id } : {}), step: next, ...(back ? { back: "1" } : {}) })}`); };
+  const pasting = !changing && params.get("paste") === "1";
+  const paste = (on: boolean) => window.history.replaceState(null, "", on ? "?paste=1" : window.location.pathname);
+  const nextFor = (d: RoomDraft, left: Partial<Record<RoomStep, string>>) => stepsFor(d.kind).find((s) => s !== "preview" && (left[s] || wrongIn(s, d))) ?? "preview";
+  const titled = (d: RoomDraft) => (d.title ? d : { ...d, title: startTitle(d) });
   const leave = () => (at === 0 || (changing && !detour && step === "preview") ? router.push(changing ? "/me/listings" : "/rooms") : window.history.length > 1 ? window.history.back() : open(steps[at - 1]));
 
   function next() {
@@ -106,7 +114,8 @@ function Wizard({ who, start, changing = false }: Props) {
     }
     setTried(null);
     if (step === "preview") return void publish();
-    const following = steps[at + 1];
+    const left = asks && { ...asks, [step]: undefined }, following = left && !detour ? nextFor(draft, left) : steps[at + 1];
+    if (left) setAsks(left);
     // Suggests a title once there is enough to go on. It's only a start: they can write their own.
     if (following === "preview" && !draft.title) patch({ title: startTitle(draft) });
     if (detour) window.history.back(); else open(following);
@@ -125,6 +134,14 @@ function Wizard({ who, start, changing = false }: Props) {
   const nudge = tried === step ? (uploading ? "Hold on, your photos are still uploading." : failed ? "One photo didn't upload. Try it again, or remove it." : wrong?.message) : undefined;
   if (done) return <Posted draft={draft} />;
   return (
+    <>
+    <PastePost
+      open={pasting} onClose={() => paste(false)} fill={(read) => withPost(draft, read)}
+      onUse={(read) => {
+        const filled = titled(withPost(draft, read));
+        patch(filled); setCity(areaOf(filled.city)?.name ?? ""); setTried(null); setAsks(read.asks); paste(false); open(nextFor(filled, read.asks));
+      }}
+    />
     <Step
       key={step} title={TITLES[step]} hint={HINTS[step]} progress={Math.round(((at + 1) / steps.length) * 100)} onBack={leave} onContinue={next} ready={!wrong && !uploading && !failed} nudge={nudge} saving={saving}
       label={step === "preview" ? (changing ? "Save changes" : "Post my room") : detour ? "Done" : "Continue"} bar="Listing"
@@ -132,6 +149,13 @@ function Wizard({ who, start, changing = false }: Props) {
     >
       {({ labelledBy }) => (
         <div ref={form} className="grid grid-cols-1 gap-8">
+          {asks?.[step] && <p className="flex gap-3 rounded-panel bg-surface-soft p-4"><CircleHelp size={22} className="mt-1 shrink-0 text-primary" aria-hidden="true" />{asks[step]}</p>}
+          {step === "type" && !changing && (
+            <button type="button" onClick={() => paste(true)} className="-mb-2 flex min-h-16 items-center gap-4 rounded-panel bg-mint/50 p-3 text-left transition duration-fast active:scale-[0.98]">
+              <span className="grid size-11 shrink-0 place-items-center rounded-control bg-surface text-primary shadow-sticker"><ClipboardPaste size={22} aria-hidden="true" /></span>
+              <span className="min-w-0 flex-1"><span className="block font-bold tracking-tight">Already have a post?</span><span className="block text-small">Paste from WhatsApp, Facebook</span></span><ChevronRight size={20} className="shrink-0" aria-hidden="true" />
+            </button>
+          )}
           {step === "type" && (
             <div data-part="kind" role="radiogroup" aria-labelledby={labelledBy} className="grid gap-3">
               {KINDS.map((k) => {
@@ -202,6 +226,7 @@ function Wizard({ who, start, changing = false }: Props) {
         </div>
       )}
     </Step>
+    </>
   );
 }
 
@@ -245,7 +270,7 @@ export function WizardSkeleton() {
   return (
     <main role="status" aria-label="Loading" className="mx-auto flex min-h-dvh w-full max-w-[30rem] flex-col px-(--gutter) pt-[calc(env(safe-area-inset-top)+16px)]">
       <Skeleton className="mt-4 ml-12 h-2 rounded-full" /><Skeleton className="mt-12 h-10 w-56" /><Skeleton className="mt-2 h-10 w-44" />
-      <div className="mt-8 grid gap-3">{KINDS.map((k) => <Skeleton key={k.id} className="h-16 rounded-panel" />)}</div>
+      <Skeleton className="mt-8 h-17 rounded-panel" /><div className="mt-6 grid gap-3">{KINDS.map((k) => <Skeleton key={k.id} className="h-16 rounded-panel" />)}</div>
     </main>
   );
 }

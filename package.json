@@ -21,6 +21,7 @@
     "test:homies": "node tests/homies.mjs",
     "test:chat": "node tests/chat.mjs",
     "test:rooms": "node tests/rooms.mjs",
+    "test:post": "node tests/read-post.mjs",
     "check": "npm run tokens -- --check && npm run check:design && npm run lint && npm run typecheck"
   },
   "dependencies": {
