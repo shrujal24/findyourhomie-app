@@ -28,11 +28,11 @@ const EXTRAS = [{ id: "utilities", label: "Utilities included" }, { id: "transit
 type Props = {
   /** Who the filters describe: one homie, or everyone living in a home. */
   about: "homie" | "home";
-  /** How many match. With `unknownFits`, also counts those who haven't answered that question. */
+  /** How many match. With `unknownFits`, also counts those who haven't answered that question. Never shown: seeing a total spoils the deck. */
   count: (f: Filters, unknownFits?: Asked) => number;
-  noun: [one: string, many: string];
-  /** Says how many a habit hides because nobody has answered it yet. */
-  hidden: (n: number) => string;
+  noun: string;
+  /** Says that a filter also hides those who haven't answered it yet. */
+  hidden: string;
   /** Something else to open the sheet with, instead of the round button. */
   trigger?: (open: () => void) => ReactNode;
 };
@@ -64,8 +64,9 @@ export function FilterControl({ about, count, noun, hidden, trigger }: Props) {
         footer={
           <div className="flex gap-3">
             <Button variant="secondary" onClick={() => setDraft(NO_FILTERS)}>Clear</Button>
-            <Button full onClick={() => { setFilters(draft); setOpen(false); }}>
-              Show {results} {results === 1 ? noun[0] : noun[1]}
+            {/* The number is only for our tests. */}
+            <Button full data-count={results} onClick={() => { setFilters(draft); setOpen(false); }}>
+              {results ? `Show ${noun}` : `No ${noun} fit yet`}
             </Button>
           </div>
         }
@@ -100,7 +101,7 @@ export function FilterControl({ about, count, noun, hidden, trigger }: Props) {
               />
             </>
           )}
-          <PillSelect legend={GENDER_ASK[about]} hint={unsaid ? hidden(unsaid) : "Pick any, or leave empty for everyone"} options={GENDERS} value={draft.genders} onChange={(v) => setDraft({ ...draft, genders: GENDERS.map((g) => g.id).filter((id) => v.includes(id)) })} />
+          <PillSelect legend={GENDER_ASK[about]} hint={unsaid ? hidden : "Pick any, or leave empty for everyone"} options={GENDERS} value={draft.genders} onChange={(v) => setDraft({ ...draft, genders: GENDERS.map((g) => g.id).filter((id) => v.includes(id)) })} />
           <RangeSlider label="Budget" min={BUDGET_MIN} max={BUDGET_MAX} value={draft.budget} format={money} onChange={(budget) => setDraft({ ...draft, budget })} />
           <ChipSelect legend={FOOD_ASK[about]} hint="Show anyone who fits at least one" options={FOOD} value={draft.food} onChange={(food) => setDraft({ ...draft, food })} />
           <div>
@@ -112,7 +113,7 @@ export function FilterControl({ about, count, noun, hidden, trigger }: Props) {
               {HABITS.map(({ id, options, ...ask }) => {
                 const value = draft.habits[id] ?? [];
                 const unknown = value.length ? count(draft, id) - results : 0;
-                return <PillSelect key={id} legend={ask[about]} hint={unknown ? hidden(unknown) : "Pick any that suit you"} options={options} value={value} onChange={(v) => setDraft({ ...draft, habits: { ...draft.habits, [id]: v } })} />;
+                return <PillSelect key={id} legend={ask[about]} hint={unknown ? hidden : "Pick any that suit you"} options={options} value={value} onChange={(v) => setDraft({ ...draft, habits: { ...draft.habits, [id]: v } })} />;
               })}
               <ChipSelect legend={LANGUAGE_ASK[about]} options={LANGUAGES} value={draft.languages} onChange={(languages) => setDraft({ ...draft, languages })} />
             </div>

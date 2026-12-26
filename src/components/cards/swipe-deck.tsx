@@ -15,6 +15,8 @@ type Props<T extends { id: string }> = {
   empty: ReactNode;
   /** Fills the width it is given on computers, instead of staying phone-shaped. */
   wide?: boolean;
+  /** Something to answer before the next card. It covers the card, and swiping waits for it. */
+  over?: ReactNode;
   /** Undo, when there is more to do than bring the card back. */
   onUndo?: () => void;
   /** Lets the page swipe the top card, such as from an open profile. */
@@ -28,7 +30,7 @@ const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)"
  * While dragging we write styles straight to the element instead of using React state,
  * so there is no re-render per frame and it stays smooth on older phones.
  */
-export function SwipeDeck<T extends { id: string }>({ label, deck, renderCard, onSwiped, yes, empty, onUndo, controlRef, wide = false }: Props<T>) {
+export function SwipeDeck<T extends { id: string }>({ label, deck, renderCard, onSwiped, yes, empty, onUndo, controlRef, wide = false, over }: Props<T>) {
   const cardRef = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; y: number; t: number; active: boolean } | null>(null);
   const moved = useRef(false);
@@ -56,7 +58,7 @@ export function SwipeDeck<T extends { id: string }>({ label, deck, renderCard, o
 
   async function fly(direction: SwipeDirection) {
     const el = cardRef.current;
-    if (!el || !current || busy.current) return;
+    if (!el || !current || busy.current || over) return;
     busy.current = true;
     const sign = direction === "right" ? 1 : -1;
     el.style.setProperty(direction === "right" ? "--yes" : "--no", "1");
@@ -122,7 +124,7 @@ export function SwipeDeck<T extends { id: string }>({ label, deck, renderCard, o
     e.preventDefault();
   }
   function undo() {
-    if (busy.current || !deck.canUndo) return;
+    if (busy.current || over || !deck.canUndo) return;
     if (onUndo) onUndo(); else deck.undo();
   }
   function onKeyDown(e: KeyboardEvent) {
@@ -139,12 +141,12 @@ export function SwipeDeck<T extends { id: string }>({ label, deck, renderCard, o
         {!current && <div className="absolute inset-0 grid animate-rise overflow-y-auto"><div className="clear-space self-start">{empty}</div></div>}
         {[next, current].map((item) => {
           if (!item) return null;
-          const top = item === current;
+          const top = item === current, usable = top && !over;
           return (
             <div
               key={item.id}
               ref={top ? cardRef : undefined}
-              inert={!top}
+              inert={!usable}
               onPointerDown={top ? onPointerDown : undefined}
               onPointerMove={top ? onPointerMove : undefined}
               onPointerUp={top ? onPointerUp : undefined}
@@ -163,11 +165,12 @@ export function SwipeDeck<T extends { id: string }>({ label, deck, renderCard, o
             </div>
           );
         })}
+        {over}
       </div>
       <SwipeActions
         yes={yes}
-        disabled={!current}
-        canUndo={deck.canUndo}
+        disabled={!current || Boolean(over)}
+        canUndo={deck.canUndo && !over}
         onPass={() => void fly("left")}
         onYes={() => void fly("right")}
         onUndo={undo}

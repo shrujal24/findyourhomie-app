@@ -43,9 +43,10 @@ Look here before building anything. All of these are live, in every state, at `/
 | Component | Use |
 | --- | --- |
 | `SwipeDeck`, `SwipeActions`, `useDeck` | Swiping: drag, buttons, arrow keys, undo |
-| `HomieSwipeCard`, `HomieRow`, `HomieDetails` | A person: in the deck, in a list, in full. The deck card is tinted by its photo: save `photoHue` at upload. Anything a person hasn't said is left out. `mine` is the viewer's own lifestyle; `sample` on a homie shows the Sample tag |
-| `RoomSwipeCard`, `RoomCard`, `RoomDetails` | A room: in the deck, in a list, in full |
+| `HomieSwipeCard`, `HomieDetails` | A person: in the deck, in full. Cards are always white. Anything a person hasn't said is left out. `mine` is the viewer's own lifestyle; `sample` on a homie shows the Sample tag |
+| `RoomSwipeCard`, `RoomCard`, `RoomDetails` | A room: in the deck, as others will see it while posting, in full |
 | `HomieBeside`, `RoomBeside` | `cards/beside.tsx`: the panel next to the swipe card on computers. Only what the card doesn't say. Pass `beside` to the swipe card with it |
+| `QuickCard`, `useQuickQuestion` | `quick/`: one question on a card over the deck, a few swipes in. A few a day at most, and Not now is remembered. Pass it to `SwipeDeck` as `over` |
 | `HabitList` | Quiz answers in full, for a person or a whole home |
 | `IncomingRequestCard`, `RoomRequests`, `SentRequestRow`, `SentRequests` | Room requests, both sides |
 | `StoryCard` | A story |

@@ -5,8 +5,10 @@ import { useState } from "react";
 import { dropRequest, syncChats, useChats } from "@/components/chat/store";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Button } from "@/components/ui/button";
+import { PillChoice } from "@/components/ui/chips";
 import { TextArea } from "@/components/ui/fields";
 import { useToast } from "@/components/ui/toast";
+import { saveWhen } from "@/lib/onboarding/actions";
 import { promptProblem } from "@/lib/onboarding/questions";
 import { requestRoom, withdrawRequest } from "@/lib/room-actions";
 import { isWhole, NOTE_MAX, type AskResult } from "@/lib/rooms";
@@ -22,6 +24,8 @@ const PROBLEMS: Partial<Record<AskResult, string>> = {
 
 type Props = {
   room: Room | null;
+  /** They haven't said when they want to move. This is when it matters, so we ask here. */
+  askWhen?: boolean;
   /** `sent` is false when they changed their mind, or it couldn't be sent. `gone` when it never can be. */
   onDone: (answer: { sent: boolean; gone?: boolean }) => void;
   /** Runs once a sent request is taken back. */
@@ -29,10 +33,10 @@ type Props = {
 };
 
 /** Sends a room request, with a few words if they like. */
-export function RequestSheet({ room, onDone, onBack }: Props) {
+export function RequestSheet({ room, askWhen = false, onDone, onBack }: Props) {
   const toast = useToast(), router = useRouter(), takeBack = useTakeBack();
   const shown = useLast(room);
-  const [note, setNote] = useState("");
+  const [note, setNote] = useState(""), [when, setWhen] = useState<"" | "soon" | "flexible">("");
   const [busy, setBusy] = useState(false);
   const [trouble, setTrouble] = useState<string>();
   const [about, setAbout] = useState(room?.id);
@@ -42,6 +46,8 @@ export function RequestSheet({ room, onDone, onBack }: Props) {
   async function send() {
     if (!room || contact) return;
     setBusy(true);
+    // Useful to the owner, but never a reason to stop the request.
+    if (askWhen && when) await saveWhen("when", when, "", "unsure").catch(() => {});
     const answer = await requestRoom(room.id, note).catch(() => "failed" as const);
     setBusy(false);
     if (answer === "sent") {
@@ -51,7 +57,7 @@ export function RequestSheet({ room, onDone, onBack }: Props) {
       toast({ tone: "success", text: `Request sent. ${room.owner?.name ?? "The owner"} has 48 hours to answer.`, action: { label: "Undo", onClick: () => void takeBack(room.id).then((ok) => { if (ok) onBack?.(); }) } });
     } else if (answer === "profile") {
       onDone({ sent: false });
-      toast({ text: "Add your name and birthday first, so the owner knows who's asking.", action: { label: "Add", onClick: () => router.push("/onboarding/about") } });
+      toast({ text: "Add your name and birthday first, so the owner knows who's asking.", action: { label: "Add", onClick: () => router.push("/onboarding/about?from=rooms") } });
     } else if (answer === "gone" || answer === "later") {
       onDone({ sent: false, gone: true });
       toast({ text: PROBLEMS[answer]! });
@@ -63,6 +69,7 @@ export function RequestSheet({ room, onDone, onBack }: Props) {
       {shown && (
         <div className="space-y-4">
           <p><strong className="font-semibold">{shown.title}</strong><br /><span className="text-ink-soft">{isWhole(shown) ? "The owner sees your first name, photo, budget and move-in date, but not your age or how you live." : "The owner sees your profile, the same way other homies do."} They have 48 hours to answer.</span></p>
+          {askWhen && <PillChoice legend="When do you want to move?" hint="Optional. It helps the owner plan." options={[{ value: "soon", label: "As soon as possible" }, { value: "flexible", label: "I'm flexible" }]} value={when} onChange={(v) => setWhen(v as typeof when)} />}
           <TextArea aria-label="A few words to the owner. You can leave this empty." placeholder="Say hi, and why it fits (optional)" rows={3} value={note} onChange={setNote} max={NOTE_MAX} error={contact} />
           {trouble && <p role="alert" className="text-small text-danger">{trouble}</p>}
         </div>

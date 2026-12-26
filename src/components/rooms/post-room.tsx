@@ -128,7 +128,7 @@ function Wizard({ who, start, changing = false }: Props) {
     <Step
       key={step} title={TITLES[step]} hint={HINTS[step]} progress={Math.round(((at + 1) / steps.length) * 100)} onBack={leave} onContinue={next} ready={!wrong && !uploading && !failed} nudge={nudge} saving={saving}
       label={step === "preview" ? (changing ? "Save changes" : "Post my room") : detour ? "Done" : "Continue"} bar="Listing"
-      problem={problem ? { message: PROBLEMS[problem], action: problem === "profile" ? { href: "/onboarding/about", label: "Add them" } : problem === "signed_out" ? { href: "/log-in", label: "Log in" } : undefined } : undefined}
+      problem={problem ? { message: PROBLEMS[problem], action: problem === "profile" ? { href: "/onboarding/about?from=post", label: "Add them" } : problem === "signed_out" ? { href: "/log-in", label: "Log in" } : undefined } : undefined}
     >
       {({ labelledBy }) => (
         <div ref={form} className="grid grid-cols-1 gap-8">

@@ -21,9 +21,9 @@ export const FOOD_OPTIONS: Option<LifestyleId>[] = [
   { id: "vegan", label: "Vegan", art: vegan },
 ];
 
-type Props = Pick<StepProps, "onBack" | "onSkip" | "onContinue" | "saving" | "problem"> & { value: LifestyleId[]; onChange: (value: LifestyleId[]) => void };
+type Props = Pick<StepProps, "onBack" | "onSkip" | "onContinue" | "saving" | "problem" | "progress" | "label"> & { value: LifestyleId[]; onChange: (value: LifestyleId[]) => void };
 
 /** Optional: Continue with nothing picked is an answer too. */
 export function FoodQuestion(props: Props) {
-  return <LifestyleQuestion title="What do you eat?" hint="Pick all that fit." progress={50} mode="multiple" options={FOOD_OPTIONS} foot={<Homie cheer={props.value} />} {...props} />;
+  return <LifestyleQuestion title="What do you eat?" hint="Pick all that fit." mode="multiple" options={FOOD_OPTIONS} foot={<Homie cheer={props.value} />} {...props} />;
 }

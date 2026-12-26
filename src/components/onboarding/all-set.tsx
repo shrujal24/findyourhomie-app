@@ -14,7 +14,7 @@ import { Progress } from "./step";
 export type ProfilePreview = { title?: string; photo?: string | null; place?: string; money?: string; traits: string[] };
 
 /** The end of onboarding: your profile as homies will see it, with one small burst of confetti. */
-export function AllSet({ profile, home, edit }: { profile: ProfilePreview; home: string; edit: string }) {
+export function AllSet({ profile, home, label = "Start exploring", edit }: { profile: ProfilePreview; home: string; label?: string; edit: { href: string; label: string } }) {
   const { title, photo, place, money, traits } = profile;
   const bare = !title && !place && !money && !traits.length;
   return (
@@ -35,8 +35,8 @@ export function AllSet({ profile, home, edit }: { profile: ProfilePreview; home:
         {traits.length > 0 && <ul className="mt-6 flex flex-wrap justify-center gap-2">{traits.map((trait) => <li key={trait} className="rounded-full bg-sage px-4 py-2 text-small font-bold">{trait}</li>)}</ul>}
       </section>
       <div className={css.perch}><Homie beside={partyHats} /></div>
-      <Link href={home} className={buttonClass({ size: "lg", full: true })}>Start exploring</Link>
-      <Link href={edit} className="mx-auto mt-2 inline-flex min-h-11 items-center rounded-full px-4 font-display font-semibold text-primary">Edit my profile</Link>
+      <Link href={home} className={buttonClass({ size: "lg", full: true })}>{label}</Link>
+      <Link href={edit.href} className="mx-auto mt-2 inline-flex min-h-11 items-center rounded-full px-4 font-display font-semibold text-primary">{edit.label}</Link>
     </main>
   );
 }

@@ -11,8 +11,8 @@ import css from "./onboarding.module.css";
 export type StepProps = {
   title: string;
   hint?: string;
-  /** How far through onboarding this question is, from 0 to 100. */
-  progress: number;
+  /** How far through onboarding this question is, from 0 to 100. Left out when changing one answer later. */
+  progress?: number;
   onBack: () => void;
   /** Shows Skip. Leave it out for a question we can't do without. */
   onSkip?: () => void;
@@ -37,8 +37,8 @@ export type StepProps = {
 };
 
 /** The frame around every onboarding question: progress on top, one question, Continue at the foot. */
-export function Step({ title, hint, progress, onBack, onSkip, onContinue, ready = true, nudge, saving = false, problem, wide = false, steady = false, label = "Continue", later, foot, bar: measures, children }: StepProps & { children: (ids: { labelledBy: string; describedBy?: string }) => ReactNode }) {
-  const id = useId();
+export function Step({ title, hint, progress, onBack, onSkip, onContinue, ready = true, nudge, saving = false, problem, wide = false, steady = false, label: words, later, foot, bar: measures, children }: StepProps & { children: (ids: { labelledBy: string; describedBy?: string }) => ReactNode }) {
+  const id = useId(), label = words ?? "Continue";
   const ids = { labelledBy: `${id}q`, describedBy: hint && `${id}h` };
   const reach = wide && "-mx-1 xs:-mx-3 md:mx-0";
   const go = (action?: () => void) => () => { if (!saving) action?.(); };
@@ -46,7 +46,7 @@ export function Step({ title, hint, progress, onBack, onSkip, onContinue, ready 
     <main className={cn("mx-auto flex w-full max-w-[30rem] flex-col px-(--gutter)", css.step)}>
       <header className="flex items-center gap-3">
         <button type="button" aria-label="Back" onClick={go(onBack)} className="flex size-11 shrink-0 items-center rounded-full transition active:scale-95"><ArrowLeft size={28} strokeWidth={2.2} aria-hidden="true" /></button>
-        <Progress value={progress} label={measures} />
+        {progress === undefined ? <span className="flex-1" /> : <Progress value={progress} label={measures} />}
         {onSkip && <button type="button" onClick={go(onSkip)} className="min-h-11 min-w-11 rounded-full text-right font-display font-semibold transition active:scale-95">Skip</button>}
       </header>
       <div className={cn(css.question, steady && css.steady)}>

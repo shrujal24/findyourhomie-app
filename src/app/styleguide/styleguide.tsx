@@ -14,7 +14,7 @@ import { HappeningCard, HappeningTicker } from "@/components/happening/feed";
 import { SearchSummary, VerifyPromo } from "@/components/happening/rail";
 import { NO_FILTERS } from "@/lib/filters";
 import { HAPPENINGS } from "@/lib/happening";
-import { HomieRow, HomieSwipeCard } from "@/components/cards/homie-cards";
+import { HomieSwipeCard } from "@/components/cards/homie-cards";
 import { Bubbles } from "@/components/chat/bubbles";
 import { Composer } from "@/components/chat/composer";
 import { MatchMoment } from "@/components/chat/match-moment";
@@ -454,9 +454,8 @@ function HomieSection() {
           </div>
         </Demo>
         <div className="space-y-8">
-          <Demo name="List row"><HomieRow homie={HOMIES[2]} onOpen={noop} /></Demo>
-          <Demo name="A real person who has only said a little"><div className="space-y-4"><HomieRow homie={SPARSE} onOpen={noop} /><div className="h-120"><HomieSwipeCard homie={SPARSE} mine={["hindi"]} /></div></div></Demo>
-          <Demo name="A labelled sample, for visitors"><HomieRow homie={{ ...HOMIES[0], sample: true }} onOpen={noop} /></Demo>
+          <Demo name="A real person who has only said a little"><div className="h-120"><HomieSwipeCard homie={SPARSE} mine={["hindi"]} /></div></Demo>
+          <Demo name="A labelled sample"><div className="h-120"><HomieSwipeCard homie={{ ...HOMIES[0], sample: true }} /></div></Demo>
           <Demo name="Actions: nothing to undo"><SwipeActions yes={yes} canUndo={false} /></Demo>
           <Demo name="Actions: deck finished"><SwipeActions yes={yes} canUndo disabled /></Demo>
         </div>
@@ -531,7 +530,7 @@ function HappeningSection() {
       <Demo name="Blue tick offer, search summary">
         <div className="grid items-start gap-6 md:grid-cols-2">
           <VerifyPromo />
-          <SearchSummary filters={NO_FILTERS} moveIn="Feb 1" count={6} edit={<Button variant="ghost">Edit filters</Button>} />
+          <SearchSummary filters={NO_FILTERS} moveIn="Feb 1" edit={<Button variant="ghost">Edit filters</Button>} />
         </div>
       </Demo>
     </Section>

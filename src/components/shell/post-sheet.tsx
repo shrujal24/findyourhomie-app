@@ -5,7 +5,7 @@ import { BottomSheet } from "@/components/ui/bottom-sheet";
 const OPTIONS = [
   { icon: BedDouble, title: "Post a room", body: "Fill a room with someone who fits", href: "/post-room" },
   { icon: BookOpen, title: "Share a story", body: "Tell us about a great homie", href: "/share-story" },
-  { icon: UserRound, title: "Edit your profile", body: "Keep your matches fresh", href: "/onboarding" },
+  { icon: UserRound, title: "Edit your profile", body: "Keep your matches fresh", href: "/me/profile" },
 ];
 
 export function PostSheet({ open, onClose }: { open: boolean; onClose: () => void }) {

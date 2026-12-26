@@ -65,9 +65,9 @@ export function Settings({ email, google, admin, blocked, status }: Props) {
         <h2 className={heading}>Matching</h2>
         <MenuGroup>
           {status}
-          <MenuRow icon={icon(Users)} title="What brings you here" href="/onboarding" />
-          <MenuRow icon={icon(ListChecks)} title="Deal-breakers" note="Up to three must-haves" href="/onboarding/deal-breakers" />
-          <MenuRow icon={icon(Camera)} title="Photos" href="/onboarding/photo" />
+          <MenuRow icon={icon(Users)} title="What brings you here" href="/onboarding?from=settings" />
+          <MenuRow icon={icon(ListChecks)} title="Deal-breakers" note="Up to three must-haves" href="/onboarding/deal-breakers?from=settings" />
+          <MenuRow icon={icon(Camera)} title="Photos" href="/onboarding/photo?from=settings" />
         </MenuGroup>
       </section>
       <section>

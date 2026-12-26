@@ -28,7 +28,7 @@ async function Start({ searchParams }: Pick<PageProps<"/post-room">, "searchPara
   const loaded = await loadAnswers(db);
   if ("problem" in loaded) return <Alone><PageTrouble problem="unavailable" what="this page" /></Alone>;
   const { answers } = loaded;
-  if (!answers.name || !answers.born) return <Alone><EmptyState icon={House} title="First, a little about you" body="People want to know who's offering the room. Add your name and birthday, then post it." action={<Link href="/onboarding/about" className={buttonClass()}>Add my basics</Link>} /></Alone>;
+  if (!answers.name || !answers.born) return <Alone><EmptyState icon={House} title="First, a little about you" body="People want to know who's offering the room. Add your name and birthday, then post it." action={<Link href="/onboarding/about?from=post" className={buttonClass()}>Add my basics</Link>} /></Alone>;
   return <PostRoom key={db.userId} who={db.userId} start={startFrom(answers, "")} />;
 }
 const Alone = ({ children }: { children: React.ReactNode }) => <main className="grid min-h-dvh place-items-center px-(--gutter)">{children}</main>;

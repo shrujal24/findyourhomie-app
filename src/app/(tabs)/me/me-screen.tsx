@@ -21,7 +21,7 @@ export function MeScreen({ profile, status, logOut }: { profile: ReactNode; stat
         {profile}
 
         <MenuGroup>
-          <MenuRow icon={icon(Pencil)} title="Edit profile" note="Your answers and photos" href="/onboarding" />
+          <MenuRow icon={icon(Pencil)} title="Edit profile" note="Your answers and photos" href="/me/profile" />
           {status}
           <MenuRow icon={icon(House)} title="My listings" note="Rooms you've posted" badge={incoming.length} badgeLabel="new requests" href="/me/listings" />
           <MenuRow icon={icon(Send)} title="My requests" note={waiting ? `${waiting} waiting for an answer` : "Rooms you asked about"} href="/chats" onClick={() => setChatTab("room")} />

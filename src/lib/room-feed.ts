@@ -7,7 +7,9 @@ import { homeClashes, matchScore, traitsOf, type Living } from "./matching";
 import { HOMIES, ROOMS } from "./mock-data";
 import { loadAnswers } from "./onboarding/answers";
 import type { Answers } from "./onboarding/questions";
+import { stillNeeded } from "./onboarding/steps";
 import { areaOf } from "./places";
+import { stillToAsk, type QuickId } from "./quick-questions";
 import { homeOf, toRoom, type RoomRow } from "./room-view";
 import { FEATURES, isWhole, isWholeKind, RULES, type Asked, type Listing, type RoomDraft, type RoomStatus } from "./rooms";
 import { pick } from "./said";
@@ -25,7 +27,7 @@ function samplesFor(me: Living, answers: Answers): Room[] {
     .map((r) => (isWhole(r) ? r : { ...r, match: matchScore(me, sampleHome(r)) }));
 }
 
-export type RoomFeed = { rooms: Room[]; mine: LifestyleId[] };
+export type RoomFeed = { rooms: Room[]; mine: LifestyleId[]; ask: QuickId[]; needed: string | null };
 const byMatch = (a: Room, b: Room) => (b.match ?? -1) - (a.match ?? -1);
 
 /** Open rooms for whoever is signed in, best match first. My must-haves hide shared homes, never whole places. */
@@ -38,7 +40,7 @@ export async function loadRooms(): Promise<RoomFeed | { problem: "signed_out" | 
   const { answers } = loaded, me = livingFrom(answers), saved = new Set((kept.data as { room: RoomRow }[]).map(({ room }) => room.id));
   const real = (open.data as RoomRow[]).filter((row) => isWholeKind(row.kind) || !homeClashes(answers.dealBreakers ?? [], homeOf(row), row.genders ?? [], me, answers.gender))
     .map((row) => ({ ...toRoom(row, me), saved: saved.has(row.id) })).sort(byMatch);
-  return { mine: traitsOf(me), rooms: showSamples() && real.length < ENOUGH ? [...real, ...samplesFor(me, answers).sort(byMatch)] : real };
+  return { ask: stillToAsk(answers), needed: answers.status === "found" ? null : stillNeeded(answers), mine: traitsOf(me), rooms: showSamples() && real.length < ENOUGH ? [...real, ...samplesFor(me, answers).sort(byMatch)] : real };
 }
 
 /** The rooms I kept. `open` is false once one is paused, filled or hidden. */
@@ -51,7 +53,7 @@ export async function loadSaved(): Promise<{ rooms: (Room & { open: boolean })[]
   return { rooms: (kept.data as { room: RoomRow; open: boolean }[]).map(({ room, open }) => ({ ...toRoom(room, me), saved: true, open })) };
 }
 
-export type RoomPage = { room: Room; status: RoomStatus; own: boolean; asked: Asked; visitor: boolean; traits: LifestyleId[] };
+export type RoomPage = { room: Room; status: RoomStatus; own: boolean; asked: Asked; visitor: boolean; traits: LifestyleId[]; /** They haven't said when they want to move, which an owner will wonder. */ askWhen: boolean };
 /** One room, for its own page. null when it is gone, or not open to this person. */
 export async function loadRoom(id: string): Promise<RoomPage | null | { problem: "unavailable" }> {
   const db = await getOpenDb();
@@ -61,7 +63,7 @@ export async function loadRoom(id: string): Promise<RoomPage | null | { problem:
   const row = seen.data as (RoomRow & { mine: boolean; saved: boolean; asked: Asked }) | null;
   if (!row) return null;
   const me = loaded && !("problem" in loaded) ? livingFrom(loaded.answers) : null;
-  return { room: { ...toRoom(row, row.mine ? null : me), saved: row.saved }, status: row.status, own: row.mine, asked: row.asked, visitor: !db.userId, traits: me ? traitsOf(me) : [] };
+  return { room: { ...toRoom(row, row.mine ? null : me), saved: row.saved }, status: row.status, own: row.mine, asked: row.asked, visitor: !db.userId, traits: me ? traitsOf(me) : [], askWhen: Boolean(loaded && !("problem" in loaded) && !loaded.answers.moving) };
 }
 
 export async function loadListings(): Promise<Listing[] | { problem: string }> {

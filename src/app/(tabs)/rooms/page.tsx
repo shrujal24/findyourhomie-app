@@ -1,5 +1,6 @@
 import { CloudOff } from "lucide-react";
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense, type ReactNode } from "react";
 import { TopBar } from "@/components/shell/top-bar";
@@ -18,7 +19,8 @@ export default function RoomsPage() {
 async function Deck() {
   await connection();
   const feed = await loadRooms();
-  if (!("problem" in feed)) return <RoomsScreen rooms={feed.rooms} mine={feed.mine} />;
+  if (!("problem" in feed) && feed.needed) redirect(`${feed.needed}?from=rooms`);
+  if (!("problem" in feed)) return <RoomsScreen rooms={feed.rooms} mine={feed.mine} ask={feed.ask} />;
   // A failed read says so. Showing sample rooms here could pass them off as real.
   if (feed.problem === "unavailable") return <Frame><div className="clear-space mx-auto w-full max-w-105"><EmptyState icon={CloudOff} title="We couldn't load rooms" body="Check your connection and try again." action={<TryAgain />} /></div></Frame>;
   return <RoomsScreen rooms={ROOMS} />;

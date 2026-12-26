@@ -19,9 +19,11 @@ async function save(answers: Row): Promise<SaveResult> {
   if ("problem" in db) return { ok: false, problem: db.problem! };
   const { error } = await db.from("profiles").upsert({ user_id: db.userId, ...answers }, { onConflict: "user_id" });
   if (!error) {
-    // Both show these answers.
+    // These show the answers, or are ranked by them.
     revalidatePath("/me");
     revalidatePath("/homies");
+    revalidatePath("/rooms");
+    revalidatePath("/me/profile");
     return { ok: true };
   }
   console.error("onboarding: an answer was not saved", error.code);

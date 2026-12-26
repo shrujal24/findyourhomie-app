@@ -13,7 +13,7 @@ import { Homie } from "./homie";
 import css from "./onboarding.module.css";
 import { Step, Tick, type StepProps } from "./step";
 
-type Frame = Pick<StepProps, "onBack" | "onSkip" | "onContinue" | "saving" | "problem" | "progress">;
+type Frame = Pick<StepProps, "onBack" | "onSkip" | "onContinue" | "saving" | "problem" | "progress" | "label">;
 
 /** Up to three things someone can't live without. None is an answer too. */
 export function DealBreakersQuestion({ value, onChange, ...step }: Frame & { value: DealBreaker[]; onChange: (value: DealBreaker[]) => void }) {

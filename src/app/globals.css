@@ -95,10 +95,6 @@
   html:has(dialog[open]) { overflow: hidden; }
 }
 
-/* A card tinted by its photo. Only the hue changes from person to person: lightness and strength are fixed,
-   so every tint is a soft pastel and dark text on it always passes AA. */
-.photo-tint { background: linear-gradient(170deg, oklch(0.9 0.055 var(--hue)), oklch(0.945 0.032 var(--hue))); }
-
 /* Clears the neighbourhood drawing behind words that sit straight on the page, with a soft edge. */
 .clear-space { background: radial-gradient(closest-side, var(--canvas) 78%, transparent); }
 

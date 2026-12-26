@@ -54,7 +54,7 @@ export const habitOptions = (habit: HabitId) => {
   return order ? order.map((id) => options.find((o) => o.id === id)!) : options;
 };
 
-type Frame = Pick<StepProps, "onBack" | "onSkip" | "onContinue" | "saving" | "problem" | "progress">;
+type Frame = Pick<StepProps, "onBack" | "onSkip" | "onContinue" | "saving" | "problem" | "progress" | "label">;
 
 /** One habit, one answer. Skip is there for anyone who would rather not say. */
 export function HabitQuestion({ habit, value, onChange, onContinue, ...step }: Frame & { habit: HabitId; value: string | null; onChange: (value: string) => void }) {

@@ -6,9 +6,11 @@ import { clashes, matchScore, traitsOf, type Living } from "./matching";
 import { loadAnswers } from "./onboarding/answers";
 import { isBudget } from "./onboarding/amounts";
 import { isGender, today, type Answers } from "./onboarding/questions";
+import { stillNeeded } from "./onboarding/steps";
 import { hiddenBecause, type Hidden } from "./onboarding/visible";
 import { areaOf, spotOf, type AreaId } from "./places";
 import { monthDay, pick } from "./said";
+import { stillToAsk, type QuickId } from "./quick-questions";
 import { DECK_SIZE, samplesFor } from "./sample-homies";
 import type { Homie } from "./types";
 
@@ -29,6 +31,10 @@ export type HomieFeed = {
   dealBreakers: boolean;
   /** Why other people can't see me, if they can't. */
   hidden: Hidden | null;
+  /** What a card between swipes can still ask. */
+  ask: QuickId[];
+  /** The question to answer before using the app, for an account that left half way. */
+  needed: string | null;
 };
 
 const AREAS_SHOWN = 2;
@@ -76,6 +82,6 @@ export async function loadHomies(): Promise<HomieFeed | { problem: "signed_out" 
     photo: answers.photos[0],
     moveIn: answers.moving?.when === "date" && answers.moving.date ? monthDay(answers.moving.date) : answers.moving?.when === "soon" ? "soon" : undefined,
     dealBreakers: Boolean(answers.dealBreakers?.length),
-    hidden: hiddenBecause(answers),
+    hidden: hiddenBecause(answers), ask: stillToAsk(answers), needed: answers.status === "found" ? null : stillNeeded(answers),
   };
 }

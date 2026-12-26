@@ -30,7 +30,7 @@ export const PRIVATE_NOTE = "Your exact address stays private.";
 const WHENS: { id: When; label: string }[] = [{ id: "soon", label: "As soon as possible" }, { id: "date", label: "Pick a date" }, { id: "flexible", label: "I'm flexible" }];
 const STAYS: { id: Stay; label: string }[] = [{ id: "short", label: "Under 6 months" }, { id: "medium", label: "6 to 12 months" }, { id: "long", label: "Over a year" }, { id: "unsure", label: "Not sure" }];
 
-type Frame = Pick<StepProps, "onBack" | "onSkip" | "onContinue" | "saving" | "problem" | "progress">;
+type Frame = Pick<StepProps, "onBack" | "onSkip" | "onContinue" | "saving" | "problem" | "progress" | "label">;
 
 /** One or more places to live, and somewhere they travel to often. */
 export function WhereQuestion({ value, onChange, onContinue, ...step }: Frame & { value: { areas: AreaId[]; commute: string }; onChange: (value: { areas: AreaId[]; commute: string }) => void }) {

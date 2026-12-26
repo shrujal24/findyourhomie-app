@@ -90,7 +90,7 @@ export function Preview({ view }: { view: string }) {
     if (view === "languages") return <LanguagesQuestion {...frame} value={spoken} onChange={setSpoken} />;
     return <HabitQuestion {...frame} habit={view === "work-from" ? "work" : (view as HabitId)} value={habit} onChange={setHabit} />;
   }
-  if (view === "all-set") return <AllSet profile={{ title: "Sample, 24", place: "Brampton", money: "$800 to $1,000", traits: ["Tidy enough", "Happy with pets", "Hindi", "Gujarati"] }} home="/homies" edit={BASE} />;
+  if (view === "all-set") return <AllSet profile={{ title: "Sample, 24", place: "Brampton", money: "$800 to $1,000", traits: ["Tidy enough", "Happy with pets", "Hindi", "Gujarati"] }} home="/homies" edit={{ href: BASE, label: "Edit my profile" }} />;
   const frame = { ...shared, progress: [82, 87, 92, 96][finish], onBack: go(FINISH[finish - 1] ?? "work-from"), onSkip: go(next), onContinue: () => void save.run(() => pretend(true)) };
   if (view === "deal-breakers") return <DealBreakersQuestion {...frame} value={picks} onChange={setPicks} />;
   if (view === "about-me") return <AboutMeQuestion {...frame} value={prompts} onChange={setPrompts} />;

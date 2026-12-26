@@ -1,6 +1,5 @@
-// Picks the colour a photo is remembered by, such as someone's blue dress, to tint the card around it.
-// Run it once, when a photo is uploaded, and save the number with the photo. Showing a card then costs nothing.
-import type { Homie } from "./types";
+// Picks the colour a photo is remembered by, such as someone's blue dress, and saves it with the photo when it is uploaded.
+// Nothing shows it now: cards are plain white (Shrujal's choice). It is kept so photos don't need another pass if that changes.
 
 /** sRGB (0 to 255) to OKLCH, where equal lightness looks equally light in every hue. */
 function toOklch(r: number, g: number, b: number) {
@@ -12,14 +11,6 @@ function toOklch(r: number, g: number, b: number) {
   const a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
   const bb = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
   return { light: 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, chroma: Math.hypot(a, bb), hue: (Math.atan2(bb, a) * 180 / Math.PI + 360) % 360 };
-}
-
-/** The hue to tint someone's card with: from their photo, or from the clothes in their illustration. */
-export function cardHue({ photo, look }: Pick<Homie, "photo" | "look">) {
-  if (photo) return photo.hue ?? null;
-  if (!look) return null;
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(look.top.slice(i, i + 2), 16));
-  return photoHue([r, g, b, 255]);
 }
 
 const BINS = 24;

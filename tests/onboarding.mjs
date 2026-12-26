@@ -58,7 +58,8 @@ async function newPerson() {
   await basics(p);
   await looking(p);
   await p.box("Vegetarian").waitFor();
-  check("food: starts empty, and the earlier answers are untouched", p.row().intents.join() === "need,together" && p.row().name === "Asha Rani" && p.row().workplace === "Humber Polytechnic");
+  check("food: starts empty, and the earlier answers are untouched", p.row().intents.join() === "need,together" && p.row().name === "Asha Rani" && p.row().budget_max === 1500);
+  check("start: progress is shown, and there are only six questions", (await p.page.getByRole("progressbar").getAttribute("aria-valuenow")) === "71");
   check("food: nothing is picked", (await p.picked()) === "" && p.row().food === null);
 
   // Picture, words and ring each toggle the same checkbox, once.
@@ -75,13 +76,13 @@ async function newPerson() {
   await p.box("Halal").tap();
   check("food: each one toggles on its own", (await p.picked()) === "veg,nonveg");
 
-  for (const [path, picks] of [["/onboarding/budget", ""], ["/onboarding/when", "date,medium"], ["/onboarding/where", "brampton,ajax"], ["/onboarding/work", "student"], ["/onboarding/about", "woman"], ["/onboarding", "need,together"]]) {
+  for (const [path, picks] of [["/onboarding/budget", ""], ["/onboarding/where", "brampton,ajax"], ["/onboarding/about", "woman"], ["/onboarding", "need,together"]]) {
     await p.tap("Back");
     await p.lands(path);
     await p.page.waitForTimeout(400);
     check(`back: ${path} still has its answer`, (await p.picked()) === picks, await p.picked());
   }
-  for (const path of ["/onboarding/about", "/onboarding/work", "/onboarding/where", "/onboarding/when", "/onboarding/budget", "/onboarding/food"]) {
+  for (const path of ["/onboarding/about", "/onboarding/where", "/onboarding/budget", "/onboarding/food"]) {
     await p.tap("Continue");
     await p.lands(path);
     await p.page.waitForTimeout(400);
@@ -116,7 +117,7 @@ async function newPerson() {
   await p.context.close();
 }
 
-/** Tell us about you, and What do you do? Leaves on the food question. */
+/** Tell us about you. Leaves on where. */
 async function basics(p) {
   const name = p.page.getByLabel("First name", { exact: true }), born = p.page.getByLabel("Date of birth", { exact: true });
   const focused = () => p.page.evaluate(() => document.activeElement.labels?.[0]?.textContent);
@@ -140,22 +141,51 @@ async function basics(p) {
   check("about: a mistyped year is caught", await p.says("especially the year"));
   await born.fill("2002-05-14");
   check("about: the date reads the same on every phone", (await p.says("14 May 2002")) && (await p.says("We only show your age.")));
+  check("about: can't be skipped", !(await p.page.getByRole("button", { name: "Skip" }).filter({ visible: true }).count()));
   await p.tap("Continue");
-  check("about: saved, then on to work", (await p.lands("/onboarding/work")) && p.row().name === "Asha Rani" && p.row().born === "2002-05-14" && p.row().gender === "woman", JSON.stringify(p.row()));
+  check("about: saved, then on to where", (await p.lands("/onboarding/where")) && p.row().name === "Asha Rani" && p.row().born === "2002-05-14" && p.row().gender === "woman", JSON.stringify(p.row()));
+}
 
+/** Questions that come after the start open from Edit profile, one at a time, and go back there. */
+async function later() {
+  const p = await person("later@example.com"), { page } = p;
+  supabase.profiles.set(p.id, { intents: ["need"], name: "Asha", born: "2000-01-01", gender: "woman", areas: ["brampton"] });
+  await page.goto(`${base}/me/profile`);
+  check("profile: lists answers, and what is missing", (await p.says("Brampton")) && (await page.getByText("Not added yet").count()) > 8);
+  await page.getByRole("link", { name: /^What you do/ }).click();
   await p.box("Student", "radio").waitFor();
   await p.page.waitForTimeout(400);
-  await p.tap("Continue");
-  check("work: Continue too early says why", (await p.says("Pick one to continue.")) && !p.row().occupation);
+  check("later: no progress bar, and it says Save", !(await page.getByRole("progressbar").filter({ visible: true }).count()) && (await page.getByRole("button", { name: "Save", exact: true }).isVisible()));
+  await p.tap("Save");
+  check("work: Save too early says why", (await p.says("Pick one to continue.")) && !p.row().occupation);
   await p.page.locator("label", { hasText: "Student" }).tap({ position: { x: 20, y: 20 } });
   await p.page.getByLabel("School or workplace").fill("  Humber Polytechnic ");
   await p.page.keyboard.press("Enter");
-  check("work: Enter saves, then on to where", (await p.lands("/onboarding/where")) && p.row().occupation === "student" && p.row().workplace === "Humber Polytechnic", JSON.stringify(p.row()));
+  check("work: Enter saves, then back to the profile", (await p.lands("/me/profile")) && p.row().occupation === "student" && p.row().workplace === "Humber Polytechnic", JSON.stringify(p.row()));
+  check("profile: shows the new answer", await p.says("Student, Humber Polytechnic"));
+
+  await p.open("/onboarding/when?from=profile");
+  await p.tap("Save");
+  check("when: Save too early says why", await p.says("Pick when."));
+  await p.box("Pick a date", "radio").tap();
+  const date = page.getByLabel("Date", { exact: true });
+  await date.fill(inDays(-5));
+  await p.box("6 to 12 months", "radio").tap();
+  await p.tap("Save");
+  check("when: a past date is caught", (await p.says("Pick today or later.")) && !p.row().move_when);
+  const day = inDays(40);
+  await date.fill(day);
+  await p.tap("Save");
+  check("when: saved, then back to the profile", (await p.lands("/me/profile")) && p.row().move_when === "date" && p.row().move_date === day && p.row().stay === "medium", JSON.stringify(p.row()));
+  await p.open("/onboarding/bedtime?from=https://evil.example");
+  await p.tap("Skip");
+  check("later: a made-up return address is ignored", await p.lands("/me/profile"), page.url());
+  await p.context.close();
 }
 
 const inDays = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
 
-/** Where, when and budget, for someone looking. Leaves on the food question. */
+/** Where and budget, for someone looking. Leaves on the food question. */
 async function looking(p) {
   const { page } = p, city = page.getByRole("combobox", { name: "City or area" }), before = p.saves();
   await city.waitFor();
@@ -178,22 +208,7 @@ async function looking(p) {
   check("where: an unticked one stays on show", (await p.box("Hamilton").isVisible()) && (await p.picked()) === "brampton,ajax");
   await page.getByLabel("Commute to").fill("  Humber Polytechnic ");
   await p.tap("Continue");
-  check("where: saved, then on to when", (await p.lands("/onboarding/when")) && p.row().areas.join() === "brampton,ajax" && p.row().commute === "Humber Polytechnic");
-
-  await p.box("Pick a date", "radio").waitFor();
-  await page.waitForTimeout(400);
-  await p.tap("Continue");
-  check("when: Continue too early says why", await p.says("Pick when."));
-  await p.box("Pick a date", "radio").tap();
-  const date = page.getByLabel("Date", { exact: true });
-  await date.fill(inDays(-5));
-  await p.box("6 to 12 months", "radio").tap();
-  await p.tap("Continue");
-  check("when: a past date is caught", (await p.says("Pick today or later.")) && !p.row().move_when);
-  const day = inDays(40);
-  await date.fill(day);
-  await p.tap("Continue");
-  check("when: saved, then on to budget", (await p.lands("/onboarding/budget")) && p.row().move_when === "date" && p.row().move_date === day && p.row().stay === "medium", JSON.stringify(p.row()));
+  check("where: saved, then on to budget", (await p.lands("/onboarding/budget")) && p.row().areas.join() === "brampton,ajax" && p.row().commute === "Humber Polytechnic");
 
   const low = page.getByRole("textbox", { name: /^Lowest/ }), high = page.getByRole("textbox", { name: /^Highest/ });
   await low.waitFor();
@@ -215,7 +230,7 @@ async function looking(p) {
 async function quiz() {
   const p = await person("quiz@example.com");
   const { page } = p;
-  supabase.profiles.set(p.id, { intents: ["need"], food: ["veg"], occupation: "student" });
+  supabase.profiles.set(p.id, { intents: ["need"], name: "Quinn", born: "2000-01-01", areas: ["brampton"], food: ["veg"], occupation: "student" });
   await p.open("/onboarding/languages");
   const before = p.saves();
   check("languages: starts empty", (await p.picked()) === "");
@@ -234,22 +249,23 @@ async function quiz() {
   await sheet.waitFor({ state: "hidden" });
   check("languages: an added one joins the others, an unticked one stays on show", (await p.picked()) === "english,gujarati,nepali" && (await p.box("Kannada").isVisible()), await p.picked());
   await p.tap("Continue");
-  check("languages: saved, then on to bedtime", (await p.lands("/onboarding/bedtime")) && p.row().languages.join() === "english,gujarati,nepali");
+  check("languages: the last one, then all set", (await p.lands("/onboarding/all-set")) && p.row().languages.join() === "english,gujarati,nepali");
 
   const steps = [["bedtime", "Around midnight", "midnight"], ["tidiness", "Relaxed", "relaxed"], ["guests", "Love hosting", "hosting"], ["smoking", "Neither", "neither"], ["pets", "I have one", "have"], ["work-from", "A mix", "mix"]];
   const tops = [];
   for (const [i, [path, label, id]] of steps.entries()) {
-    const column = path === "work-from" ? "work_from" : path, next = `/onboarding/${steps[i + 1]?.[0] ?? "deal-breakers"}`;
+    const column = path === "work-from" ? "work_from" : path, next = "/me/profile";
+    await p.open(`/onboarding/${path}?from=profile`);
     await p.box(label, "radio").waitFor();
     await page.waitForTimeout(400);
     tops.push(Math.round((await page.locator("label:visible").first().boundingBox()).y));
     const empty = (await p.picked()) === "";
-    if (i === 0) { await p.tap("Continue"); check("habit: Continue too early says why", (await p.says("Pick one, or skip.")) && !p.row().bedtime); }
+    if (i === 0) { await p.tap("Save"); check("habit: Save too early says why", (await p.says("Pick one, or skip.")) && !p.row().bedtime); }
     await page.locator("label:visible input").first().tap();
     await p.box(label, "radio").tap();
     const one = (await p.picked()) === id;
-    await p.tap("Continue");
-    check(`${path}: starts empty, takes one answer, saves it and moves on`, empty && one && (await p.lands(next)) && p.row()[column] === id, `${empty} ${one} ${p.row()[column]} ${page.url()}`);
+    await p.tap("Save");
+    check(`${path}: starts empty, takes one answer, saves it and goes back`, empty && one && (await p.lands(next)) && p.row()[column] === id, `${empty} ${one} ${p.row()[column]} ${page.url()}`);
   }
   check("habits: the answers sit in the same place on every question", new Set(tops).size === 1, tops.join());
   check("quiz: earlier answers are untouched", p.row().food.join() === "veg" && p.row().occupation === "student" && p.row().languages.length === 3);
@@ -258,7 +274,7 @@ async function quiz() {
   check("return: a habit is restored", (await p.picked()) === "have");
   await p.box("Prefer no pets", "radio").tap();
   await p.tap("Skip");
-  check("skip: a habit keeps what was saved", (await p.lands("/onboarding/work-from")) && p.row().pets === "have");
+  check("skip: a habit keeps what was saved", (await p.lands("/me/profile")) && p.row().pets === "have");
   await p.open("/onboarding/languages");
   check("return: languages are restored, added ones too", (await p.picked()) === "english,gujarati,nepali", await p.picked());
   await p.context.close();
@@ -269,41 +285,43 @@ async function roomToFill() {
   const p = await person("room@example.com");
   const { page } = p;
   supabase.profiles.set(p.id, { intents: ["have"], name: "Dev", born: "1999-12-31", gender: "man", occupation: "working", workplace: null, room_city: "mississauga", room_area: "Cooksville" });
-  await p.open("/onboarding/work");
-  await p.tap("Skip");
-  check("room: goes from work straight to the room", await p.lands("/onboarding/room-where"));
+  await p.open("/onboarding/about");
+  await p.tap("Continue");
+  check("room: two questions, then on to posting it", (await p.lands("/onboarding/all-set")) && (await page.getByRole("link", { name: "Post my room" }).getAttribute("href")) === "/post-room");
+  await p.open("/onboarding/room-where");
   const city = page.getByRole("combobox", { name: "City" });
   await city.waitFor();
   await page.waitForTimeout(400);
   check("room: what was saved is restored", (await city.inputValue()) === "Mississauga" && (await page.getByLabel("Area").inputValue()) === "Cooksville" && (await p.says("Your exact address stays private.")));
   await city.fill("Somewhere");
-  await p.tap("Continue");
+  await p.tap("Save");
   check("room: a city we don't know can't be saved", (await p.says("Pick a city from the list.")) && p.row().room_city === "mississauga");
   await city.fill("richmond hill");
-  await p.tap("Continue");
-  check("room: a name typed in full counts", (await p.lands("/onboarding/room-when")) && p.row().room_city === "richmond-hill");
+  await p.tap("Save");
+  check("room: a name typed in full counts", (await p.lands("/me/profile")) && p.row().room_city === "richmond-hill");
+  await p.open("/onboarding/room-when");
   await p.box("It's free now", "radio").tap();
   await p.box("Not sure", "radio").tap();
-  await p.tap("Continue");
-  check("room: when is kept apart from their own move", (await p.lands("/onboarding/rent")) && p.row().room_when === "soon" && p.row().room_date === null && !p.row().move_when);
+  await p.tap("Save");
+  check("room: when is kept apart from their own move", (await p.lands("/me/profile")) && p.row().room_when === "soon" && p.row().room_date === null && !p.row().move_when);
+  await p.open("/onboarding/rent");
   const rent = page.getByRole("textbox", { name: /^Monthly rent/ });
   await rent.waitFor();
   await page.waitForTimeout(400);
   await rent.fill("50");
-  await p.tap("Continue");
+  await p.tap("Save");
   check("rent: an unlikely amount is caught", (await p.says("Enter an amount from")) && !p.row().rent);
   await rent.fill("1950");
   await page.keyboard.press("Enter");
-  check("rent: Enter saves, then on to food", (await p.lands("/onboarding/food")) && p.row().rent === 1950, JSON.stringify(p.row()));
-  await page.waitForTimeout(400);
-  await p.tap("Back");
-  check("rent: comes back as an amount", (await p.lands("/onboarding/rent")) && (await rent.inputValue()) === "$1,950");
+  check("rent: Enter saves, then back to the profile", (await p.lands("/me/profile")) && p.row().rent === 1950, JSON.stringify(p.row()));
+  await p.open("/onboarding/rent");
+  check("rent: comes back as an amount", (await rent.inputValue()) === "$1,950");
   await page.goto(`${base}/me`);
   check("me: shows the room", await p.says("Room in Richmond Hill, $1,950"));
   supabase.profiles.set(p.id, { ...p.row(), intents: ["need", "have"] });
-  await p.open("/onboarding/budget");
-  await p.tap("Skip");
-  check("both: the room questions follow the budget", await p.lands("/onboarding/room-where"));
+  await p.open("/onboarding/about");
+  await p.tap("Continue");
+  check("both: someone who also needs a room is asked where", await p.lands("/onboarding/where"));
   await p.context.close();
 }
 
@@ -315,20 +333,20 @@ async function skipping() {
   const name = p.page.getByLabel("First name", { exact: true });
   check("return: basics are restored", (await name.inputValue()) === "Dev" && (await p.says("31 December 1999")) && (await p.picked()) === "unsaid");
   await name.fill("Someone else");
-  await p.tap("Skip");
-  check("skip: basics keep what was saved", (await p.lands("/onboarding/work")) && p.row().name === "Dev");
-  await p.page.waitForTimeout(400);
+  await p.tap("Back");
+  check("back: basics keep what was saved", (await p.lands("/onboarding")) && p.row().name === "Dev");
+  await p.open("/onboarding/work");
   const place = p.page.getByLabel("School or workplace");
   check("return: work is restored", (await place.inputValue()) === "A bakery" && (await p.picked()) === "working");
   await place.fill("");
-  await p.tap("Continue");
-  check("work: an emptied workplace is removed", (await p.lands("/onboarding/where")) && p.row().workplace === null && p.row().occupation === "working");
+  await p.tap("Save");
+  check("work: an emptied workplace is removed", (await p.lands("/me/profile")) && p.row().workplace === null && p.row().occupation === "working");
   await p.context.close();
 }
 
 async function troubles() {
   const p = await person("trouble@example.com");
-  supabase.profiles.set(p.id, { intents: ["have"], food: ["halal"] });
+  supabase.profiles.set(p.id, { intents: ["need"], food: ["halal"] });
   await p.open("/onboarding/food");
   await p.box("Vegan").tap();
   // Only this person's calls fail, because the other tests share the server.
@@ -371,22 +389,22 @@ async function photoAndMe() {
   const words = await card.innerText();
   check("me: shows the person's own answers, not the sample", words.includes(`Dev, ${new Date().getUTCFullYear() - 2000}`) && words.includes("Student, Humber Polytechnic") && words.includes("Brampton, $800 to $1,000") && !(await page.getByText("Aarav").count()), words);
   check("me: nothing moves when the profile arrives", (await page.evaluate(() => window.shift)) < 0.002, await page.evaluate(() => window.shift));
-  check("me: strength counts real answers", words.includes("89%"), words);
+  check("me: strength counts real answers", words.includes("94%"), words);
   await card.getByRole("link", { name: "Add a photo" }).click();
-  check("me: leads to what is missing", await p.lands("/onboarding/photo"));
+  check("me: leads to what is missing", await p.lands("/onboarding/photo?from=me"));
   await page.waitForTimeout(500);
 
   const before = p.saves();
-  await p.tap("Continue");
-  check("photos: optional, so Continue moves on and saves nothing", (await p.lands("/onboarding/about-me")) && p.saves() === before);
+  await p.tap("Save");
+  check("photos: optional, so Save goes back to Me and saves nothing", (await p.lands("/me")) && p.saves() === before);
   await openPhoto();
   await pick(Buffer.from("not a photo"));
   check("photos: a file that won't open is explained", (await p.says("couldn't open that photo")) && !(await main.count()));
   supabase.control.fileFail = true;
   await pick(await picture("#2060c0"));
   check("photos: a failed upload says so on its tile", (await p.says("Upload failed")) && !stored().length);
-  await p.tap("Continue");
-  check("photos: Continue doesn't leave a failed one behind", (await p.says("A photo didn't upload")) && page.url().endsWith("/photo"));
+  await p.tap("Save");
+  check("photos: Save doesn't leave a failed one behind", (await p.says("A photo didn't upload")) && page.url().endsWith("/photo"));
   supabase.control.fileFail = false;
   await p.tap("Try again");
   await main.waitFor();
@@ -443,15 +461,15 @@ async function finish() {
   check("deal-breakers: a fourth is refused, and it says why", (await p.picked()) === "smokefree,quiet,tidy" && (await p.says("Take one off to swap.")));
   await p.box("Quiet home").tap();
   await p.box("No pets").tap();
-  await p.tap("Continue");
-  check("deal-breakers: swapped, saved, then on to photos", (await p.lands("/onboarding/photo")) && p.row().deal_breakers.join() === "smokefree,tidy,nopets", p.row().deal_breakers?.join());
+  await p.tap("Save");
+  check("deal-breakers: swapped, saved, then back to the profile", (await p.lands("/me/profile")) && p.row().deal_breakers.join() === "smokefree,tidy,nopets", p.row().deal_breakers?.join());
 
   await p.open("/onboarding/about-me");
   await p.box("My perfect Sunday…").tap();
   const sunday = page.getByRole("textbox", { name: "My perfect Sunday…" });
   check("about me: ticking opens the box, ready to type", await sunday.evaluate((el) => el === document.activeElement));
   await sunday.fill("Call me on 647 555 0123");
-  await p.tap("Continue");
+  await p.tap("Save");
   check("about me: a phone number is kept out", (await p.says("Leave out phone numbers")) && !p.row().about_sunday);
   await sunday.fill("  Chai and a   slow brunch ");
   await p.box("I'm the roommate who…").tap();
@@ -460,8 +478,9 @@ async function finish() {
   await p.box("I'm the roommate who…").tap();
   check("about me: unticking by mistake keeps the words", (await page.getByRole("textbox", { name: "I'm the roommate who…" }).inputValue()) === "makes dal");
   await p.box("I'm the roommate who…").tap();
-  await p.tap("Continue");
-  check("about me: saves what is ticked, then on to notifications", (await p.lands("/onboarding/notifications")) && p.row().about_sunday === "Chai and a slow brunch" && p.row().about_roommate === null, JSON.stringify(p.row()));
+  await p.tap("Save");
+  check("about me: saves what is ticked, then back to the profile", (await p.lands("/me/profile")) && p.row().about_sunday === "Chai and a slow brunch" && p.row().about_roommate === null, JSON.stringify(p.row()));
+  await page.goto(`${base}/onboarding/notifications`);
   await page.getByRole("button", { name: "Turn on notifications" }).waitFor();
   check("notifications: the browser isn't asked until they tap", !(await page.evaluate(() => sessionStorage.getItem("asked"))));
   await page.waitForTimeout(400);
@@ -471,8 +490,6 @@ async function finish() {
   await done.waitFor();
   const words = await done.innerText();
   check("all set: shows the real answers", [`Dev, ${new Date().getUTCFullYear() - 2000}`, "Brampton", "$800 to $1,000", "Tidy enough", "Happy with pets", "Hindi", "Gujarati"].every((w) => words.includes(w)), words);
-  await page.goBack();
-  check("all set: Back skips the settled question", await p.lands("/onboarding/about-me"));
   await page.goto(`${base}/onboarding/notifications`);
   check("notifications: never asks someone twice", await p.lands("/onboarding/all-set"));
   const shared = "/r/00000000-0000-4000-8000-000000000001";
@@ -498,7 +515,7 @@ async function keyboard() {
   check("keyboard: Space picks", (await p.picked()) === "jain");
   check("keyboard: the focused tile is outlined", await p.page.locator("label", { hasText: "Jain" }).evaluate((el) => getComputedStyle(el).outlineStyle === "solid"));
   check("screen reader: the group is named and described", await p.page.getByRole("group", { name: "What do you eat?" }).evaluate((el) => document.getElementById(el.getAttribute("aria-describedby")).textContent === "Pick all that fit."));
-  check("screen reader: progress has a value", (await p.page.getByRole("progressbar").getAttribute("aria-valuenow")) === "50");
+  check("screen reader: progress has a value", (await p.page.getByRole("progressbar").getAttribute("aria-valuenow")) === "71");
   check("reduced motion: nothing animates", await p.page.evaluate(() => document.getAnimations().every((a) => a.effect.getTiming().duration < 1)));
   await p.open("/onboarding");
   await p.page.getByRole("checkbox", { name: /I need a room/ }).focus();
@@ -535,7 +552,7 @@ async function databaseDown() {
 
 try {
   for (let i = 0; i < 100 && !(await fetch(`${base}/offline`).then((r) => r.ok, () => false)); i++) await new Promise((r) => setTimeout(r, 200));
-  await Promise.all([newPerson(), skipping(), troubles(), photoAndMe(), finish(), roomToFill(), quiz(), keyboard()]);
+  await Promise.all([newPerson(), skipping(), troubles(), photoAndMe(), finish(), roomToFill(), quiz(), later(), keyboard()]);
   await databaseDown();
 } finally {
   await browser.close(); app.kill(); supabase.close();

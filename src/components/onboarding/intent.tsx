@@ -19,12 +19,12 @@ const INTENTS: { id: Intent; art: StaticImageData; title: string; text: string }
   { id: "together", art: mugs, title: "Find homies to rent together", text: "Team up, then look for a place" },
 ];
 
-type Props = Pick<StepProps, "onBack" | "onContinue" | "saving" | "problem"> & { value: Intent[]; onChange: (value: Intent[]) => void; early: boolean };
+type Props = Pick<StepProps, "onBack" | "onContinue" | "saving" | "problem" | "progress" | "label"> & { value: Intent[]; onChange: (value: Intent[]) => void; early: boolean };
 
 /** The first question, and the only one that needs an answer. More than one can fit. */
 export function IntentQuestion({ value, onChange, early, ...step }: Props) {
   return (
-    <Step title="What brings you here?" hint="Pick all that fit. Change it anytime." progress={20} ready={value.length > 0} nudge={early && !value.length ? "Pick at least one to continue." : undefined} wide foot={<><City /><Homie cheer={value} /></>} {...step}>
+    <Step title="What brings you here?" hint="Pick all that fit. A few quick questions, then you're in." ready={value.length > 0} nudge={early && !value.length ? "Pick at least one to continue." : undefined} wide foot={<><City /><Homie cheer={value} /></>} {...step}>
       {({ labelledBy, describedBy }) => <IntentCards value={value} onChange={onChange} labelledBy={labelledBy} describedBy={describedBy} />}
     </Step>
   );

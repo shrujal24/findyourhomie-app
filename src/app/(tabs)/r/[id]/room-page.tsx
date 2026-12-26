@@ -16,7 +16,7 @@ import { viewedRoom } from "@/lib/room-actions";
 import type { RoomPage } from "@/lib/room-feed";
 
 /** One room on its own page, such as from a shared link. */
-export function RoomPageView({ page: { room, own, status, asked: said, visitor, traits } }: { page: RoomPage }) {
+export function RoomPageView({ page: { room, own, status, asked: said, visitor, traits, askWhen } }: { page: RoomPage }) {
   const { isSaved, toggleSaved, setChatTab } = useAppState(), { sent } = useChats(), takeBack = useTakeBack();
   const [asking, setAsking] = useState(false);
   const [report, setReport] = useState(false);
@@ -54,7 +54,7 @@ export function RoomPageView({ page: { room, own, status, asked: said, visitor, 
       <div className="min-w-0"><RoomMore room={room} mine={traits} />
       {!own && !visitor && <div className="mt-4 text-center"><Button variant="ghost" icon={<Flag size={18} aria-hidden="true" />} onClick={() => setReport(true)}>Report</Button></div>}</div>
       <div className="sticky bottom-[calc(var(--nav-h)+env(safe-area-inset-bottom)+12px)] z-10 rounded-panel bg-surface p-3 shadow-float lg:bottom-6 xl:hidden">{main}</div>
-      <RequestSheet room={asking ? room : null} onDone={({ sent: ok }) => { setAsking(false); if (ok) setAsked("pending"); }} onBack={() => setAsked(null)} />
+      <RequestSheet askWhen={askWhen} room={asking ? room : null} onDone={({ sent: ok }) => { setAsking(false); if (ok) setAsked("pending"); }} onBack={() => setAsked(null)} />
       <ReportThing what="room" id={room.id} open={report} onClose={() => setReport(false)} />
     </article>
   );

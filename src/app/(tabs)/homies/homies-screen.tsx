@@ -1,12 +1,12 @@
 "use client";
 
-import { Flag, Hand, Layers, List, X } from "lucide-react";
+import { Flag, Hand, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition, type ComponentProps } from "react";
 import { ClayArt } from "@/components/brand/clay-art";
 import { HomieBeside } from "@/components/cards/beside";
-import { HomieDetails, HomieRow, HomieSwipeCard } from "@/components/cards/homie-cards";
+import { HomieDetails, HomieSwipeCard } from "@/components/cards/homie-cards";
 import { SwipeDeck } from "@/components/cards/swipe-deck";
 import { useDeck, type SwipeDirection } from "@/components/cards/use-deck";
 import { MatchMoment } from "@/components/chat/match-moment";
@@ -14,6 +14,8 @@ import { SafetySheet } from "@/components/chat/safety-sheet";
 import { dropHomie, sawMatch, syncChats, useChats } from "@/components/chat/store";
 import { HappeningCard, HappeningDetails, HappeningSheet, HappeningTicker } from "@/components/happening/feed";
 import { SearchSummary, SideRail } from "@/components/happening/rail";
+import { QuickCard } from "@/components/quick/quick-card";
+import { useQuickQuestion } from "@/components/quick/use-quick-question";
 import { useAppState } from "@/components/shell/app-state";
 import { FilterControl } from "@/components/shell/filter-sheet";
 import { Neighbourhood } from "@/components/shell/neighbourhood";
@@ -22,10 +24,8 @@ import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { TryAgain } from "@/components/shell/try-again";
 import { Button, buttonClass } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/feedback";
-import { Segmented } from "@/components/ui/segmented";
 import { useToast } from "@/components/ui/toast";
 import { forgetPasses, seeMatch, swipe, undoSwipe } from "@/lib/chat-actions";
-import { cn } from "@/lib/cn";
 import { filterHomies, nameAge, NO_FILTERS } from "@/lib/filters";
 import { HAPPENINGS, type Happening } from "@/lib/happening";
 import type { HomieFeed } from "@/lib/homies";
@@ -38,7 +38,6 @@ export function HomiesScreen({ homies: given, feed: real }: { homies: Homie[]; f
   const mine = real?.mine;
   const { filters, setFilters } = useAppState();
   const toast = useToast();
-  const [view, setView] = useState<"swipe" | "list">("swipe");
   const [open, setOpen] = useState<Homie | null>(null);
   const [feed, setFeed] = useState(false);
   const [news, setNews] = useState<Happening | null>(null);
@@ -54,32 +53,43 @@ export function HomiesScreen({ homies: given, feed: real }: { homies: Homie[]; f
   const fly = useRef<((direction: SwipeDirection) => void) | null>(null);
   const router = useRouter();
   const [restarting, restart] = useTransition();
+  const quick = useQuickQuestion(real?.ask);
 
   /** Swipes taken back before our server had answered. */
   const takenBack = useRef(new Set<string>());
   const keep = (h: Homie) => setKept((k) => (k.some((x) => x.id === h.id) ? k : [h, ...k]));
 
   async function swiped(h: Homie, direction: SwipeDirection) {
+    if (await decided(h, direction)) quick.swiped(direction);
+  }
+  /** Saves the swipe. True if it stands and nothing else, like a match, needs their attention. */
+  async function decided(h: Homie, direction: SwipeDirection) {
     const likes = direction === "right", undo = { label: "Undo", onClick: () => { deck.restore(h.id); void takeBack(h, direction); } };
-    if (h.sample || !real) { if (likes) toast({ text: `${h.name} is a sample, so nothing was sent.`, action: undo }); return; }
+    if (h.sample || !real) { if (likes) toast({ text: `${h.name} is a sample, so nothing was sent.`, action: undo }); return true; }
     takenBack.current.delete(h.id);
     const answer = await swipe(h.id, likes).catch(() => ({ result: "failed" }) as const);
     if (answer.result === "match") {
       deck.settle(h.id);
       setMoment({ homie: h, chat: `/chats/${answer.match}` });
       void syncChats();
-    } else if (takenBack.current.has(h.id)) return;
-    else if (answer.result === "failed") {
+      return false;
+    }
+    if (takenBack.current.has(h.id)) return false;
+    if (answer.result === "failed") {
       keep(h);
       deck.restore(h.id);
       toast({ tone: "error", text: navigator.onLine ? `That didn't save, so ${h.name} is back in your deck.` : `You're offline, so ${h.name} is back in your deck.` });
-    } else if (likes) {
+      return false;
+    }
+    if (likes) {
       if (answer.result === "gone") toast({ text: `${h.name} isn't looking any more.` });
       else toast({ text: real.hidden ? `You picked ${h.name}, but they can't see you yet. ${real.hidden.why}` : `You picked ${h.name}. If they pick you too, it's a match.`, action: undo });
     }
+    return true;
   }
   /** The card is already back. This tells our server. */
   async function takeBack(h: Homie, direction: SwipeDirection) {
+    quick.undone();
     if (h.sample || !real) return;
     keep(h);
     takenBack.current.add(h.id);
@@ -94,7 +104,7 @@ export function HomiesScreen({ homies: given, feed: real }: { homies: Homie[]; f
   /** From an open profile. The card flies off if it is the one on top. */
   function choose(h: Homie, direction: SwipeDirection) {
     setOpen(null);
-    if (view === "swipe" && deck.current?.id === h.id && fly.current) return fly.current(direction);
+    if (deck.current?.id === h.id && fly.current) return fly.current(direction);
     deck.decide(h.id, direction);
     void swiped(h, direction);
   }
@@ -149,25 +159,16 @@ export function HomiesScreen({ homies: given, feed: real }: { homies: Homie[]; f
   const filterProps: Omit<ComponentProps<typeof FilterControl>, "trigger"> = {
     about: "homie",
     count: (f, unknown) => filterHomies(undecided, f, unknown).length,
-    noun: ["homie", "homies"],
-    hidden: (n) => `${n === 1 ? "1 person hasn't" : `${n} people haven't`} answered this yet`,
+    noun: "homies",
+    hidden: "Some people haven't answered this yet",
   };
 
   return (
-    <div className={view === "swipe" ? "flex h-[calc(100dvh-var(--nav-h)-env(safe-area-inset-bottom))] flex-col overflow-x-clip lg:h-dvh" : ""}>
+    <div className="flex h-[calc(100dvh-var(--nav-h)-env(safe-area-inset-bottom))] flex-col overflow-x-clip lg:h-dvh">
       <Neighbourhood />
       {/* Capped and centred, so nothing drifts apart on very wide screens. */}
-      <div className={cn("mx-auto w-full max-w-400", view === "swipe" && "flex min-h-0 flex-1 flex-col")}>
+      <div className="mx-auto flex min-h-0 w-full max-w-400 flex-1 flex-col">
         <TopBar title="Homies">
-          <Segmented
-            label="View"
-            value={view}
-            onChange={setView}
-            options={[
-              { value: "swipe", label: "Swipe", icon: <Layers size={17} className="max-sm:hidden" aria-hidden="true" /> },
-              { value: "list", label: "List", icon: <List size={17} className="max-sm:hidden" aria-hidden="true" /> },
-            ]}
-          />
           <FilterControl {...filterProps} />
         </TopBar>
 
@@ -175,8 +176,7 @@ export function HomiesScreen({ homies: given, feed: real }: { homies: Homie[]; f
           <HappeningTicker items={HAPPENINGS} sample busy={feed || news !== null || open !== null} onOpen={() => setFeed(true)} className="flex w-full max-w-105" />
         </div>
 
-        <div className={cn("flex px-(--gutter) xl:gap-[min(24px,calc(5vw-48px))]", view === "swipe" && "min-h-0 flex-1 xl:pt-1")}>
-          {view === "swipe" ? (
+        <div className="flex min-h-0 flex-1 px-(--gutter) xl:gap-[min(24px,calc(5vw-48px))] xl:pt-1">
             <div className="flex min-h-0 min-w-0 flex-1 justify-center gap-8 lg:pb-6 xl:gap-[min(24px,calc(5vw-48px))]">
               {/* 320px wide at 1280, 420 at 1440, and never past 460. */}
               <div className="min-h-0 w-full max-w-105 lg:max-h-190 xl:w-[clamp(20rem,calc(62.5vw-30rem),28.75rem)] xl:max-w-none xl:shrink-0">
@@ -189,23 +189,17 @@ export function HomiesScreen({ homies: given, feed: real }: { homies: Homie[]; f
                   onUndo={undoLast}
                   controlRef={fly}
                   empty={homies.length === 0 ? nobody : seenAll}
+                  over={quick.showing && deck.current && <QuickCard key={quick.showing} id={quick.showing} from="homies" onClose={quick.close} />}
                 />
               </div>
               {deck.current && <HomieBeside key={deck.current.id} homie={deck.current} mine={mine} />}
             </div>
-          ) : deck.left.length === 0 ? (
-            <div className="clear-space flex-1">{homies.length === 0 ? nobody : seenAll}</div>
-          ) : (
-            <ul className="grid min-w-0 flex-1 content-start gap-4 pt-1 pb-6 md:grid-cols-2">
-              {deck.left.map((h) => <li key={h.id} className="min-w-0 animate-rise"><HomieRow homie={h} onOpen={() => setOpen(h)} /></li>)}
-            </ul>
-          )}
           <SideRail
             feed={<HappeningCard items={HAPPENINGS} sample onOpen={setNews} />}
             promo={!ME.verified}
             search={
               <SearchSummary
-                filters={filters} moveIn={real ? real.moveIn : ME.moveIn} count={deck.left.length} samples={deck.left.some((h) => h.sample)}
+                filters={filters} moveIn={real ? real.moveIn : ME.moveIn} none={deck.left.length === 0} samples={deck.left.some((h) => h.sample)}
                 edit={<FilterControl {...filterProps} trigger={(start) => <button type="button" onClick={start} className="min-h-11 shrink-0 font-display text-small font-semibold text-primary underline underline-offset-2 transition active:opacity-70">Edit filters</button>} />}
               />
             }
@@ -234,7 +228,7 @@ export function HomiesScreen({ homies: given, feed: real }: { homies: Homie[]; f
 
 /** Nobody to show, before any filters. Offers whatever would help most. */
 function NobodyYet({ feed: { hidden, dealBreakers } }: { feed: HomieFeed }) {
-  const link = hidden?.fix ?? (dealBreakers ? { label: "Change my deal-breakers", href: "/onboarding/deal-breakers" } : null);
+  const link = hidden?.fix ?? (dealBreakers ? { label: "Change my deal-breakers", href: "/onboarding/deal-breakers?from=homies" } : null);
   return (
     <EmptyState
       art={<ClayArt name="homie" />}

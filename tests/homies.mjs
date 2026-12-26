@@ -32,6 +32,19 @@ await add("Bilal", { ...MINE, ...PRIVATE, name: "Bilal", gender: "man", smoking:
 await add("Chandni");
 await add("Dev", { looking_status: "found" });
 
+const QUIET = () => localStorage.setItem("fyh-quick", JSON.stringify({ day: new Date().toDateString(), asked: 99, later: {} }));
+/** Passes card after card, noting each one, until `most` or the end of the deck. */
+async function walk(page, most = 20) {
+  const seen = [], card = page.locator("div:not([inert]) > article").first(), pass = page.getByRole("button", { name: "Pass", exact: true });
+  while (seen.length < most && !(await pass.isDisabled())) {
+    seen.push(await card.evaluate((e) => ({ name: e.querySelector("h2").innerText, sample: /Sample/.test(e.innerText), score: Number(e.innerText.match(/(\d+)%/)?.[1] ?? -1), tick: Boolean(e.querySelector('[aria-label="Verified"]')) })));
+    const before = await card.elementHandle();
+    await pass.click();
+    await page.waitForFunction((e) => !e.isConnected, before, { timeout: 5000 });
+    await page.waitForTimeout(150);
+  }
+  return seen;
+}
 async function visit(email, row, options = {}) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", hasTouch: true, ...options });
   await context.addInitScript(() => {
@@ -39,6 +52,8 @@ async function visit(email, row, options = {}) {
     window.shift = 0;
     new PerformanceObserver((list) => list.getEntries().forEach((e) => { if (!e.hadRecentInput) window.shift += e.value; })).observe({ type: "layout-shift", buffered: true });
   });
+  // The questions between swipes have their own test, so they stay away from the others.
+  if (email !== "quick@example.com") await context.addInitScript(QUIET);
   const page = await context.newPage();
   page.on("pageerror", (e) => check(`no page error (${e.message})`, false));
   const says = (text) => page.getByText(text).filter({ visible: true }).first().waitFor({ timeout: 6000 }).then(() => true, () => false);
@@ -88,37 +103,41 @@ async function deck() {
   check("swipe: coming back shows people at once, with no placeholder", !(await flashed));
   check("swipe: the deck keeps its place across tabs", second !== "Aasha, 26" && (await top()) === second, `${second} / ${await top()}`);
 
-  await page.getByRole("button", { name: "List" }).click();
-  const names = await page.locator("article h2:visible").allInnerTexts();
-  check("list: only people still to decide on, and nobody who found their homie", names.join() === "Bilal, 26,Chandni, 26", names.join());
-  check("list: too little to go on means no score", (await page.locator("article", { hasText: "Chandni" }).getByRole("img", { name: /match/ }).count()) === 0);
-  await page.getByRole("button", { name: "See Chandni's profile" }).click();
-  await page.waitForTimeout(400);
-  const sheet = page.locator("dialog[open]");
-  check("details: only what they said", !/undefined|null|Where you match|Day to day/.test(await sheet.innerText()), await sheet.innerText());
-  await page.keyboard.press("Escape");
-  await page.waitForTimeout(400);
+  const names = await page.locator("article h2").allInnerTexts(), sheet = page.locator("dialog[open]");
+  check("deck: only people still to decide on, and nobody who found their homie", names.sort().join() === "Bilal, 26,Chandni, 26", names.join());
+  check("deck: no list, and no total anywhere", !(await page.getByRole("button", { name: "List" }).count()) && !/\d+ (homies|people)( match|$)/m.test((await page.locator("main:visible").first().innerText()).replace(/^.* found a room .*$/gm, "")));
   await page.getByRole("button", { name: /^Filters/ }).click();
+  const fits = async (n) => (await sheet.locator("[data-count]").getAttribute("data-count")) === String(n);
+  check("filters: the button doesn't say how many", await says("Show homies"));
   await sheet.locator("select").selectOption("ajax");
-  check("filters: people already swiped aren't counted", await says("Show 0 homies"));
+  check("filters: people already swiped aren't counted", (await says("No homies fit yet")) && await fits(0));
   await sheet.locator("select").selectOption("");
   const live = sheet.getByRole("group", { name: "I'd like to live with" });
   await live.getByRole("checkbox", { name: "Women" }).tap();
-  check("gender: women only", (await says("Show 0 homies")) && (await live.getByRole("status").innerText()) === "1 person hasn't answered this yet");
+  check("gender: women only", (await fits(0)) && (await live.getByRole("status").innerText()) === "Some people haven't answered this yet");
   await live.getByRole("checkbox", { name: "Men", exact: true }).tap();
-  check("gender: more than one can be picked", await says("Show 1 homie"));
+  check("gender: more than one can be picked", await fits(1));
   await live.getByRole("checkbox", { name: "Women" }).tap();
-  await sheet.getByRole("button", { name: "Show 1 homie" }).click();
+  await sheet.locator("[data-count]").click();
   await page.waitForTimeout(500);
-  check("gender: only who was asked for is listed", (await page.locator("article h2:visible").allInnerTexts()).join() === "Bilal, 26" && !/\bman\b|\bmale\b/i.test(await page.locator("article:visible").innerText()));
+  check("gender: only who was asked for is in the deck", (await page.locator("article h2").allInnerTexts()).join() === "Bilal, 26" && !/\bman\b|\bmale\b/i.test(await card.innerText()));
+  await page.getByRole("button", { name: /^Filters/ }).click();
+  await sheet.getByRole("button", { name: "Clear", exact: true }).click();
+  await sheet.locator("[data-count]").click();
+  await page.waitForTimeout(500);
+  await walk(page, 1);
+  check("deck: too little to go on means no score", (await top()) === "Chandni, 26" && (await card.getByRole("img", { name: /match/ }).count()) === 0, await top());
+  await page.getByRole("button", { name: "See Chandni's profile" }).click();
+  await page.waitForTimeout(400);
+  check("details: only what they said", !/undefined|null|Where you match|Day to day/.test(await sheet.innerText()), await sheet.innerText());
+  await page.keyboard.press("Escape");
   await context.close();
 }
 
 async function dealBreakers() {
   const { page, context, top } = await visit("strict@example.com", { ...host, deal_breakers: ["smokefree"] });
   await top();
-  await page.getByRole("button", { name: "List" }).click();
-  const names = await page.locator("article h2:visible").allInnerTexts();
+  const names = (await walk(page)).map((c) => c.name);
   check("deal-breakers: hide a clash, never someone who hasn't said", names.join() === "Aasha, 26,Chandni, 26", names.join());
   await context.close();
 }
@@ -165,24 +184,93 @@ async function filledUp() {
     for (let i = 0; i < 100 && !(await fetch(`http://localhost:${at}/offline`).then((r) => r.ok, () => false)); i++) await new Promise((r) => setTimeout(r, 200));
     const { page, context, says } = await visit("filled@example.com", { ...host, deal_breakers: ["smokefree"] });
     await page.goto(`http://localhost:${at}/homies`); // Cookies are shared between ports.
-    await page.getByRole("button", { name: "List" }).click();
-    const rows = await page.locator("article:visible").evaluateAll((all) => all.map((e) => ({ name: e.querySelector("h2 span").innerText, sample: /Sample/.test(e.innerText), score: Number(e.innerText.match(/(\d+)%/)?.[1] ?? -1) })));
-    const real = rows.filter((r) => !r.sample), fake = rows.filter((r) => r.sample);
-    check("samples: real people come first, untagged", real.map((r) => r.name).join() === "Aasha, 26,Chandni, 26" && !rows[0].sample && !rows[1].sample, JSON.stringify(rows.slice(0, 3)));
-    check("samples: the rest are tagged and fill the deck", fake.length > 50 && rows.length <= 100, rows.length);
+    await page.waitForTimeout(800);
+    await page.getByRole("button", { name: /^Filters/ }).click();
+    const total = Number(await page.locator("dialog[open] [data-count]").getAttribute("data-count"));
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(400);
+    const rows = await walk(page, 14), fake = rows.slice(2);
+    check("samples: real people come first, untagged", rows.slice(0, 2).map((r) => r.name).join() === "Aasha, 26,Chandni, 26" && !rows[0].sample && !rows[1].sample, JSON.stringify(rows.slice(0, 3)));
+    check("samples: the rest are tagged and fill the deck", fake.every((r) => r.sample) && total > 50 && total <= 100, total);
     check("samples: best match first, all different names", fake.every((r, i) => !i || r.score <= fake[i - 1].score) && new Set(fake.map((r) => r.name.split(",")[0])).size === fake.length);
-    check("samples: nobody made up has a blue tick", (await page.locator("article").getByRole("img", { name: "Verified" }).count()) === 0);
-    await page.locator("article:visible", { hasText: "Sample" }).first().getByRole("button").click();
+    check("samples: nobody made up has a blue tick", rows.every((r) => !r.tick));
+    await page.locator("div:not([inert]) > article").first().getByRole("button").first().click();
     await page.waitForTimeout(400);
     check("samples: tagged in the full profile too", await page.locator("dialog[open]").getByText("Sample", { exact: true }).isVisible());
     await page.keyboard.press("Escape");
     await page.waitForTimeout(400);
-    await page.getByRole("button", { name: "Swipe" }).click();
-    for (let i = 0; i < 2; i++) { await page.getByRole("button", { name: "Pass", exact: true }).click(); await page.waitForTimeout(600); }
     await page.getByRole("button", { name: "Homie", exact: true }).click();
     check("samples: picking one says it's a sample", await says("is a sample, so nothing was sent."));
     await context.close();
+    await quickQuestions(at);
   } finally { filled.kill(); }
+}
+
+/** Someone who only answered the start gets the rest one at a time, between swipes. */
+async function quickQuestions(at) {
+  const { page, context, says, top, id } = await visit("quick@example.com", { intents: ["need"], name: "Quin", born: "2000-01-01", areas: ["brampton"], budget_min: 700, budget_max: 1000, food: ["veg"], languages: ["english", "gujarati"], looking_status: "looking" }, { viewport: { width: 320, height: 568 } });
+  await page.goto(`http://localhost:${at}/homies`);
+  const row = () => supabase.profiles.get(id), pass = page.getByRole("button", { name: "Pass", exact: true }), card = page.getByRole("region", { name: "How tidy are you?" });
+  const swipe = async (n) => { for (let i = 0; i < n; i++) { await pass.click(); await page.waitForTimeout(650); } };
+  const shows = (locator) => locator.waitFor({ timeout: 4000 }).then(() => true, () => false);
+  check("start: the first card already has a match score", /\d+%/.test(await page.locator("div:not([inert]) > article").first().innerText()));
+  await swipe(2);
+  check("quick: not before they've had a look around", !(await card.count()));
+  await swipe(1);
+  check("quick: asks after three swipes", await shows(card));
+  // Undo in the message brings the person back, so the question steps aside until the next swipe.
+  await card.getByRole("button", { name: "Not now" }).waitFor();
+  await page.evaluate(() => localStorage.removeItem("fyh-quick"));
+  await page.reload();
+  await page.waitForTimeout(900);
+  await swipe(2);
+  const picked = await top();
+  await page.getByRole("button", { name: "Homie", exact: true }).click();
+  await shows(card);
+  await page.getByText("Undo", { exact: true }).click();
+  await page.waitForTimeout(500);
+  check("quick: undoing that swipe puts the question away and the person back", !(await card.count()) && (await top()) === picked, await top());
+  await swipe(1);
+  check("quick: and it comes back with the next swipe", await shows(card));
+  const under = await page.locator("article h2").first().innerText();
+  check("quick: swiping waits for it, and it has focus", (await pass.isDisabled()) && (await card.evaluate((el) => el === document.activeElement)));
+  const box = await card.boundingBox(), last = card.getByRole("button", { name: "Not now" });
+  check("quick: fits the smallest phone", box.x >= 0 && box.x + box.width <= 320 && (await card.evaluate((el) => el.scrollHeight <= el.clientHeight + 1)) && (await last.isVisible()), await card.evaluate((el) => `${el.scrollHeight} ${el.clientHeight}`));
+  for (const [width, height] of [[1536, 730], [390, 844], [320, 568]]) { await page.setViewportSize({ width, height }); await page.waitForTimeout(250); await page.screenshot({ path: `.screens/quick-${width}.png` }); }
+  supabase.control.dataFailFor = id;
+  await card.getByRole("button", { name: "Super tidy" }).click();
+  check("quick: a failed save says so and stays", (await says("That didn't save. Tap it again.")) && !row().tidiness);
+  supabase.control.dataFailFor = null;
+  await card.getByRole("button", { name: "Super tidy" }).click();
+  check("quick: one tap saves it", (await says("Got it. Your matches are updated.")) && row().tidiness === "super");
+  check("quick: then it leaves by itself", (await card.waitFor({ state: "detached", timeout: 4000 }).then(() => true, () => false)) && !(await pass.isDisabled()) && Boolean(under));
+  // One yes in between, since passing on everyone brings up deal-breakers instead.
+  await swipe(3);
+  await page.getByRole("button", { name: "Homie", exact: true }).click();
+  await page.waitForTimeout(650);
+  await swipe(2);
+  const bed = page.getByRole("region", { name: "When do you go to bed?" });
+  check("quick: the next one comes six swipes later", await shows(bed));
+  await bed.getByRole("button", { name: "Not now" }).click();
+  await page.waitForTimeout(300);
+  check("quick: Not now closes it and saves nothing", !(await bed.count()) && !row().bedtime && Boolean(await top()));
+  await swipe(6);
+  const photoCard = page.getByRole("region", { name: "Anything you can't live with?" });
+  check("quick: after many passes in a row, asks about deal-breakers", await shows(photoCard));
+  await photoCard.getByRole("link").click();
+  await page.waitForURL("**/onboarding/deal-breakers?from=homies");
+  await page.waitForTimeout(500);
+  await page.getByRole("checkbox", { name: "No pets" }).tap();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  check("quick: a bigger one opens its page and comes back", (await page.waitForURL("**/homies", { timeout: 6000 }).then(() => true, () => false)) && row().deal_breakers.join() === "nopets");
+  for (const [width, height] of [[1536, 730], [390, 844], [320, 568]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto(`http://localhost:${at}/me/profile`);
+    await page.waitForTimeout(700);
+    check(`edit profile: fits ${width}`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.screenshot({ path: `.screens/hub-${width}.png`, fullPage: true });
+  }
+  await context.close();
 }
 
 /** Pages are kept for a few minutes, which must never carry one person's deck over to another visit. */
@@ -231,7 +319,7 @@ async function troubles() {
   check("empty: says so honestly", (await says("No homies to show yet")) && (await page.getByRole("button", { name: "Check again" }).isVisible()));
   Object.assign(supabase.profiles.get(idOf("late@example.com")), { looking_status: "looking", areas: null });
   await page.reload();
-  check("empty: offers to finish the profile", (await says("Add where you want to live")) && (await page.getByRole("link", { name: "Add your areas" }).isVisible()));
+  check("unfinished: the area is asked before anything else", await page.waitForURL("**/onboarding/where?from=homies", { timeout: 6000 }).then(() => true, () => false), page.url());
   await context.close();
 }
 

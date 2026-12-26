@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/feedback";
@@ -9,7 +9,7 @@ import type { HabitId } from "@/lib/habits";
 import { BUDGET, tidyBudget } from "@/lib/onboarding/amounts";
 import { SAVE_PROBLEMS, type Answers, type Moving, type SaveProblem } from "@/lib/onboarding/questions";
 import { previewOf } from "@/lib/onboarding/preview-of";
-import { around, type StepId } from "@/lib/onboarding/steps";
+import { around, isLooking, type StepId } from "@/lib/onboarding/steps";
 import { AboutQuestion, WorkQuestion } from "./basics";
 import { AllSet } from "./all-set";
 import { useDraft } from "./drafts";
@@ -32,17 +32,17 @@ const explain = (problem?: SaveProblem) => problem && { message: SAVE_PROBLEMS[p
 
 const ALL_SET = "/onboarding/all-set";
 
-/** Where this question leads for this person, which depends on what brought them here. */
+/** Where this question leads for this person, which depends on what brought them here, or on the page they opened it from. */
 function useStep(id: StepId, { owner, saved }: Props, instead?: string) {
   const router = useRouter();
   const { value: intents } = useDraft(owner, "intents", saved.intents);
-  const { back, next: usual, progress } = around(id, intents);
+  const { back, next: usual, progress } = around(id, intents, useSearchParams().get("from"));
   const next = instead ?? usual;
   const save = useSave(next);
   return {
     save, progress,
     leave: () => router.push(next),
-    frame: { saving: save.saving, problem: explain(save.problem), onBack: () => router.push(back) },
+    frame: { saving: save.saving, problem: explain(save.problem), onBack: () => router.push(back), progress, label: progress === undefined ? "Save" : undefined },
   };
 }
 
@@ -60,19 +60,19 @@ export function IntentStep(props: Props) {
 }
 
 // Skip saves nothing, and forgets picks that were never saved. What was saved before stays.
+// The basics and the area have no Skip: nobody can be matched without them.
 
 export function AboutStep({ suggestedName, ...props }: Props & { suggestedName: string }) {
   const { owner, saved } = props;
   const name = useDraft(owner, "name", saved.name);
   const born = useDraft(owner, "born", saved.born);
   const gender = useDraft(owner, "gender", saved.gender);
-  const { save, frame, leave } = useStep("about", props);
+  const { save, frame } = useStep("about", props);
   const value = { name: name.value ?? suggestedName, born: born.value ?? "", gender: gender.value };
   return (
     <AboutQuestion
       {...frame} value={value} nameHint={!saved.name && suggestedName && value.name === suggestedName ? "From your Google account. Change it if you like." : undefined}
       onChange={(next) => { name.set(next.name); born.set(next.born); gender.set(next.gender); save.clear(); }}
-      onSkip={() => { name.drop(); born.drop(); gender.drop(); leave(); }}
       onContinue={() => save.run(() => saveAbout(value.name, value.born, value.gender))}
     />
   );
@@ -97,13 +97,12 @@ export function WorkStep(props: Props) {
 export function WhereStep(props: Props) {
   const areas = useDraft(props.owner, "areas", props.saved.areas);
   const commute = useDraft(props.owner, "commute", props.saved.commute);
-  const { save, frame, leave, progress } = useStep("where", props);
+  const { save, frame, progress } = useStep("where", props);
   const value = { areas: areas.value ?? [], commute: commute.value ?? "" };
   return (
     <WhereQuestion
       {...frame} progress={progress} value={value}
       onChange={(next) => { areas.set(next.areas); commute.set(next.commute); save.clear(); }}
-      onSkip={() => { areas.drop(); commute.drop(); leave(); }}
       onContinue={() => save.run(() => saveWhere(value.areas, value.commute))}
     />
   );
@@ -255,8 +254,7 @@ const useCanAsk = () => useSyncExternalStore(never, () => "Notification" in wind
 
 export function AboutMeStep(props: Props) {
   const prompts = useDraft(props.owner, "prompts", props.saved.prompts);
-  const canAsk = useCanAsk();
-  const { save, frame, leave, progress } = useStep("about-me", props, canAsk ? undefined : ALL_SET);
+  const { save, frame, leave, progress } = useStep("about-me", props);
   return (
     <AboutMeQuestion
       {...frame} progress={progress} value={prompts.value} onChange={(next) => { prompts.set(next); save.clear(); }}
@@ -266,10 +264,11 @@ export function AboutMeStep(props: Props) {
   );
 }
 
+/** Not part of the start: we'll ask once there are alerts to send, such as after a first match. */
 export function NotificationsStep(props: Props) {
   const router = useRouter();
   const canAsk = useCanAsk();
-  const { frame, progress } = useStep("notifications", props);
+  const { frame: { onBack }, progress } = useStep("notifications", props, ALL_SET);
   const [asking, setAsking] = useState(false);
   // Replaces this page, so Back from the end never lands on a question that is already settled.
   const leave = () => router.replace(ALL_SET);
@@ -282,12 +281,14 @@ export function NotificationsStep(props: Props) {
     try { await Notification.requestPermission(); } catch { /* Some browsers won't show the question at all. */ }
     leave();
   };
-  return <NotificationsQuestion {...frame} progress={progress} saving={asking} onAllow={allow} onLater={leave} />;
+  return <NotificationsQuestion onBack={onBack} progress={progress} saving={asking} onAllow={allow} onLater={leave} />;
 }
 
 /** The finished profile, from what is saved. What opens first is the shared `link` they came for, or else the tab that fits why they came. */
 export function AllSetStep({ saved, link }: Props & { link: string | null }) {
-  return <AllSet profile={previewOf(saved)} home={link ?? (saved.intents?.includes("need") ? "/rooms" : "/homies")} edit="/onboarding" />;
+  const { intents } = saved;
+  if (!link && !isLooking(intents)) return <AllSet profile={previewOf(saved)} home="/post-room" label="Post my room" edit={{ href: "/homies", label: "Look around first" }} />;
+  return <AllSet profile={previewOf(saved)} home={link ?? (intents?.includes("need") ? "/rooms" : "/homies")} edit={{ href: "/me/profile", label: "Edit my profile" }} />;
 }
 
 /** Answers couldn't be read. We never show an empty question here: it would look like they had been lost. */

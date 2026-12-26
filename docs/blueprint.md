@@ -59,6 +59,8 @@ The app is built phone-first: a five-tab bottom bar on phones, which becomes a l
 
 Onboarding should take under two minutes and end with a complete, matchable profile. One question per screen, with a progress bar and a Skip option wherever it's safe.
 
+Only six screens come first: what brings you here, about you, where, budget, food and languages. That is enough for a real match score. The rest is asked when it helps: one-tap cards between swipes (a few a day at most), the move-in date when asking for a room, room details when posting one, and all of it any time in Me, Edit profile.
+
 | Page | What's on it |
 | --- | --- |
 | Welcome / splash | One screen: logo, tagline, the three friends, Get started, Log in |
@@ -78,12 +80,11 @@ Onboarding should take under two minutes and end with a complete, matchable prof
 
 ## Homies: discover, swipe, matches
 
-Homies is the heart of the app: swipe cards ranked by lifestyle match, with a list view for people who prefer browsing. A match only happens when both people say yes.
+Homies is the heart of the app: swipe cards ranked by lifestyle match. There is no list and no total anywhere: not knowing who comes next keeps it exciting (Shrujal's decision, December 2026). A match only happens when both people say yes.
 
 | Page | What's on it |
 | --- | --- |
 | Swipe deck (Homies home) | One card at a time: photo, name, age, match %, top shared chips ("Both veg", "Both speak Gujarati"), budget, area, move-in date. Swipe right = Homie, left = Pass, up = Super-like (later). Undo last pass |
-| List / grid view | Same people as compact cards, sort and filter, toggle between deck and list |
 | Homie profile (full) | Photo gallery, bio prompts, lifestyle chips, compatibility breakdown (where you match and differ), budget and area, verified badges, rooms they're listing, stories about them, Report / Block |
 | Filters sheet | The shared filter set plus Homies-only filters; Save this search |
 | It's a match! | Both photos, shared chips, confetti, Send a message, Keep swiping |
@@ -94,11 +95,10 @@ Homies is the heart of the app: swipe cards ranked by lifestyle match, with a li
 
 ## Rooms: browse, detail, post
 
-Rooms can be swiped like homies or browsed as a list, ranked by how well you'd fit the people already living there. A right swipe sends the owner a request, and the owner has 48 hours to accept or it closes automatically. Posting a room takes six short steps.
+Rooms can be swiped like homies, ranked by how well you'd fit the people already living there. A right swipe sends the owner a request, and the owner has 48 hours to accept or it closes automatically. Posting a room takes six short steps.
 
 | Page | What's on it |
 | --- | --- |
-| Rooms home (list) | Listing cards: cover photo, price per month, type, area, move-in date, household chips ("Veg kitchen", "Hindi, English"), match %, heart to save. Sort, filter, search bar |
 | Map view | Pins with prices, tap to preview card; toggle list and map |
 | Filters sheet | Shared filters plus room-only filters; Save this search with alerts for new matches |
 | Listing detail | Photo gallery (full screen), price, deposit, utilities, lease, move-in, room and home features, house rules, map with transit and commute time, the current housemates with their lifestyle chips, poster profile, Message, Save, Share, Report |
@@ -121,7 +121,7 @@ Rooms can be swiped like homies or browsed as a list, ranked by how well you'd f
 
 | Page or element | What's on it |
 | --- | --- |
-| Room swipe deck | One room card at a time; Request (right), Pass (left), Save (up), Undo; switch to list or map view |
+| Room swipe deck | One room card at a time; Request (right), Pass (left), Save (up), Undo |
 | Request note sheet | Optional short note before sending ("New job downtown, veg, quiet evenings") |
 | Requests inbox (owner) | Incoming requests per listing, sorted by match %, each with time left; tap for full profile |
 | Request card (owner) | Seeker photo, name, match %, shared chips, budget, move-in, note, countdown, Accept and Decline |
@@ -251,8 +251,8 @@ The proposed first launch is onboarding, swipe matching, chat, room listings and
 | Area | MVP (launch) | Later |
 | --- | --- | --- |
 | Onboarding | Sign up, intent, basics, lifestyle quiz, photos, deal-breakers | ID verification, app language choice |
-| Homies | Swipe deck, list view, full profile, filters, match screen, matches | Likes you, super-like, rent-together groups |
-| Rooms | Room swipe deck, list, filters and sort, listing detail, room requests with 48-hour expiry, owner requests inbox, post a room, my listings | Map view, saved-search alerts, compare rooms, scam detection |
+| Homies | Swipe deck, full profile, filters, match screen, matches | Likes you, super-like, rent-together groups |
+| Rooms | Room swipe deck, filters, listing detail, room requests with 48-hour expiry, owner requests inbox, post a room, my listings | Map view, saved-search alerts, compare rooms, scam detection |
 | Chat | Chats list, conversation, photos, block and report, safety banner | Viewing scheduler, read receipts, voice notes |
 | Stories | None (seed a few on Instagram instead) | Feed, write, tag and approve, share to Instagram |
 | Me | Profile, edit, looking status, saved, notifications, settings, help, legal | Invite friends rewards, dark mode |

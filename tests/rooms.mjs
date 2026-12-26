@@ -20,6 +20,7 @@ async function open(at, email, options = {}) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", hasTouch: true, ...options });
   await context.addInitScript(() => {
     sessionStorage.setItem("fyh-launched", "1"); window.shift = 0;
+    localStorage.setItem("fyh-quick", JSON.stringify({ day: new Date().toDateString(), asked: 99, later: {} })); // Those questions are tested in homies.mjs.
     new PerformanceObserver((list) => list.getEntries().forEach((e) => { if (!e.hadRecentInput) window.shift += e.value; })).observe({ type: "layout-shift", buffered: true });
   });
   const page = await context.newPage(); pages.push(page);
@@ -42,6 +43,12 @@ async function open(at, email, options = {}) {
     wide: () => page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), shift: () => page.evaluate(() => window.shift),
     pick: (name) => ["radio", "checkbox", "button"].map((role) => page.getByRole(role, { name: new RegExp(`^${name}`) })).reduce((a, b) => a.or(b)).first().click(),
   };
+}
+/** Passes rooms until this one is on top, and returns how to undo that. */
+async function reach(t, title) {
+  const top = () => t.page.locator("div:not([inert]) > article h2").first().innerText(); let passed = 0;
+  while ((await top()) !== title && passed < 6) { await t.tap("Pass"); await t.page.waitForTimeout(900); passed++; }
+  return async () => { for (; passed; passed--) { await t.tap(/undo/i, false); await t.page.waitForTimeout(900); } };
 }
 const waitFor = async (what, ms = 6000) => { for (let t = 0; t < ms; t += 100) { if (what()) return true; await new Promise((r) => setTimeout(r, 100)); } return false; };
 /** A listing, straight into the database. */
@@ -112,13 +119,14 @@ async function asking() {
   const top = () => s.page.locator("div:not([inert]) > article h2").first().innerText();
   check("rooms: real ones, nothing made up", (await s.says("Sunny room")) && !(await s.page.getByText("Sample", { exact: true }).count()));
   check("rooms: the page doesn't jump", (await s.shift()) < 0.02, await s.shift());
-  await s.tap("List"); check("rooms: list shows all three", (await s.page.locator("ul article").count()) === 3);
-  await s.page.getByLabel("Sort by").selectOption("Lowest rent"); check("rooms: sorts by rent", (await s.page.locator("ul article h2").first().innerText()) === "Quiet basement");
+  await s.page.getByRole("button", { name: /^Filters/ }).click(); check("rooms: all three are in the deck", (await s.page.locator("dialog[open] [data-count]").getAttribute("data-count")) === "3"); await s.page.keyboard.press("Escape"); await s.page.waitForTimeout(400);
+  check("rooms: posting is one tap away on a phone", (await s.link("Post a room").getAttribute("href")) === "/post-room");
+  let back = await reach(s, "Sunny room");
   await s.page.getByRole("button", { name: "Save Sunny room" }).click(); await new Promise((r) => setTimeout(r, 800)); await s.page.keyboard.press("Escape");
   check("rooms: saving is kept", (await supabase.rows("select 1 from public.saved_rooms where user_id = $1", [seeker])).length === 1);
-  await s.page.getByRole("button", { name: "See details for Whole house" }).click(); const sheet = s.page.locator("dialog[open]");
+  await back(); back = await reach(s, "Whole house"); await s.page.getByRole("button", { name: "See details for Whole house" }).click(); const sheet = s.page.locator("dialog[open]");
   check("rooms: a whole place shows no match or household", (await s.seen(sheet.getByText("What you get"))) && !/Who lives here|match/i.test(await sheet.innerText())); await s.page.keyboard.press("Escape");
-  await s.tap("Swipe"); await s.page.waitForTimeout(400);
+  await s.page.waitForTimeout(400); await back();
   // Passing, and undoing it.
   const first = await top(); await s.tap("Pass"); await s.page.waitForTimeout(900); check("rooms: a pass is kept", (await supabase.rows("select 1 from public.room_passes where user_id = $1", [seeker])).length === 1);
   await s.tap(/undo/i, false); await s.page.waitForTimeout(900); check("rooms: undo brings it back", (await top()) === first && (await supabase.rows("select 1 from public.room_passes")).length === 0, await top());
@@ -180,7 +188,7 @@ async function account() {
   const admin = await supabase.add("admin@example.com", { ...LIFE, name: "Admin" }), rude = await supabase.add("rude@example.com", { ...LIFE, name: "Rude" }), leaver = await supabase.add("leaver@example.com", { ...LIFE, name: "Lina" });
   await supabase.rows("insert into public.admins select $1", [admin]); await listing(rude, { title: "Too good to be true" }); await listing(leaver, { title: "Lina's room" });
   const l = await open("/me/settings", "leaver@example.com"); check("settings: my email", (await l.says("leaver@example.com")) && !(await l.page.getByText("Reports, people and listings").count())); check("settings: fits a phone", !(await l.wide()));
-  await l.go("/rooms"); await l.tap("List"); await l.page.getByRole("button", { name: "See details for Too good to be true" }).click(); await l.page.locator("dialog[open]").getByRole("button", { name: "Report" }).click(); await l.page.waitForTimeout(500); await l.page.getByRole("radio").first().click(); await l.tap("Send report"); check("report: a listing", await l.says(/Report sent/));
+  await l.go("/rooms"); await reach(l, "Too good to be true"); await l.page.getByRole("button", { name: "See details for Too good to be true" }).click(); await l.page.locator("dialog[open]").getByRole("button", { name: "Report" }).click(); await l.page.waitForTimeout(500); await l.page.getByRole("radio").first().click(); await l.tap("Send report"); check("report: a listing", await l.says(/Report sent/));
   await l.go("/help"); await l.page.getByRole("textbox", { name: "Your message" }).fill("How do I change my city?"); await l.tap("Send"); check("help: a message is sent", await l.says(/We'll answer by email/)); check("help: fits a phone", !(await l.wide()));
   const x = await open("/admin", "admin@example.com", { viewport: { width: 1280, height: 800 } }); check("admin: opens for an admin", await x.says("Reports to read"));
   await x.link("Help").click(); check("admin: reads help", (await x.says("How do I change my city?")) && await x.says("Answer leaver@example.com")); await x.tap("Mark as answered"); check("admin: and closes it", await x.says("No messages to read."));

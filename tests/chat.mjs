@@ -166,7 +166,7 @@ async function swiping() {
   // Only these two, whoever else is around in the other tests.
   await w.page.getByRole("button", { name: /^Filters/ }).click();
   await w.page.locator("dialog[open] select").selectOption("halifax");
-  await w.page.locator("dialog[open]").getByRole("button", { name: "Show 2 homies" }).click();
+  await w.page.locator("dialog[open]").locator('[data-count="2"]').click();
   await settle(w.page);
   const first = await w.top(), id = first.startsWith("Zoya") ? one : two;
   supabase.control.chatFail = "swipe";

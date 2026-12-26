@@ -28,7 +28,7 @@ export const OCCUPATIONS: Choice<Occupation>[] = [
 // The labels here use the body font, like the words on every onboarding tile.
 export const FIELD = "[&>label]:font-sans [&>label]:font-bold";
 
-type Frame = Pick<StepProps, "onBack" | "onSkip" | "onContinue" | "saving" | "problem">;
+type Frame = Pick<StepProps, "onBack" | "onSkip" | "onContinue" | "saving" | "problem" | "progress" | "label">;
 type About = { name: string; born: string; gender: Gender | null };
 type Work = { occupation: Occupation | null; workplace: string };
 
@@ -50,7 +50,7 @@ export function AboutQuestion({ value, onChange, onContinue, nameHint, ...step }
     focus(first);
   };
   return (
-    <Step title="Tell us about you" progress={25} ready={!first} onContinue={go} foot={<Homie beside={confetti} cheer={value.gender} />} {...step}>
+    <Step title="Tell us about you" ready={!first} onContinue={go} foot={<Homie beside={confetti} cheer={value.gender} />} {...step}>
       {() => (
         <div ref={form} className="grid gap-6">
           <div data-part="name">
@@ -84,7 +84,7 @@ export function WorkQuestion({ value, onChange, onContinue, ...step }: Frame & {
   const ready = value.occupation !== null;
   const go = () => (ready ? onContinue() : setEarly(true));
   return (
-    <Step title="What do you do?" progress={30} ready={ready} nudge={early && !ready ? "Pick one to continue." : undefined} foot={<Homie beside={backpack} cheer={value.occupation} />} onContinue={go} {...step}>
+    <Step title="What do you do?" ready={ready} nudge={early && !ready ? "Pick one to continue." : undefined} foot={<Homie beside={backpack} cheer={value.occupation} />} onContinue={go} {...step}>
       {({ labelledBy }) => (
         <div className="grid gap-8">
           <ChoiceTiles tall options={OCCUPATIONS} value={value.occupation} onChange={(occupation) => onChange({ ...value, occupation })} labelledBy={labelledBy} />

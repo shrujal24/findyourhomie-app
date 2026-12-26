@@ -19,11 +19,13 @@ const PARTS: { for?: (a: Answers) => boolean; done: (a: Answers) => boolean; add
   { done: (a) => a.intents !== null, add: "Tell us what brings you here", href: "/onboarding" },
   { done: (a) => Boolean(a.name && a.born && a.gender), add: "Add your basics", href: "/onboarding/about" },
   { done: (a) => a.occupation !== null, add: "Add what you do", href: "/onboarding/work" },
-  { for: (a) => isLooking(a.intents), done: (a) => Boolean(a.areas && a.moving && a.budget), add: "Add where, when and your budget", href: "/onboarding/where" },
-  { for: (a) => hasRoom(a.intents), done: (a) => Boolean(a.roomCity && a.roomMoving && a.rent), add: "Add your room", href: "/onboarding/room-where" },
+  { for: (a) => isLooking(a.intents), done: (a) => a.areas !== null, add: "Add where you want to live", href: "/onboarding/where" },
+  { for: (a) => isLooking(a.intents), done: (a) => a.budget !== null, add: "Add your budget", href: "/onboarding/budget" },
   { done: (a) => a.food !== null, add: "Add what you eat", href: "/onboarding/food" },
-  { done: (a) => a.languages !== null && HABITS.every(({ id }) => a[id] !== null), add: "Add how you live", href: "/onboarding/languages" },
-  { done: (a) => a.dealBreakers !== null, add: "Add your deal-breakers", href: "/onboarding/deal-breakers" },
+  { done: (a) => a.languages !== null, add: "Add your languages", href: "/onboarding/languages" },
+  ...HABITS.map(({ id, label }) => ({ done: (a: Answers) => a[id] !== null, add: `Add ${label.toLowerCase()}`, href: `/onboarding/${id === "work" ? "work-from" : id}` })),
+  { for: (a) => isLooking(a.intents), done: (a) => a.moving !== null, add: "Add your move-in date", href: "/onboarding/when" },
+  { for: (a) => isLooking(a.intents), done: (a) => a.dealBreakers !== null, add: "Add your deal-breakers", href: "/onboarding/deal-breakers" },
   { done: (a) => a.photos.length > 0, add: "Add a photo", href: "/onboarding/photo" },
   { done: (a) => a.prompts !== null, add: "Add a little about you", href: "/onboarding/about-me" },
 ];
@@ -48,7 +50,7 @@ export function ProfileCard({ answers }: { answers: Answers }) {
         lines={[work, looking || room || eats].filter((line): line is string => Boolean(line))}
       />
       <Strength value={strength}>
-        {missing[0] ? <Link href={missing[0].href} className="inline-flex min-h-11 items-center font-semibold text-primary">{missing[0].add}</Link> : <p className="flex min-h-11 items-center text-small text-ink-soft">Your profile is complete.</p>}
+        {missing[0] ? <Link href={`${missing[0].href}?from=me`} className="inline-flex min-h-11 items-center font-semibold text-primary">{missing[0].add}</Link> : <p className="flex min-h-11 items-center text-small text-ink-soft">Your profile is complete.</p>}
       </Strength>
     </section>
   );

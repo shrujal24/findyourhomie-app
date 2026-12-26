@@ -77,62 +77,62 @@ async function rooms() {
   await page.keyboard.press("Escape");
   await pause(page);
   check("Escape closes the sheet", (await sheets(page)) === 0);
-  await page.getByRole("button", { name: "List", exact: true }).click();
+  check("no list to browse", !(await page.getByRole("button", { name: "List", exact: true }).count()));
   await page.getByRole("button", { name: /^Filters/ }).click();
   await pause(page);
   await page.getByRole("button", { name: "Vegetarian" }).click();
-  await page.getByRole("button", { name: /^Show \d/ }).click();
+  await page.locator("dialog[open] [data-count]").click();
   await pause(page);
-  check("food filters keep whole units", (await page.locator("ul article h2", { hasText: "One bedroom" }).count()) === 1);
-  check("food filters hide other homes", (await page.locator("ul article").count()) === 2);
+  check("food filters keep whole units", (await page.locator("article h2", { hasText: "One bedroom" }).count()) === 1);
+  check("food filters hide other homes", (await page.locator("article").count()) === 2);
 
-  const place = page.getByLabel("City or province"), show = page.getByRole("button", { name: /^Show \d/ });
-  const cards = () => page.locator("ul article").count();
+  const place = page.getByLabel("City or province"), show = page.locator("dialog[open] [data-count]"), fits = async (n) => (await show.getAttribute("data-count")) === String(n);
+  const cards = () => page.locator("article").count();
   await page.getByRole("button", { name: /^Filters/ }).click();
   await pause(page);
   await page.getByRole("button", { name: "Clear", exact: true }).click();
   check("location: distance waits for a city", (await page.getByRole("radio").count()) === 0);
   await place.selectOption({ label: "All of Ontario" });
-  check("location: a province counts every home in it", (await show.textContent()).trim() === "Show 5 rooms");
+  check("location: a province counts every home in it", (await fits(5)) && (await show.textContent()).trim() === "Show rooms");
   await place.selectOption({ label: "Calgary" });
-  check("location: a city with nothing says so", (await show.textContent()).trim() === "Show 0 rooms");
+  check("location: a city with nothing says so", (await fits(0)) && (await show.textContent()).trim() === "No rooms fit yet");
   await place.selectOption({ label: "Brampton" });
-  check("location: a city on its own", (await show.textContent()).trim() === "Show 2 rooms");
+  check("location: a city on its own", await fits(2));
   await page.getByRole("radio", { name: "25 km" }).check();
-  check("location: a distance adds nearby cities", (await show.textContent()).trim() === "Show 5 rooms", await show.textContent());
+  check("location: a distance adds nearby cities", await fits(5));
   await page.getByRole("radio", { name: "Brampton only" }).check();
   await show.click();
   await pause(page);
-  check("location: only homes there are listed", (await cards()) === 2 && (await page.locator("ul article", { hasText: "Brampton" }).count()) === 2);
+  check("location: only homes there are in the deck", (await cards()) === 2 && (await page.locator("article", { hasText: "Brampton" }).count()) === 2);
   await page.getByRole("link", { name: "Homies" }).first().click();
   await page.waitForURL("**/homies");
   await page.getByRole("button", { name: /^Filters/ }).click();
   await pause(page);
-  check("location: Homies shares it", (await page.locator("dialog[open] select").inputValue()) === "brampton" && (await page.locator("dialog[open]").getByRole("button", { name: /^Show \d/ }).textContent()).trim().match(/^Show ([1-9]\d?) homies?$/) !== null);
+  check("location: Homies shares it", (await page.locator("dialog[open] select").inputValue()) === "brampton" && (await page.locator("dialog[open]").locator("[data-count]").getAttribute("data-count")) > 0);
   await context.close();
 }
 
 /** The six quiz-answer filters, under More filters. */
 async function habits() {
   const { page, context } = await open("/rooms");
-  const sheet = page.locator("dialog[open]"), show = sheet.getByRole("button", { name: /^Show \d/ });
-  const shows = async (text) => { const now = (await show.textContent()).trim(); return now === text || console.log("  got", now); };
-  const group = (name) => sheet.getByRole("group", { name }), count = async () => Number((await show.textContent()).match(/\d+/)[0]);
+  const sheet = page.locator("dialog[open]"), show = sheet.locator("[data-count]");
+  const fits = async (n) => (await count()) === n || console.log("  got", await count());
+  const group = (name) => sheet.getByRole("group", { name }), count = async () => Number(await show.getAttribute("data-count"));
   const start = async () => { await page.getByRole("button", { name: /^Filters/ }).filter({ visible: true }).click(); await pause(page); };
   await start();
   const lives = sheet.getByRole("group", { name: "Who lives there" });
   await lives.getByRole("checkbox", { name: "Women" }).check();
-  check("gender: everyone in a home has to fit, and whole units stay", await shows("Show 2 rooms"));
+  check("gender: everyone in a home has to fit, and whole units stay", await fits(2));
   await lives.getByRole("checkbox", { name: "Women" }).uncheck();
   const more = sheet.getByRole("button", { name: /^More filters/ });
   check("habits: tucked away at first", !(await group(/works? or stud/).isVisible()));
   await more.click();
   check("habits: all six are there", (await Promise.all(["Where your housemates work or study", "Your housemates' bedtime", "How tidy your housemates are", "How often your housemates have guests or parties", "Whether your housemates smoke or drink", "How your housemates feel about pets"].map((n) => group(n).isVisible()))).every(Boolean));
   await group(/works? or stud/).getByRole("checkbox", { name: "Mostly out" }).check();
-  check("habits: everyone in a home has to fit, and whole units stay", await shows("Show 2 rooms"));
-  check("habits: says who hasn't answered", (await group(/works? or stud/).getByRole("status").textContent()) === "In 2 homes, someone hasn't answered yet");
+  check("habits: everyone in a home has to fit, and whole units stay", await fits(2));
+  check("habits: says who hasn't answered", (await group(/works? or stud/).getByRole("status").textContent()) === "In some homes, someone hasn't answered yet");
   await group(/bedtime/).getByRole("checkbox", { name: "Late" }).check();
-  check("habits: two filters work together", await shows("Show 1 room"));
+  check("habits: two filters work together", await fits(1));
   await group(/bedtime/).getByRole("checkbox", { name: "Late" }).uncheck();
   await show.click();
   await pause(page);
@@ -144,14 +144,14 @@ async function habits() {
   await group(/works? or stud/).getByRole("checkbox", { name: "A mix" }).check();
   check("habits: headings are about the other person", (await group("Where your homie works or studies").isVisible()) && (await group("Your homie's bedtime").count()) === 1 && (await group("What your homie eats").count()) === 1);
   check("habits: a second answer adds people", (await count()) > one);
-  check("habits: says how many haven't answered", (await group(/works? or stud/).getByRole("status").textContent()).match(/^\d+ people haven't answered this yet$/) !== null);
+  check("habits: says some haven't answered", (await group(/works? or stud/).getByRole("status").textContent()) === "Some people haven't answered this yet");
   await sheet.getByRole("button", { name: "Clear", exact: true }).click();
-  check("habits: Clear empties them", (await sheet.getByRole("checkbox", { checked: true }).count()) === 0 && (await shows("Show 100 homies")));
+  check("habits: Clear empties them", (await sheet.getByRole("checkbox", { checked: true }).count()) === 0 && (await fits(100)));
   await show.click();
   await pause(page);
-  await page.getByRole("button", { name: "See Diya's profile" }).first().click();
+  await page.locator("div:not([inert]) > article").getByRole("button", { name: /^See .*'s profile$/ }).filter({ visible: true }).first().click();
   await pause(page);
-  check("habits: a profile shows the answers", await sheet.locator("dl div", { hasText: "Work or study" }).filter({ hasText: "Mostly out" }).isVisible());
+  check("habits: a profile shows the answers", await sheet.locator("dl div", { hasText: "Work or study" }).isVisible());
   await context.close();
 }
 
@@ -288,33 +288,16 @@ async function suggestInstall() {
   ]);
 }
 
-async function tint() {
+/** Cards are plain white, whatever the photo. */
+async function whiteCards() {
   const { page, context } = await open("/homies");
-  const card = page.locator("div:not([inert]) > article.photo-tint").first();
-  const colour = () => card.evaluate((e) => getComputedStyle(e).backgroundImage);
-  const first = await colour();
-  await page.getByRole("button", { name: "Pass", exact: true }).click();
-  let next = first;
-  for (let i = 0; i < 20 && next === first; i++) { await pause(page, 200); next = await colour(); }
-  check("tint: each card takes its colour from its own photo", next !== first);
-  // Paints every hue and measures the darkest text we put on it.
-  const worst = await card.evaluate((e) => {
-    const g = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
-    const light = (c) => {
-      g.fillStyle = c;
-      g.fillRect(0, 0, 1, 1);
-      const [r, gr, b] = [...g.getImageData(0, 0, 1, 1).data].map((v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-      return 0.2126 * r + 0.7152 * gr + 0.0722 * b;
-    };
-    const text = light(getComputedStyle(e.querySelector("p")).color);
-    let low = 99;
-    for (let hue = 0; hue < 360; hue += 5) {
-      e.style.setProperty("--hue", hue);
-      for (const c of getComputedStyle(e).backgroundImage.match(/oklch\([^)]*\)/g)) low = Math.min(low, (light(c) + 0.05) / (text + 0.05));
-    }
-    return low;
-  });
-  check(`tint: text is easy to read on every colour (${worst.toFixed(1)}, needs 4.5)`, worst >= 4.5);
+  const card = page.locator("div:not([inert]) > article").first(), seen = [];
+  for (let i = 0; i < 3; i++) {
+    seen.push(await card.evaluate((e) => { const c = getComputedStyle(e); return `${c.backgroundColor} ${c.backgroundImage}`; }));
+    await page.getByRole("button", { name: "Pass", exact: true }).click();
+    await pause(page, 700);
+  }
+  check("cards: always plain white", seen.every((c) => c === "rgb(255, 255, 255) none"));
   await context.close();
 }
 
@@ -391,7 +374,7 @@ async function rail() {
   await pause(page);
   const sheet = page.locator("dialog[open]");
   await sheet.getByLabel("City or province").selectOption({ label: "Brampton" });
-  await sheet.getByRole("button", { name: /^Show \d/ }).click();
+  await sheet.locator("[data-count]").click();
   await pause(page);
   check("rail: Edit filters changes the search in words", await side.getByText(/Brampton, any budget/).isVisible());
   await side.getByRole("button", { name: "Hide for 7 days" }).click();
@@ -406,7 +389,7 @@ async function rail() {
   await context.close();
 }
 
-await Promise.all([deck, tint, happening, rail, beside, rooms, habits, meAndRequests, inputs, offline, iphone, suggestInstall, welcome].map((run) => run().catch((e) => check(`${run.name} (${e.message.split("\n")[0]})`, false))));
+await Promise.all([deck, whiteCards, happening, rail, beside, rooms, habits, meAndRequests, inputs, offline, iphone, suggestInstall, welcome].map((run) => run().catch((e) => check(`${run.name} (${e.message.split("\n")[0]})`, false))));
 await browser.close();
 console.log(failed ? `\n${failed} failed` : "\nAll flows pass");
 process.exit(failed ? 1 : 0);

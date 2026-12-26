@@ -1,5 +1,6 @@
 import { CloudOff } from "lucide-react";
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense, type ReactNode } from "react";
 import { TopBar } from "@/components/shell/top-bar";
@@ -18,6 +19,8 @@ export default function HomiesPage() {
 async function Deck() {
   await connection();
   const feed = await loadHomies();
+  // Half-finished accounts answer what matching can't work without, then come straight back.
+  if (!("problem" in feed) && feed.needed) redirect(`${feed.needed}?from=homies`);
   if (!("problem" in feed)) return <HomiesScreen homies={feed.homies} feed={feed} />;
   // A failed read says so. Showing sample people here could pass them off as real.
   if (feed.problem === "unavailable") return <Frame><div className="clear-space mx-auto w-full max-w-105"><EmptyState icon={CloudOff} title="We couldn't load your homies" body="Check your connection and try again." action={<TryAgain />} /></div></Frame>;

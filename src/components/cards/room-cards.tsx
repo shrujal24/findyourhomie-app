@@ -121,8 +121,8 @@ export function RoomSwipeCard({ room, onOpen, saved, onSave, mine, beside }: { r
   return (
     <article className="relative h-full rounded-card bg-surface shadow-card [container-type:size]">
       <div className="flex h-full flex-col p-2">
-        <RoomPhoto room={room} tall priority sizes={beside ? "(min-width: 1024px) 60vw, (min-width: 768px) 400px, 100vw" : undefined} className={cn("h-[41%] shrink-0 [@container(min-height:560px)]:h-1/2 [@container(min-height:700px)]:h-[58%] [@container(max-height:380px)]:h-[34%]", beside && "lg:h-auto! lg:min-h-[34%] lg:flex-1")} />
-        <div className={cn("flex min-h-0 flex-1 flex-col justify-between gap-2 overflow-hidden px-2 pt-3 pb-2 [@container(max-height:470px)]:gap-1 [@container(max-height:470px)]:pt-2", beside && "lg:flex-none lg:gap-3")}>
+        <RoomPhoto room={room} tall priority sizes={beside ? "(min-width: 1024px) 60vw, (min-width: 768px) 400px, 100vw" : undefined} className="min-h-[34%] flex-1" />
+        <div className="flex min-h-0 flex-col gap-3 overflow-hidden px-2 pt-3 pb-2 [@container(max-height:470px)]:gap-1 [@container(max-height:470px)]:pt-2">
           <div>
             <Price room={room} />
             <h2 className="truncate font-sans text-body font-semibold">{room.title}</h2>
