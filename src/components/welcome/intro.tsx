@@ -23,7 +23,13 @@ const SCRIPT = `(function () {
   for (var n = 0; n < pics.length; n++) pics[n].loading = "eager";
   function under(on) { var w = document.getElementById("welcome"); if (w) w.inert = on; }
   under(true); document.addEventListener("DOMContentLoaded", function () { if (html.dataset.intro === "") under(true); });
-  var timer = setInterval(function () { if (touched || html.dataset.launch !== undefined || document.hidden) return; var i = tabs[0].checked ? 1 : 0; tabs[i].checked = true; }, 5000);
+  // Five seconds of actually seeing a tab: the count starts again after the launch animation and after the app was hidden.
+  var seen = Date.now();
+  var timer = setInterval(function () {
+    if (touched || html.dataset.launch !== undefined || document.hidden) { seen = Date.now(); return; }
+    if (Date.now() - seen < 5000) return;
+    seen = Date.now(); tabs[tabs[0].checked ? 1 : 0].checked = true;
+  }, 100);
   intro.addEventListener("change", function () { touched = true; });
   intro.querySelector("button").addEventListener("click", function () {
     if (html.dataset.intro === "out") return;
@@ -40,14 +46,14 @@ export function Intro() {
         <Logo size={44} />
         <div className="flex w-full flex-1 shrink-0 flex-col items-center justify-center py-4">
           <div role="radiogroup" aria-label="Show examples of" className="relative grid grid-cols-2 rounded-full border border-line bg-surface p-1 shadow-sticker">
-            <span aria-hidden="true" className="intro-pill absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-full bg-accent-fill" />
+            <span aria-hidden="true" className="intro-pill absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-full bg-primary" />
             {["people", "homes"].map((tab, i) => (
-              <label key={tab} className="relative grid min-h-11 min-w-28 cursor-pointer place-items-center rounded-full px-4 font-display font-semibold capitalize transition-colors duration-base has-checked:font-bold has-checked:text-on-accent has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary">
+              <label key={tab} className="relative grid min-h-11 min-w-28 cursor-pointer place-items-center rounded-full px-4 font-display font-semibold capitalize transition-colors duration-base has-checked:font-bold has-checked:text-on-primary has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary">
                 <input type="radio" name="intro" value={tab} defaultChecked={i === 0} className="absolute inset-0 size-full cursor-pointer appearance-none rounded-full outline-none" />{tab}
               </label>
             ))}
           </div>
-          <div className="relative mt-4 h-[clamp(180px,38svh,400px)] w-full max-w-4xl">
+          <div className="relative mt-6 h-[clamp(160px,31svh,380px)] w-[76vw] md:w-[84vw] md:max-w-4xl">
             <div className="intro-stage intro-people absolute inset-0 overflow-hidden">
               <Track className="flex h-full w-max" list="flex h-full">
                 {PEOPLE.map(([photo, name, area]) => (
@@ -61,7 +67,7 @@ export function Intro() {
                 ))}
               </Track>
             </div>
-            <div className="intro-stage intro-homes absolute inset-y-0 left-1/2 w-[min(82vw,26rem)] -translate-x-1/2 overflow-hidden">
+            <div className="intro-stage intro-homes absolute inset-y-0 left-1/2 w-[min(66vw,24rem)] -translate-x-1/2 overflow-hidden">
               <Track className="h-max" list="">
                 {HOMES.map(([photo, title, price, owner]) => (
                   <li key={photo} className="relative mb-3 aspect-16/10 w-full overflow-hidden rounded-card">
@@ -75,10 +81,10 @@ export function Intro() {
               </Track>
             </div>
           </div>
-          <p className="mt-2 text-caption text-ink-soft">Examples, to show you around</p>
-          <h2 id="intro-title" className="mt-4 px-(--gutter) text-display leading-tight font-bold tracking-tight text-balance">Find your people, or your next home<span className="text-accent-text">.</span></h2>
+          <p className="mt-3 text-caption text-ink-soft">Examples, to show you around</p>
+          <h2 id="intro-title" className="mt-4 max-w-xs px-(--gutter) text-heading leading-tight md:max-w-none md:text-display font-bold tracking-tight text-balance">Find your people, or your next home<span className="text-accent-text">.</span></h2>
         </div>
-        <div className="w-full max-w-sm px-(--gutter)"><button type="button" className={buttonClass({ variant: "coral", size: "lg", full: true })}>Next</button></div>
+        <div className="w-[76vw] max-w-sm"><button type="button" className={buttonClass({ variant: "primary", size: "lg", full: true })}>Next</button></div>
       </section>
       <script dangerouslySetInnerHTML={{ __html: SCRIPT }} />
     </>

@@ -346,7 +346,12 @@ async function intro() {
   const one = await at(".intro-people"); await pause(page, 600); const two = await at(".intro-people");
   check("intro: people scroll sideways by themselves", two[0] < one[0] && two[1] === 0);
   check("intro: sign up can't be used underneath", await page.locator("#welcome").evaluate((e) => e.inert));
-  await page.getByRole("radio", { name: "homes" }).check(); await page.locator(".intro-people").waitFor({ state: "hidden" });
+  // As if the launch animation were still playing: its time doesn't count towards the five seconds.
+  const homes = page.getByRole("radio", { name: "homes" });
+  await page.evaluate(() => { document.documentElement.dataset.launch = ""; }); await pause(page, 5500); const during = await homes.isChecked();
+  await page.evaluate(() => { delete document.documentElement.dataset.launch; }); await pause(page, 4000); const early = await homes.isChecked(); await pause(page, 1800);
+  check("intro: switches to Homes only after five seconds on screen", !during && !early && await homes.isChecked(), `${during} ${early}`);
+  await homes.dispatchEvent("change"); await homes.check(); await page.locator(".intro-people").waitFor({ state: "hidden" });
   const a = await at(".intro-homes"); await pause(page, 600); const b = await at(".intro-homes");
   check("intro: homes scroll upwards", b[1] < a[1] && b[0] === 0 && !(await page.locator(".intro-people").isVisible()), `${a} ${b}`);
   await pause(page, 5200);
