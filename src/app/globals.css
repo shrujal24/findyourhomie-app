@@ -157,6 +157,17 @@
     backdrop-filter: none;
   }
 }
+/* Choices and the select inside it are clearer glass with a bright rim. No blur of their own: the sheet already has it.
+   Soft grey and teal words would drop under 4.5 here, so they turn dark. */
+.sheet-glass :is(button[aria-pressed="false"], select, label:has(> input:not(:checked))) {
+  border-color: color-mix(in srgb, var(--surface) 90%, transparent);
+  background: color-mix(in srgb, var(--surface) 52%, transparent);
+  box-shadow: var(--shadow-sticker);
+}
+.sheet-glass :is(.text-ink-soft, span.text-primary) { color: var(--ink); }
+.sheet-glass .border-line { border-color: color-mix(in srgb, var(--ink) 16%, transparent); }
+/* Glass has no solid footer to scroll under, so the content fades out at both ends. */
+.sheet-fade { mask-image: linear-gradient(transparent, #000 8px, #000 calc(100% - 24px), transparent); }
 .sheet-glass::backdrop { background: rgb(6 75 77 / 0.28); }
 @media (max-width: 767px) {
   .sheet-glass {

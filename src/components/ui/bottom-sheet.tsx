@@ -10,7 +10,7 @@ type Props = { open: boolean; onClose: () => void; title: string; children: Reac
 /**
  * Bottom sheet on phones, centred dialog from 768px. Built on the native <dialog>,
  * which gives us focus trapping, the Escape key and an inert page behind for free.
- * `glass` makes it a floating frosted pane, for short messages with no form fields.
+ * `glass` makes it a floating frosted pane, for the install message and the filters.
  */
 export function BottomSheet({ open, onClose, title, children, footer, glass = false }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -70,8 +70,8 @@ export function BottomSheet({ open, onClose, title, children, footer, glass = fa
         </div>
       </div>
       {/* Not flex-1: the sheet has no fixed height, so Safari would start this at zero and leave it there. */}
-      <div className="min-h-0 shrink overflow-y-auto overscroll-contain px-6 pb-6">{children}</div>
-      <div className={cn("shrink-0 px-6", glass ? "pb-4" : "bg-surface pb-[max(16px,env(safe-area-inset-bottom))] md:rounded-b-card")}>
+      <div className={cn("min-h-0 shrink overflow-y-auto overscroll-contain px-6 pb-6", glass && "sheet-fade pt-2")}>{children}</div>
+      <div className={cn("shrink-0 px-6", glass ? "pt-1 pb-4" : "bg-surface pb-[max(16px,env(safe-area-inset-bottom))] md:rounded-b-card")}>
         {footer && <div className={cn(!glass && "border-t border-line pt-4")}>{footer}</div>}
       </div>
     </dialog>

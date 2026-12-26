@@ -175,7 +175,7 @@ deck gains a details panel. Desktop is laid out on purpose, not a stretched phon
 | Teal glass (`glass-teal`, `glass-drop` for the chosen tab) | The phone tab bar, with white icons and labels | Anything else |
 | Soft glass (`glass-soft`) | Secondary buttons and segmented controls on cream or sage | Anything over a photo, the main button, inputs, errors |
 | Frosted pane (`glass-pane`, on `sidebar-glow`) | The desktop sidebar | Anything else |
-| Glass sheet (`sheet-glass`, `<BottomSheet glass>`) | The install dialog: short floating messages with no fields | Forms, filters, long content |
+| Glass sheet (`sheet-glass`, `<BottomSheet glass>`) | The install dialog, and the filters (Shrujal's choice). Choices inside turn to clear glass, and all words are dark | Forms and long reading |
 | Coral glass (`glass-coral`) | The chosen side of the Sign up / Log in switch, with bold white text (3.35, see Colour) | Anything else |
 | Soft bento | Compatibility summaries | Settings, lists |
 | Clay | Supplied illustrations, celebrations | Buttons, inputs |

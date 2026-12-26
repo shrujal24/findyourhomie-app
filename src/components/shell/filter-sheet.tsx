@@ -86,6 +86,7 @@ export function FilterControl({ about, count, noun, hidden, trigger }: Props) {
         open={open}
         onClose={() => setOpen(false)}
         title="Filters"
+        glass
         footer={
           <div className="flex gap-3">
             <Button variant="secondary" onClick={() => setDraft(NO_FILTERS)}>Clear</Button>
