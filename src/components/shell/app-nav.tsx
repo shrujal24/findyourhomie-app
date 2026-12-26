@@ -3,6 +3,7 @@
 import { BedDouble, BookOpen, MessageCircle, Plus, UserRound, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect } from "react";
 import { LifestyleIcon } from "@/components/brand/lifestyle-icon";
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
@@ -10,7 +11,7 @@ import { cn } from "@/lib/cn";
 import { unreadIn, useChats } from "@/components/chat/store";
 import { useAppState } from "./app-state";
 
-const TABS = [
+export const TABS = [
   { href: "/homies", label: "Homies", icon: Users, count: 0, dot: false },
   { href: "/rooms", label: "Rooms", icon: BedDouble, count: 0, dot: false },
   { href: "/chats", label: "Chats", icon: MessageCircle, count: 0, dot: false },
@@ -100,7 +101,8 @@ export function Sidebar({ active, inline = false, onPost, news }: { active: stri
 /** Wires both navs to the current route. CSS decides which one shows. */
 export function AppNav() {
   const pathname = usePathname();
-  const { openPost } = useAppState();
+  const { openPost, setLastTab } = useAppState();
+  useEffect(() => { if (TABS.some((tab) => tab.href === pathname)) setLastTab(pathname); }, [pathname, setLastTab]);
   const { matches, incoming, notices } = useChats();
   const news: News = { unread: unreadIn({ matches }) + incoming.length, match: matches.some((m) => !m.seen), notices: notices > 0 };
   return (

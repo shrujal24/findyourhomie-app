@@ -20,6 +20,9 @@ type AppState = {
   /** Which side of Chats is open. Shared so Me can link straight to room requests. */
   chatTab: "homie" | "room";
   setChatTab: (tab: "homie" | "room") => void;
+  /** The tab I was last on, so notifications can lead back to it. */
+  lastTab: string;
+  setLastTab: (tab: string) => void;
   openInstall: () => void;
   openPost: () => void;
 };
@@ -38,6 +41,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const [filters, setFilters] = useState(NO_FILTERS);
   const [saves, setSaves] = useState<AppState["saves"]>({});
   const [chatTab, setChatTab] = useState<"homie" | "room">("homie");
+  const [lastTab, setLastTab] = useState("/me");
   const [sheet, setSheet] = useState<"install" | "post" | null>(null);
 
   const value = useMemo<AppState>(
@@ -60,13 +64,15 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       },
       chatTab,
       setChatTab,
+      lastTab,
+      setLastTab,
       openInstall() {
         quietInstall(7); // They found it themselves, so don't bring it up again.
         setSheet("install");
       },
       openPost: () => setSheet("post"),
     }),
-    [filters, saves, chatTab, toast],
+    [filters, saves, chatTab, lastTab, toast],
   );
 
   return (

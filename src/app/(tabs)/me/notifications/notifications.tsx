@@ -5,8 +5,10 @@ import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { ClayArt } from "@/components/brand/clay-art";
 import { sawNotices } from "@/components/chat/store";
+import { TABS } from "@/components/shell/app-nav";
 import { useAppState } from "@/components/shell/app-state";
 import { ListWaiting, PageTrouble } from "@/components/shell/page-trouble";
+import { TopBar } from "@/components/shell/top-bar";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/feedback";
 import { When } from "@/components/ui/when";
@@ -24,6 +26,12 @@ const KINDS: Record<NoticeKind, { icon: LucideIcon; text: (n: Notice) => ReactNo
   story_yes: { icon: BookOpen, text: (n) => <><b>{who(n)}</b> is happy with your story, so it&apos;s live.</>, href: (n) => (n.story ? `/s/${n.story.id}` : "/me/stories") },
   story_no: { icon: BookOpen, text: (n) => <><b>{who(n)}</b> would rather not share {n.story ? `“${n.story.title}”` : "your story"}. It stays private.</>, href: () => "/me/stories" },
 };
+
+/** The bell is on every tab, so this leads back to the one they came from. */
+export function NoticesBar() {
+  const { lastTab } = useAppState();
+  return <TopBar title="Notifications" back={TABS.find((tab) => tab.href === lastTab)!} />;
+}
 
 export function Notifications() {
   const { setChatTab } = useAppState();

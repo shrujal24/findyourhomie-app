@@ -145,6 +145,10 @@ async function asking() {
   await s.go(`/r/${house}`); await s.tap("Ask about this room"); await s.tap("Send request"); await s.says(/Request sent/); await o.go("/chats"); await o.tap(/^Rooms/, false); await o.says("Whole house", 12_000);
   const card = o.page.locator("article", { hasText: "For Whole house" }); check("ask: a whole place hides age and lifestyle", !/, 26|Vegetarian|Gujarati|match/i.test(await card.innerText()), await card.innerText().catch(() => "none"));
   await o.tap("Decline Sana"); check("answer: a kind no", await o.says("Declined. We'll let Sana know kindly."));
+  await s.go("/homies"); const bell = s.page.getByRole("link", { name: /^Notifications/ }).filter({ visible: true }), fresh = s.page.getByRole("link", { name: /^Notifications, \d+ new$/ }).filter({ visible: true });
+  await fresh.waitFor({ timeout: 8000 }).catch(() => {}); check("bell: counts what's new", await fresh.isVisible());
+  await bell.click(); check("bell: opens all notifications", await s.says(/said yes about Sunny room/)); await s.page.waitForTimeout(800);
+  await s.page.getByRole("link", { name: "Back to Homies" }).click(); await s.page.waitForURL("**/homies").catch(() => {}); await bell.waitFor(); check("bell: back to the same tab, nothing new left", s.page.url().endsWith("/homies") && !(await fresh.isVisible()));
   await s.go("/me/notifications"); check("notifications: yes and no", (await s.says(/said yes about Sunny room/)) && await s.says(/Whole house wasn.t a fit/));
   // Taking one back.
   await s.go("/rooms"); await s.page.waitForTimeout(500); check("rooms: only the one left to ask about", (await top()) === "Quiet basement"); await s.tap("Request"); await s.says("Ask about this room"); await s.page.keyboard.press("Escape"); await s.page.waitForTimeout(600);

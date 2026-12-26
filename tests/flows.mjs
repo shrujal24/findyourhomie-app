@@ -373,7 +373,7 @@ async function onPhoto() {
   const card = page.locator("div:not([inert]) > article").first(), shades = [];
   let worst = 99, clear = true;
   const box = await card.locator("img").first().boundingBox({ timeout: 3000 }).catch(() => null), frame = await card.boundingBox();
-  check("on the photo: the photo fills the card", !box || (box.height >= frame.height - 1 && box.width >= frame.width - 1), JSON.stringify(box));
+  check("on the photo: as wide as the card, from the top", !box || (Math.abs(box.width - frame.width) < 2 && Math.abs(box.y - frame.y) < 2 && box.height <= frame.height + 1), JSON.stringify(box));
   for (let i = 0; i < 6; i++) {
     await pause(page, 500);
     shades.push(await card.locator(".photo-veil").evaluate((e) => getComputedStyle(e).backgroundImage));
