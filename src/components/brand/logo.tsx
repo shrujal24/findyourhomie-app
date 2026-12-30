@@ -2,15 +2,15 @@ import Image from "next/image";
 import { cn } from "@/lib/cn";
 
 export function LogoMark({ size = 36, className }: { size?: number; className?: string }) {
-  return <Image src="/brand/logo-mark.png" alt="" width={size} height={size} priority className={className} />;
+  return <Image src="/brand/homie-mark.png" alt="" width={size} height={size} priority className={className} />;
 }
 
-/** `onDark` is the approved lettering for deep teal, as in public/brand/logo-horizontal-tagline-dark.png. */
+/** "homie" is gold on forest green. Gold can't be read on white, so there it takes the green of the logo. */
 export function Wordmark({ className, onDark = false }: { className?: string; onDark?: boolean }) {
   return (
-    <span className={cn("font-wordmark text-[1.375rem] leading-none font-black tracking-tight", className)}> {/* design-ok: logo lockup size */}
+    <span className={cn("font-display text-[1.375rem] leading-none font-extrabold tracking-[-0.045em]", className)}> {/* design-ok: logo lockup size */}
       <span className={onDark ? "text-canvas" : "text-primary"}>findyour</span>
-      <span className="text-accent">homie</span>
+      <span className={onDark ? "text-accent" : "text-logo"}>homie</span>
     </span>
   );
 }

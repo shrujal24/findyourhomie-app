@@ -18,7 +18,7 @@ export function StoriesFrame({ children }: { children: ReactNode }) {
   return (
     <>
       <TopBar title="Stories">
-        <Link href="/share-story" aria-label="Share a story" className={cn("grid size-12 shrink-0 place-items-center rounded-control bg-accent-fill text-on-accent shadow-sticker transition duration-fast hover:bg-accent-press active:scale-90")}><Plus size={25} strokeWidth={2.6} aria-hidden="true" /></Link>
+        <Link href="/share-story" aria-label="Share a story" className={cn("grid size-12 shrink-0 place-items-center rounded-control bg-primary text-on-primary shadow-sticker transition duration-fast hover:bg-primary-press active:scale-90")}><Plus size={25} strokeWidth={2.6} aria-hidden="true" /></Link>
       </TopBar>
       {children}
     </>

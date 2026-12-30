@@ -30,7 +30,7 @@ export function TextField({ label, optional, cover, hint, error, success, icon, 
         className={cn(
           "relative flex min-h-14 items-center gap-2 rounded-field border bg-surface pl-4 transition",
           trailing ? "pr-1" : "pr-4",
-          "focus-within:border-primary focus-within:ring-1 focus-within:ring-primary focus-within:outline-4 focus-within:outline-offset-1 focus-within:outline-mint/50 has-disabled:bg-line/40 has-disabled:opacity-60",
+          "focus-within:border-primary focus-within:ring-1 focus-within:ring-primary focus-within:outline-4 focus-within:outline-offset-1 focus-within:outline-sage/50 has-disabled:bg-line/40 has-disabled:opacity-60",
           error ? "border-danger" : success ? "border-primary" : "border-line-strong",
         )}
       >
@@ -109,7 +109,7 @@ export function SelectField({ label, hint, className, id, ...rest }: ComponentPr
         <select
           id={fieldId}
           aria-describedby={hint ? `${fieldId}-msg` : undefined}
-          className="min-h-14 w-full cursor-pointer appearance-none truncate rounded-field border border-line-strong bg-surface pr-12 pl-4 text-body text-ink transition outline-none focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary focus-visible:outline-4 focus-visible:outline-offset-1 focus-visible:outline-mint/50 disabled:cursor-default disabled:opacity-60"
+          className="min-h-14 w-full cursor-pointer appearance-none truncate rounded-field border border-line-strong bg-surface pr-12 pl-4 text-body text-ink transition outline-none focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary focus-visible:outline-4 focus-visible:outline-offset-1 focus-visible:outline-sage/50 disabled:cursor-default disabled:opacity-60"
           {...rest}
         />
         <ChevronDown size={20} aria-hidden="true" className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-ink-soft" />
@@ -124,7 +124,7 @@ type SearchBarProps = { /** 40px high, for the top bar. */ small?: boolean; labe
 export function SearchBar({ label, placeholder, value, onChange, disabled, small = false, className }: SearchBarProps) {
   const ref = useRef<HTMLInputElement>(null);
   return (
-    <div className={cn("flex items-center gap-2 rounded-full bg-surface shadow-sticker ring-primary focus-within:ring-3 has-disabled:opacity-50 w-full", small ? "h-10 pl-3" : "min-h-12 pl-4", !value && (small ? "pr-3" : "pr-4"), className)}>
+    <div className={cn("flex items-center gap-2 rounded-full border border-line bg-surface ring-primary focus-within:ring-3 has-disabled:opacity-50 w-full", small ? "h-10 pl-3" : "min-h-12 pl-4", !value && (small ? "pr-3" : "pr-4"), className)}>
       <Search size={small ? 18 : 20} className="shrink-0 text-ink-soft" aria-hidden="true" />
       <input
         ref={ref}
@@ -193,7 +193,7 @@ export function OtpInput({ label, value, onChange, length = 6, error, success, d
               className={cn(
                 "grid h-14 min-w-0 flex-1 place-items-center rounded-field border bg-surface font-display text-heading font-semibold transition",
                 error ? "border-danger text-danger" : success ? "border-primary bg-surface-soft" : value[i] ? "border-primary" : "border-line-strong",
-                i === Math.min(value.length, length - 1) && "group-focus-within:border-primary group-focus-within:ring-1 group-focus-within:ring-primary group-focus-within:outline-4 group-focus-within:outline-offset-1 group-focus-within:outline-mint/50",
+                i === Math.min(value.length, length - 1) && "group-focus-within:border-primary group-focus-within:ring-1 group-focus-within:ring-primary group-focus-within:outline-4 group-focus-within:outline-offset-1 group-focus-within:outline-sage/50",
               )}
             >
               {value[i] ?? ""}
@@ -256,7 +256,7 @@ export function TextArea({ value, onChange, max, error, className, ...rest }: Te
   const id = useId();
   return (
     <div className={className}>
-      <div className={cn("rounded-panel border bg-surface px-4 pt-3 pb-2 transition focus-within:border-primary focus-within:ring-1 focus-within:ring-primary focus-within:outline-4 focus-within:outline-offset-1 focus-within:outline-mint/50", error ? "border-danger" : "border-line-strong")}>
+      <div className={cn("rounded-panel border bg-surface px-4 pt-3 pb-2 transition focus-within:border-primary focus-within:ring-1 focus-within:ring-primary focus-within:outline-4 focus-within:outline-offset-1 focus-within:outline-sage/50", error ? "border-danger" : "border-line-strong")}>
         <textarea rows={2} maxLength={max} value={value} onChange={(e) => onChange(e.target.value)} aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}e` : undefined} className="block w-full resize-none bg-transparent text-body outline-none placeholder:text-ink-soft" {...rest} />
         <p className="text-right text-small text-ink-soft tabular-nums">{value.length} of {max}</p>
       </div>

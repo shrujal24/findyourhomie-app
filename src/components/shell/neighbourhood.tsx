@@ -10,7 +10,7 @@ export function Neighbourhood({ inline = false }: { inline?: boolean }) {
   const id = useId();
   return (
     <svg aria-hidden="true" className={cn(
-        "pointer-events-none text-mint opacity-60",
+        "pointer-events-none text-sage opacity-60",
         inline
           ? "h-full w-full"
           : "fixed top-0 left-0 -z-10 hidden h-[calc(100%-var(--nav-space))] w-full md:block lg:h-full",

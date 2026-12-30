@@ -35,7 +35,7 @@ export function StoryCard({ story, visitor = false }: { story: Story; visitor?: 
     <article className="flex h-full flex-col rounded-card bg-surface p-2 shadow-card">
       <div className="relative">
         {story.photo
-          ? <Photo photo={story.photo} alt={story.photo.alt} sizes="(min-width: 768px) 400px, 100vw" className="aspect-[5/4] rounded-panel" fallback={<div className="size-full bg-mint" />} />
+          ? <Photo photo={story.photo} alt={story.photo.alt} sizes="(min-width: 768px) 400px, 100vw" className="aspect-[5/4] rounded-panel" fallback={<div className="size-full bg-sage" />} />
           : <div className="flex items-end rounded-panel bg-surface-soft px-4 pt-6 pb-3 text-primary"><Quote size={32} strokeWidth={1.75} aria-hidden="true" /></div>}
         {story.sample && <SampleTag className="absolute top-2.5 left-2.5" />}
       </div>
@@ -47,10 +47,10 @@ export function StoryCard({ story, visitor = false }: { story: Story; visitor?: 
         <h2 className="mt-2 text-title leading-snug font-semibold break-words">{story.title}</h2>
         <p className="mt-2 leading-relaxed break-words whitespace-pre-line">{story.body}</p>
         <div className="mt-auto pt-3">
-          {story.tags.length > 0 && <ul className="flex flex-wrap gap-2">{story.tags.map((t) => <li key={t} className="rounded-full bg-surface-warm px-3 py-1 text-small font-medium">{t}</li>)}</ul>}
+          {story.tags.length > 0 && <ul className="flex flex-wrap gap-2">{story.tags.map((t) => <li key={t} className="rounded-full bg-surface-soft px-3 py-1 text-small font-medium">{t}</li>)}</ul>}
           <div className="mt-1 flex items-center justify-between">
             <button type="button" aria-pressed={liked} aria-label={`Like ${story.title}`} onClick={() => void like()} className="-ml-2 inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full px-2 font-semibold tabular-nums transition active:scale-90">
-              <Heart size={22} className={cn("transition", liked && "fill-accent text-accent")} aria-hidden="true" />
+              <Heart size={22} className={cn("transition", liked && "fill-accent")} aria-hidden="true" />
               {story.likes + Number(liked) - Number(was)}
             </button>
             {!story.sample && <span className="flex">{!visitor && !story.mine && <button type="button" aria-label={`Report ${story.title}`} onClick={() => setReport(true)} className={round}><Flag size={19} aria-hidden="true" /></button>}<ShareButton path={`/s/${story.id}`} title={story.title} className={round} /></span>}

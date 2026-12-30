@@ -6,9 +6,9 @@ Look here before building anything. All of these are live, in every state, at `/
 
 | Component | Use | Variants and states |
 | --- | --- | --- |
-| `Button`, `buttonClass` | Actions; `buttonClass` styles a link | primary, raised (account screens), secondary, coral, ghost; md, lg; full; icon; loading; disabled |
+| `Button`, `buttonClass` | Actions; `buttonClass` styles a link | primary, raised (account screens), secondary, danger (ends something), ghost; md, lg; full; icon; loading; disabled |
 | `IconButton` | Icon-only actions, always with a `label` | surface, soft; badge; disabled |
-| `AddButton` | The coral post button, one per screen | |
+| `AddButton` | The green post button, one per screen | |
 | `StickerChip`, `LifestyleChips` | Lifestyle traits | plain, shared; sm, md, lg; `tilted` for hero moments only |
 | `ChipSelect` | Choosing traits | multi-select, max, disabled |
 | `PillSelect` | Any of a few short answers, in words only | real checkboxes; the hint can change |
@@ -50,7 +50,7 @@ Look here before building anything. All of these are live, in every state, at `/
 | `HabitList` | Quiz answers in full, for a person or a whole home |
 | `IncomingRequestCard`, `RoomRequests`, `SentRequestRow`, `SentRequests` | Room requests, both sides |
 | `StoryCard` | A story |
-| `MatchBadge` | The match score in its house shape |
+| `MatchScore` | The match score in bright green, on a full profile only. Cards don't show a score (Shrujal's choice) |
 | `Fact`, `Verified` | Icon and text pair; verified mark |
 
 ## Happening near you: `src/components/happening`
@@ -99,12 +99,12 @@ photos only, never illustration.
 | Component | Use |
 | --- | --- |
 | `AccountShell` | Logo, desktop artwork panel and form column around every account screen |
-| `AccountSwitch` | The sliding coral glass Sign up / Log in control |
+| `AccountSwitch` | The sliding green Sign up / Log in control |
 | `Sky`, `Land` | Soft corner shapes, and Toronto with hills under the form |
 | `AboutChips` | Roommates, Rooms, Community. Information, never filters |
 | `SubmitButton` | A form's button: working, tick, stays focusable. `glass` for the Google button |
 | `FormError` | A problem with the whole request, with an optional way out |
-| `ScreenHeading` | Functional by default. `expressive` adds the coral full stop, for emotional moments only. `sparks` for Sign up |
+| `ScreenHeading` | Functional by default. `expressive` adds the gold full stop, for emotional moments only. `sparks` for Sign up |
 | `BackLink`, `ResendCode`, `StartAgain`, `ScreenSkeleton` | Parts of an account screen |
 | `LogOutButton` | On Me, only when someone is signed in |
 
@@ -137,7 +137,7 @@ order and who sees it.
 | Component | Use |
 | --- | --- |
 | `SplashScreen` | Wraps the app in the root layout. Shows Homie Pulse on a real launch only |
-| `HomiePulse` | Logo, heartbeat and rings on their own. `size`, `tone="light"` on cream. A new `key` replays it |
+| `HomiePulse` | Logo, heartbeat and rings on their own. `size`, `tone="light"` on white. A new `key` replays it |
 | `SplashLayers` | The full-screen picture. `SplashReplay` plays it in the style guide |
 
 ## Rooms, stories and the rest

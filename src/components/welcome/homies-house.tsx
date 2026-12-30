@@ -28,7 +28,7 @@ export function HomiesHouse({ className }: { className?: string }) {
       <div className="absolute bottom-0 left-1/2 aspect-[400/290] w-[min(90cqw,134cqh,42rem)] -translate-x-1/2">
         {DOODLES.map(({ icon: Icon, spot }) => <Icon key={spot} aria-hidden="true" strokeWidth={1.6} className={cn("absolute size-[9%] text-surface", spot)} />)}
         <svg viewBox="0 0 400 290" aria-hidden="true" className="absolute inset-0 size-full overflow-visible">
-          <path fill="var(--mint)" stroke="var(--surface)" strokeWidth="7" strokeLinejoin="round" d="M176 58Q200 38 224 58L374 158Q390 170 390 190V244Q390 280 354 280H46Q10 280 10 244V190Q10 170 26 158Z" />
+          <path fill="var(--sage)" stroke="var(--surface)" strokeWidth="7" strokeLinejoin="round" d="M176 58Q200 38 224 58L374 158Q390 170 390 190V244Q390 280 354 280H46Q10 280 10 244V190Q10 170 26 158Z" />
         </svg>
         {/* The walls hold them in at the sides and the floor. The roof doesn't. */}
         <div className="absolute inset-x-[3.4%] top-0 bottom-[4.6%] overflow-hidden rounded-b-[8cqw]"> {/* design-ok: follows the drawn house */}

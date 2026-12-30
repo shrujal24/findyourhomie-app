@@ -61,7 +61,7 @@ export function Notifications() {
         return (
           <li key={n.id} className="border-line not-last:border-b">
             <Link href={href(n)} onClick={() => { if (n.kind === "request") setChatTab("room"); }} className={cn("flex items-start gap-4 p-4 transition hover:bg-surface-soft active:bg-surface-soft focus-visible:-outline-offset-3", !n.seen && "bg-surface-soft")}>
-              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-mint"><Icon size={20} aria-hidden="true" /></span>
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-sage"><Icon size={20} aria-hidden="true" /></span>
               <span className="min-w-0 flex-1 self-center break-words">{text(n)}{!n.seen && <span className="sr-only"> New.</span>}</span>
               <When at={n.at} className="shrink-0 pt-2 text-small text-ink-soft" />
             </Link>

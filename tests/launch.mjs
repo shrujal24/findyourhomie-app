@@ -42,7 +42,7 @@ const tests = [
     const page = await open("/");
     const log = await gone(page);
     check("first launch: shows and leaves", !!log);
-    check("first launch: starts in brand teal", log?.coloured === "rgb(0, 124, 124)", log?.coloured);
+    check("first launch: starts in forest green", log?.coloured === "rgb(5, 43, 32)", log?.coloured);
     const took = Math.round(log.gone - log.play);
     check("first launch: about 5.2 seconds", took > 5000 && took < 5600, `${took} ms`);
     check("first launch: time to read the name", log.out - log.named > 1800, `${Math.round(log.out - log.named)} ms`);
@@ -91,7 +91,7 @@ const tests = [
   },
   async () => {
     const { context, open } = await phone();
-    await context.route(/logo-mark/, () => {});
+    await context.route(/homie-mark/, () => {});
     const page = await open("/");
     const log = await gone(page);
     check("the logo never arrives: it still leaves", !!log, log ? `${Math.round(log.gone - log.from)} ms` : "stuck");
@@ -103,7 +103,7 @@ const tests = [
   },
   async () => {
     const m = await fetch(`${base}/manifest.webmanifest`).then((r) => r.json());
-    check("installed app: teal launch screen, opens at /", m.background_color === "#007C7C" && m.start_url === "/" && m.display === "standalone");
+    check("installed app: green launch screen, opens at /", m.background_color === "#052B20" && m.start_url === "/" && m.display === "standalone");
     const html = await fetch(base).then((r) => r.text());
     const urls = [...html.matchAll(/href="(\/startup\/[^"]+)"/g)].map((x) => x[1]);
     const ok = await Promise.all([...new Set(urls)].map((u) => fetch(base + u).then((r) => r.ok)));

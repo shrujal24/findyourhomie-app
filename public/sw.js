@@ -1,6 +1,6 @@
 // Basic service worker: shows the offline page when there is no connection.
 // It never caches API data or logged-in pages. Bump VERSION to clear old caches.
-const VERSION = "v2";
+const VERSION = "v3";
 const CACHE = `homie-${VERSION}`;
 const OFFLINE_URL = "/offline";
 const MAX_ENTRIES = 160;
@@ -15,7 +15,7 @@ self.addEventListener("install", (event) => {
       await cache.put(OFFLINE_URL, response);
       // File names change on every build, so read them from the page itself.
       const assets = new Set(html.match(/\/_next\/static\/[^"'\\\s)<>]+/g) ?? []);
-      assets.add("/brand/logo-mark.png");
+      assets.add("/brand/homie-mark.png");
       await Promise.allSettled([...assets].map((url) => cache.add(url)));
       await self.skipWaiting();
     })(),

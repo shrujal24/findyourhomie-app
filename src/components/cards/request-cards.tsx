@@ -17,7 +17,6 @@ import { answerRequest } from "@/lib/room-actions";
 import type { IncomingRequest, SentRequest } from "@/lib/types";
 import { SampleTag, Verified } from "./homie-cards";
 import { HomiePage } from "./homie-page";
-import { MatchBadge } from "./match-badge";
 import { NoRoomPhoto } from "./room-cards";
 
 /** `mine` is my own lifestyle, to show what we share. */
@@ -47,11 +46,10 @@ export function IncomingRequestCard({ request, mine }: { request: IncomingReques
           <h3 className="flex items-center gap-1 text-lead leading-tight font-semibold"><span className="truncate">{nameAge(homie)}</span>{homie.verified && <Verified />}{homie.sample && <SampleTag />}</h3>
           {facts.map((f) => <p key={f} className="text-small text-ink-soft">{f}</p>)}
         </div>
-        {homie.match !== null && <MatchBadge value={homie.match} size="sm" />}
         <button type="button" onClick={() => setProfile(true)} aria-label={`See ${homie.name}'s profile`} className="absolute inset-0 rounded-panel" />
       </div>
       <p className="mt-3 text-small text-ink-soft">For {request.listing}</p>
-      {request.note && <p className="mt-2 rounded-control bg-surface-warm px-4 py-2 text-small break-words">{request.note}</p>}
+      {request.note && <p className="mt-2 rounded-control bg-surface-soft px-4 py-2 text-small break-words">{request.note}</p>}
       {shared.length > 0 && <LifestyleChips ids={shared} shared size="sm" max={3} className="mt-3 gap-2" />}
       <div className="mt-4"><Countdown time={request.time} /></div>
       <div className="mt-4 flex gap-2">
@@ -74,7 +72,7 @@ export function SentRequestRow({ request }: { request: SentRequest }) {
         <p className="mb-2 truncate text-small text-ink-soft">{money(room.price)}, {room.area}</p>
         {status === "pending" && <Countdown time={time} />}
         {status === "pending" && !room.sample && <Button variant="ghost" className="-ml-4 px-4 text-small text-primary" loading={busy} onClick={async () => { setBusy(true); if (!(await takeBack(room.id))) setBusy(false); }}>Take it back</Button>}
-        {status === "accepted" && (chat ? <Link href={`/chats/${chat}`} className={buttonClass()}>Accepted, say hi</Link> : <p className="w-fit rounded-full bg-mint px-3 py-1 text-small font-semibold">Accepted, say hi</p>)}
+        {status === "accepted" && (chat ? <Link href={`/chats/${chat}`} className={buttonClass()}>Accepted, say hi</Link> : <p className="w-fit rounded-full bg-sage px-3 py-1 text-small font-semibold">Accepted, say hi</p>)}
         {status === "closed" && <p className="w-fit rounded-full bg-surface-warm px-3 py-1 text-small font-semibold">Not a fit this time</p>}
       </div>
     </article>

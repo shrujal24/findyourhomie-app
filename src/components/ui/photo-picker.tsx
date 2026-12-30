@@ -79,7 +79,7 @@ export function PhotoGrid({ picker, max, labelledBy }: { picker: ReturnType<type
         {items.map((item, i) => {
           const name = `photo ${i + 1}`;
           return (
-            <li key={item.key} className={cn(frame, item.state === "failed" ? "border-danger bg-surface" : item.state === "saving" ? "border-dashed border-primary bg-surface" : "border-line bg-sage")}>
+            <li key={item.key} className={cn(frame, item.state === "failed" ? "border-danger bg-surface" : item.state === "saving" ? "border-dashed border-primary bg-surface" : "border-line bg-surface-soft")}>
               {/* eslint-disable-next-line @next/next/no-img-element -- straight from the person's own phone or account. */}
               {item.src && item.state !== "failed" && <img src={item.src} alt={i === 0 ? "Cover photo" : `Photo ${i + 1}`} className={cn("absolute inset-0 size-full object-cover transition-opacity duration-base", item.state === "saving" && "opacity-25")} />}
               {item.state === "saving" && <div role="status" className="absolute inset-0 grid place-content-center justify-items-center gap-2 text-small font-bold"><LoaderCircle size={30} className="animate-spin text-primary" aria-hidden="true" />Uploading…</div>}

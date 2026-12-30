@@ -19,5 +19,5 @@ export function useShare() {
 
 export function ShareButton({ path, title, children, className }: { path: string; title: string; children?: ReactNode; className?: string }) {
   const share = useShare();
-  return <button type="button" aria-label={children ? undefined : `Share ${title}`} onClick={() => void share(path, title)} className={className ?? "grid size-11 shrink-0 place-items-center rounded-full bg-surface-soft text-ink transition hover:bg-mint active:scale-90"}>{children ?? <Share2 size={20} aria-hidden="true" />}</button>;
+  return <button type="button" aria-label={children ? undefined : `Share ${title}`} onClick={() => void share(path, title)} className={className ?? "grid size-11 shrink-0 place-items-center rounded-full bg-surface-soft text-ink transition hover:bg-sage active:scale-90"}>{children ?? <Share2 size={20} aria-hidden="true" />}</button>;
 }

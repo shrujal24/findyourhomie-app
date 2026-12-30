@@ -14,7 +14,6 @@ import type { Room } from "@/lib/types";
 import { Fact } from "./fact";
 import { HabitList } from "./habit-list";
 import { SampleTag } from "./homie-cards";
-import { MatchBadge } from "./match-badge";
 
 /** `mine` is my own lifestyle, to show what we share. Leave it out for samples. */
 type SaveProps = { saved: boolean; onSave: () => void; mine?: LifestyleId[] };
@@ -22,11 +21,11 @@ type SaveProps = { saved: boolean; onSave: () => void; mine?: LifestyleId[] };
 /** Sample rooms are drawn. A real one whose photo is missing gets a plain bed. */
 export const NoRoomPhoto = ({ room, tall }: { room: Pick<Room, "look">; tall?: boolean }) => room.look
   ? <RoomArt look={room.look} tall={tall} className="size-full" />
-  : <div className="grid size-full place-items-center bg-sage text-primary"><BedDouble size={32} strokeWidth={1.75} aria-hidden="true" /></div>;
+  : <div className="grid size-full place-items-center bg-surface-soft text-primary"><BedDouble size={32} strokeWidth={1.75} aria-hidden="true" /></div>;
 
 
-/** Bookmark and match badge, side by side in the photo's top right corner. */
-function CornerActions({ room, saved, onSave, small = false }: Pick<SaveProps, "saved" | "onSave"> & { room: Room; small?: boolean }) {
+/** Bookmark, in the photo's top right corner. */
+function CornerActions({ room, saved, onSave }: Pick<SaveProps, "saved" | "onSave"> & { room: Room }) {
   return (
     <div className="absolute top-5 right-5 z-10 flex items-center gap-2">
       <button
@@ -36,9 +35,8 @@ function CornerActions({ room, saved, onSave, small = false }: Pick<SaveProps, "
         onClick={onSave}
         className="grid size-11 place-items-center rounded-full bg-surface text-ink shadow-sticker transition active:scale-90"
       >
-        <Bookmark size={21} className={cn("transition", saved && "fill-accent text-accent")} aria-hidden="true" />
+        <Bookmark size={21} className={cn("transition", saved && "fill-accent")} aria-hidden="true" />
       </button>
-      {room.match !== null && <MatchBadge value={room.match} size={small ? "sm" : "md"} className="pointer-events-none" />}
     </div>
   );
 }
@@ -126,7 +124,7 @@ export function RoomSwipeCard({ room, onOpen, saved, onSave, mine, beside }: { r
             <h2 className="truncate font-sans text-body font-semibold">{room.title}</h2>
             <RoomFacts room={room} />
           </div>
-          <div className="shrink-0 [@container(max-height:400px)]:hidden [@container(min-height:520px)]:rounded-control [@container(min-height:520px)]:bg-surface-warm [@container(min-height:520px)]:px-3 [@container(min-height:520px)]:py-2"><Housemates room={room} /></div>
+          <div className="shrink-0 [@container(max-height:400px)]:hidden [@container(min-height:520px)]:rounded-control [@container(min-height:520px)]:bg-surface-soft [@container(min-height:520px)]:px-3 [@container(min-height:520px)]:py-2"><Housemates room={room} /></div>
           <RoomChips room={room} mine={mine} />
         </div>
       </div>
@@ -147,7 +145,7 @@ export function RoomCard({ room, onOpen, saved, onSave }: { room: Room; onOpen: 
         <div className="mt-3"><Housemates room={room} /></div>
       </div>
       <button type="button" onClick={onOpen} aria-label={`See details for ${room.title}`} className="absolute inset-0 rounded-card" />
-      <CornerActions room={room} saved={saved} onSave={onSave} small />
+      <CornerActions room={room} saved={saved} onSave={onSave} />
     </article>
   );
 }
@@ -188,7 +186,7 @@ export function RoomMore({ room, mine }: { room: Room; mine?: LifestyleId[] }) {
   const { shared, different } = compare(room.lifestyle, mine);
   return (
     <div className="space-y-6">
-      {room.about && <p className="rounded-panel bg-surface-warm p-4 leading-relaxed break-words whitespace-pre-line">{room.about}</p>}
+      {room.about && <p className="rounded-panel bg-surface-soft p-4 leading-relaxed break-words whitespace-pre-line">{room.about}</p>}
       {room.features.length > 0 && <section>
         <h3 className="mb-2 text-lead font-semibold">What you get</h3>
         <ul className="flex flex-wrap gap-2">{room.features.map((f) => <li key={f} className="rounded-full bg-surface-soft px-4 py-2 text-small font-medium">{f}</li>)}</ul>

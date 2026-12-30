@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-// Hand-drawn 24px icons in three brand colours: ink lines, mint fills, one coral accent.
+// Hand-drawn 24px icons in three brand colours: forest lines, sage fills, one gold accent.
 const LINE = { stroke: "var(--icon-line)", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 const MINT = "var(--icon-fill)";
 const POP = "var(--icon-pop)";

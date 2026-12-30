@@ -17,7 +17,7 @@ export function StickerChip({ icon, label, tilt, tone = "plain", size = "md" }: 
         size === "sm" && "h-8 gap-2 px-2 text-small",
         size === "md" && "h-10 gap-2 px-4 text-small",
         size === "lg" && "h-12 gap-2 px-4 text-body",
-        tone === "shared" ? "bg-[color-mix(in_srgb,var(--mint)_55%,var(--surface))]" : "bg-surface",
+        tone === "shared" ? "bg-[color-mix(in_srgb,var(--sage)_55%,var(--surface))]" : "bg-surface",
         tilt !== undefined && TILTS[tilt % TILTS.length],
       )}
     >

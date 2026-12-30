@@ -15,12 +15,12 @@ export const LINK = `${EASY_TAP} text-primary`;
 
 type Running = ReturnType<typeof useAuthAction>;
 
-/** `expressive` adds the coral full stop. Only for emotional headings, never for functional ones. */
+/** `expressive` adds the gold full stop. Only for emotional headings, never for functional ones. */
 export function ScreenHeading({ title, expressive = false, sparks = false, children }: { title: string; expressive?: boolean; sparks?: boolean; children?: ReactNode }) {
   return (
     <div className="mb-6 animate-lift">
       <h1 className="relative w-fit text-[clamp(var(--text-display),9.2vw,2.25rem)] leading-[1.1] font-bold tracking-tight">
-        {title}{expressive && <span className="text-accent-text">.</span>}
+        {title}{expressive && <span className="text-accent">.</span>}
         {sparks && <Sparks className="absolute bottom-[0.72em] left-[calc(100%-0.1em)] w-[0.7em] text-accent" />}
       </h1>
       {children && <p className="mt-3 text-pretty text-ink-soft">{children}</p>}
@@ -30,7 +30,7 @@ export function ScreenHeading({ title, expressive = false, sparks = false, child
 
 const ABOUT = [
   { icon: UsersRound, label: "Roommates", tone: "text-primary" },
-  { icon: House, label: "Rooms", tone: "text-accent-text" },
+  { icon: House, label: "Rooms", tone: "text-primary" },
   { icon: MessageCircleHeart, label: "Community", tone: "text-primary" },
 ];
 

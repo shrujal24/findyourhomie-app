@@ -34,7 +34,7 @@ export function HomieBeside({ homie, mine }: { homie: Homie; mine?: LifestyleId[
   const { also, rest } = restOf(homie.lifestyle, mine, (ids) => { const seen = onHomieCard(ids); return ids.filter((id) => !seen.includes(id)); });
   return (
     <Beside label={`More about ${homie.name}`}>
-      {homie.bio && homie.bio !== homie.headline && <p className="rounded-panel bg-surface-warm p-4 text-body leading-relaxed">{homie.bio}</p>}
+      {homie.bio && homie.bio !== homie.headline && <p className="rounded-panel bg-surface-soft p-4 text-body leading-relaxed">{homie.bio}</p>}
       <Chips title="You also share" ids={also} shared />
       <Chips title="Good to know" ids={rest} />
       <HabitList people={[homie.habits]} chips={homie.lifestyle} />
@@ -51,7 +51,7 @@ export function RoomBeside({ room, mine }: { room: Room; mine?: LifestyleId[] })
   return (
     <Beside label="More about this room">
       {photos.length > 0 && <Gallery photos={photos} name={room.title} />}
-      {room.about && <p className="rounded-panel bg-surface-warm p-4 leading-relaxed break-words whitespace-pre-line">{room.about}</p>}
+      {room.about && <p className="rounded-panel bg-surface-soft p-4 leading-relaxed break-words whitespace-pre-line">{room.about}</p>}
       <RoomFactGrid room={room} onCard />
       {features.length > 0 && <section>
         <h3 className="mb-2 text-lead font-semibold">What you get</h3>

@@ -38,7 +38,7 @@ Every screen belongs to one tier. Pick it before designing or building, and note
 
 Rules that hold in every tier:
 
-- Teal #007C7C, coral #FF6B5B and cream #FFF8EE are the brand palette everywhere.
+- Forest green #052B20, golden yellow #FFB800 and white are the brand palette everywhere. Gold is rare.
 - Whitespace is intentional. Avoid excessive cards, stickers, shadows, gradients, glass effects and
   decorative elements. Add decoration only when it helps someone understand or enjoy the moment.
 - UX, accessibility, performance, responsiveness and reliability outrank decoration. If an effect
@@ -70,36 +70,33 @@ Components use roles, never brand names or hex codes. A dark theme will only nee
 | Role | Use |
 | --- | --- |
 | `canvas` | App background |
-| `surface`, `surface-soft`, `surface-warm` | Cards; quiet fills; quotes and warm highlights |
+| `surface`, `surface-soft` | Cards; quiet fills, chosen tiles, quotes, incoming messages |
+| `surface-warm` | A pale gold for cautions only: errors, paused, no connection |
 | `ink`, `ink-soft` | Text; supporting text |
-| `line`, `line-strong` | Dividers; input borders |
-| `primary`, `on-primary` | Buttons, links, active states |
-| `accent` | Hearts, dots and highlights with nothing written on them |
-| `accent-fill`, `on-accent` | Coral with a label or icon on it: the post button, counts. Always bold white |
-| `accent-text` | Large coral headlines on cream (3.18). Never small text |
-| `mint` | Shared traits, active tab |
-| `sage` | Soft sage #DCEEE8, a calm fill for hero areas |
-| `danger` | Errors and destructive actions |
+| `line`, `line-strong` | Dividers, card outlines, empty tracks; input borders |
+| `primary`, `on-primary` | Buttons, links, chosen controls, progress. Always white on it |
+| `accent`, `on-accent` | Gold highlights: the open tab, counts, saved, a full stop. Forest green on it, never white |
+| `sage` | Shared traits, open tab in the sidebar |
+| `logo` | The logo's own green, for "homie" on white. Nothing else |
+| `danger` | Errors and steps that end something |
+| `bg-match` | The bright green gradient. Only `MatchScore` |
 
-Contrast on our main pairs (AA needs 4.5, or 3 for large text):
+Contrast on our main pairs (AA needs 4.5, or 3 for large text and control outlines):
 
 | Pair | Ratio |
 | --- | --- |
-| ink on canvas | 9.39 |
-| ink-soft on canvas | 5.24 |
-| primary on canvas | 4.77 |
-| on-primary on primary | 5.03 |
-| on-accent on accent-fill | 3.35, below AA for small text |
-| white on coral | 2.80, fails |
-| cream on coral | 2.65, fails |
-
-Text and icons on coral are white, chosen by Shrujal for the whole app. Always use `accent-fill`, never plain
-coral, and a bold weight. At 3.35 it is below AA for small text, so keep it to short labels and counts that are
-also clear from their place or icon. Never put sentences on coral.
+| ink or primary on white | 15.30 |
+| ink-soft on white, on surface-soft | 6.53, 5.88 |
+| on-accent on accent | 8.82 |
+| ink on the match gradient, at its darkest | 8.09 |
+| logo on white | 5.26 |
+| line-strong on white | 3.79 |
+| white on danger | 5.34 |
+| gold on white | 1.73, fails: never for words or icons that carry meaning alone |
 
 ### Type
 
-Outfit for headings and buttons, DM Sans for reading, Nunito 900 for the wordmark only.
+Outfit for headings and buttons, DM Sans for reading. The wordmark is Outfit 800, set tight.
 
 | Class | Size / line | Use |
 | --- | --- | --- |
@@ -145,21 +142,20 @@ Start with CSS. Ask before adding an animation library.
 
 The launch animation: a logo arrives, its heart beats once, and that beat travels outward to other people.
 
-| Time | What happens |
+| Step | What happens |
 | --- | --- |
-| 0 to 300 ms | Flat teal, a soft mint light, the logo from 70% |
-| 300 to 800 ms | One beat to 105% and back, with coral warmth behind the logo |
-| 550 to 1770 ms | Three glass rings, 160 ms apart, out to three times the logo |
-| 1050 to 1700 ms | Logo lifts 26 px, wordmark comes up from behind an edge, two glass waves rise |
-| 1700 to 2700 ms | Everything holds still for about a second, so the name can be read |
-| 2700 to 3200 ms | A cream bloom opens and the teal melts away. The page's own entrance plays now |
+| 1 | Flat forest green, the same as the phone's own launch screen; the logo arrives from 70% |
+| 2 | One beat to 105% and back, and three thin rings travel outward and are gone |
+| 3 | The logo lifts 26 px and the wordmark comes up from behind an edge |
+| 4 | Only the logo and wordmark on solid green, long enough to read |
+| 5 | A white bloom opens and the green melts away. The page's own entrance plays now |
 
-- Times are the `launch` tokens. The clock starts after the first teal frame is on screen.
+- Times are the `launch` tokens. The clock starts after the first green frame is on screen.
 - The first launch on a device plays in full. Later ones run at 80% of the time. Any tap or key skips it.
 - It leaves when the name has been readable and the app is ready, and after 5 seconds whatever happens.
 - Once per launch: not on page changes, tabs, reloads or a short time in the background.
 - Reduced motion: the finished picture, gone as soon as the app is ready.
-- The logo file is only faded, moved and scaled. The glow and rings are separate layers behind it.
+- The logo file is only faded, moved and scaled. The rings are separate layers behind it. The gold glow is left off the splash.
 - Transform and opacity only. No blur, no loops, no video.
 
 ### Breakpoints
@@ -172,11 +168,10 @@ deck gains a details panel. Desktop is laid out on purpose, not a stretched phon
 | Technique | Use it for | Not for |
 | --- | --- | --- |
 | Liquid glass (`glass`) | Controls floating over photos | Cards, forms, page sections |
-| Teal glass (`glass-teal`, `glass-drop` for the chosen tab) | The phone tab bar, with white icons and labels | Anything else |
-| Soft glass (`glass-soft`) | Secondary buttons and segmented controls on cream or sage | Anything over a photo, the main button, inputs, errors |
+| White pill with a gold line around the open tab's icon | The phone tab bar | Anything else |
+| Soft glass (`glass-soft`) | Secondary buttons and segmented controls on white or mist | Anything over a photo, the main button, inputs, errors |
 | Frosted pane (`glass-pane`, on `sidebar-glow`) | The desktop sidebar | Anything else |
 | Glass sheet (`sheet-glass`, `<BottomSheet glass>`) | The install dialog, the filters and a room's details (Shrujal's choice). Choices inside turn to clear glass, and all words are dark | Forms and long reading |
-| Coral glass (`glass-coral`) | The chosen side of the Sign up / Log in switch, with bold white text (3.35, see Colour) | Anything else |
 | Soft bento | Compatibility summaries | Settings, lists |
 | Clay | Supplied illustrations, celebrations | Buttons, inputs |
 | Editorial minimalism | Welcome and onboarding | Dense lists |
@@ -191,7 +186,7 @@ only safe because it always sits on a light, plain background. It turns solid in
 
 | Kind | For | Look |
 | --- | --- | --- |
-| Expressive | Emotional moments: "Find your people.", "Welcome back.", "You're in.", "It's a match." | Ends in a coral full stop (`accent-text`) |
+| Expressive | Emotional moments: "Find your people.", "Welcome back.", "You're in.", "It's a match." | Ends in a gold full stop (`accent`) |
 | Functional | Tasks: email codes, passwords, recovery, settings | One colour, no full stop, no decoration |
 
 If a heading tells someone what to do, it is functional. `ScreenHeading` is functional unless it is given
@@ -203,7 +198,7 @@ The account screens set the pattern.
 
 - Inputs and the main button are 56 px tall. A form is at most 440 px wide, with a heading of 32 to 36 px.
 - Headings follow "Expressive and functional headings" above.
-- Fields have a visible label and a leading icon. The main button is `raised`: solid teal, a lit top edge, an
+- Fields have a visible label and a leading icon. The main button is `raised`: solid forest green, a lit top edge, an
   arrow, and a small spring when released.
 - Scenery sits in the space under the form, never behind text, and is left out on very short screens.
 - A field keeps a line free for its message, so an error never pushes the form down.
@@ -211,7 +206,7 @@ The account screens set the pattern.
   request sits under the button that caused it, so the button doesn't move. Both clear on typing.
 - The tapped button shows it is working, then a tick, while the next page opens. Never wait for the tick.
 - The dots and tick take the arrow's place, so they never move the button's label. A button that has to wait for another one fades to 45%.
-- A focused field has a 2 px teal edge and a soft mint halo. The halo alone is too faint to count as focus.
+- A focused field has a 2 px green edge and a soft green halo. The halo alone is too faint to count as focus.
 - Desktop: artwork panel left, form right. The form starts at the same height on related screens.
 
 ## Interaction states

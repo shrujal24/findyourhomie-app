@@ -79,7 +79,7 @@ async function deck() {
   const card = page.locator("div:not([inert]) > article").first();
   const text = await card.innerText();
   check("deck: shows areas, budget and what we share", ["Etobicoke, Brampton +1", "$700 to $1,000", "Vegetarian", "Super tidy", "Where you match"].every((t) => text.includes(t)), text.replace(/\n/g, " | "));
-  check("deck: a real score, and no made-up badges", (await card.getByRole("img", { name: "100% match" }).count()) === 1 && (await card.getByRole("img", { name: "Verified" }).count()) === 0);
+  check("deck: no score on the card, and no made-up badges", !text.includes("%") && (await card.getByRole("img", { name: "Verified" }).count()) === 0);
   check("deck: nobody is marked as a sample, and no sample people", (await card.getByText("Sample").count()) === 0 && !(await page.content()).includes("Diya"));
   await page.waitForTimeout(600);
   check("deck: the main photo opens", await card.locator("img").first().evaluate((i) => i.complete && i.naturalWidth > 0));
@@ -214,7 +214,10 @@ async function quickQuestions(at) {
   const row = () => supabase.profiles.get(id), pass = page.getByRole("button", { name: "Pass", exact: true }), card = page.getByRole("region", { name: "How tidy are you?" });
   const swipe = async (n) => { for (let i = 0; i < n; i++) { await pass.click(); await page.waitForTimeout(650); } };
   const shows = (locator) => locator.waitFor({ timeout: 4000 }).then(() => true, () => false);
-  check("start: the first card already has a match score", /\d+%/.test(await page.locator("div:not([inert]) > article").first().innerText()));
+  await page.locator("div:not([inert]) > article").first().getByRole("button", { name: /profile$/ }).click();
+  check("start: the first profile already has a match score", await shows(page.getByText(/^\d+% match$/)));
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await page.waitForTimeout(500);
   await swipe(2);
   check("quick: not before they've had a look around", !(await card.count()));
   await swipe(1);

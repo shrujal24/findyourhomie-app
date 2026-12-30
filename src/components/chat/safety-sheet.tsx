@@ -56,10 +56,10 @@ export function SafetySheet({ open, onClose, person: { id, name }, match, onGone
   const back = <Button variant="ghost" full disabled={busy} onClick={() => setStep("menu")}>Go back</Button>;
   const footer = {
     menu: null,
-    unmatch: <><Button variant="coral" full loading={busy} onClick={() => void leave(() => unmatch(match), `You're no longer matched with ${name}.`)}>Unmatch</Button>{back}</>,
-    block: <><Button variant="coral" full loading={busy} onClick={() => void block()}>Block {name}</Button>{back}</>,
+    unmatch: <><Button variant="danger" full loading={busy} onClick={() => void leave(() => unmatch(match), `You're no longer matched with ${name}.`)}>Unmatch</Button>{back}</>,
+    block: <><Button variant="danger" full loading={busy} onClick={() => void block()}>Block {name}</Button>{back}</>,
     report: <><Button full loading={busy} disabled={!said.reason} onClick={() => void report()}>Send report</Button>{back}</>,
-    reported: <><Button variant="coral" full loading={busy} onClick={() => void block()}>Block {name} too</Button><Button variant="ghost" full disabled={busy} onClick={onClose}>Not now</Button></>,
+    reported: <><Button variant="danger" full loading={busy} onClick={() => void block()}>Block {name} too</Button><Button variant="ghost" full disabled={busy} onClick={onClose}>Not now</Button></>,
   }[step];
 
   return (

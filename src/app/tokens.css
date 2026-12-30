@@ -1,33 +1,31 @@
 /* Generated from design-system/design-tokens.json. Do not edit. Run: npm run tokens */
 :root {
-  --brand-teal: #007C7C;
-  --brand-deep: #064B4D;
-  --brand-coral: #FF6B5B;
-  --brand-cream: #FFF8EE;
-  --brand-mint: #A4D4CF;
-  --brand-sage: #DCEEE8;
+  --brand-forest: #052B20;
+  --brand-gold: #FFB800;
+  --brand-leaf: #007D38;
+  --brand-mist: #EDF5F0;
+  --brand-sage: #CBDED3;
   --brand-white: #FFFFFF;
 
-  --canvas: var(--brand-cream);
+  --canvas: var(--brand-white);
   --surface: var(--brand-white);
-  --surface-soft: #E3F2F0;
-  --surface-warm: #FFEEE6;
-  --ink: var(--brand-deep);
-  --ink-soft: #4A6F70;
-  --line: #E5E3D9;
-  --line-strong: #7A9695;
-  --primary: var(--brand-teal);
-  --primary-press: #006464;
+  --surface-soft: var(--brand-mist);
+  --surface-warm: #FFF4D9;
+  --ink: var(--brand-forest);
+  --ink-soft: #4A6358;
+  --line: var(--brand-sage);
+  --line-strong: #6F897C;
+  --primary: var(--brand-forest);
+  --primary-press: #0F4635;
   --on-primary: var(--brand-white);
-  --accent: var(--brand-coral);
-  --accent-fill: #F65441;
-  --accent-press: #DF4331;
-  --on-accent: var(--brand-white);
-  --mint: var(--brand-mint);
+  --accent: var(--brand-gold);
+  --on-accent: var(--brand-forest);
   --sage: var(--brand-sage);
-  --accent-text: #F65441;
+  --logo: var(--brand-leaf);
   --danger: #C23A2B;
   --verified: #0B6FB8;
+
+  --gradient-match: linear-gradient(180deg, #11EB70 0%, #00E259 50%, #00DA40 100%);
 
   --motion-instant: 100ms;
   --motion-fast: 200ms;
@@ -63,12 +61,9 @@
   --color-primary-press: var(--primary-press);
   --color-on-primary: var(--on-primary);
   --color-accent: var(--accent);
-  --color-accent-fill: var(--accent-fill);
-  --color-accent-press: var(--accent-press);
   --color-on-accent: var(--on-accent);
-  --color-mint: var(--mint);
   --color-sage: var(--sage);
-  --color-accent-text: var(--accent-text);
+  --color-logo: var(--logo);
   --color-danger: var(--danger);
   --color-verified: var(--verified);
 }
@@ -97,14 +92,13 @@
   --radius-panel: 24px;
   --radius-card: 32px;
   --shadow-*: initial;
-  --shadow-sticker: 0 1px 2px rgb(6 75 77 / 0.14), 0 4px 10px rgb(6 75 77 / 0.1);
-  --shadow-card: 0 2px 4px rgb(6 75 77 / 0.05), 0 14px 34px rgb(6 75 77 / 0.12);
-  --shadow-float: 0 6px 18px rgb(6 75 77 / 0.24);
-  --shadow-raised: inset 0 1px 1px rgb(255 255 255 / 0.28), 0 1px 2px rgb(6 75 77 / 0.2), 0 6px 14px rgb(0 124 124 / 0.2);
-  --shadow-coral: inset 0 1px 2px rgb(255 255 255 / 0.65), inset 0 -3px 6px rgb(255 255 255 / 0.18), 0 3px 8px rgb(166 61 48 / 0.2);
-  --shadow-pane: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 -1px 0 rgb(255 255 255 / 0.4), 0 1px 2px rgb(6 75 77 / 0.05), 0 16px 40px rgb(6 75 77 / 0.12);
-  --shadow-well: inset 0 1px 3px rgb(6 75 77 / 0.1);
-  --shadow-nav: 0 -4px 24px rgb(6 75 77 / 0.1);
+  --shadow-sticker: 0 1px 2px rgb(5 43 32 / 0.14), 0 4px 10px rgb(5 43 32 / 0.1);
+  --shadow-card: 0 2px 4px rgb(5 43 32 / 0.05), 0 12px 30px rgb(5 43 32 / 0.1);
+  --shadow-float: 0 6px 20px rgb(5 43 32 / 0.14);
+  --shadow-raised: inset 0 1px 1px rgb(255 255 255 / 0.28), 0 1px 2px rgb(5 43 32 / 0.2), 0 6px 14px rgb(5 43 32 / 0.2);
+  --shadow-pane: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 -1px 0 rgb(255 255 255 / 0.4), 0 1px 2px rgb(5 43 32 / 0.05), 0 16px 40px rgb(5 43 32 / 0.12);
+  --shadow-well: inset 0 1px 3px rgb(5 43 32 / 0.1);
+  --shadow-nav: 0 -4px 24px rgb(5 43 32 / 0.1);
   --ease-*: initial;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-exit: cubic-bezier(0.5, 0, 0.9, 0.4);

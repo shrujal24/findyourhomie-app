@@ -91,7 +91,7 @@ function Strength({ value, children }: { value: number; children: ReactNode }) {
         <h3 className="font-semibold">Profile strength</h3>
         <span className="font-display font-semibold">{value}%</span>
       </div>
-      <div role="meter" aria-label="Profile strength" aria-valuenow={value} aria-valuemin={0} aria-valuemax={100} className="mt-2 h-2.5 rounded-full bg-surface-soft">
+      <div role="meter" aria-label="Profile strength" aria-valuenow={value} aria-valuemin={0} aria-valuemax={100} className="mt-2 h-2.5 rounded-full bg-line">
         <div className="h-full rounded-full bg-primary" style={{ width: `${value}%` }} />
       </div>
       {children}

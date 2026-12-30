@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 import { Sparks } from "@/components/welcome/shapes";
 import { cn } from "@/lib/cn";
 import { DURATION, EASE } from "@/lib/tokens";
-import homie from "../../../designs/04-onboarding/assets/food/homie.png";
+import homie from "../../../designs/05-forest/assets/homie.png";
 import css from "./onboarding.module.css";
 
 type Props = {

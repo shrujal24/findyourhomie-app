@@ -49,7 +49,7 @@ export const launch = `function (T) {
   splash.dataset.phase = "wait";
   app.inert = true;
 
-  // The clock starts once the first teal frame is on screen, so a slow first paint doesn't eat the opening.
+  // The clock starts once the first green frame is on screen, so a slow first paint doesn't eat the opening.
   function next() { requestAnimationFrame(function () { requestAnimationFrame(start); }); }
   if (logo.complete) next(); else logo.onload = logo.onerror = next;
   setTimeout(start, T.logo);

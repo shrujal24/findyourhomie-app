@@ -178,7 +178,7 @@ function FrontHair({ look }: { look: HomieLook }) {
         <g fill={fill}>
           <path d="M134 194c-10-70 20-112 68-112 46 0 74 42 64 112-6-34-28-56-52-84-26 26-70 44-80 84z" />
           {[[262, 236, 17], [268, 262, 17], [270, 288, 16], [268, 313, 15], [264, 336, 13]].map(([cx, cy, r]) => <ellipse key={cy} cx={cx} cy={cy} rx={r} ry="16" stroke="#000" strokeOpacity="0.16" strokeWidth="3" />)}
-          <path d="M254 350h20l-5 26h-10z" /><rect x="253" y="346" width="22" height="8" rx="4" fill="#ff6b5b" />
+          <path d="M254 350h20l-5 26h-10z" /><rect x="253" y="346" width="22" height="8" rx="4" fill="#ffb800" />
         </g>
       );
     case "turban":

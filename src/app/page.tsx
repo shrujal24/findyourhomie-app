@@ -37,7 +37,7 @@ export default function WelcomePage() {
 
       <div className="mx-auto w-full max-w-md px-(--gutter) lg:max-w-lg pt-4 pb-[max(16px,env(safe-area-inset-bottom))] text-center lg:self-center lg:px-8 lg:py-12">
         <h1 className="text-[clamp(var(--text-display),9.4vw,var(--text-hero))] leading-[1.1] font-bold tracking-tight [@media(max-height:700px)]:text-display lg:text-[clamp(2.5rem,3.6vw,3.5rem)]">
-          Good rooms. <span className="block whitespace-nowrap text-accent-text">Better roommates.</span>
+          Good rooms. <span className="block whitespace-nowrap">Better roommates.</span>
         </h1>
         <p className="mt-2 text-balance text-ink-soft [@media(max-height:700px)]:hidden lg:mt-4 lg:block lg:text-lead">Find roommates who match your lifestyle, not just your budget.</p>
         <div className="mt-4 lg:mt-8">

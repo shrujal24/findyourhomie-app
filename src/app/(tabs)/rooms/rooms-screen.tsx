@@ -109,7 +109,7 @@ export function RoomsScreen({ rooms: given, mine, ask }: { rooms: Room[]; mine?:
       {/* Capped and centred, so nothing drifts apart on very wide screens. */}
       <div className="mx-auto flex min-h-0 w-full max-w-400 flex-1 flex-col">
       <TopBar title="Rooms" search={<DeckSearch kind="rooms" value={search} onSearch={setSearch} />}>
-        <Link href="/post-room" aria-label="Post a room" className="relative grid size-10 shrink-0 place-items-center rounded-full bg-accent-fill after:absolute after:-inset-0.5 text-on-accent shadow-sticker transition duration-fast hover:bg-accent-press active:scale-90 lg:hidden"><Plus size={22} strokeWidth={2.6} aria-hidden="true" /></Link>
+        <Link href="/post-room" aria-label="Post a room" className="relative grid size-10 shrink-0 place-items-center rounded-full bg-primary after:absolute after:-inset-0.5 text-on-primary shadow-sticker transition duration-fast hover:bg-primary-press active:scale-90 lg:hidden"><Plus size={22} strokeWidth={2.6} aria-hidden="true" /></Link>
       </TopBar>
       <FilterRow about="home" count={(f, unknown) => searchRooms(filterRooms(all.filter((r) => !deck.has(r.id)), f, unknown), search).length} noun="rooms" hidden="In some homes, someone hasn't answered yet" />
 

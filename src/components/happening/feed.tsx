@@ -14,7 +14,7 @@ import { money } from "@/lib/filters";
 import { actionOf, ago, agoShort, type Happening, type HappeningKind } from "@/lib/happening";
 import { ROOMS } from "@/lib/mock-data";
 
-const TONE: Record<HappeningKind, string> = { win: "bg-surface-warm", team: "bg-mint", room: "bg-surface-soft", joined: "bg-sage" };
+const TONE: Record<HappeningKind, string> = { win: "bg-surface-soft", team: "bg-sage", room: "bg-surface-soft", joined: "bg-surface-soft" };
 
 function Badge({ item }: { item: Happening }) {
   return (
@@ -35,8 +35,8 @@ export function FeedStatus({ sample }: { sample: boolean }) {
 function Dot() {
   return (
     <span aria-hidden="true" className="relative size-2 shrink-0">
-      <span className="absolute inset-0 animate-ring rounded-full bg-primary" />
-      <span className="absolute inset-0 rounded-full bg-primary" />
+      <span className="absolute inset-0 animate-ring rounded-full bg-accent" />
+      <span className="absolute inset-0 rounded-full bg-accent" />
     </span>
   );
 }
@@ -47,7 +47,7 @@ type RowProps = { item: Happening; onOpen: (item: Happening) => void; card?: boo
 function Row({ item, onOpen, card = false }: RowProps) {
   const action = actionOf(item);
   return (
-    <li className={cn("relative flex items-center gap-3", card ? "rounded-panel bg-canvas p-3" : "border-t border-line py-2", action && "transition has-[button:active]:opacity-70")}>
+    <li className={cn("relative flex items-center gap-3", card ? "rounded-panel bg-surface-soft p-3" : "border-t border-line py-2", action && "transition has-[button:active]:opacity-70")}>
       <Badge item={item} />
       <div className="min-w-0 flex-1">
         <p className="text-small"><b className="font-semibold">{item.who}</b> {item.what}</p>
@@ -57,7 +57,7 @@ function Row({ item, onOpen, card = false }: RowProps) {
       </div>
       {action && (
         <>
-          <span aria-hidden="true" className={cn("shrink-0 text-caption font-semibold text-primary", card ? "rounded-full bg-surface-soft px-3 py-2" : "underline underline-offset-2")}>{action}</span>
+          <span aria-hidden="true" className={cn("shrink-0 text-caption font-semibold text-primary", card ? "rounded-full bg-surface px-3 py-2" : "underline underline-offset-2")}>{action}</span>
           {/* Covers the row, so the whole line is easy to tap. */}
           <button type="button" aria-label={`${action}: ${item.who} ${item.what}`} onClick={() => onOpen(item)} className={cn("absolute inset-0", card && "rounded-panel")} />
         </>
@@ -125,12 +125,12 @@ export function HappeningTicker({ items, sample, busy, onOpen, className }: { it
       // Only for the keyboard: closing the feed hands focus back here, and that must not stop the news.
       onFocus={(e) => setHeld(e.currentTarget.matches(":focus-visible"))}
       onBlur={() => setHeld(false)}
-      className={cn("h-12 min-w-0 items-center gap-3 overflow-hidden rounded-full bg-surface px-4 text-left text-small shadow-sticker transition duration-fast active:scale-[0.98]", className)}
+      className={cn("h-12 min-w-0 items-center gap-3 overflow-hidden rounded-full bg-surface-soft px-4 text-left text-small transition duration-fast active:scale-[0.98]", className)}
     >
       <span className="sr-only">Happening near you:</span>
       <Dot key={turn} />
       <span key={item.id + turn} className={cn("line-clamp-2 min-w-0 flex-1 leading-tight", turn > 0 && "animate-rise")}><b className="font-semibold">{item.who}</b> {item.short}</span>
-      <span className={cn("shrink-0 text-caption", sample ? "rounded-full bg-surface-soft px-2 py-1 font-semibold" : "text-ink-soft")}>{sample ? "Sample" : agoShort(item.minutesAgo)}</span>
+      <span className={cn("shrink-0 text-caption", sample ? "rounded-full bg-surface px-2 py-1 font-semibold" : "text-ink-soft")}>{sample ? "Sample" : agoShort(item.minutesAgo)}</span>
       <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-ink-soft" />
     </button>
   );
@@ -176,7 +176,7 @@ export function HappeningDetails({ item, onClose }: { item: Happening | null; on
       {room && <RoomDetails room={room} />}
       {team && (
         <div className="space-y-4">
-          <p className="rounded-panel bg-surface-warm p-4 leading-relaxed">{team.about}</p>
+          <p className="rounded-panel bg-surface-soft p-4 leading-relaxed">{team.about}</p>
           <ul className="grid gap-2">
             <Fact icon={<MapPin size={18} />}>{team.area}</Fact>
             <Fact icon={<Wallet size={18} />}>{money(team.budget[0])} to {money(team.budget[1])} each</Fact>

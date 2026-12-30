@@ -35,7 +35,7 @@ export function InstallSheet({ open, onClose, preview }: Props) {
   return (
     <BottomSheet open={open} onClose={onClose} title={title} glass footer={footer}>
       <div className="flex items-center gap-4">
-        <Image src="/icons/maskable-192.png" alt="" width={64} height={64} className="rounded-control shadow-sticker" />
+        <Image src="/icons/homie-maskable-192.png" alt="" width={64} height={64} className="rounded-control shadow-sticker" />
         <p>
           {mode === "installed" ? "findyourhomie is on your home screen." : "Add findyourhomie to your home screen. It opens full screen, like any other app."}
         </p>

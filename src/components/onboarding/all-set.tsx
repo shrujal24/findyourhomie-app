@@ -21,7 +21,7 @@ export function AllSet({ profile, home, label = "Start exploring", edit }: { pro
     <main className={cn("mx-auto flex w-full max-w-[30rem] flex-col px-(--gutter) text-center", css.step)}>
       <div className="flex h-11 items-center"><Progress value={100} /></div>
       <div className={css.question}>
-        <h1 className="animate-lift text-[clamp(1.875rem,10.1vw,2.5rem)] leading-[1.08] font-bold tracking-tight">You&apos;re all set<span className="text-accent-text">.</span></h1>
+        <h1 className="animate-lift text-[clamp(1.875rem,10.1vw,2.5rem)] leading-[1.08] font-bold tracking-tight">You&apos;re all set<span className="text-accent">.</span></h1>
         <p className="mt-3 text-lead">{bare ? "Tell us more any time, so homies can get to know you." : "Here's how homies will see you."}</p>
       </div>
       <section aria-label="Your profile" className="flex flex-col items-center">
@@ -32,7 +32,7 @@ export function AllSet({ profile, home, label = "Start exploring", edit }: { pro
         {title && <h2 className="max-w-full truncate text-heading font-semibold">{title}</h2>}
         {place && <p className="mt-2 flex max-w-full items-center gap-2 text-lead"><MapPin size={19} className="shrink-0 text-primary" aria-hidden="true" /><span className="truncate">{place}</span></p>}
         {money && <p className="mt-1 text-lead">{money}</p>}
-        {traits.length > 0 && <ul className="mt-6 flex flex-wrap justify-center gap-2">{traits.map((trait) => <li key={trait} className="rounded-full bg-sage px-4 py-2 text-small font-bold">{trait}</li>)}</ul>}
+        {traits.length > 0 && <ul className="mt-6 flex flex-wrap justify-center gap-2">{traits.map((trait) => <li key={trait} className="rounded-full bg-surface-soft px-4 py-2 text-small font-bold">{trait}</li>)}</ul>}
       </section>
       <div className={css.perch}><Homie beside={partyHats} /></div>
       <Link href={home} className={buttonClass({ size: "lg", full: true })}>{label}</Link>

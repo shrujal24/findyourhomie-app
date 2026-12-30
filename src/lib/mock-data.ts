@@ -16,7 +16,7 @@ export const ME: SampleHomie = {
   bio: "I'm the roommate who always has chai going and never leaves dishes in the sink.",
   lifestyle: ["veg", "gujarati", "hindi", "english", "early", "tidy", "smokefree", "chai", "wfh"],
   habits: { work: "home", bedtime: "early", tidiness: "super", guests: "sometimes", smoking: "neither", pets: "happy" },
-  look: { face: "oval", expression: "smile", skin: "#c68b62", hair: "short", hairColor: "#2a1c18", outfit: "hoodie", top: "#007c7c", backdrop: "#ffd9cc", turn: 5, beard: "stubble" },
+  look: { face: "oval", expression: "smile", skin: "#c68b62", hair: "short", hairColor: "#2a1c18", outfit: "hoodie", top: "#0f6b45", backdrop: "#ffd9cc", turn: 5, beard: "stubble" },
 };
 
 export const HOMIES: SampleHomie[] = [
@@ -28,7 +28,7 @@ export const HOMIES: SampleHomie[] = [
     bio: "My perfect Sunday is dal dhokli, a clean kitchen and a long call with my nani.",
     lifestyle: ["veg", "gujarati", "hindi", "english", "early", "tidy", "chai", "cooks", "smokefree", "out"],
     habits: { work: "out", bedtime: "early", tidiness: "super", guests: "sometimes", smoking: "neither", pets: "happy" },
-    look: { face: "heart", expression: "grin", skin: "#d3a077", hair: "long", hairColor: "#33201a", outfit: "kurta", top: "#d9584a", backdrop: "#a4d4cf", turn: -4, earrings: true, softBrows: true },
+    look: { face: "heart", expression: "grin", skin: "#d3a077", hair: "long", hairColor: "#33201a", outfit: "kurta", top: "#d9584a", backdrop: "#cbded3", turn: -4, earrings: true, softBrows: true },
   },
   {
     id: "harman", gender: "man", name: "Harman", age: 25, role: "Civil engineer in training", area: "Brampton", spots: [{ city: "brampton", lat: 43.686, lng: -79.76 }],
@@ -88,7 +88,7 @@ const DRAWN_ROOMS: Room[] = [
     household: ["diya", "harman"],
     lifestyle: ["veg", "gujarati", "hindi", "tidy", "smokefree"], match: 93,
     photo: { src: "/mock/room-sunny.jpg", focus: "50% 60%" },
-    look: { wall: "#ffe3d6", floor: "#e2b98f", blanket: "#007c7c", accent: "#ff6b5b", extra: "lights" },
+    look: { wall: "#ffe3d6", floor: "#e2b98f", blanket: "#0f6b45", accent: "#ffb800", extra: "lights" },
   },
   {
     id: "r2", title: "Quiet room by Square One", type: "Private room", area: "City Centre, Mississauga", spot: { city: "mississauga", lat: 43.593, lng: -79.642 },
@@ -106,7 +106,7 @@ const DRAWN_ROOMS: Room[] = [
     household: ["zain", "harman"],
     lifestyle: ["halal", "hindi", "urdu", "punjabi", "relaxed", "cooks", "chai", "smokefree"], match: 78,
     photo: { src: "/mock/room-basement.jpg", focus: "50% 60%" },
-    look: { wall: "#ffe9bd", floor: "#c99b72", blanket: "#3f7fb5", accent: "#007c7c", extra: "plant" },
+    look: { wall: "#ffe9bd", floor: "#c99b72", blanket: "#3f7fb5", accent: "#0f6b45", extra: "plant" },
   },
   {
     id: "r4", title: "One bedroom near Kipling", type: "Whole apartment", area: "Islington, Etobicoke", spot: { city: "toronto", lat: 43.645, lng: -79.524 },
@@ -114,7 +114,7 @@ const DRAWN_ROOMS: Room[] = [
     features: ["Balcony", "Dishwasher", "Locker"],
     household: [], lifestyle: [], match: null,
     photo: { src: "/mock/apartment.jpg", focus: "50% 60%" },
-    look: { wall: "#e3efe9", floor: "#d6ae84", blanket: "#8c5a9e", accent: "#ff6b5b", extra: "sofa" },
+    look: { wall: "#e3efe9", floor: "#d6ae84", blanket: "#8c5a9e", accent: "#ffb800", extra: "sofa" },
   },
   {
     id: "r5", title: "Shared room, big kitchen", type: "Shared room", area: "Malton, Mississauga", spot: { city: "mississauga", lat: 43.715, lng: -79.64 },
@@ -123,7 +123,7 @@ const DRAWN_ROOMS: Room[] = [
     household: ["harman", "rohit", "zain"],
     lifestyle: ["nonveg", "punjabi", "hindi", "english", "social", "cooks", "chai", "smokefree"], match: 64,
     photo: { src: "/mock/room-shared.jpg", focus: "50% 60%" },
-    look: { wall: "#ffd9cc", floor: "#dcb288", blanket: "#f3c34f", accent: "#007c7c", extra: "plant" },
+    look: { wall: "#ffd9cc", floor: "#dcb288", blanket: "#f3c34f", accent: "#0f6b45", extra: "plant" },
   },
 ];
 

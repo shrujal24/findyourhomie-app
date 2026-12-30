@@ -42,20 +42,20 @@ What this means in practice:
 People first, properties second. Whitespace is intentional. Priority order when anything conflicts:
 UX, accessibility, performance, responsiveness and reliability first; decoration last.
 
-**The hybrid direction (final, December 2026).** One soothing, premium Gen Z lifestyle brand, never a SaaS
+**The hybrid direction (December 2026, recoloured to forest green and gold on December 30).** One soothing, premium Gen Z lifestyle brand, never a SaaS
 dashboard. Roughly 60% editorial minimalism, 15% selective glass, 15% organic and clay shapes, 10%
 expressive motion. This is a creative balance, not a measure of screen area.
 
 - **Glass is selective.** Only on secondary buttons, segmented controls and floating elements. Page
   backgrounds, forms, inputs, errors and the main button are always solid. No full-page glass.
-- **Coral glass** (`glass-coral`) marks the chosen side of the Sign up / Log in switch, with bold white text on
-  the deeper coral.
-- **Text and icons on coral are always white and bold,** on the deeper coral (`accent-fill`). Shrujal's choice.
-- **Account screens follow V5** (`designs/02-account/FYH-auth-v5/`): soft mint and coral corners, straight chips,
-  solid labelled fields, a solid teal button and the skyline under the form.
+- **Text and icons on forest green are always white. On gold they are forest green.**
+- **No match sticker on cards** (Shrujal's choice). The score shows on a full profile only, in its own bright green
+  (`bg-match`), which nothing else may use.
+- **Account screens follow V5** (`designs/02-account/FYH-auth-v5/`): soft green and gold corners, straight chips,
+  solid labelled fields, a solid forest green button and the skyline under the form.
 - **Organic, not boxy.** Soft hand-cut edges and generous space instead of cards around everything.
 - **Motion is short and ends.** Nothing keeps moving on a form.
-- **Coral full stop: emotional headings only,** such as "Find your people.", "Welcome back.", "You're in." and
+- **Gold full stop: emotional headings only,** such as "Find your people.", "Welcome back.", "You're in." and
   "It's a match." Functional headings (codes, passwords, recovery, settings) are one colour with no
   decorative punctuation.
 - **Homie Pulse is our signature moment.** It plays at launch, and may be reused for a match, an accepted
@@ -73,8 +73,8 @@ Three tiers, chosen per screen (details in `design-system/DESIGN_SYSTEM.md`):
 | Discovery | Homies and Rooms decks, profiles, listing details, map | Selective liquid glass, layered depth, real profile photos, subtle motion |
 | Emotional | Welcome, match, request accepted, listing filled, empty and success states | Premium 3D characters, claymorphism, playful lifestyle stickers, delightful animation |
 
-- Palette everywhere: teal #007C7C, coral #FF6B5B, cream #FFF8EE (plus deep teal and muted teal).
-- "People who live like you do" is the line under the logo: wherever the full logo shows, and on the splash. In the
+- Palette everywhere: forest green #052B20, golden yellow #FFB800, white (plus mist #EDF5F0 and sage #CBDED3).
+- "People who live like you do" is the line under the logo: wherever the full logo shows, but not on the splash. In the
   app it is live text (`Tagline` in `logo.tsx`); outside it, use the `logo-*-tagline*` files in `public/brand/`. Not beside the round mark alone.
 - "Good rooms. Better roommates." is the headline on the website, the welcome screen and
   marketing. Functional screens use clear, context-specific headings instead.
@@ -144,15 +144,14 @@ report the rest.
 
 | Token | Hex | Use |
 | --- | --- | --- |
-| teal | #007C7C | Primary actions, links, active tab |
-| deep teal | #064B4D | Headings, body text on cream |
-| coral | #FF6B5B | Accent, highlights, hearts, matches |
-| cream | #FFF8EE | App background |
-| muted teal | #A4D4CF | Soft fills, blobs, chips |
-| white | #FFFFFF | Cards, inputs |
+| forest | #052B20 | Primary actions, links, headings, text, splash |
+| gold | #FFB800 | Rare highlights: open tab, counts, saved |
+| white | #FFFFFF | App background, cards, inputs, text on green |
+| mist | #EDF5F0 | Chosen tiles, quiet fills |
+| sage | #CBDED3 | Borders, tracks |
 
-- Fonts: Outfit (headings, buttons), DM Sans (body), Nunito 900 (wordmark only).
-- Wordmark: "findyour" in teal + "homie" in coral. Logo files in `public/brand/`. Never redraw the logo.
+- Fonts: Outfit (headings, buttons), DM Sans (body). The wordmark is Outfit 800.
+- Wordmark: "findyour" white + "homie" gold on forest green; forest green + logo green on white. Logo files in `public/brand/`. Never redraw the logo.
 - Personality: warm, playful, trustworthy, and calm. People first, rooms second. Generous space, few
   elements, nothing added just to fill a gap. Celebrate matches (confetti) but never feel like a dating app.
 - Copy: short, friendly, plain English. Use "homie" sparingly and naturally.

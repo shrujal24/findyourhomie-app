@@ -1,5 +1,5 @@
 import Image, { type StaticImageData } from "next/image";
-import homie from "../../../designs/04-onboarding/assets/food/homie.png";
+import homie from "../../../designs/05-forest/assets/homie.png";
 import armchair from "../../../designs/04-onboarding/assets/quiz/armchair.png";
 import backpack from "../../../designs/04-onboarding/assets/quiz/backpack.png";
 import bed from "../../../designs/04-onboarding/assets/quiz/bed.png";

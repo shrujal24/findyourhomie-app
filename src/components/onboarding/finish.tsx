@@ -7,7 +7,7 @@ import { flushSync } from "react-dom";
 import { TextArea } from "@/components/ui/fields";
 import { cn } from "@/lib/cn";
 import { DEAL_BREAKERS, DEAL_BREAKER_MAX, NO_PROMPTS, PROMPT_MAX, promptProblem, PROMPTS, type DealBreaker, type PromptId, type Prompts } from "@/lib/onboarding/questions";
-import homie from "../../../designs/04-onboarding/assets/food/homie.png";
+import homie from "../../../designs/05-forest/assets/homie.png";
 import chai from "../../../designs/04-onboarding/assets/quiz/chai.png";
 import { Homie } from "./homie";
 import css from "./onboarding.module.css";
@@ -29,7 +29,7 @@ export function DealBreakersQuestion({ value, onChange, ...step }: Frame & { val
       {({ labelledBy, describedBy }) => (
         <>
           <div className="mb-3 flex min-h-6 items-center gap-2 text-small font-bold text-primary">
-            <span aria-hidden="true" className="flex gap-1">{Array.from({ length: DEAL_BREAKER_MAX }, (_, i) => <i key={i} className={cn("size-2.5 rounded-full transition-colors duration-fast", i < value.length ? "bg-primary" : "bg-mint/60")} />)}</span>
+            <span aria-hidden="true" className="flex gap-1">{Array.from({ length: DEAL_BREAKER_MAX }, (_, i) => <i key={i} className={cn("size-2.5 rounded-full transition-colors duration-fast", i < value.length ? "bg-primary" : "bg-sage/60")} />)}</span>
             <p role="status">{value.length} of {DEAL_BREAKER_MAX}{over && full && <span className="font-medium text-ink">. Take one off to swap.</span>}</p>
           </div>
           <div role="group" aria-labelledby={labelledBy} aria-describedby={describedBy} className={css.choices}>

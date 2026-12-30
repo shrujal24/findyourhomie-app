@@ -8,8 +8,8 @@ not a rental board.
 
 ## Tagline and philosophy
 
-- **Logo line:** "People who live like you do", no full stop. Under the wordmark wherever the full logo shows, and on the
-  splash. Outfit medium, deep teal on light, muted teal on deep teal, cream on teal. Left-aligned beside
+- **Logo line:** "People who live like you do", no full stop. Under the wordmark wherever the full logo shows, such as the
+  welcome screen, but not the splash. Outfit medium, forest green on light, white on forest green. Left-aligned beside
   the mark, centred when stacked. The app uses live text, at 12 px or more. For social posts and print, use the five
   `logo-*-tagline*` files in `public/brand/`. Left off the app icon and the round mark alone, where it can't be read.
 - **Headline:** "Good rooms. Better roommates." Used on the website, the welcome screen and all
@@ -19,10 +19,12 @@ not a rental board.
 
 ## Logo
 
-- The logo is the lowercase "h" shaped like a house, with a coral heart, in a teal circle.
-- Files are in `public/brand/`: `logo-mark.png` for the app, `Findyourhomielogo.png` as the original.
-- Never redraw, recolour, stretch or add effects to it.
-- Wordmark: "findyour" in teal, "homie" in coral, Nunito 900, one word, lowercase.
+- The logo is the lowercase "h" shaped like a house, in green #007D38 with a golden heart, in a white circle.
+- Files are in `public/brand/`: `findyourhomie-logo.png` is the original at full size, `homie-mark.*` are the sizes the app
+  uses. The shape comes from the first, teal logo, kept in `designs/05-forest/`.
+- Never redraw, recolour, stretch or add effects to it. App icons put the circle on forest green.
+- Wordmark: Outfit 800, one word, lowercase. On forest green: "findyour" white, "homie" gold. On white: "findyour" forest
+  green, "homie" #007D38, because gold can't be read on white.
 
 Generated mockups often change the logo: the first Welcome handoff has a house in a square, the second
 a loose "h" with no circle. Those are mistakes, not brand changes. Always use the files.
@@ -31,17 +33,13 @@ a loose "h" with no circle. Those are mistakes, not brand changes. Always use th
 
 | Name | Hex | Role |
 | --- | --- | --- |
-| Teal | #007C7C | The colour you tap |
-| Deep teal | #064B4D | Headings and text |
-| Coral | #FF6B5B | The spark: matches, hearts, one highlight |
-| Cream | #FFF8EE | The room everything sits in |
-| Muted teal | #A4D4CF | Quiet fills |
-| White | #FFFFFF | Cards and inputs |
+| Forest green | #052B20 | Buttons, headings, text, the splash |
+| Golden yellow | #FFB800 | The spark: the open tab, counts, saved, one highlight |
+| White | #FFFFFF | Pages, cards, inputs |
+| Mist | #EDF5F0 | Chosen tiles, quiet fills |
+| Sage | #CBDED3 | Borders and tracks |
 
-Teal leads. Coral is rare, so it means something: about one coral moment per screen. Avoid gradients.
-
-#FF6B5B stays the brand coral. Large coral text on cream uses the `accent-text` role, #F65441, so it
-can be read.
+Green leads. Gold is rare, so it means something. No gradients, except the bright green one kept for the match score.
 
 ## Characters
 

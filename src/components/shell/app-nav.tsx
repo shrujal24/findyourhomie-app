@@ -32,14 +32,14 @@ type Tab = (typeof TABS)[number] & { picture?: string | null };
 export type News = { unread: number; match: boolean; notices?: boolean; picture?: string | null };
 const withNews = (news?: News): Tab[] => TABS.map((tab) => (tab.href === "/chats" ? { ...tab, count: news?.unread ?? 0 } : tab.href === "/homies" ? { ...tab, dot: news?.match ?? false } : tab.href === "/me" ? { ...tab, dot: news?.notices ?? false, picture: news?.picture } : tab));
 
-function TabIcon({ tab, active, face = "size-7" }: { tab: Tab; active: boolean; /** How big my photo is. */ face?: string }) {
+function TabIcon({ tab, face = "size-7" }: { tab: Tab; /** How big my photo is. */ face?: string }) {
   return (
     <span className="relative">
-      {tab.picture === "waiting" ? <span aria-hidden="true" className={cn(face, "block animate-pulse rounded-full bg-mint/60")} />
-        : tab.picture ? <Photo alwaysFill photo={{ src: tab.picture, direct: true }} alt="" sizes="28px" className={cn(face, "rounded-full ring-surface transition duration-base", active ? "ring-3" : "ring-1")} fallback={<span className="grid size-full place-items-center"><tab.icon size={24} aria-hidden="true" /></span>} />
-        : <tab.icon size={24} strokeWidth={active ? 2.5 : 2} aria-hidden="true" />}
+      {tab.picture === "waiting" ? <span aria-hidden="true" className={cn(face, "block animate-pulse rounded-full bg-sage/60")} />
+        : tab.picture ? <Photo alwaysFill photo={{ src: tab.picture, direct: true }} alt="" sizes="28px" className={cn(face, "rounded-full transition duration-base")} fallback={<span className="grid size-full place-items-center"><tab.icon size={24} aria-hidden="true" /></span>} />
+        : <tab.icon size={24} strokeWidth={2} aria-hidden="true" />}
       {tab.count > 0 && (
-        <span className="absolute -top-1.5 -right-2.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-accent-fill px-1 text-caption leading-none font-bold text-on-accent" aria-hidden="true">{tab.count > 99 ? "99+" : tab.count}</span>
+        <span className="absolute -top-1.5 -right-2.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-accent px-1 text-caption leading-none font-bold text-on-accent" aria-hidden="true">{tab.count > 99 ? "99+" : tab.count}</span>
       )}
       {tab.dot && <span className="absolute -top-0.5 -right-1 size-2.5 rounded-full border-2 border-surface bg-accent" aria-hidden="true" />}
     </span>
@@ -48,17 +48,17 @@ function TabIcon({ tab, active, face = "size-7" }: { tab: Tab; active: boolean; 
 
 const srNote = (tab: Tab) => (tab.count ? `, ${tab.count} unread` : tab.dot ? (tab.href === "/me" ? ", new notifications" : ", new matches") : "");
 
-/** Tab bar on phones and tablets: a pill of teal glass with white icons, floating clear of the edges. */
+/** Tab bar on phones and tablets: a white pill with green icons, floating clear of the edges. A thin gold line marks the open tab. */
 export function TabBar({ active, inline = false, news }: { active: string; inline?: boolean; news?: News }) {
   return (
-    <nav aria-label="Main" className={cn("glass-teal mx-auto max-w-105 rounded-full shadow-float", !inline && "fixed inset-x-4 bottom-(--nav-gap) z-40 lg:hidden")}>
+    <nav aria-label="Main" className={cn("mx-auto max-w-105 rounded-full border border-line bg-surface shadow-float", !inline && "fixed inset-x-4 bottom-(--nav-gap) z-40 lg:hidden")}>
       <ul className="flex h-(--nav-h) items-center px-3">
         {withNews(news).map((tab) => {
           const on = active.startsWith(tab.href);
           return (
             <li key={tab.href} className="min-w-0 flex-1">
               <Link href={tab.href} aria-current={on ? "page" : undefined} className={cn("flex h-14 flex-col items-center justify-center gap-1 rounded-control transition duration-fast active:scale-95")}>
-                <span className={cn("grid h-8 w-12 place-items-center rounded-full transition duration-base", on && "glass-drop")}><TabIcon tab={tab} active={on} /></span>
+                <span className={cn("grid h-8 w-12 place-items-center rounded-full transition duration-base", on && "ring-2 ring-accent ring-inset")}><TabIcon tab={tab} /></span>
                 <span className={cn("text-caption leading-none", on ? "font-bold" : "font-medium")}>{tab.label}<span className="sr-only">{srNote(tab)}</span></span>
               </Link>
             </li>
@@ -89,13 +89,13 @@ export function Sidebar({ active, inline = false, onPost, news }: { active: stri
         {withNews(news).map((tab) => {
           const on = active.startsWith(tab.href);
           return (
-            <Link key={tab.href} href={tab.href} aria-current={on ? "page" : undefined} className={cn("flex min-h-13 items-center gap-4 rounded-control px-4 font-display text-lead transition", on ? "glass-tab font-semibold" : "font-medium text-ink-soft hover:bg-surface/70 hover:text-ink")}>
-              <TabIcon tab={tab} active={on} face="size-6" />
+            <Link key={tab.href} href={tab.href} aria-current={on ? "page" : undefined} className={cn("flex min-h-13 items-center gap-4 rounded-control px-4 font-display text-lead transition", on ? "glass-tab font-semibold" : "font-medium text-ink-soft hover:bg-surface-soft hover:text-ink")}>
+              <TabIcon tab={tab} face="size-6" />
               {tab.label}<span className="sr-only">{srNote(tab)}</span>
             </Link>
           );
         })}
-        <Button variant="coral" full className="mt-4" icon={<Plus size={20} strokeWidth={2.6} aria-hidden="true" />} onClick={onPost}>Post</Button>
+        <Button full className="mt-4" icon={<Plus size={20} strokeWidth={2.6} aria-hidden="true" />} onClick={onPost}>Post</Button>
         <Tip active={active} />
       </nav>
     </div>

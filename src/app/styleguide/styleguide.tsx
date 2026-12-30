@@ -20,7 +20,7 @@ import { Composer } from "@/components/chat/composer";
 import { MatchMoment } from "@/components/chat/match-moment";
 import { SafetySheet } from "@/components/chat/safety-sheet";
 import type { Bubble } from "@/components/chat/store";
-import { MatchBadge } from "@/components/cards/match-badge";
+import { MatchScore } from "@/components/cards/match-score";
 import { IncomingRequestCard, SentRequestRow } from "@/components/cards/request-cards";
 import { RoomCard, RoomSwipeCard } from "@/components/cards/room-cards";
 import { StoryCard } from "@/components/cards/story-card";
@@ -55,8 +55,8 @@ import type { Homie as PersonCard } from "@/lib/types";
 import type { HomieLook } from "@/lib/types";
 
 const COLOURS = [
-  ["Teal", "#007C7C", "primary"], ["Deep teal", "#064B4D", "ink"], ["Coral", "#FF6B5B", "accent"],
-  ["Cream", "#FFF8EE", "canvas"], ["Muted teal", "#A4D4CF", "mint"], ["White", "#FFFFFF", "surface"],
+  ["Forest green", "#052B20", "primary"], ["Golden yellow", "#FFB800", "accent"], ["White", "#FFFFFF", "canvas"],
+  ["Mist", "#EDF5F0", "surface-soft"], ["Sage", "#CBDED3", "line"], ["Logo green", "#007D38", "logo"],
 ];
 const TYPE = [
   ["text-hero", "40, one per screen at most"], ["text-display", "32, onboarding headlines"], ["text-heading", "24, page and section titles"], ["text-title", "20, card titles"],
@@ -167,7 +167,7 @@ function AccountSection() {
 function BrandSection() {
   return (
     <Section title="Brand">
-      <Demo name="Logo" row><LogoMark size={64} /><Logo /><Wordmark className="text-display" /></Demo>
+      <Demo name="Logo" row><LogoMark size={64} /><Logo /><Wordmark className="text-display" /><span className="rounded-panel bg-primary p-4"><Wordmark onDark className="text-display" /></span></Demo>
       <Demo name="Colours">
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {COLOURS.map(([name, hex, role]) => (
@@ -182,7 +182,6 @@ function BrandSection() {
       <Demo name="Type">
         <p className="font-display text-hero font-semibold">Outfit for headings</p>
         <p className="mt-2 text-lead">DM Sans for everything you read.</p>
-        <p className="mt-2 font-wordmark text-heading font-black">Nunito for the wordmark only</p>
       </Demo>
     </Section>
   );
@@ -202,14 +201,14 @@ function FoundationSection() {
         </ul>
       </Demo>
       <Demo name="Radii: field, control, panel, card" row>
-        {["rounded-field", "rounded-control", "rounded-panel", "rounded-card"].map((r) => <div key={r} className={`size-24 bg-mint ${r}`} />)}
+        {["rounded-field", "rounded-control", "rounded-panel", "rounded-card"].map((r) => <div key={r} className={`size-24 bg-sage ${r}`} />)}
       </Demo>
       <Demo name="Shadows: sticker, card, float, nav" row>
         {["shadow-sticker", "shadow-card", "shadow-float", "shadow-nav"].map((s) => <div key={s} className={`size-24 rounded-panel bg-surface ${s}`} />)}
       </Demo>
       <Demo name="Motion: tap a button to play it"><MotionDemo /></Demo>
-      <Demo name="Soft glass: secondary controls on cream or sage">
-        <div className="flex max-w-md justify-center rounded-panel bg-sage p-6"><span className="glass-soft rounded-full px-6 py-3 font-display font-semibold">Secondary only</span></div>
+      <Demo name="Soft glass: secondary controls on white or mist">
+        <div className="flex max-w-md justify-center rounded-panel bg-surface-soft p-6"><span className="glass-soft rounded-full px-6 py-3 font-display font-semibold">Secondary only</span></div>
       </Demo>
       <Demo name="Glass: floating navigation and overlays only">
         <div className="relative h-40 max-w-md overflow-hidden rounded-panel">
@@ -239,7 +238,7 @@ function MotionDemo() {
 function ButtonSection() {
   return (
     <Section title="Buttons">
-      {(["primary", "secondary", "coral", "ghost"] as const).map((v) => (
+      {(["primary", "secondary", "danger", "ghost"] as const).map((v) => (
         <Demo key={v} name={`${v[0].toUpperCase()}${v.slice(1)}: default, icon, loading, disabled`} row>
           <Button variant={v}>Find rooms</Button>
           <Button variant={v} icon={<Send size={18} aria-hidden="true" />}>Send</Button>
@@ -375,7 +374,7 @@ function FeedbackSection() {
 const EXTRA_LOOKS: HomieLook[] = [
   { face: "oval", expression: "smile", skin: "#dcae86", hair: "hijab", hairColor: "#5a8f8a", outfit: "crew", top: "#46726e", backdrop: "#ffe4d6", turn: 4, softBrows: true },
   { face: "heart", expression: "smirk", skin: "#6f452c", hair: "braid", hairColor: "#1a1210", outfit: "kurta", top: "#c7803b", backdrop: "#cfe8e4", turn: -5, earrings: true, softBrows: true },
-  { face: "square", expression: "calm", skin: "#e6be98", hair: "bob", hairColor: "#5b3524", outfit: "collar", top: "#b4573f", backdrop: "#a4d4cf", turn: 5, glasses: "#064b4d", softBrows: true },
+  { face: "square", expression: "calm", skin: "#e6be98", hair: "bob", hairColor: "#5b3524", outfit: "collar", top: "#b4573f", backdrop: "#cbded3", turn: 5, glasses: "#052b20", softBrows: true },
 ];
 
 function PhotoSection() {
@@ -442,8 +441,8 @@ function HomieSection() {
   const yes = { label: "Homie", icon: <Hand size={22} aria-hidden="true" /> };
   return (
     <Section title="Homie cards">
-      <Demo name="Match badge: great, good, low, small" row>
-        <MatchBadge value={94} /><MatchBadge value={71} /><MatchBadge value={48} /><MatchBadge value={94} size="sm" />
+      <Demo name="Match score: on a full profile only" row>
+        <MatchScore value={94} /><MatchScore value={71} />
       </Demo>
       <Demo name="Avatars: photo, or illustration if there is none" row>{HOMIES.map((h) => <Avatar key={h.id} person={h} size={64} />)}</Demo>
       <div className="grid grid-cols-1 gap-8 md:grid-cols-2">

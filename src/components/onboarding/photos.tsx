@@ -35,7 +35,7 @@ export function PhotosQuestion({ items, trouble, onPick, onRetry, onRemove, onMa
             {items.map((item, i) => {
               const main = i === 0 && item.state === "ready", name = `Photo ${i + 1}`;
               return (
-                <li key={item.key} className={cn(css.photo, "relative overflow-hidden rounded-panel border", item.state === "failed" ? "border-danger bg-surface" : "border-line bg-sage", item.state === "saving" && "border-dashed border-primary bg-surface")}>
+                <li key={item.key} className={cn(css.photo, "relative overflow-hidden rounded-panel border", item.state === "failed" ? "border-danger bg-surface" : "border-line bg-surface-soft", item.state === "saving" && "border-dashed border-primary bg-surface")}>
                   {/* Straight from the person's own device or account, so there is nothing for Next to resize. */}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {item.src && item.state !== "failed" && <img src={item.src} alt={main ? "Your main photo" : name} className={cn("absolute inset-0 size-full object-cover object-[50%_40%] transition-opacity duration-base", item.state === "saving" && "opacity-25")} />}

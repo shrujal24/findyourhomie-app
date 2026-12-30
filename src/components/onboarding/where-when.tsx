@@ -202,7 +202,7 @@ function Amount({ label, value, onChange, onDone, onEnter, big }: AmountProps) {
       onFocus={(e) => { const field = e.currentTarget; flushSync(() => setTyping(true)); field.select(); }} onBlur={() => { setTyping(false); onDone?.(); }}
       onChange={(e) => onChange(Number(e.target.value.replace(/\D/g, "").slice(0, 5)))}
       onKeyDown={(e) => { if (e.key === "Enter") { e.currentTarget.blur(); onEnter?.(); } }}
-      className={cn(css.amount, "w-full min-w-0 rounded-panel border border-line-strong bg-surface text-center font-bold tracking-tight tabular-nums transition outline-none placeholder:text-ink-soft focus:border-primary focus:ring-1 focus:ring-primary focus:outline-4 focus:outline-offset-1 focus:outline-mint/50", big && css.big)}
+      className={cn(css.amount, "w-full min-w-0 rounded-panel border border-line-strong bg-surface text-center font-bold tracking-tight tabular-nums transition outline-none placeholder:text-ink-soft focus:border-primary focus:ring-1 focus:ring-primary focus:outline-4 focus:outline-offset-1 focus:outline-sage/50", big && css.big)}
     />
   );
 }

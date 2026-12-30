@@ -1,5 +1,8 @@
 # findyourhomie — design brief for mockups
 
+> The colours, logo and match badge below are the first version. Since December 30, 2026 the brand is forest green, gold and
+> white: see `design-system/BRAND_GUIDELINES.md`.
+
 Use this brief to design mobile app mockups for findyourhomie. Design one screen at a time, always
 in the style described in sections 2 and 3, on an iPhone 15 size screen (390 × 844 pt).
 

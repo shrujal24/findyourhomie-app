@@ -151,7 +151,7 @@ function Wizard({ who, start, changing = false }: Props) {
         <div ref={form} className="grid grid-cols-1 gap-8">
           {asks?.[step] && <p className="flex gap-3 rounded-panel bg-surface-soft p-4"><CircleHelp size={22} className="mt-1 shrink-0 text-primary" aria-hidden="true" />{asks[step]}</p>}
           {step === "type" && !changing && (
-            <button type="button" onClick={() => paste(true)} className="-mb-2 flex min-h-16 items-center gap-4 rounded-panel bg-mint/50 p-3 text-left transition duration-fast active:scale-[0.98]">
+            <button type="button" onClick={() => paste(true)} className="-mb-2 flex min-h-16 items-center gap-4 rounded-panel bg-sage/50 p-3 text-left transition duration-fast active:scale-[0.98]">
               <span className="grid size-11 shrink-0 place-items-center rounded-control bg-surface text-primary shadow-sticker"><ClipboardPaste size={22} aria-hidden="true" /></span>
               <span className="min-w-0 flex-1"><span className="block font-bold tracking-tight">Already have a post?</span><span className="block text-small">Paste from WhatsApp, Facebook</span></span><ChevronRight size={20} className="shrink-0" aria-hidden="true" />
             </button>
@@ -254,7 +254,7 @@ function Dollars({ value, onChange, ...rest }: DollarsProps) {
 function Posted({ draft }: { draft: RoomDraft }) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-[30rem] flex-col items-center justify-center px-(--gutter) py-8 text-center">
-      <div className="pb-12"><div className="relative isolate my-12"><Confetti /><span className="grid size-24 animate-lift place-items-center rounded-full bg-mint"><CircleCheck size={48} strokeWidth={1.75} aria-hidden="true" /></span></div></div>
+      <div className="pb-12"><div className="relative isolate my-12"><Confetti /><span className="grid size-24 animate-lift place-items-center rounded-full bg-sage"><CircleCheck size={48} strokeWidth={1.75} aria-hidden="true" /></span></div></div>
       <h1 className="text-display leading-tight font-bold">Your room is live</h1>
       <p className="mt-3 text-lead">When someone asks about it, you&apos;ll see them in Chats. You have 48 hours to answer each one.</p>
       <div className="mt-8 grid w-full gap-3">

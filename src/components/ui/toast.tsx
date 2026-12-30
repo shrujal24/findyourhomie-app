@@ -40,13 +40,13 @@ export function Toast({ text, tone = "info", action, onDone }: ToastMessage & { 
   const Icon = icons[tone];
   return (
     <div className="pointer-events-auto flex min-h-13 w-full max-w-105 animate-pop items-center gap-3 rounded-panel bg-ink py-1 pr-2 pl-4 text-surface shadow-float">
-      <Icon size={20} className={cn("shrink-0", tone === "error" ? "text-accent" : "text-mint")} aria-hidden="true" />
+      <Icon size={20} className={cn("shrink-0", tone === "error" ? "text-accent" : "text-sage")} aria-hidden="true" />
       <p className="flex-1 py-2 text-small leading-snug">{text}</p>
       {action && (
         <button
           type="button"
           onClick={() => { action.onClick(); onDone?.(); }}
-          className="min-h-11 rounded-full px-3 font-display font-semibold text-mint focus-visible:outline-mint"
+          className="min-h-11 rounded-full px-3 font-display font-semibold text-sage focus-visible:outline-sage"
         >
           {action.label}
         </button>

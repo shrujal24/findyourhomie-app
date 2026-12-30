@@ -82,7 +82,7 @@ export function Intro() {
             </div>
           </div>
           <p className="mt-3 text-caption text-ink-soft">Examples, to show you around</p>
-          <h2 id="intro-title" className="mt-4 max-w-xs px-(--gutter) text-heading leading-tight md:max-w-none md:text-display font-bold tracking-tight text-balance">Find your people, or your next home<span className="text-accent-text">.</span></h2>
+          <h2 id="intro-title" className="mt-4 max-w-xs px-(--gutter) text-heading leading-tight md:max-w-none md:text-display font-bold tracking-tight text-balance">Find your people, or your next home<span className="text-accent">.</span></h2>
         </div>
         <div className="w-[76vw] max-w-sm"><button type="button" className={buttonClass({ variant: "primary", size: "lg", full: true })}>Next</button></div>
       </section>

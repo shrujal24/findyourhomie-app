@@ -37,7 +37,7 @@ export function PastePost({ open, onClose, fill, onUse }: Props) {
       {read && draft ? (
         <div ref={body} tabIndex={-1} className="space-y-6 outline-none">
           <dl className="space-y-3">{foundIn(read).map(([label, value]) => <div key={label} className="flex gap-3"><CircleCheck size={21} className="mt-1 shrink-0 text-primary" aria-hidden="true" /><div className="min-w-0"><dt className="text-small text-ink-soft">{label}</dt><dd className="font-semibold break-words">{value}</dd></div></div>)}</dl>
-          <section className="rounded-panel bg-surface-warm p-4">
+          <section className="rounded-panel bg-surface-soft p-4">
             <h3 className="font-semibold">Next, we&apos;ll ask about</h3>
             <ul className="mt-2 space-y-1">{missing(draft, read).map((m) => <li key={m} className="flex items-center gap-2"><CircleHelp size={18} className="shrink-0 text-primary" aria-hidden="true" />{m}</li>)}</ul>
           </section>

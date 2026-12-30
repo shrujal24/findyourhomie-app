@@ -37,8 +37,8 @@ export function AccountShell({ children, base }: { children: ReactNode; base?: s
 /** Sizes follow the panel (cqw, cqh). Hidden and not downloaded on phones and tablets. */
 function ArtPanel() {
   return (
-    <div aria-hidden="true" className="sticky top-0 hidden h-dvh overflow-hidden bg-sage [container-type:size] split:block">
-      <svg viewBox="0 0 600 600" className="absolute bottom-[-8cqw] left-[2cqw] w-[96cqw] text-mint/60">
+    <div aria-hidden="true" className="sticky top-0 hidden h-dvh overflow-hidden bg-surface-soft [container-type:size] split:block">
+      <svg viewBox="0 0 600 600" className="absolute bottom-[-8cqw] left-[2cqw] w-[96cqw] text-sage/60">
         <path fill="currentColor" d="M34 372C-6 262 62 118 188 74c92-32 128 34 214 38 104 4 172 70 176 182 4 128-76 306-292 306S66 460 34 372Z" />
       </svg>
       <Tree className="bottom-[34cqw] left-[3cqw] h-[36cqw] text-primary/35" />

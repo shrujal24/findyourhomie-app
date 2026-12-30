@@ -91,13 +91,13 @@ export function Progress({ value, label = "Onboarding" }: { value: number; label
     bar.at = value;
   }, [value]);
   return (
-    <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={value} className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-mint/50">
+    <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={value} className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-line">
       <div ref={ref} className="size-full rounded-full bg-primary" style={{ transform: `translateX(${value - 100}%)` }} />
     </div>
   );
 }
 
-/** The mark on an answer: an empty ring, or a teal tick. Never colour alone. */
+/** The mark on an answer: an empty ring, or a green tick. Never colour alone. */
 export function Tick({ on, small = false, className }: { on: boolean; small?: boolean; className?: string }) {
   return (
     <span aria-hidden="true" className={cn("grid shrink-0 place-items-center rounded-full border-2 transition-colors", small ? "size-5.5" : "size-7", on ? "border-primary bg-primary text-on-primary" : small ? "border-ink-soft bg-surface" : "border-ink bg-surface", className)}>

@@ -43,7 +43,7 @@ export function RoomPageView({ page: { room, own, status, asked: said, visitor, 
       <div className="flex items-start justify-between gap-3">
         <h2 className="min-w-0 text-heading leading-tight font-semibold break-words">{room.title}</h2>
         <div className="flex shrink-0 gap-2">
-          {!own && !visitor && <IconButton label={`Save ${room.title}`} aria-pressed={saved} tone="soft" onClick={() => toggleSaved(room)}><Bookmark size={20} className={cn(saved && "fill-accent text-accent")} aria-hidden="true" /></IconButton>}
+          {!own && !visitor && <IconButton label={`Save ${room.title}`} aria-pressed={saved} tone="soft" onClick={() => toggleSaved(room)}><Bookmark size={20} className={cn(saved && "fill-accent")} aria-hidden="true" /></IconButton>}
           <ShareButton path={`/r/${room.id}`} title={room.title} />
         </div>
       </div>

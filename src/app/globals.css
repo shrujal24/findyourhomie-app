@@ -5,9 +5,9 @@
    This file only holds what a token can't: fonts, base styles and a few native controls. */
 :root {
   --icon-line: var(--ink);
-  --icon-fill: var(--mint);
+  --icon-fill: var(--sage);
   --icon-pop: var(--accent);
-  --scrim: rgb(6 75 77 / 0.45);
+  --scrim: rgb(5 43 32 / 0.45);
   --gutter: 24px;
   color-scheme: light;
 }
@@ -18,8 +18,7 @@
 @theme inline {
   --font-sans: var(--font-dm-sans), system-ui, sans-serif;
   --font-display: var(--font-outfit), system-ui, sans-serif;
-  --font-wordmark: var(--font-nunito), system-ui, sans-serif;
-  --drop-shadow-badge: 0 3px 5px rgb(6 75 77 / 0.25);
+  --drop-shadow-badge: 0 3px 5px rgb(5 43 32 / 0.25);
   --default-transition-duration: var(--motion-fast);
   --default-transition-timing-function: var(--ease-out);
   --animate-shimmer: shimmer 1.4s linear infinite;
@@ -75,7 +74,7 @@
     color: var(--ink);
     font-family: var(--font-dm-sans), system-ui, sans-serif;
   }
-  ::selection { background: var(--mint); color: var(--ink); }
+  ::selection { background: var(--sage); color: var(--ink); }
   input, textarea { caret-color: var(--primary); }
   h1, h2, h3 {
     font-family: var(--font-outfit), system-ui, sans-serif;
@@ -147,8 +146,8 @@
   border: 1px solid color-mix(in srgb, var(--surface) 85%, transparent);
   @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
     background:
-      radial-gradient(closest-side, color-mix(in srgb, var(--mint) 60%, transparent), transparent) -120px -130px / 340px 300px no-repeat,
-      radial-gradient(closest-side, color-mix(in srgb, var(--accent) 20%, transparent), transparent) calc(100% + 130px) calc(100% + 110px) / 340px 300px no-repeat,
+      radial-gradient(closest-side, color-mix(in srgb, var(--sage) 60%, transparent), transparent) -120px -130px / 340px 300px no-repeat,
+      radial-gradient(closest-side, color-mix(in srgb, var(--sage) 60%, transparent), transparent) calc(100% + 130px) calc(100% + 110px) / 340px 300px no-repeat,
       color-mix(in srgb, var(--surface) 72%, transparent);
     backdrop-filter: blur(18px) saturate(1.6);
   }
@@ -158,7 +157,7 @@
   }
 }
 /* Choices and the select inside it are clearer glass with a bright rim. No blur of their own: the sheet already has it.
-   Soft grey and teal words would drop under 4.5 here, so they turn dark. */
+   Soft grey and green words would drop under 4.5 here, so they turn dark. */
 .sheet-glass :is(button[aria-pressed="false"], select, label:has(> input:not(:checked))) {
   border-color: color-mix(in srgb, var(--surface) 90%, transparent);
   background: color-mix(in srgb, var(--surface) 52%, transparent);
@@ -169,7 +168,7 @@
 .sheet-glass .border-line { border-color: color-mix(in srgb, var(--ink) 16%, transparent); }
 /* Glass has no solid footer to scroll under, so the content fades out at both ends. */
 .sheet-fade { mask-image: linear-gradient(transparent, #000 8px, #000 calc(100% - 24px), transparent); }
-.sheet-glass::backdrop { background: rgb(6 75 77 / 0.28); }
+.sheet-glass::backdrop { background: rgb(5 43 32 / 0.28); }
 @media (max-width: 767px) {
   .sheet-glass {
     inset: auto 12px max(12px, env(safe-area-inset-bottom)) 12px;
@@ -290,36 +289,15 @@ html[data-intro] .intro .intro-stage:active .intro-track { animation-play-state:
   }
 }
 
-/* Teal liquid glass, for the tab bar only. White labels sit on it, so it is a deeper teal than the brand's and 84% solid:
-   that keeps them at 4.5 or better even while a white card passes underneath. Don't make it clearer. */
 /* The floating tab bar and the space around it: what a page keeps free at its foot. */
 :root { --nav-gap: max(12px, calc(env(safe-area-inset-bottom) - 10px)); --nav-space: calc(var(--nav-h) + var(--nav-gap) + 8px); }
 
-@utility glass-teal {
-  --glass-teal: color-mix(in srgb, var(--primary) 55%, var(--ink));
-  border: 1px solid color-mix(in srgb, var(--surface) 30%, transparent);
-  background: var(--primary);
-  color: var(--surface);
-  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-    background: color-mix(in srgb, var(--glass-teal) 84%, transparent);
-    backdrop-filter: blur(20px) saturate(1.8);
-  }
-  @media (prefers-reduced-transparency: reduce) {
-    background: var(--primary);
-    backdrop-filter: none;
-  }
-  & :focus-visible { outline-color: var(--surface); }
-}
+/* The compatibility score's own green. Nothing else uses it. */
+@utility bg-match { background: var(--gradient-match); }
 
-/* The chosen tab on teal glass: a clear drop with a lit rim. */
-@utility glass-drop {
-  background: linear-gradient(color-mix(in srgb, var(--surface) 26%, transparent), color-mix(in srgb, var(--surface) 12%, transparent));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--surface) 38%, transparent);
-}
-
-/* The painted teal at the top of the welcome screen. Deep teal behind the logo, brighter lower down, and gone by the words. */
+/* The painted green at the top of the welcome screen, gone by the words. */
 .welcome-paint {
-  background: url(/welcome/brush.webp) center / cover, linear-gradient(var(--ink) 8%, var(--primary) 58%, var(--primary));
+  background: url(/welcome/brush.webp) center / cover, var(--primary);
   mask-image: linear-gradient(#000 62%, transparent 99%); /* design-ok: a mask, not a colour */
 }
 @media (min-width: 1024px) {
@@ -342,7 +320,7 @@ html[data-intro] .intro .intro-stage:active .intro-track { animation-play-state:
 }
 
 /* Frosted pane, for the desktop sidebar only. Clearest at the foot, where there is least to read. It needs
-   `sidebar-glow` behind it: over plain cream, glass looks like nothing at all. */
+   `sidebar-glow` behind it: over plain white, glass looks like nothing at all. */
 @utility glass-pane {
   border: 1px solid color-mix(in srgb, var(--surface) 90%, transparent);
   background: var(--surface);
@@ -357,31 +335,18 @@ html[data-intro] .intro .intro-stage:active .intro-track { animation-play-state:
   }
 }
 
-/* Soft mint and coral light for the pane to sit on. Plain gradients that never move, so they cost nothing. */
+/* Soft green light for the pane to sit on. Plain gradients that never move, so they cost nothing. */
 @utility sidebar-glow {
   background:
-    radial-gradient(closest-side, color-mix(in srgb, var(--mint) 85%, transparent), transparent) -140px -90px / 420px 420px no-repeat,
-    radial-gradient(closest-side, color-mix(in srgb, var(--accent) 32%, transparent), transparent) 10px 46% / 300px 340px no-repeat,
-    radial-gradient(closest-side, color-mix(in srgb, var(--mint) 80%, transparent), transparent) -130px calc(100% + 120px) / 440px 480px no-repeat;
+    radial-gradient(closest-side, color-mix(in srgb, var(--sage) 85%, transparent), transparent) -140px -90px / 420px 420px no-repeat,
+    radial-gradient(closest-side, color-mix(in srgb, var(--surface-soft) 90%, transparent), transparent) 10px 46% / 300px 340px no-repeat,
+    radial-gradient(closest-side, color-mix(in srgb, var(--sage) 80%, transparent), transparent) -130px calc(100% + 120px) / 440px 480px no-repeat;
 }
 
 /* The chosen tab on the pane: tinted glass with a lit top edge. */
 @utility glass-tab {
-  background: linear-gradient(color-mix(in srgb, var(--mint) 62%, var(--surface)), var(--mint));
+  background: linear-gradient(color-mix(in srgb, var(--sage) 62%, var(--surface)), var(--sage));
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--surface) 80%, transparent), 0 4px 12px color-mix(in srgb, var(--primary) 16%, transparent);
-}
-
-/* Coral liquid glass, only for the chosen side of the sign up / log in switch. It is lit from above
-   and has a thin bright rim. There is no backdrop blur: it slides over one flat colour, so blur would cost
-   frames and show nothing. The label is white, so this uses the
-   deeper coral and the light stops above the letters. */
-@utility glass-coral {
-  border: 1px solid color-mix(in srgb, var(--surface) 78%, transparent);
-  background: linear-gradient(color-mix(in srgb, var(--surface) 30%, transparent), transparent 30%), var(--accent-text);
-  box-shadow: var(--shadow-coral);
-  @media (prefers-reduced-transparency: reduce) {
-    background: var(--accent-text);
-  }
 }
 
 /* The parts of a screen arrive one just after another, all within half a second. */
@@ -427,8 +392,8 @@ html[data-intro] .intro .intro-stage:active .intro-track { animation-play-state:
   overscroll-behavior: contain;
   color: var(--ink);
   background:
-    radial-gradient(closest-side, color-mix(in srgb, var(--mint) 60%, transparent), transparent) -150px -130px / 440px 400px no-repeat,
-    radial-gradient(closest-side, color-mix(in srgb, var(--accent) 22%, transparent), transparent) calc(100% + 160px) calc(100% + 130px) / 440px 400px no-repeat,
+    radial-gradient(closest-side, color-mix(in srgb, var(--sage) 60%, transparent), transparent) -150px -130px / 440px 400px no-repeat,
+    radial-gradient(closest-side, color-mix(in srgb, var(--accent) 16%, transparent), transparent) calc(100% + 160px) calc(100% + 130px) / 440px 400px no-repeat,
     var(--canvas);
 }
 .moment[open] { animation: rise var(--motion-slow) var(--ease-out) both; }

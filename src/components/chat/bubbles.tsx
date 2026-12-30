@@ -28,7 +28,7 @@ export function Bubbles({ bubbles, onRetry, onRemove, onPhoto, timeless = false 
             <Image unoptimized src={b.photo} alt={b.mine ? "Photo you sent" : "Photo they sent"} fill sizes="220px" className="object-cover" />
           </button>
         ) : (
-          <p className={cn("max-w-[80%] rounded-panel px-4 py-2 whitespace-pre-wrap [overflow-wrap:anywhere] lg:max-w-105", b.fresh && "animate-pop", b.mine ? "bg-primary text-on-primary" : "bg-surface shadow-sticker", b.state === "failed" && "opacity-60")}>{b.text}</p>
+          <p className={cn("max-w-[80%] rounded-panel px-4 py-2 whitespace-pre-wrap [overflow-wrap:anywhere] lg:max-w-105", b.fresh && "animate-pop", b.mine ? "bg-primary text-on-primary" : "bg-surface-soft", b.state === "failed" && "opacity-60")}>{b.text}</p>
         )}
         {b.state === "failed" ? (
           <p className="flex items-center gap-1 text-small text-danger">
@@ -38,7 +38,7 @@ export function Bubbles({ bubbles, onRetry, onRemove, onPhoto, timeless = false 
           </p>
         ) : last && !timeless && <p className="mt-1 px-2 text-caption text-ink-soft">{b.state === "sending" ? "Sending…" : clock(b.at)}</p>}
         {b.id === warned && (
-          <p className="mt-2 flex max-w-85 items-start gap-2 rounded-control bg-surface-warm px-4 py-3 text-small"><ShieldAlert size={18} className="mt-px shrink-0 text-accent-text" aria-hidden="true" />Never send money before you&apos;ve seen the place and met in person.</p>
+          <p className="mt-2 flex max-w-85 items-start gap-2 rounded-control bg-surface-warm px-4 py-3 text-small"><ShieldAlert size={18} className="mt-px shrink-0 text-danger" aria-hidden="true" />Never send money before you&apos;ve seen the place and met in person.</p>
         )}
       </li>
     );

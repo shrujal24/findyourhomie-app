@@ -10,6 +10,7 @@ import type { Homie } from "@/lib/types";
 import { HabitList } from "./habit-list";
 import { SampleTag, Verified } from "./homie-cards";
 import { HomieMore, type More } from "./homie-more";
+import { MatchScore } from "./match-score";
 import { OnPhoto } from "./on-photo";
 
 type Props = {
@@ -56,7 +57,7 @@ export function HomiePage({ open, onClose, homie, mine, more, safety, footer }: 
                   {homie.headline && <p className="mt-1 text-pretty">{homie.headline}</p>}
                   <p className="mt-1 flex items-start gap-1 text-body"><MapPin size={18} className="mt-1 shrink-0" aria-hidden="true" />{homie.area}</p>
                 </div>
-                {homie.match !== null && <p className="shrink-0 rounded-full bg-mint px-4 py-2 font-display text-small font-bold text-ink">{homie.match}% match</p>}
+                {homie.match !== null && <MatchScore value={homie.match} />}
                 </div>
               </OnPhoto>
               <div className="absolute inset-x-4 top-[max(16px,env(safe-area-inset-top))] flex items-center gap-3">
@@ -104,7 +105,7 @@ function About({ homie, mine, more }: { homie: Homie; mine?: LifestyleId[]; more
   return (
     <div className="space-y-8 px-6 pt-6 lg:px-0">
       {shared.length > 0 && (
-        <section className="rounded-card border-2 border-primary bg-surface p-4">
+        <section className="rounded-card border-2 border-line bg-surface p-4">
           <h3 className="mb-3 text-lead font-semibold">Where you match</h3>
           <LifestyleChips ids={shared} shared size="sm" />
         </section>

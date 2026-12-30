@@ -8,7 +8,7 @@ import type { Intent } from "@/lib/onboarding/questions";
 import house from "../../../designs/04-onboarding/assets/house-from-mockup.png";
 import doorKey from "../../../designs/04-onboarding/assets/key-from-mockup.png";
 import mugs from "../../../designs/04-onboarding/assets/mugs-from-mockup.png";
-import skyline from "../../../designs/02-account/FYH-auth-v5/assets/toronto-skyline.svg";
+import skyline from "../../../designs/05-forest/assets/toronto-skyline.svg";
 import { Homie } from "./homie";
 import css from "./onboarding.module.css";
 import { Step, Tick, type StepProps } from "./step";
@@ -33,8 +33,8 @@ export function IntentQuestion({ value, onChange, early, ...step }: Props) {
 function City() {
   return (
     <div aria-hidden="true" className={css.city}>
-      <Tree className="bottom-0 left-0 h-20 text-mint" />
-      <Tree className="bottom-0 left-[17%] h-12 text-mint" />
+      <Tree className="bottom-0 left-0 h-20 text-sage" />
+      <Tree className="bottom-0 left-[17%] h-12 text-sage" />
       <Image src={skyline} alt="" loading="eager" className="absolute right-0 bottom-0 h-auto w-3/4" />
     </div>
   );

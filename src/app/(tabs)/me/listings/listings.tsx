@@ -22,7 +22,7 @@ import { deleteRoom, setRoomStatus } from "@/lib/room-actions";
 import type { Listing, RoomStatus } from "@/lib/rooms";
 import { useLast } from "@/lib/use-last";
 
-const STATUS: Record<RoomStatus, { label: string; look: string }> = { active: { label: "Active", look: "bg-mint" }, paused: { label: "Paused", look: "bg-surface-warm" }, filled: { label: "Filled", look: "bg-surface-soft" } };
+const STATUS: Record<RoomStatus, { label: string; look: string }> = { active: { label: "Active", look: "bg-sage" }, paused: { label: "Paused", look: "bg-surface-warm" }, filled: { label: "Filled", look: "bg-surface-soft" } };
 type Change = { status?: RoomStatus; gone?: boolean };
 
 export function Listings({ listings }: { listings: Listing[] }) {
@@ -109,7 +109,7 @@ export function Listings({ listings }: { listings: Listing[] }) {
       </BottomSheet>
       <BottomSheet open={party !== null} onClose={() => setParty(null)} title="Room filled!" footer={<div className="flex gap-3"><Button variant="secondary" className="flex-1" onClick={() => setParty(null)}>Not now</Button><Link href="/share-story" className={cn(buttonClass(), "flex-1")}>Share your story</Link></div>}>
         <div className="flex flex-col items-center text-center">
-          <div className="py-12"><div className="relative isolate my-12">{party && <Confetti />}<span className="grid size-24 place-items-center rounded-full bg-mint text-ink"><CircleCheck size={48} strokeWidth={1.75} aria-hidden="true" /></span></div></div>
+          <div className="py-12"><div className="relative isolate my-12">{party && <Confetti />}<span className="grid size-24 place-items-center rounded-full bg-sage text-ink"><CircleCheck size={48} strokeWidth={1.75} aria-hidden="true" /></span></div></div>
           <p>Congratulations! How did you find your homie? Your story helps the next person feel sure.</p>
         </div>
       </BottomSheet>

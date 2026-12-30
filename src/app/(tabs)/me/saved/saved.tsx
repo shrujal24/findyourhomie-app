@@ -35,7 +35,7 @@ export function Saved({ rooms }: { rooms: (Room & { open: boolean })[] }) {
               {r.open === false ? <p className="mt-1 w-fit rounded-full bg-surface-warm px-3 py-1 text-small font-semibold">Not open right now</p> : <p className="flex items-center gap-2 text-small">{r.moveIn}{r.sample && <SampleTag />}</p>}
             </div>
             {r.sample ? <button type="button" aria-label={`See details for ${r.title}`} onClick={() => setSample(r)} className={cover} /> : r.open !== false && <Link href={`/r/${r.id}`} aria-label={`See details for ${r.title}`} className={cover} />}
-            <button type="button" onClick={() => toggleSaved({ ...r, saved: true })} aria-label={`Remove ${r.title} from saved`} className="relative grid size-11 shrink-0 place-items-center rounded-full transition active:scale-90"><Bookmark size={21} className="fill-accent text-accent" aria-hidden="true" /></button>
+            <button type="button" onClick={() => toggleSaved({ ...r, saved: true })} aria-label={`Remove ${r.title} from saved`} className="relative grid size-11 shrink-0 place-items-center rounded-full transition active:scale-90"><Bookmark size={21} className="fill-accent" aria-hidden="true" /></button>
           </li>
         ))}
       </ul>

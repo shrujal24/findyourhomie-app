@@ -32,7 +32,7 @@ export const EASE = {
 
 /** For places that need a raw colour, such as the manifest and the browser theme colour. */
 export const COLOR = {
-  "canvas": "#FFF8EE",
-  "primary": "#007C7C",
-  "ink": "#064B4D"
+  "canvas": "#FFFFFF",
+  "primary": "#052B20",
+  "ink": "#052B20"
 } as const;

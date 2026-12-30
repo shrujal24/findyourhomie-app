@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-type Variant = "primary" | "raised" | "secondary" | "coral" | "ghost";
+type Variant = "primary" | "raised" | "secondary" | "danger" | "ghost";
 type Size = "md" | "lg";
 
 const variants: Record<Variant, string> = {
@@ -9,8 +9,8 @@ const variants: Record<Variant, string> = {
   // The main button on account screens: solid, softly lit, and it springs back when released.
   raised: "bg-primary text-on-primary shadow-raised ease-spring hover:bg-primary-press",
   secondary: "border-2 border-primary bg-surface text-primary hover:bg-surface-soft hover:text-ink",
-  // White needs the deeper coral and a bold weight to stay readable.
-  coral: "bg-accent-fill text-on-accent shadow-sticker hover:bg-accent-press",
+  // For a step that ends something, such as blocking someone.
+  danger: "bg-danger text-on-primary shadow-sticker hover:opacity-90",
   ghost: "text-ink hover:bg-surface-soft",
 };
 const sizes: Record<Size, string> = { md: "min-h-12 px-6 text-body", lg: "min-h-14 px-8 text-lead" };
@@ -20,7 +20,7 @@ export function buttonClass({ variant = "primary", size = "md", full = false }: 
   return cn(
     "inline-flex items-center justify-center gap-2 rounded-full font-display select-none",
     "transition duration-fast active:scale-[0.97] disabled:pointer-events-none disabled:opacity-45",
-    variant === "coral" ? "font-bold" : "font-semibold", variants[variant], sizes[size], full && "w-full",
+    "font-semibold", variants[variant], sizes[size], full && "w-full",
   );
 }
 
@@ -66,27 +66,27 @@ export function IconButton({ label, badge = 0, tone = "surface", className, chil
       aria-label={badge ? `${label}, ${badge} active` : label}
       className={cn(
         "relative inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink transition duration-fast active:scale-90 disabled:pointer-events-none disabled:opacity-45",
-        tone === "surface" ? "bg-surface shadow-sticker hover:bg-surface-soft" : "bg-surface-soft hover:bg-mint",
+        tone === "surface" ? "border border-line bg-surface hover:bg-surface-soft" : "bg-surface-soft hover:bg-sage",
         className,
       )}
       {...rest}
     >
       {children}
       {badge > 0 && (
-        <span className="absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-accent-fill px-1 text-caption font-bold text-on-accent">{badge}</span>
+        <span className="absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-caption font-bold text-on-accent">{badge}</span>
       )}
     </button>
   );
 }
 
-/** Coral + button. Sits in the page header or beside search, so it never covers content. */
+/** The + button. Sits in the page header or beside search, so it never covers content. */
 export function AddButton({ label, children, className, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { label: string }) {
   return (
     <button
       type="button"
       aria-label={label}
       className={cn(
-        "grid size-12 shrink-0 place-items-center rounded-control bg-accent-fill text-on-accent shadow-sticker transition duration-fast hover:bg-accent-press active:scale-90 disabled:pointer-events-none disabled:opacity-45",
+        "grid size-12 shrink-0 place-items-center rounded-control bg-primary text-on-primary shadow-sticker transition duration-fast hover:bg-primary-press active:scale-90 disabled:pointer-events-none disabled:opacity-45",
         className,
       )}
       {...rest}

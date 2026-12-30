@@ -4,7 +4,6 @@ import { compare, money, nameAge } from "@/lib/filters";
 import { LIFESTYLE, onHomieCard, toChips, type LifestyleId } from "@/lib/lifestyle";
 import type { Homie } from "@/lib/types";
 import { Fact } from "./fact";
-import { MatchBadge } from "./match-badge";
 import { OnPhoto } from "./on-photo";
 
 /** The blue tick. Blue is used for this and nothing else. */
@@ -48,7 +47,6 @@ export function HomieSwipeCard({ homie, mine, onOpen }: Shown & { onOpen?: () =>
         </>}
       </OnPhoto>
       {homie.sample && <SampleTag className="absolute top-3 left-3" />}
-      {homie.match !== null && <MatchBadge value={homie.match} className="absolute top-3 right-3" />}
       {onOpen && <button type="button" onClick={onOpen} aria-label={`See ${homie.name}'s profile`} className="absolute inset-0 rounded-card" />}
     </article>
   );

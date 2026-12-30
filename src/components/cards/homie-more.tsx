@@ -25,7 +25,7 @@ export function HomieMore({ homie, nothing, given }: { homie: Homie; nothing?: R
       {lines.length > 0 && (
         <section className="animate-rise">
           <h3 className="mb-2 text-lead font-semibold">In their words</h3>
-          <dl className="space-y-3">{lines.map((p) => <div key={p.id} className="rounded-panel bg-surface-warm p-4"><dt className="text-small text-ink-soft">{p.label}</dt><dd className="mt-1 font-medium break-words">{more.prompts[p.id]}</dd></div>)}</dl>
+          <dl className="space-y-3">{lines.map((p) => <div key={p.id} className="rounded-panel bg-surface-soft p-4"><dt className="text-small text-ink-soft">{p.label}</dt><dd className="mt-1 font-medium break-words">{more.prompts[p.id]}</dd></div>)}</dl>
         </section>
       )}
       {more.photos.length > 0 && <section className="animate-rise"><h3 className="mb-2 text-lead font-semibold">More photos</h3><Gallery name={homie.name} photos={more.photos.map((src) => ({ src, direct: true }))} /></section>}

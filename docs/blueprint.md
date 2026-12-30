@@ -225,7 +225,7 @@ These building blocks are reused across pages. Designing them once keeps every s
 | Cards | Homie swipe card, room swipe card, room request card with countdown, homie compact card, room listing card, room map preview card, story card, match card, chat row, notification row |
 | Chips and badges | Lifestyle sticker chip (from the landing page), filter chip, match % badge, verified badge, unread badge, "New" tag, price tag |
 | Inputs | Text field, phone field with country code, OTP boxes, search bar, range slider (budget), date picker, multi-select chips, toggle switch, photo uploader with reorder |
-| Buttons | Primary (teal), secondary (outline), coral accent, icon button, floating + button, swipe action buttons (pass, homie, super-like, undo) |
+| Buttons | Primary (forest green), secondary (outline), icon button, floating + button, swipe action buttons (pass, homie, super-like, undo) |
 | Overlays | Bottom sheet, dialog, toast, snackbar with undo, full-screen photo viewer, action sheet |
 | Feedback | Skeleton loaders, empty state, error state, progress bar, confetti and match celebration, pull-to-refresh |
 | Profile pieces | Avatar, photo gallery, bio prompt block, compatibility breakdown bar, profile strength meter |

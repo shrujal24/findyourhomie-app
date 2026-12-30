@@ -16,6 +16,8 @@ ${lines(t.color.brand, (k, v) => `--brand-${k}: ${v};`)}
 
 ${lines(t.color.role, (k, v) => `--${k}: ${role(v)};`)}
 
+${lines(t.color.gradient, (k, v) => `--gradient-${k}: ${v};`)}
+
 ${lines(t.duration, (k, v) => `--motion-${k}: ${v}ms;`)}
 ${lines(t.launch, (k, v) => `--launch-${k}: ${v}ms;`)}
 ${lines(t.layout, (k, v) => `--${k}: ${v}px;`)}

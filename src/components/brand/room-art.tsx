@@ -6,7 +6,7 @@ export function RoomArt({ look, tall = false, className }: { look: RoomLook; tal
     <svg viewBox={tall ? "38 -150 358 470" : "0 0 400 320"} preserveAspectRatio={tall ? "xMidYMax slice" : "xMidYMid slice"} className={className} aria-hidden="true" style={{ background: look.wall }}>
       {tall && (
         <g>
-          <path d="M138 -400V-64" stroke="#064b4d" strokeWidth="4" />
+          <path d="M138 -400V-64" stroke="#052b20" strokeWidth="4" />
           <path d="M100 -30c0-24 17-38 38-38s38 14 38 38z" fill={look.accent} />
           <circle cx="138" cy="-26" r="10" fill="#ffe08a" />
         </g>
@@ -20,7 +20,7 @@ export function RoomArt({ look, tall = false, className }: { look: RoomLook; tal
       <path d="M214 152v-34h18v-16h20v26h16V92h16v36h18v-16h22v40z" fill="#7fb3b8" />
       <path d="M269 50v102M214 101h110" stroke="#fff" strokeWidth="6" />
       <path d="M194 36c14 40 12 86-6 132h26c12-44 14-92 6-132zM344 36c-14 40-12 86 6 132h-26c-12-44-14-92-6-132z" fill={look.accent} />
-      <rect x="182" y="30" width="174" height="9" rx="4.5" fill="#064b4d" />
+      <rect x="182" y="30" width="174" height="9" rx="4.5" fill="#052b20" />
       {/* picture frames */}
       <rect x="66" y="66" width="48" height="58" rx="6" fill="#fff" />
       <path d="M74 112l14-20 10 12 6-6 4 14z" fill={look.blanket} />
@@ -70,8 +70,8 @@ function Extra({ look }: { look: RoomLook }) {
         <g>
           <rect x="296" y="204" width="96" height="10" rx="5" fill="#8a5a3c" />
           <path d="M306 214v66M382 214v66" stroke="#8a5a3c" strokeWidth="8" strokeLinecap="round" />
-          <rect x="318" y="168" width="52" height="34" rx="5" fill="#064b4d" />
-          <rect x="323" y="173" width="42" height="24" rx="3" fill="#a4d4cf" />
+          <rect x="318" y="168" width="52" height="34" rx="5" fill="#052b20" />
+          <rect x="323" y="173" width="42" height="24" rx="3" fill="#cbded3" />
         </g>
       );
     case "lights":

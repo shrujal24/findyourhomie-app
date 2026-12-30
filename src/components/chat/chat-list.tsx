@@ -59,7 +59,7 @@ export function ChatList({ kind, current }: { kind: "homie" | "room"; current?: 
             {fresh.map((m) => (
               <li key={m.id} className="shrink-0">
                 <Link href={`/chats/${m.id}`} aria-label={`Say hi to ${m.homie.name}`} className="flex w-20 flex-col items-center gap-2 rounded-panel transition active:scale-95">
-                  <span className={cn("flex rounded-full border-3 p-1", m.seen ? "border-mint" : "border-accent")}><Avatar person={m.homie} size={64} /></span>
+                  <span className={cn("flex rounded-full border-3 p-1", m.seen ? "border-sage" : "border-accent")}><Avatar person={m.homie} size={64} /></span>
                   <span className="max-w-full truncate text-small font-semibold">{m.homie.name}</span>
                 </Link>
               </li>
@@ -83,7 +83,7 @@ export function ChatList({ kind, current }: { kind: "homie" | "room"; current?: 
                   <span className="flex items-center gap-2">
                     <span className={cn("min-w-0 flex-1 truncate", m.unread ? "font-semibold" : "text-ink-soft")}>{lastWords(m)}</span>
                     {m.unread > 0 && (
-                      <span className="grid h-5.5 min-w-5.5 place-items-center rounded-full bg-accent-fill px-2 text-caption font-bold text-on-accent">{m.unread > 99 ? "99+" : m.unread}<span className="sr-only"> unread</span></span>
+                      <span className="grid h-5.5 min-w-5.5 place-items-center rounded-full bg-accent px-2 text-caption font-bold text-on-accent">{m.unread > 99 ? "99+" : m.unread}<span className="sr-only"> unread</span></span>
                     )}
                   </span>
                 </span>

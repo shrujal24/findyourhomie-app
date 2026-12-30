@@ -45,7 +45,7 @@ export function MatchMoment({ homie, chat, me, onClose }: Props) {
               <span className="flex animate-lift rounded-full bg-surface p-1 shadow-card"><Avatar person={{ name: "Me", photo: me.photo ? { src: me.photo, direct: true } : undefined }} size={112} /></span>
               <span className="-ml-6 flex animate-lift rounded-full bg-surface p-1 shadow-card"><Avatar person={homie} size={112} /></span>
             </div>
-            <h2 id="its-a-match" tabIndex={-1} className="animate-lift text-hero font-bold tracking-tight outline-none">It&apos;s a match<span className="text-accent-text">.</span></h2>
+            <h2 id="its-a-match" tabIndex={-1} className="animate-lift text-hero font-bold tracking-tight outline-none">It&apos;s a match<span className="text-accent">.</span></h2>
             <p className="mt-3 text-lead">You and {homie.name} both said yes. Say hi while it&apos;s fresh.</p>
             {shared.length > 0 && <LifestyleChips ids={shared} shared size="sm" max={3} className="mt-6 justify-center" />}
           </div>

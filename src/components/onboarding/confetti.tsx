@@ -3,10 +3,10 @@ import css from "./onboarding.module.css";
 
 // Where each piece of confetti lands around the photo, from the mockup: x, y, turn, colour. No turn means a dot.
 const PIECES: [number, number, number | null, string][] = [
-  [0, -96, null, "bg-primary"], [-56, -79, 25, "bg-mint"], [55, -79, -18, "bg-accent"], [-79, -68, null, "bg-accent"], [79, -68, null, "bg-mint"],
-  [-134, -32, 72, "bg-primary"], [133, -32, -62, "bg-primary"], [-112, 0, null, "bg-mint"], [113, 0, null, "bg-primary"],
-  [-134, 37, -66, "bg-accent"], [133, 37, 66, "bg-accent"], [-79, 67, null, "bg-primary"], [79, 67, null, "bg-mint"],
-  [-55, 83, -22, "bg-mint"], [55, 83, 25, "bg-primary"], [0, 95, null, "bg-accent"],
+  [0, -96, null, "bg-primary"], [-56, -79, 25, "bg-sage"], [55, -79, -18, "bg-accent"], [-79, -68, null, "bg-accent"], [79, -68, null, "bg-sage"],
+  [-134, -32, 72, "bg-primary"], [133, -32, -62, "bg-primary"], [-112, 0, null, "bg-sage"], [113, 0, null, "bg-primary"],
+  [-134, 37, -66, "bg-accent"], [133, 37, 66, "bg-accent"], [-79, 67, null, "bg-primary"], [79, 67, null, "bg-sage"],
+  [-55, 83, -22, "bg-sage"], [55, 83, 25, "bg-primary"], [0, 95, null, "bg-accent"],
 ];
 
 /** One small burst that lands around whatever it sits behind, and stays there. The parent needs `relative isolate`. */
