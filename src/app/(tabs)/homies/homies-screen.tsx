@@ -214,7 +214,7 @@ export function HomiesScreen({ homies: given, feed: real }: { homies: Homie[]; f
         safety={profile && real && !profile.sample ? { label: "Block or report", onClick: () => { setSafety(profile); setOpen(null); } } : undefined}
         footer={profile && <>
           <Button size="lg" variant="secondary" className="max-xs:px-6!" icon={<X size={22} strokeWidth={2.6} aria-hidden="true" />} onClick={() => choose(profile, "left")}>Pass</Button>
-          <Button size="lg" className="flex-1 max-xs:px-6!" icon={<Hand size={22} aria-hidden="true" />} onClick={() => choose(profile, "right")}>Homie</Button>
+          <Button variant="yes" size="lg" className="flex-1 max-xs:px-6!" icon={<Hand size={22} aria-hidden="true" />} onClick={() => choose(profile, "right")}>Homie</Button>
         </>}
       />
       <SafetySheet open={safety !== null} onClose={() => setSafety(null)} person={concern ?? { id: "", name: "" }} onGone={() => { if (concern) { deck.settle(concern.id); dropHomie(concern.id); } }} />

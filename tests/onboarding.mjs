@@ -13,6 +13,8 @@ const app = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start",
 });
 const browser = await chromium.launch({ channel: "chrome" });
 let failed = 0;
+/** Waits up to 4 seconds for something to become true, and says whether it did. */
+const eventually = async (ok) => { for (let i = 0; i < 40 && !(await ok()); i++) await new Promise((r) => setTimeout(r, 100)); return ok(); };
 const check = (name, ok, detail = "") => { if (!ok) failed++; console.log(`${ok ? "pass" : "FAIL"}  ${name}${ok || detail === "" ? "" : ` (${detail})`}`); };
 
 async function person(email, options = {}) {
@@ -80,7 +82,7 @@ async function newPerson() {
     await p.tap("Back");
     await p.lands(path);
     await p.page.waitForTimeout(400);
-    check(`back: ${path} still has its answer`, (await p.picked()) === picks, await p.picked());
+    check(`back: ${path} still has its answer`, await eventually(async () => (await p.picked()) === picks), await p.picked());
   }
   for (const path of ["/onboarding/about", "/onboarding/where", "/onboarding/budget", "/onboarding/food"]) {
     await p.tap("Continue");
@@ -423,13 +425,13 @@ async function photoAndMe() {
   await page.getByRole("button", { name: "Make photo 3 the main one" }).click();
   check("photos: another can be the main one, with its own colour", (await until(() => row().photo === third)) && stored().length === 6 && (row().photo_hue < 40 || row().photo_hue > 330), row().photo_hue);
   await tile(1).click();
-  check("photos: removing the main one makes the next one main", (await until(() => stored().length === 5)) && row().photo === first && row().photo_hue > 200 && row().photo_hue < 290 && (await until(() => !supabase.files.has(third))), `${row().photo_hue}`);
+  check("photos: removing the main one makes the next one main", (await until(() => stored().length === 5 && row().photo === first && row().photo_hue > 200 && row().photo_hue < 290)) && (await until(() => !supabase.files.has(third))), `${row().photo_hue}`);
   supabase.control.dataFailFor = p.id;
   await tile(2).click();
   check("photos: one that couldn't be removed comes back", (await p.says("We couldn't save that")) && (await tile(5).isVisible()) && stored().length === 5);
   supabase.control.dataFailFor = null;
   await openPhoto();
-  check("return: photos are restored in order", (await page.locator("li img:visible").count()) === 5 && (await main.getAttribute("src")).endsWith(first.split("/")[1]));
+  check("return: photos are restored in order", (await eventually(async () => (await page.locator("li img:visible").count()) === 5)) && (await main.getAttribute("src")).endsWith(first.split("/")[1]));
   await page.waitForFunction(() => [...document.querySelectorAll("li img")].every((i) => i.naturalWidth > 0), null, { timeout: 5000 }).catch(() => {});
   check("return: and every one opens", await page.locator("li img:visible").evaluateAll((all) => all.every((i) => i.naturalWidth > 0)));
 

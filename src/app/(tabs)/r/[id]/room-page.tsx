@@ -33,7 +33,7 @@ export function RoomPageView({ page: { room, own, status, asked: said, visitor, 
     : asked === "accepted" ? <Link href={chat ? `/chats/${chat}` : "/chats"} onClick={() => setChatTab("room")} className={full}>They said yes. Open chat</Link>
     : asked === "closed" ? <p className="py-3 text-center font-semibold">You asked, and it wasn&apos;t a fit this time.</p>
     : asked === "pending" ? <div className="flex items-center justify-between gap-3"><p className="text-small">Request sent. They have 48 hours to answer.</p><Button variant="secondary" className="shrink-0" loading={busy} onClick={async () => { setBusy(true); if (await takeBack(room.id)) setAsked(null); setBusy(false); }}>Take it back</Button></div>
-    : <Button size="lg" full icon={<Send size={20} aria-hidden="true" />} onClick={() => setAsking(true)}>Ask about this room</Button>;
+    : <Button variant="yes" size="lg" full icon={<Send size={20} aria-hidden="true" />} onClick={() => setAsking(true)}>Ask about this room</Button>;
 
   return (
     <article className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_23rem] xl:gap-x-8">

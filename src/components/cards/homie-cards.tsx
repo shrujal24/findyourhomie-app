@@ -39,7 +39,7 @@ export function HomieSwipeCard({ homie, mine, onOpen }: Shown & { onOpen?: () =>
           <ul className="mt-3 flex gap-2 [@container(max-height:340px)]:hidden">
             {chips.map((id) => (
               <li key={id} className="flex h-7 min-w-0 items-center gap-1 rounded-full border border-surface/40 bg-surface/10 px-2 font-display text-caption font-semibold whitespace-nowrap">
-                {shared.length > 0 && <Check size={14} strokeWidth={3} className="shrink-0" aria-hidden="true" />}<span className="truncate">{LIFESTYLE[id].label}</span>
+                {shared.length > 0 && <Check size={14} strokeWidth={3} className="shrink-0 text-accent" aria-hidden="true" />}<span className="truncate">{LIFESTYLE[id].label}</span>
               </li>
             ))}
             {more > 0 && <li className="flex h-7 shrink-0 items-center rounded-full border border-surface/40 bg-surface/10 px-2 font-display text-caption font-semibold"><span aria-hidden="true">+{more}</span><span className="sr-only">and {more} more</span></li>}

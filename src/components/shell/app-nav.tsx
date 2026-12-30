@@ -95,7 +95,7 @@ export function Sidebar({ active, inline = false, onPost, news }: { active: stri
             </Link>
           );
         })}
-        <Button full className="mt-4" icon={<Plus size={20} strokeWidth={2.6} aria-hidden="true" />} onClick={onPost}>Post</Button>
+        <Button variant="yes" full className="mt-4" icon={<Plus size={20} strokeWidth={2.6} aria-hidden="true" />} onClick={onPost}>Post</Button>
         <Tip active={active} />
       </nav>
     </div>

@@ -40,7 +40,7 @@ export function LifestyleChips({ ids, shared = false, size, tilted = false, max,
 }
 
 // Solid against outline shows the choice. No tick: it would widen the pill and move its neighbours.
-const pill = (on: boolean) => cn("relative inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border-2 px-4 font-display text-small font-semibold transition duration-fast has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary active:scale-95", on ? "border-primary bg-primary text-on-primary shadow-sticker" : "border-line bg-surface text-ink hover:border-line-strong");
+const pill = (on: boolean) => cn("relative inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border-2 px-4 font-display text-small font-semibold transition duration-fast has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary active:scale-95", on ? "border-accent bg-primary text-on-primary shadow-sticker" : "border-line bg-surface text-ink hover:border-line-strong");
 const PILL_INPUT = "absolute inset-0 size-full cursor-pointer appearance-none rounded-full outline-none";
 
 type PillSelectProps = { legend: string; hint: string; options: readonly { id: string; label: string }[]; value: readonly string[]; onChange: (value: string[]) => void };
@@ -120,7 +120,7 @@ export function ChipSelect({ legend, hint, options, value, onChange, max, disabl
               onClick={() => onChange(on ? value.filter((v) => v !== id) : [...value, id])}
               className={cn(
                 "inline-flex h-11 items-center gap-2 rounded-full border-2 px-4 font-display text-small font-semibold transition duration-fast active:scale-95 disabled:pointer-events-none disabled:opacity-45",
-                on ? "border-primary bg-primary text-on-primary shadow-sticker" : "border-line bg-surface text-ink hover:border-line-strong",
+                on ? "border-accent bg-primary text-on-primary shadow-sticker" : "border-line bg-surface text-ink hover:border-line-strong",
               )}
             >
               {on ? <Check size={18} strokeWidth={3} aria-hidden="true" /> : <LifestyleIcon name={LIFESTYLE[id].icon} size={21} />}

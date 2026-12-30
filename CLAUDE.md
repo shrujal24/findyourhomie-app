@@ -49,6 +49,7 @@ expressive motion. This is a creative balance, not a measure of screen area.
 - **Glass is selective.** Only on secondary buttons, segmented controls and floating elements. Page
   backgrounds, forms, inputs, errors and the main button are always solid. No full-page glass.
 - **Text and icons on forest green are always white. On gold they are forest green.**
+- **Gold edge** (`gold-edge`) goes round Homie, Request and Post, and nothing else on the same screen competes with it.
 - **No match sticker on cards** (Shrujal's choice). The score shows on a full profile only, in its own bright green
   (`bg-match`), which nothing else may use.
 - **Account screens follow V5** (`designs/02-account/FYH-auth-v5/`): soft green and gold corners, straight chips,
@@ -145,7 +146,7 @@ report the rest.
 | Token | Hex | Use |
 | --- | --- | --- |
 | forest | #052B20 | Primary actions, links, headings, text, splash |
-| gold | #FFB800 | Rare highlights: open tab, counts, saved |
+| gold | #FFB800 | Highlights: open tab, chosen chips, counts, saved, the edge of Homie / Request / Post, glass rims |
 | white | #FFFFFF | App background, cards, inputs, text on green |
 | mist | #EDF5F0 | Chosen tiles, quiet fills |
 | sage | #CBDED3 | Borders, tracks |

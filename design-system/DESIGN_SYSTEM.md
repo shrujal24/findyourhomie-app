@@ -75,7 +75,8 @@ Components use roles, never brand names or hex codes. A dark theme will only nee
 | `ink`, `ink-soft` | Text; supporting text |
 | `line`, `line-strong` | Dividers, card outlines, empty tracks; input borders |
 | `primary`, `on-primary` | Buttons, links, chosen controls, progress. Always white on it |
-| `accent`, `on-accent` | Gold highlights: the open tab, counts, saved, a full stop. Forest green on it, never white |
+| `accent`, `on-accent` | Gold highlights: the open tab, counts, saved, a full stop, the line round a chosen chip, the tip of a progress bar. Forest green on it, never white |
+| `gold-edge` | A gold line and soft gold light round the tap that moves things forward: Homie, Request, Post (`<Button variant="yes">`). One per screen, not on forms |
 | `sage` | Shared traits, open tab in the sidebar |
 | `logo` | The logo's own green, for "homie" on white. Nothing else |
 | `danger` | Errors and steps that end something |

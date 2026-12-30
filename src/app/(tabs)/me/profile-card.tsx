@@ -92,7 +92,7 @@ function Strength({ value, children }: { value: number; children: ReactNode }) {
         <span className="font-display font-semibold">{value}%</span>
       </div>
       <div role="meter" aria-label="Profile strength" aria-valuenow={value} aria-valuemin={0} aria-valuemax={100} className="mt-2 h-2.5 rounded-full bg-line">
-        <div className="h-full rounded-full bg-primary" style={{ width: `${value}%` }} />
+        <div className="flex h-full justify-end rounded-full bg-primary" style={{ width: `${value}%` }}><span className="h-full w-3 rounded-full bg-accent" /></div>
       </div>
       {children}
     </>

@@ -105,7 +105,7 @@ function About({ homie, mine, more }: { homie: Homie; mine?: LifestyleId[]; more
   return (
     <div className="space-y-8 px-6 pt-6 lg:px-0">
       {shared.length > 0 && (
-        <section className="rounded-card border-2 border-line bg-surface p-4">
+        <section className="rounded-card border-2 border-accent bg-surface p-4">
           <h3 className="mb-3 text-lead font-semibold">Where you match</h3>
           <LifestyleChips ids={shared} shared size="sm" />
         </section>

@@ -50,7 +50,7 @@ export function FilterRow(props: Omit<Props, "trigger">) {
       <ul aria-label="Quick filters" className="no-scrollbar flex min-w-0 flex-1 gap-2 overflow-x-auto py-1 pr-(--gutter) pl-1 [mask-image:linear-gradient(to_right,transparent,black_6px)]">
         {KEYWORDS[props.about].map(({ id, icon, label, on, flip }) => (
           <li key={id} className="shrink-0">
-            <button type="button" aria-pressed={on(filters)} onClick={() => setFilters(flip(filters))} className={cn(PILL, on(filters) ? "border-primary bg-primary text-on-primary" : "border-line bg-surface text-ink")}>
+            <button type="button" aria-pressed={on(filters)} onClick={() => setFilters(flip(filters))} className={cn(PILL, on(filters) ? "border-accent bg-primary text-on-primary" : "border-line bg-surface text-ink")}>
               {icon && <LifestyleIcon name={icon} size={18} />}{label}
             </button>
           </li>
@@ -79,7 +79,7 @@ export function FilterControl({ about, count, noun, hidden, trigger }: Props) {
       {trigger ? trigger(start) : (
         <button type="button" aria-label={active ? `Filters, ${active} active` : "Filters"} onClick={start} className={cn(PILL, "border-primary bg-primary text-on-primary")}>
           <SlidersHorizontal size={16} aria-hidden="true" />Filters
-          {active > 0 ? <span className="grid h-5 min-w-5 place-items-center rounded-full bg-surface px-1 text-caption font-bold text-primary">{active}</span> : <ChevronDown size={16} aria-hidden="true" />}
+          {active > 0 ? <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-caption font-bold text-on-accent">{active}</span> : <ChevronDown size={16} aria-hidden="true" />}
         </button>
       )}
       <BottomSheet

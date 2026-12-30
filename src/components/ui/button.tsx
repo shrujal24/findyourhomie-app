@@ -1,13 +1,15 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-type Variant = "primary" | "raised" | "secondary" | "danger" | "ghost";
+type Variant = "primary" | "raised" | "yes" | "secondary" | "danger" | "ghost";
 type Size = "md" | "lg";
 
 const variants: Record<Variant, string> = {
   primary: "bg-primary text-on-primary shadow-sticker hover:bg-primary-press",
   // The main button on account screens: solid, softly lit, and it springs back when released.
   raised: "bg-primary text-on-primary shadow-raised ease-spring hover:bg-primary-press",
+  // The one tap that moves things forward: Homie, Request, Post.
+  yes: "gold-edge bg-primary text-on-primary hover:bg-primary-press",
   secondary: "border-2 border-primary bg-surface text-primary hover:bg-surface-soft hover:text-ink",
   // For a step that ends something, such as blocking someone.
   danger: "bg-danger text-on-primary shadow-sticker hover:opacity-90",
@@ -86,7 +88,7 @@ export function AddButton({ label, children, className, ...rest }: ButtonHTMLAtt
       type="button"
       aria-label={label}
       className={cn(
-        "grid size-12 shrink-0 place-items-center rounded-control bg-primary text-on-primary shadow-sticker transition duration-fast hover:bg-primary-press active:scale-90 disabled:pointer-events-none disabled:opacity-45",
+        "grid size-12 shrink-0 place-items-center rounded-control gold-edge bg-primary text-on-primary transition duration-fast hover:bg-primary-press active:scale-90 disabled:pointer-events-none disabled:opacity-45",
         className,
       )}
       {...rest}

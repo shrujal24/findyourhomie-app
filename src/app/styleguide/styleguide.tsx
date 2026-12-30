@@ -238,7 +238,7 @@ function MotionDemo() {
 function ButtonSection() {
   return (
     <Section title="Buttons">
-      {(["primary", "secondary", "danger", "ghost"] as const).map((v) => (
+      {(["primary", "yes", "secondary", "danger", "ghost"] as const).map((v) => (
         <Demo key={v} name={`${v[0].toUpperCase()}${v.slice(1)}: default, icon, loading, disabled`} row>
           <Button variant={v}>Find rooms</Button>
           <Button variant={v} icon={<Send size={18} aria-hidden="true" />}>Send</Button>

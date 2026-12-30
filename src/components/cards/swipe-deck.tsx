@@ -185,8 +185,8 @@ function Stamp({ side, children }: { side: "yes" | "no"; children: ReactNode }) 
       aria-hidden="true"
       style={{ opacity: `var(--${side}, 0)` }}
       className={cn(
-        "pointer-events-none absolute top-10 rounded-control border-4 border-surface px-6 py-2 font-display text-heading font-bold shadow-float",
-        side === "yes" ? "left-6 -rotate-12 bg-primary text-on-primary" : "right-6 rotate-12 bg-surface text-ink",
+        "pointer-events-none absolute top-10 rounded-control border-4 px-6 py-2 font-display text-heading font-bold shadow-float",
+        side === "yes" ? "left-6 -rotate-12 border-accent bg-primary text-on-primary" : "right-6 rotate-12 border-surface bg-surface text-ink",
       )}
     >
       {children}
@@ -197,18 +197,18 @@ function Stamp({ side, children }: { side: "yes" | "no"; children: ReactNode }) 
 type ActionsProps = { yes: { label: string; icon: ReactNode }; disabled?: boolean; canUndo: boolean; onPass?: () => void; onYes?: () => void; onUndo?: () => void };
 
 export function SwipeActions({ yes, disabled = false, canUndo, onPass, onYes, onUndo }: ActionsProps) {
-  const base = "inline-flex items-center justify-center gap-2 rounded-full font-display font-semibold shadow-sticker transition duration-fast active:scale-95 disabled:pointer-events-none disabled:opacity-45";
+  const base = "inline-flex items-center justify-center gap-2 rounded-full font-display font-semibold transition duration-fast active:scale-95 disabled:pointer-events-none disabled:opacity-45";
   // Page colour behind each button, so the drawing never shows through a faded one.
   const solid = "flex rounded-full bg-canvas";
   return (
     <div className="flex shrink-0 items-center justify-center gap-3 pt-6 pb-4 max-xs:gap-2 [@media(max-height:620px)]:pb-2">
-      <span className={solid}><button type="button" aria-label="Undo last swipe" disabled={!canUndo} onClick={onUndo} className={cn(base, "size-12 shrink-0 border border-line bg-surface text-ink")}>
+      <span className={solid}><button type="button" aria-label="Undo last swipe" disabled={!canUndo} onClick={onUndo} className={cn(base, "size-12 shrink-0 shadow-sticker border border-line bg-surface text-ink")}>
         <Undo2 size={21} aria-hidden="true" />
       </button></span>
-      <span className={solid}><button type="button" disabled={disabled} onClick={onPass} className={cn(base, "h-14 border-2 border-ink bg-surface px-6 max-xs:px-4 xs:min-w-25 text-ink")}>
+      <span className={solid}><button type="button" disabled={disabled} onClick={onPass} className={cn(base, "h-14 shadow-sticker border-2 border-ink bg-surface px-6 max-xs:px-4 xs:min-w-25 text-ink")}>
         <X size={22} strokeWidth={2.6} aria-hidden="true" />Pass
       </button></span>
-      <span className={solid}><button type="button" disabled={disabled} onClick={onYes} className={cn(base, "h-14 bg-primary px-6 max-xs:px-4 xs:min-w-32 text-on-primary hover:bg-primary-press")}>
+      <span className={solid}><button type="button" disabled={disabled} onClick={onYes} className={cn(base, "gold-edge h-14 bg-primary px-6 max-xs:px-4 xs:min-w-32 text-on-primary hover:bg-primary-press")}>
         {yes.icon}{yes.label}
       </button></span>
     </div>

@@ -34,12 +34,12 @@ a loose "h" with no circle. Those are mistakes, not brand changes. Always use th
 | Name | Hex | Role |
 | --- | --- | --- |
 | Forest green | #052B20 | Buttons, headings, text, the splash |
-| Golden yellow | #FFB800 | The spark: the open tab, counts, saved, one highlight |
+| Golden yellow | #FFB800 | The spark: the open tab, chosen chips, the edge of Homie, Request and Post, glass rims |
 | White | #FFFFFF | Pages, cards, inputs |
 | Mist | #EDF5F0 | Chosen tiles, quiet fills |
 | Sage | #CBDED3 | Borders and tracks |
 
-Green leads. Gold is rare, so it means something. No gradients, except the bright green one kept for the match score.
+Green leads. Gold is a line or a small light, never a big fill, so it means something. No gradients, except the bright green one kept for the match score.
 
 ## Characters
 

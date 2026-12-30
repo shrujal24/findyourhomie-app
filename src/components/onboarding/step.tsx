@@ -92,7 +92,7 @@ export function Progress({ value, label = "Onboarding" }: { value: number; label
   }, [value]);
   return (
     <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={value} className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-line">
-      <div ref={ref} className="size-full rounded-full bg-primary" style={{ transform: `translateX(${value - 100}%)` }} />
+      <div ref={ref} className="flex size-full justify-end rounded-full bg-primary" style={{ transform: `translateX(${value - 100}%)` }}><span className="h-full w-3 rounded-full bg-accent" /></div>
     </div>
   );
 }

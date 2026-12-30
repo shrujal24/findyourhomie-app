@@ -49,6 +49,7 @@
     "card": "0 2px 4px rgb(5 43 32 / 0.05), 0 12px 30px rgb(5 43 32 / 0.1)",
     "float": "0 6px 20px rgb(5 43 32 / 0.14)",
     "raised": "inset 0 1px 1px rgb(255 255 255 / 0.28), 0 1px 2px rgb(5 43 32 / 0.2), 0 6px 14px rgb(5 43 32 / 0.2)",
+    "gold": "0 1px 2px rgb(5 43 32 / 0.2), 0 6px 18px rgb(255 184 0 / 0.34)",
     "pane": "inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 -1px 0 rgb(255 255 255 / 0.4), 0 1px 2px rgb(5 43 32 / 0.05), 0 16px 40px rgb(5 43 32 / 0.12)",
     "well": "inset 0 1px 3px rgb(5 43 32 / 0.1)",
     "nav": "0 -4px 24px rgb(5 43 32 / 0.1)"

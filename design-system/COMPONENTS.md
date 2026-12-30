@@ -6,7 +6,7 @@ Look here before building anything. All of these are live, in every state, at `/
 
 | Component | Use | Variants and states |
 | --- | --- | --- |
-| `Button`, `buttonClass` | Actions; `buttonClass` styles a link | primary, raised (account screens), secondary, danger (ends something), ghost; md, lg; full; icon; loading; disabled |
+| `Button`, `buttonClass` | Actions; `buttonClass` styles a link | primary, yes (gold edge: Homie, Request, Post), raised (account screens), secondary, danger (ends something), ghost; md, lg; full; icon; loading; disabled |
 | `IconButton` | Icon-only actions, always with a `label` | surface, soft; badge; disabled |
 | `AddButton` | The green post button, one per screen | |
 | `StickerChip`, `LifestyleChips` | Lifestyle traits | plain, shared; sm, md, lg; `tilted` for hero moments only |

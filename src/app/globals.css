@@ -143,11 +143,11 @@
 /* A sheet made of glass, floating clear of the screen's edges on phones. The scrim is lighter than usual so the
    page shows through. 72% white keeps our dark text at 4.5 or better even over a black photo: don't lower it. */
 .sheet-glass {
-  border: 1px solid color-mix(in srgb, var(--surface) 85%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 70%, var(--surface));
   @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
     background:
       radial-gradient(closest-side, color-mix(in srgb, var(--sage) 60%, transparent), transparent) -120px -130px / 340px 300px no-repeat,
-      radial-gradient(closest-side, color-mix(in srgb, var(--sage) 60%, transparent), transparent) calc(100% + 130px) calc(100% + 110px) / 340px 300px no-repeat,
+      radial-gradient(closest-side, color-mix(in srgb, var(--accent) 34%, transparent), transparent) calc(100% + 130px) calc(100% + 110px) / 340px 300px no-repeat,
       color-mix(in srgb, var(--surface) 72%, transparent);
     backdrop-filter: blur(18px) saturate(1.6);
   }
@@ -292,6 +292,13 @@ html[data-intro] .intro .intro-stage:active .intro-track { animation-play-state:
 /* The floating tab bar and the space around it: what a page keeps free at its foot. */
 :root { --nav-gap: max(12px, calc(env(safe-area-inset-bottom) - 10px)); --nav-space: calc(var(--nav-h) + var(--nav-gap) + 8px); }
 
+/* A gold line and a soft gold light, for the one tap that moves things forward. While pressed, the light opens up. */
+@utility gold-edge {
+  border: 2px solid var(--accent);
+  box-shadow: var(--shadow-gold);
+  &:active { box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 34%, transparent); }
+}
+
 /* The compatibility score's own green. Nothing else uses it. */
 @utility bg-match { background: var(--gradient-match); }
 
@@ -339,14 +346,14 @@ html[data-intro] .intro .intro-stage:active .intro-track { animation-play-state:
 @utility sidebar-glow {
   background:
     radial-gradient(closest-side, color-mix(in srgb, var(--sage) 85%, transparent), transparent) -140px -90px / 420px 420px no-repeat,
-    radial-gradient(closest-side, color-mix(in srgb, var(--surface-soft) 90%, transparent), transparent) 10px 46% / 300px 340px no-repeat,
+    radial-gradient(closest-side, color-mix(in srgb, var(--accent) 24%, transparent), transparent) 10px 46% / 300px 340px no-repeat,
     radial-gradient(closest-side, color-mix(in srgb, var(--sage) 80%, transparent), transparent) -130px calc(100% + 120px) / 440px 480px no-repeat;
 }
 
 /* The chosen tab on the pane: tinted glass with a lit top edge. */
 @utility glass-tab {
   background: linear-gradient(color-mix(in srgb, var(--sage) 62%, var(--surface)), var(--sage));
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--surface) 80%, transparent), 0 4px 12px color-mix(in srgb, var(--primary) 16%, transparent);
+  box-shadow: inset 0 0 0 2px var(--accent), 0 4px 12px color-mix(in srgb, var(--accent) 22%, transparent);
 }
 
 /* The parts of a screen arrive one just after another, all within half a second. */
