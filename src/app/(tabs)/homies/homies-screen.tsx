@@ -25,6 +25,7 @@ import { TryAgain } from "@/components/shell/try-again";
 import { Button, buttonClass } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/feedback";
 import { useToast } from "@/components/ui/toast";
+import { WhenIdle } from "@/components/ui/when-idle";
 import { forgetPasses, swipe, undoSwipe } from "@/lib/chat-actions";
 import { filterHomies, NO_FILTERS } from "@/lib/filters";
 import { searchHomies } from "@/lib/search";
@@ -188,6 +189,7 @@ export function HomiesScreen({ homies: given, feed: real }: { homies: Homie[]; f
         </div>
       </div>
 
+      <WhenIdle now={open !== null || feed || news !== null}>
       <HomiePage
         open={open !== null} onClose={() => setOpen(null)} homie={profile} mine={mine}
         safety={profile && real && !profile.sample ? { label: "Block or report", onClick: () => { setSafety(profile); setOpen(null); } } : undefined}
@@ -199,6 +201,7 @@ export function HomiesScreen({ homies: given, feed: real }: { homies: Homie[]; f
       <SafetySheet open={safety !== null} onClose={() => setSafety(null)} person={concern ?? { id: "", name: "" }} onGone={() => { if (concern) { deck.settle(concern.id); dropHomie(concern.id); } }} />
       <HappeningSheet open={feed} onClose={() => setFeed(false)} items={HAPPENINGS} sample onOpen={setNews} />
       <HappeningDetails item={news} onClose={() => setNews(null)} />
+      </WhenIdle>
     </div>
   );
 }

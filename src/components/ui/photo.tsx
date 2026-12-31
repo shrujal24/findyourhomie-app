@@ -37,7 +37,7 @@ export function Photo({ photo, alt, fallback, sizes, className, priority, always
 
   const whole = !alwaysFill && !fullWidth && (current?.whole ?? false);
   return (
-    <div className={cn("relative overflow-hidden bg-line", !current ? "animate-pulse" : fullWidth && "photo-under", className)}>
+    <div className={cn("relative overflow-hidden bg-line", !current && !priority ? "animate-pulse" : fullWidth && "photo-under", className)}>
       {whole && <Image unoptimized={photo.direct} src={photo.src} alt="" fill sizes="64px" className="scale-125 object-cover blur-xl" draggable={false} />}
       <Image
         key={photo.src}
@@ -49,7 +49,7 @@ export function Photo({ photo, alt, fallback, sizes, className, priority, always
         priority={priority}
         draggable={false}
         style={{ objectPosition: photo.focus ?? "50% 40%" }}
-        className={cn("transition-opacity duration-base", fullWidth && "photo-wide", whole ? "object-contain" : "object-cover", current ? "opacity-100" : "opacity-0")}
+        className={cn("transition-opacity duration-base", fullWidth && "photo-wide", whole ? "object-contain" : "object-cover", /* The main photo shows as it arrives. It doesn't wait for the app's code. */ current || priority ? "opacity-100" : "opacity-0")}
         onLoad={(e) => {
           const img = e.currentTarget;
           const ratio = img.naturalWidth / Math.max(1, img.naturalHeight);

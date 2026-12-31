@@ -413,6 +413,10 @@ html[data-intro] .intro .intro-stage:active .intro-track { animation-play-state:
 }
 @keyframes draw { from { transform: scaleX(0); } }
 
+/* A waiting picture. The pause keeps it away from anything that loads quickly. */
+@utility animate-wait { animation: wait var(--motion-slow) var(--ease-out) var(--motion-base) backwards; }
+@keyframes wait { from { opacity: 0; } }
+
 /* The parts of a screen arrive one just after another, all within half a second. */
 @utility stagger {
   & > * { animation: rise var(--motion-slow) var(--ease-out) backwards; }

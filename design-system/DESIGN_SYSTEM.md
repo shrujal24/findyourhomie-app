@@ -152,12 +152,19 @@ The launch animation: a logo arrives, its heart beats once, and that beat travel
 | 5 | A white bloom opens and the green melts away. The page's own entrance plays now |
 
 - Times are the `launch` tokens. The clock starts after the first green frame is on screen.
-- The first launch on a device plays in full. Later ones run at 80% of the time. Any tap or key skips it.
-- It leaves when the name has been readable and the app is ready, and after 5 seconds whatever happens.
+- The first launch on a device plays in full. After that the logo and name are there from the first frame, the heart beats once
+  with its rings, and it is gone in about 1.5 seconds. Opening the app must feel quick. Any tap or key skips it.
+- It leaves when the name has been readable and the app is ready, and after 7 seconds whatever happens (3 on later launches).
 - Once per launch: not on page changes, tabs, reloads or a short time in the background.
 - Reduced motion: the finished picture, gone as soon as the app is ready.
 - The logo file is only faded, moved and scaled. The rings are separate layers behind it. The gold glow is left off the splash.
 - Transform and opacity only. No blur, no loops, no video.
+
+### Waiting
+
+`ChaiWait` shows two line-drawn homies having chai while Homies, Rooms or Stories load. It fades in after 300 ms, so a quick load never
+flashes it. It is the one drawing that may keep moving, because it leaves when the content arrives. When something couldn't
+load, the same sketch sits still above the message. It is a line sketch only and never replaces the 3D characters.
 
 ### Breakpoints
 

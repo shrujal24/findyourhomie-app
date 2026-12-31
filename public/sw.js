@@ -1,6 +1,6 @@
 // Basic service worker: shows the offline page when there is no connection.
 // It never caches API data or logged-in pages. Bump VERSION to clear old caches.
-const VERSION = "v4";
+const VERSION = "v5";
 const CACHE = `homie-${VERSION}`;
 const OFFLINE_URL = "/offline";
 const MAX_ENTRIES = 160;
@@ -27,6 +27,8 @@ self.addEventListener("activate", (event) => {
     (async () => {
       const names = await caches.keys();
       await Promise.all(names.filter((n) => n.startsWith("homie-") && n !== CACHE).map((n) => caches.delete(n)));
+      // Asks for the page while this worker is still waking up, so opening the app doesn't wait for it.
+      await self.registration.navigationPreload?.enable();
       await self.clients.claim();
     })(),
   );
@@ -39,7 +41,13 @@ self.addEventListener("fetch", (event) => {
 
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request).catch(async () => (await caches.match(OFFLINE_URL)) ?? Response.error()),
+      (async () => {
+        try {
+          return (await event.preloadResponse) ?? (await fetch(request));
+        } catch {
+          return (await caches.match(OFFLINE_URL)) ?? Response.error();
+        }
+      })(),
     );
     return;
   }

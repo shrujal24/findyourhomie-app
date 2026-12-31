@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "findyourhomie",
     short_name: "findyourhomie",
     description: "Find rooms, and people who live like you do.",
-    // Welcome for visitors. src/proxy.ts sends signed-in people straight on to the app.
-    start_url: "/",
+    // Straight to the app, without a detour. src/proxy.ts sends visitors to Welcome.
+    start_url: "/homies",
     scope: "/",
     display: "standalone",
     // The phone's own launch screen uses these, so it runs into our splash screen. Pages set their own theme colour.

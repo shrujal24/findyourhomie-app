@@ -35,6 +35,7 @@ import { Nobody } from "@/components/ui/nobody";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { AddButton, Button, IconButton } from "@/components/ui/button";
 import { ChipSelect, PillChoice, PillSelect, LifestyleChips } from "@/components/ui/chips";
+import { ChaiSketch } from "@/components/brand/chai-sketch";
 import { EmptyState, RoomCardSkeleton, SwipeCardSkeleton } from "@/components/ui/feedback";
 import { DateField, OtpInput, PasswordField, RangeSlider, SearchBar, SelectField, TextField } from "@/components/ui/fields";
 import { Gallery } from "@/components/ui/gallery";
@@ -364,6 +365,9 @@ function FeedbackSection() {
     <Section title="Feedback">
       <Demo name="Skeletons">
         <div className="grid gap-6 sm:grid-cols-2"><div className="h-100"><SwipeCardSkeleton /></div><RoomCardSkeleton /></div>
+      </Demo>
+      <Demo name="Couldn't load">
+        <div className="rounded-card bg-surface shadow-card"><EmptyState art={<ChaiSketch still className="w-52" />} title="We couldn't load your homies" body="Check your connection and try again." action={<Button>Try again</Button>} /></div>
       </Demo>
       <Demo name="Empty state">
         <div className="rounded-card bg-surface shadow-card"><EmptyState title="No saved rooms yet" body="Tap the bookmark on a room to keep it here." action={<Button>Browse rooms</Button>} /></div>

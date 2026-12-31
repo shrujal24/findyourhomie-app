@@ -1,5 +1,6 @@
 import { Users, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
+import { ChaiSketch } from "@/components/brand/chai-sketch";
 import { cn } from "@/lib/cn";
 
 export function Skeleton({ className }: { className?: string }) {
@@ -11,18 +12,20 @@ export function Skeleton({ className }: { className?: string }) {
   );
 }
 
-export function SwipeCardSkeleton() {
+/** Two homies over chai while something loads. It fades in after a moment, so a quick load never flashes it. */
+export function ChaiWait({ text, className }: { text: string; className?: string }) {
   return (
-    <div role="status" aria-label="Loading" className="flex h-full flex-col rounded-card bg-surface p-3 shadow-card">
-      <Skeleton className="h-[41%] rounded-panel" />
-      <div className="flex-1 space-y-4 p-3">
-        <Skeleton className="h-7 w-1/2" />
-        <Skeleton className="h-4 w-3/4" />
-        <div className="flex gap-2"><Skeleton className="h-8 w-24 rounded-full" /><Skeleton className="h-8 w-28 rounded-full" /></div>
-        <Skeleton className="h-8 w-3/4 rounded-full" />
-      </div>
+    <div role="status" aria-label="Loading" className={cn("flex animate-wait flex-col items-center justify-center px-6 text-center", className)}>
+      <ChaiSketch className="w-60 max-w-full" />
+      <p className="mt-6 font-display text-title font-semibold">Chai&apos;s on.</p>
+      <p className="mt-1 text-ink-soft">{text}</p>
     </div>
   );
+}
+
+/** The space a swipe card takes, with the sketch in it. */
+export function SwipeCardSkeleton({ text = "Finding your people..." }: { text?: string }) {
+  return <div className="h-full rounded-card bg-surface shadow-card"><ChaiWait text={text} className="h-full" /></div>;
 }
 
 export function RoomCardSkeleton() {

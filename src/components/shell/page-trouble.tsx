@@ -1,5 +1,6 @@
-import { CloudOff, UserRound } from "lucide-react";
+import { UserRound } from "lucide-react";
 import Link from "next/link";
+import { ChaiSketch } from "@/components/brand/chai-sketch";
 import { buttonClass } from "@/components/ui/button";
 import { EmptyState, Skeleton } from "@/components/ui/feedback";
 import { TryAgain } from "./try-again";
@@ -7,7 +8,7 @@ import { TryAgain } from "./try-again";
 /** What a page about me shows when it couldn't be read, or there is nobody signed in. */
 export function PageTrouble({ problem, what }: { problem: string; what: string }) {
   return problem === "unavailable"
-    ? <EmptyState icon={CloudOff} title={`We couldn't load ${what}`} body="Check your connection and try again." action={<TryAgain />} />
+    ? <EmptyState art={<ChaiSketch still className="w-52" />} title={`We couldn't load ${what}`} body="Check your connection and try again." action={<TryAgain />} />
     : <EmptyState icon={UserRound} title="Log in first" body={`You need an account to see ${what}.`} action={<Link href="/log-in" className={buttonClass()}>Log in</Link>} />;
 }
 /** Rows in the shape of a list, so nothing moves when it arrives. */

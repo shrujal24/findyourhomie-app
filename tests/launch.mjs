@@ -64,8 +64,8 @@ const tests = [
     const again = await open("/rooms");
     const second = await gone(again);
     const quick = Math.round(second.gone - second.play);
-    check("later launch: a little faster", quick < took - 300, `${quick} ms`);
-    check("later launch: still time to read the name", second.out - second.named > 1500, `${Math.round(second.out - second.named)} ms`);
+    check("later launch: gone in under 2 seconds", quick < 2000, `${quick} ms`);
+    check("later launch: the name is there from the start", second.named === undefined && second.out - second.play > 1100, `${Math.round(second.out - second.play)} ms`);
     check("later launch: a deep link opens its own page", new URL(again.url()).pathname === "/rooms");
     check("no errors or hydration warnings", errors.length === 0, errors[0] ?? "");
   },
@@ -103,7 +103,7 @@ const tests = [
   },
   async () => {
     const m = await fetch(`${base}/manifest.webmanifest`).then((r) => r.json());
-    check("installed app: green launch screen, opens at /", m.background_color === "#052B20" && m.start_url === "/" && m.display === "standalone");
+    check("installed app: green launch screen, opens on Homies", m.background_color === "#052B20" && m.start_url === "/homies" && m.display === "standalone");
     const html = await fetch(base).then((r) => r.text());
     const urls = [...html.matchAll(/href="(\/startup\/[^"]+)"/g)].map((x) => x[1]);
     const ok = await Promise.all([...new Set(urls)].map((u) => fetch(base + u).then((r) => r.ok)));

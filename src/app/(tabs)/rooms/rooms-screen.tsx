@@ -23,6 +23,7 @@ import { Button, buttonClass } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/feedback";
 import { ShareButton } from "@/components/ui/share-button";
 import { useToast } from "@/components/ui/toast";
+import { WhenIdle } from "@/components/ui/when-idle";
 import { filterRooms, NO_FILTERS } from "@/lib/filters";
 import { searchRooms } from "@/lib/search";
 import type { LifestyleId } from "@/lib/lifestyle";
@@ -132,6 +133,7 @@ export function RoomsScreen({ rooms: given, mine, ask }: { rooms: Room[]; mine?:
         </div>
       </div>
 
+      <WhenIdle now={open !== null || asking !== null || report !== null}>
       <BottomSheet
         glass open={open !== null} onClose={() => setOpen(null)} title={shown?.title ?? "Room"}
         footer={shown && (
@@ -155,6 +157,7 @@ export function RoomsScreen({ rooms: given, mine, ask }: { rooms: Room[]; mine?:
         onBack={asking ? () => bringBack(asking) : undefined}
       />
       <ReportThing what="room" id={concern?.id ?? ""} open={report !== null} onClose={() => setReport(null)} />
+      </WhenIdle>
     </div>
   );
 }

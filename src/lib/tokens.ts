@@ -20,7 +20,9 @@ export const LAUNCH = {
   "stay": 4700,
   "leave": 500,
   "logo": 600,
-  "max": 7000
+  "max": 7000,
+  "again": 1200,
+  "patience": 3000
 } as const;
 
 export const EASE = {

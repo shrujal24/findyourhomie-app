@@ -44,6 +44,8 @@
   --launch-leave: 500ms;
   --launch-logo: 600ms;
   --launch-max: 7000ms;
+  --launch-again: 1200ms;
+  --launch-patience: 3000ms;
   --nav-h: 68px;
   --sidebar-w: 264px;
   --tap: 44px;

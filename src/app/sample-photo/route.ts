@@ -10,5 +10,5 @@ export async function GET(request: Request) {
   if (!showSamplePhotos() || !config?.secretKey || !/^[1-9]\d?$/.test(n) || Number(n) > SAMPLE_PHOTOS.count) return noPhoto();
   if ("problem" in (await getDb())) return noPhoto();
   const server = createClient(config.url, config.secretKey, { auth: { persistSession: false, autoRefreshToken: false } });
-  return photoResponse(server.storage.from(SAMPLE_PHOTOS.folder), `${n}.jpg`, 3600);
+  return photoResponse(server.storage.from(SAMPLE_PHOTOS.folder), `${n}.jpg`, 7 * 24 * 3600);
 }

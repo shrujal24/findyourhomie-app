@@ -31,6 +31,8 @@ Look here before building anything. All of these are live, in every state, at `/
 | `useToast` | Short confirmations | info, success, error; one action |
 | `EmptyState` | Empty, error and offline | `icon` now, `art` for supplied characters |
 | `Skeleton`, `SwipeCardSkeleton`, `RoomCardSkeleton` | Loading | |
+| `ChaiWait`, `ChaiSketch` | Two homies over chai while a main page loads. `still` for "couldn't load" | |
+| `WhenIdle` | Starts closed sheets after the first screen has settled, or at once with `now` | |
 | `Photo` | Every photo. Reserves space, fades in, falls back | |
 | `Avatar` | People. Without a photo: a drawing for samples, a plain outline for real people | any size |
 | `Nobody` | The outline of a person, where a photo would be | |

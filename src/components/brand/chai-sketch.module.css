@@ -1,0 +1,13 @@
+/* Two homies over chai. They sip in turn while something loads. Only transform and opacity move. */
+.scene { overflow: visible; }
+.steam { animation: steam 2.4s ease-in-out calc(var(--n, 0) * 0.5s) infinite; }
+.sip { transform-box: fill-box; transform-origin: 50% 100%; animation: sip 4.8s ease-in-out infinite; }
+.sip.other { animation-name: sip-other; animation-delay: 2.4s; }
+.lean { transform-box: fill-box; transform-origin: 50% 100%; animation: lean 4.8s ease-in-out infinite; }
+.lean.other { animation-delay: 2.4s; }
+.still * { animation: none; }
+@keyframes steam { 0% { opacity: 0; transform: translateY(5px); } 45% { opacity: 1; } 100% { opacity: 0; transform: translateY(-7px); } }
+@keyframes sip { 0%, 12%, 52%, 100% { transform: none; } 24%, 40% { transform: translate(-13px, -13px) rotate(-16deg); } }
+@keyframes sip-other { 0%, 12%, 52%, 100% { transform: none; } 24%, 40% { transform: translate(13px, -13px) rotate(16deg); } }
+@keyframes lean { 0%, 50%, 100% { transform: none; } 24%, 38% { transform: scaleY(0.97); } }
+@media (prefers-reduced-motion: reduce) { .scene * { animation: none; } }

@@ -3,6 +3,7 @@ import { AppNav, Sidebar } from "@/components/shell/app-nav";
 import { ChatSync } from "@/components/chat/chat-sync";
 import { Moments } from "@/components/chat/match-moment";
 import { PushOffer } from "@/components/pwa/push-offer";
+import { WhenIdle } from "@/components/ui/when-idle";
 import { AppStateProvider } from "@/components/shell/app-state";
 
 // The (tabs) folder is a "route group": it shares this layout without adding to the URL.
@@ -16,7 +17,7 @@ export default function TabsLayout({ children }: { children: React.ReactNode }) 
         <main className="min-w-0 flex-1 pb-(--nav-space) lg:pb-0">{children}</main>
       </div>
       {/* After the page, like every other sheet. */}
-      <Suspense><Moments /><PushOffer /></Suspense>
+      <Suspense><WhenIdle><Moments /><PushOffer /></WhenIdle></Suspense>
     </AppStateProvider>
   );
 }
