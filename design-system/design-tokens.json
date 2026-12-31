@@ -5,6 +5,7 @@
       "forest": "#052B20",
       "gold": "#FFB800",
       "leaf": "#007D38",
+      "bright": "#00A04A",
       "mist": "#EDF5F0",
       "sage": "#CBDED3",
       "white": "#FFFFFF"
@@ -25,6 +26,7 @@
       "on-accent": "{forest}",
       "sage": "{sage}",
       "logo": "{leaf}",
+      "headline": "{bright}",
       "danger": "#C23A2B",
       "verified": "#0B6FB8"
     },

@@ -395,6 +395,24 @@ html[data-intro] .intro .intro-stage:active .intro-track { animation-play-state:
   box-shadow: inset 0 0 0 2px var(--accent), 0 4px 12px color-mix(in srgb, var(--accent) 22%, transparent);
 }
 
+/* A stroke of gold marker behind words, drawn once from left to right. For the welcome headline only: the words stay
+   forest green, because gold letters can't be read on white. */
+@utility gold-marker {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 58% -0.14em 0.06em;
+    border-radius: 0.12em;
+    background: var(--accent);
+    transform-origin: 0 50%;
+    animation: draw var(--motion-slow) var(--ease-out) var(--motion-base) backwards;
+  }
+}
+@keyframes draw { from { transform: scaleX(0); } }
+
 /* The parts of a screen arrive one just after another, all within half a second. */
 @utility stagger {
   & > * { animation: rise var(--motion-slow) var(--ease-out) backwards; }

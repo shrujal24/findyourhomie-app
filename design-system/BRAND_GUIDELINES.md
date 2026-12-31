@@ -25,6 +25,8 @@ not a rental board.
 - Never redraw, recolour, stretch or add effects to it. App icons put the circle on forest green.
 - Wordmark: Outfit 800, one word, lowercase. On forest green: "findyour" white, "homie" gold. On white: "findyour" forest
   green, "homie" #007D38, because gold can't be read on white.
+- The welcome headline is the one place for bright green #00A04A ("Good rooms.") and a gold marker stroke behind forest
+  green words ("Better roommates."). It is large text only: at small sizes this green is too light to read.
 
 Generated mockups often change the logo: the first Welcome handoff has a house in a square, the second
 a loose "h" with no circle. Those are mistakes, not brand changes. Always use the files.

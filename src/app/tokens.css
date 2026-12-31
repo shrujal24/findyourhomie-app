@@ -3,6 +3,7 @@
   --brand-forest: #052B20;
   --brand-gold: #FFB800;
   --brand-leaf: #007D38;
+  --brand-bright: #00A04A;
   --brand-mist: #EDF5F0;
   --brand-sage: #CBDED3;
   --brand-white: #FFFFFF;
@@ -22,6 +23,7 @@
   --on-accent: var(--brand-forest);
   --sage: var(--brand-sage);
   --logo: var(--brand-leaf);
+  --headline: var(--brand-bright);
   --danger: #C23A2B;
   --verified: #0B6FB8;
 
@@ -64,6 +66,7 @@
   --color-on-accent: var(--on-accent);
   --color-sage: var(--sage);
   --color-logo: var(--logo);
+  --color-headline: var(--headline);
   --color-danger: var(--danger);
   --color-verified: var(--verified);
 }
