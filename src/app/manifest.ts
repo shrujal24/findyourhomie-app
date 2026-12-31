@@ -16,10 +16,10 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: COLOR.primary,
     categories: ["lifestyle", "social"],
     icons: [
-      { src: "/icons/homie-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: "/icons/homie-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: "/icons/homie-maskable-192.png", sizes: "192x192", type: "image/png", purpose: "maskable" },
-      { src: "/icons/homie-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: "/icons/homie-192.png?v=2", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/icons/homie-512.png?v=2", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/icons/homie-maskable-192.png?v=2", sizes: "192x192", type: "image/png", purpose: "maskable" },
+      { src: "/icons/homie-maskable-512.png?v=2", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
   };
 }

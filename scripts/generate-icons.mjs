@@ -7,20 +7,21 @@ const LOGO = "public/brand/findyourhomie-logo.png"; // The white circle, 1120 px
 const { forest } = JSON.parse(readFileSync("design-system/design-tokens.json", "utf8")).color.brand;
 
 const round = (px, out) => sharp(LOGO).resize(px, px).png({ compressionLevel: 9 }).toFile(out);
-// iPhone and Android crop these to their own shape, so forest green fills the corners. The circle stays inside the
-// middle 80%, which is never cropped.
+// The h and its heart alone, on pure white to every edge: no circle and no green. iPhone and Android crop these to their own
+// shape, and the h stays well inside the middle 80%, which is never cropped.
+const mark = await sharp(await sharp(LOGO).flatten({ background: "white" }).toBuffer()).trim({ background: "white", threshold: 40 }).png().toBuffer();
 const fullBleed = async (px, out) => {
-  const logo = Math.round(px * 0.78);
-  await sharp({ create: { width: px, height: px, channels: 3, background: forest } })
-    .composite([{ input: await sharp(LOGO).resize(logo, logo).png().toBuffer() }])
+  const size = Math.round(px * 0.6);
+  await sharp({ create: { width: px, height: px, channels: 3, background: "white" } })
+    .composite([{ input: await sharp(mark).resize(size, size, { fit: "inside" }).png().toBuffer() }])
     .png({ compressionLevel: 9 })
     .toFile(out);
 };
 
 for (const dir of ["public/icons", "public/startup"]) mkdirSync(dir, { recursive: true });
 await Promise.all([
-  round(192, "public/icons/homie-192.png"),
-  round(512, "public/icons/homie-512.png"),
+  fullBleed(192, "public/icons/homie-192.png"),
+  fullBleed(512, "public/icons/homie-512.png"),
   fullBleed(192, "public/icons/homie-maskable-192.png"),
   fullBleed(512, "public/icons/homie-maskable-512.png"),
   round(64, "src/app/icon.png"),
