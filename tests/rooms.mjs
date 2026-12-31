@@ -7,7 +7,7 @@ import { CODE, startDbServer } from "./db-server.mjs";
 
 const PORT = Number(process.env.PORT ?? 3290), base = `http://localhost:${PORT}`;
 const supabase = await startDbServer(PORT + 100);
-const app = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(PORT)], { env: { ...process.env, SUPABASE_URL: `http://localhost:${PORT + 100}`, SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test", SUPABASE_SECRET_KEY: "sb_secret_test", VERCEL_ENV: "production", ACCOUNT_PREVIEW: "", SAMPLE_HOMIES: "off" }, stdio: process.env.SHOW ? "inherit" : "ignore" });
+const app = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(PORT)], { env: { ...process.env, SUPABASE_URL: `http://localhost:${PORT + 100}`, SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test", PUSH_PRIVATE_KEY: "", SUPABASE_SECRET_KEY: "sb_secret_test", VERCEL_ENV: "production", ACCOUNT_PREVIEW: "", SAMPLE_HOMIES: "off" }, stdio: process.env.SHOW ? "inherit" : "ignore" });
 for (let i = 0; i < 100 && !(await fetch(`${base}/offline`).then((r) => r.ok, () => false)); i++) await new Promise((r) => setTimeout(r, 200));
 const browser = await chromium.launch({ channel: "chrome" });
 let failed = 0, pages = [];

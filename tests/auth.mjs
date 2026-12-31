@@ -18,7 +18,7 @@ async function world(env = {}) {
   const port = nextPort++;
   const supabase = await startAuthServer(port + 100);
   const app = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(port)], {
-    env: { ...process.env, SUPABASE_URL: `http://localhost:${port + 100}`, SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test", SUPABASE_SECRET_KEY: "sb_secret_test", GOOGLE_CLIENT_ID: "", GOOGLE_CLIENT_SECRET: "", ...env },
+    env: { ...process.env, SUPABASE_URL: `http://localhost:${port + 100}`, SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test", PUSH_PRIVATE_KEY: "", SUPABASE_SECRET_KEY: "sb_secret_test", GOOGLE_CLIENT_ID: "", GOOGLE_CLIENT_SECRET: "", ...env },
     stdio: ["ignore", "pipe", "pipe"],
   });
   let output = "";
@@ -365,7 +365,7 @@ async function stayingIn() {
 }
 
 async function notConnected() {
-  const w = await world({ SUPABASE_URL: "", SUPABASE_PUBLISHABLE_KEY: "", SUPABASE_SECRET_KEY: "", VERCEL_ENV: "production", ACCOUNT_PREVIEW: "" });
+  const w = await world({ SUPABASE_URL: "", SUPABASE_PUBLISHABLE_KEY: "", PUSH_PRIVATE_KEY: "", SUPABASE_SECRET_KEY: "", VERCEL_ENV: "production", ACCOUNT_PREVIEW: "" });
   await w.page.goto(`${w.base}/account-preview`);
   check("production: the approval preview doesn't exist", !(await w.page.getByText("Sample only").count()));
   await w.page.goto(`${w.base}/`);

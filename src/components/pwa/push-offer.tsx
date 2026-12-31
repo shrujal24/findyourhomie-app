@@ -6,7 +6,8 @@ import { useEffect, useState } from "react";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
-import { takeOffer, turnOnPush, usePush } from "./push";
+import { useChats } from "@/components/chat/store";
+import { askAfterLogin, takeOffer, turnOnPush, usePush } from "./push";
 
 const PLACES = ["/homies", "/rooms", "/chats", "/stories", "/me"];
 
@@ -26,29 +27,44 @@ export function useTurnOn() {
   return { busy, turnOn };
 }
 
-/** Asks once there is something to hear about: after a match or a room request, never on arrival. At most every two weeks. */
+/** Only signed-out people see these, so whoever opens the app next has just logged in. */
+const SIGNED_OUT = ["/", "/log-in", "/sign-up"];
+export function LoginWatch() {
+  const pathname = usePathname();
+  useEffect(() => { if (SIGNED_OUT.includes(pathname)) askAfterLogin(); }, [pathname]);
+  return null;
+}
+
+const WORDS = {
+  login: { title: "Turn on notifications?", yes: "Yes, turn on", no: "No, thanks", body: "Know right away when you get a match, a message or a room request, even when the app is closed. Your phone will ask you to allow it." },
+  reply: { title: "Want to know when they reply?", yes: "Turn on notifications", no: "Not now", body: "We'll tell you about matches, messages and room requests, even when the app is closed. You can turn this off in Settings." },
+};
+
+/** Asks once after every login, while they are off (Shrujal's choice). Someone who stays logged in is asked again after a match or a room request, at most every two weeks. */
 export function PushOffer() {
-  const pathname = usePathname(), push = usePush(), { busy, turnOn } = useTurnOn();
+  const pathname = usePathname(), push = usePush(), { me } = useChats(), { busy, turnOn } = useTurnOn();
   const [openOn, setOpenOn] = useState<string | null>(null);
+  const [why, setWhy] = useState<keyof typeof WORDS>("login"), words = WORDS[why];
   useEffect(() => {
-    if (push !== "off") return;
+    if (push !== "off" || !me) return;
     let touched = 0;
     const touch = () => { touched = Date.now(); };
     addEventListener("pointerdown", touch, true);
     // It must not land under a finger, over another sheet, or while someone types.
     const timer = setInterval(() => {
-      if (Date.now() - touched < 1500 || document.hidden || !PLACES.includes(location.pathname) || document.querySelector("dialog[open]") || document.activeElement?.matches("input, textarea, select")) return;
-      if (takeOffer()) setOpenOn(location.pathname);
+      if (Date.now() - touched < 1500 || document.hidden || document.documentElement.dataset.launch !== undefined || !PLACES.includes(location.pathname) || document.querySelector("dialog[open]") || document.activeElement?.matches("input, textarea, select")) return;
+      const reason = takeOffer();
+      if (reason) { setWhy(reason); setOpenOn(location.pathname); }
     }, 700);
     return () => { clearInterval(timer); removeEventListener("pointerdown", touch, true); };
-  }, [push]);
+  }, [push, me]);
   const close = () => setOpenOn(null);
   return (
     <BottomSheet
-      open={openOn !== null && openOn === pathname} onClose={close} title="Want to know when they reply?" glass
-      footer={<><Button full size="lg" loading={busy} icon={<BellRing size={20} className="animate-swing" aria-hidden="true" />} onClick={async () => { await turnOn(); close(); }}>Turn on notifications</Button><Button variant="ghost" full className="mt-2" disabled={busy} onClick={close}>Not now</Button></>}
+      open={openOn !== null && openOn === pathname} onClose={close} title={words.title} glass
+      footer={<><Button full size="lg" loading={busy} icon={<BellRing size={20} className="animate-swing" aria-hidden="true" />} onClick={async () => { await turnOn(); close(); }}>{words.yes}</Button><Button variant="ghost" full className="mt-2" disabled={busy} onClick={close}>{words.no}</Button></>}
     >
-      <p>We&apos;ll tell you about matches, messages and room requests, even when the app is closed. You can turn this off in Settings.</p>
+      <p>{words.body}</p>
     </BottomSheet>
   );
 }

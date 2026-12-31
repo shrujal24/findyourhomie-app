@@ -2,7 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, useTransition } from "react";
-import { turnOnPush } from "@/components/pwa/push";
+import { askedPush, turnOnPush } from "@/components/pwa/push";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/feedback";
 import { addPhoto, removePhoto, saveAbout, saveAboutMe, saveBudget, saveDealBreakers, saveFood, saveHabit, saveIntents, saveLanguages, saveRent, saveRoomWhere, saveWhen, saveWhere, saveWork, setMainPhoto } from "@/lib/onboarding/actions";
@@ -272,7 +272,7 @@ export function NotificationsStep(props: Props) {
   const { frame: { onBack }, progress } = useStep("notifications", props, ALL_SET);
   const [asking, setAsking] = useState(false);
   // Replaces this page, so Back from the end never lands on a question that is already settled.
-  const leave = () => router.replace(ALL_SET);
+  const leave = () => { askedPush(); router.replace(ALL_SET); };
   const settled = canAsk === false && !asking;
   useEffect(() => { if (settled) router.replace(ALL_SET); }, [settled, router]);
   if (canAsk === null || settled) return <StepSkeleton kind="notifications" />;

@@ -97,12 +97,23 @@ const QUIET_KEY = "fyh-push-quiet-until", QUIET_DAYS = 14;
 let wanted = false;
 /** Something worth hearing about has just begun, such as a match or a room request. `PushOffer` waits for a calm moment to ask. */
 export function offerPush() { wanted = true; }
-export function takeOffer() {
-  if (!wanted || state !== "off" || Notification.permission !== "default") return false;
+/** Why to ask right now, or null. Counts as asked, so call it only when the question really opens. */
+export function takeOffer(): "login" | "reply" | null {
+  if (state !== "off") return null;
   try {
-    if (Number(localStorage.getItem(QUIET_KEY)) > Date.now()) { wanted = false; return false; }
+    const login = !localStorage.getItem(ASKED_KEY);
+    if (!login) {
+      if (!wanted) return null;
+      wanted = false;
+      if (Notification.permission !== "default" || Number(localStorage.getItem(QUIET_KEY)) > Date.now()) return null;
+    }
     localStorage.setItem(QUIET_KEY, String(Date.now() + QUIET_DAYS * 86_400_000));
-  } catch { return false; }
-  wanted = false;
-  return true;
+    askedPush();
+    return login ? "login" : "reply";
+  } catch { return null; }
 }
+
+/** Set once someone has been asked since they logged in. The pages for signed-out people clear it, so every login asks again. */
+const ASKED_KEY = "fyh-push-asked";
+export function askedPush() { try { localStorage.setItem(ASKED_KEY, "1"); } catch { /* Private browsing: nothing to remember. */ } }
+export function askAfterLogin() { try { localStorage.removeItem(ASKED_KEY); } catch { /* As above. */ } }

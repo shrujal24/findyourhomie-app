@@ -9,7 +9,7 @@ import { idOf, startAuthServer } from "./auth-server.mjs";
 const PORT = Number(process.env.PORT ?? 3280), base = `http://localhost:${PORT}`;
 const supabase = await startAuthServer(PORT + 100);
 const start = (port, more) => spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(port)], {
-  env: { ...process.env, SUPABASE_URL: `http://localhost:${PORT + 100}`, SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test", SUPABASE_SECRET_KEY: "sb_secret_test", VERCEL_ENV: "production", ACCOUNT_PREVIEW: "", ...more }, stdio: "ignore",
+  env: { ...process.env, SUPABASE_URL: `http://localhost:${PORT + 100}`, SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test", PUSH_PRIVATE_KEY: "", SUPABASE_SECRET_KEY: "sb_secret_test", VERCEL_ENV: "production", ACCOUNT_PREVIEW: "", ...more }, stdio: "ignore",
 });
 const up = async (port) => { for (let i = 0; i < 100 && !(await fetch(`http://localhost:${port}/offline`).then((r) => r.ok, () => false)); i++) await new Promise((r) => setTimeout(r, 200)); };
 const app = start(PORT, { SAMPLE_HOMIES: "off" });

@@ -33,11 +33,12 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms)), until = async (what,
 const LIFE = { intents: ["need"], born: "2000-01-01", areas: ["brampton"], budget_min: 700, budget_max: 1000, food: ["veg"], languages: ["english"], bedtime: "early", tidiness: "super" };
 
 /** Someone on their own phone. The browser's question and address are stand-ins, everything after that is real. */
-async function person(email, at) {
+async function person(email, at, asked = true) {
   const pair = createECDH("prime256v1"), auth = randomBytes(16), path = `/phone/${email}`, phone = { pair, auth, notes: [], answer: 201 };
   pair.generateKeys(); phones.set(path, phone);
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", hasTouch: true });
-  await context.addInitScript(([endpoint, p256dh, secret]) => {
+  await context.addInitScript(([endpoint, p256dh, secret, asked]) => {
+    if (asked) localStorage.setItem("fyh-push-asked", "1");
     sessionStorage.setItem("fyh-launched", "1"); sessionStorage.setItem("fyh-intro", "1");
     localStorage.setItem("fyh-quick", JSON.stringify({ day: new Date().toDateString(), asked: 99, later: {} }));
     const has = (v) => (v === undefined ? localStorage.getItem("phone") : v ? localStorage.setItem("phone", "1") : localStorage.removeItem("phone"));
@@ -45,7 +46,7 @@ async function person(email, at) {
     Object.defineProperty(navigator.serviceWorker, "ready", { get: async () => ({ pushManager: { getSubscription: async () => (has() ? phone : null), subscribe: async () => { has(true); return phone; } } }) });
     Object.defineProperty(Notification, "permission", { get: () => localStorage.getItem("said") ?? "default" });
     Notification.requestPermission = async () => { localStorage.setItem("said", "granted"); return "granted"; };
-  }, [`http://localhost:${PORT + 200}${path}`, pair.getPublicKey().toString("base64url"), auth.toString("base64url")]);
+  }, [`http://localhost:${PORT + 200}${path}`, pair.getPublicKey().toString("base64url"), auth.toString("base64url"), asked]);
   const page = await context.newPage(); page.setDefaultTimeout(10_000);
   page.on("pageerror", (e) => check(`no page error (${e.message.slice(0, 200)})`, false));
   await page.goto(`${base}/log-in`); await page.waitForTimeout(500);
@@ -109,6 +110,18 @@ try {
   await wait(2500); check("offer: not on arrival", !(await offer.isVisible()));
   await t.tap("Homie"); await t.tap("Keep swiping"); check("offer: after a match", await offer.waitFor().then(() => true, () => false));
   await offer.getByRole("button", { name: "Turn on notifications" }).click(); check("offer: turns them on", (await t.says("Notifications are on.")) && (await t.device()) === 1);
+
+  // After every login: no, then yes the next time.
+  await supabase.add("uma@example.com", { ...LIFE, name: "Uma" });
+  const u = await person("uma@example.com", "/homies", false), ask = u.page.getByRole("dialog", { name: "Turn on notifications?" }), comes = () => ask.waitFor({ timeout: 9000 }).then(() => true, () => false);
+  check("login: asks yes or no", await comes()); await wait(600); await u.page.screenshot({ path: ".screens/push-login.png" });
+  await u.tap("No, thanks"); await u.page.reload(); await wait(4000);
+  check("login: no means no until the next login", !(await ask.isVisible()) && (await u.device()) === 0);
+  await u.page.goto(`${base}/me/settings`); await u.tap("Log out"); await u.page.waitForURL(`${base}/`); await u.page.goto(`${base}/log-in`); await wait(500);
+  await u.page.getByLabel("Email", { exact: true }).fill("uma@example.com"); await u.page.getByLabel("Password", { exact: true }).fill("chai-and-samosa"); await u.tap("Log in"); await u.page.waitForURL(`${base}/homies`);
+  check("login: asks again after logging in again", await comes());
+  await u.tap("Yes, turn on"); check("login: yes turns them on", (await u.says("Notifications are on.")) && (await until(async () => (await u.device()) === 1)));
+  await u.page.reload(); await wait(4000); check("login: not asked while they are on", !(await ask.isVisible()));
 } catch (e) { check(`ran to the end (${e.message.slice(0, 300)})`, false); }
 
 // The service worker itself, in a real browser: shows what arrives, and refuses to lead anywhere else.

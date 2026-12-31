@@ -8,7 +8,7 @@ import { idOf, startAuthServer } from "./auth-server.mjs";
 const PORT = 3260, base = `http://localhost:${PORT}`;
 const supabase = await startAuthServer(PORT + 100);
 const app = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(PORT)], {
-  env: { ...process.env, SUPABASE_URL: `http://localhost:${PORT + 100}`, SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test", SUPABASE_SECRET_KEY: "sb_secret_test", VERCEL_ENV: "production", ACCOUNT_PREVIEW: "" },
+  env: { ...process.env, SUPABASE_URL: `http://localhost:${PORT + 100}`, SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test", PUSH_PRIVATE_KEY: "", SUPABASE_SECRET_KEY: "sb_secret_test", VERCEL_ENV: "production", ACCOUNT_PREVIEW: "" },
   stdio: "ignore",
 });
 const browser = await chromium.launch({ channel: "chrome" });

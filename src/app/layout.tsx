@@ -3,6 +3,7 @@ import { DM_Sans, Outfit } from "next/font/google";
 import { Suspense } from "react";
 import { SplashScreen } from "@/components/launch/splash-screen";
 import { InstallPrompt } from "@/components/pwa/install-prompt";
+import { LoginWatch } from "@/components/pwa/push-offer";
 import { ServiceWorker } from "@/components/pwa/service-worker";
 import { ToastProvider } from "@/components/ui/toast";
 import { STARTUP_IMAGES } from "@/lib/startup-images";
@@ -34,7 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-dvh">
         <SplashScreen><ToastProvider>{children}</ToastProvider></SplashScreen>
         {/* It reads the address, which static pages only know once they are in the browser. */}
-        <Suspense><InstallPrompt /></Suspense>
+        <Suspense><InstallPrompt /><LoginWatch /></Suspense>
         <ServiceWorker />
       </body>
     </html>
