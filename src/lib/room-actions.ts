@@ -5,6 +5,7 @@ import { randomUUID } from "node:crypto";
 import { call, done, jpegIn } from "./call";
 import { isId } from "./chat";
 import { getDb, type Db } from "./db";
+import { pushAfter } from "./push";
 import { today, promptProblem, tidy } from "./onboarding/questions";
 import { firstGap, NOTE_MAX, readDraft, rowOf, type AskResult, type PublishResult, type RoomDraft, type RoomStatus } from "./rooms";
 
@@ -22,7 +23,9 @@ export async function requestRoom(target: unknown, note: unknown): Promise<AskRe
   const words = tidy(note, NOTE_MAX);
   if (!isId(target) || promptProblem(words)) return "failed";
   const answer = await call("request_room", { target, words });
-  return "problem" in answer ? (answer.problem === "signed_out" ? "signed_out" : "failed") : (answer.data as AskResult);
+  if ("problem" in answer) return answer.problem === "signed_out" ? "signed_out" : "failed";
+  if (answer.data === "sent") pushAfter("news", true);
+  return answer.data as AskResult;
 }
 /** "late" means the owner has already answered. */
 export async function withdrawRequest(target: unknown): Promise<"done" | "late" | "failed"> {
@@ -33,7 +36,10 @@ export async function withdrawRequest(target: unknown): Promise<"done" | "late" 
 export async function answerRequest(target: unknown, yes: unknown): Promise<{ result: "accepted"; match: string } | { result: "closed" | "gone" | "failed" }> {
   if (!isId(target) || typeof yes !== "boolean") return { result: "failed" };
   const answer = await call("answer_request", { target, yes });
-  return "problem" in answer ? { result: "failed" } : (answer.data as { result: "accepted"; match: string });
+  if ("problem" in answer) return { result: "failed" };
+  const result = answer.data as { result: "accepted"; match: string };
+  if (result.result === "accepted") pushAfter("news");
+  return result;
 }
 
 const ownFile = (db: Db, path: string) => new RegExp(`^${db.userId}/[0-9a-f-]{36}\\.jpg$`).test(path);

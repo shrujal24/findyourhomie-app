@@ -158,10 +158,10 @@ async function asking() {
   check("ask: says it was sent", await s.says("Request sent. Ojas has 48 hours to answer.")); check("room page: remembers", await s.says(/They have 48 hours/));
   await o.tap(/^Rooms/, false); check("ask: the owner sees it", (await o.says("Hi! I make great chai.", 12_000)) && (await o.says("Sana, 26")) && await o.says(/4[78]h \d+m left/));
   await o.page.getByRole("button", { name: "See Sana's profile" }).click(); check("ask: no private details", !/Secret|2000/.test(await o.page.locator("dialog[open]").innerText())); await o.page.keyboard.press("Escape"); await o.page.waitForTimeout(400);
-  await o.tap("Accept Sana"); check("answer: says yes", await o.says("You and Sana can chat now.")); await o.tap("Say hi"); await o.page.waitForURL("**/chats/*");
+  await o.tap("Accept Sana"); check("answer: says yes", (await o.says("It's a yes")) && await o.says(/You and Sana can chat about Sunny room now/)); await o.link("Send a message").click(); await o.page.waitForURL("**/chats/*");
   check("chat: shows the room, and room questions", (await o.says("Sunny room")) && await o.says("Hi! When would you like to see the room?"));
   await o.page.getByRole("textbox", { name: /^Message / }).fill("Come by on Sunday"); await o.tap("Send");
-  await s.go("/chats"); await s.tap(/^Rooms/, false); check("answer: the seeker can say hi", (await s.says("Accepted, say hi", 12_000)) && await s.says("Come by on Sunday", 12_000));
+  await s.go("/chats"); check("answer: celebrated with the seeker", await s.says(/Ojas said yes about Sunny room/)); await s.tap("Later"); await s.page.waitForTimeout(500); await s.tap(/^Rooms/, false); check("answer: the seeker can say hi", (await s.says("Accepted, say hi", 12_000)) && await s.says("Come by on Sunday", 12_000));
   await s.go(`/r/${room}`); check("room page: says they said yes", await s.says("They said yes. Open chat"));
   // A whole place hides age and lifestyle.
   await s.go(`/r/${house}`); await s.tap("Ask about this room"); await s.tap("Send request"); await s.says(/Request sent/); await o.go("/chats"); await o.tap(/^Rooms/, false); await o.says("Whole house", 12_000);
@@ -191,7 +191,7 @@ async function asking() {
 async function stories() {
   const [x, y] = [await supabase.add("asha@example.com", { ...LIFE, name: "Asha" }), await supabase.add("bela@example.com", { ...LIFE, name: "Bela" })].sort();
   await supabase.add("cara@example.com", { ...LIFE, name: "Cara" });
-  await supabase.rows("insert into public.matches (a, b) values ($1, $2)", [x, y]);
+  await supabase.rows("insert into public.matches (a, b, a_seen, b_seen) values ($1, $2, true, true)", [x, y]);
   const a = await open("/share-story", "asha@example.com"), { page } = a;
   await a.says("How did you find"); await a.tap("Share story"); check("story: says what's missing", (await a.says("Give it a short title.")) && await a.says("Pick a city from the list."));
   await page.getByLabel("Title").fill("We bonded over chai"); await page.getByRole("textbox", { name: "Your story" }).fill("We matched on a Tuesday and moved in by the weekend."); await page.getByLabel("City", { exact: true }).fill("Brampton"); await a.pick("Chai buddies");

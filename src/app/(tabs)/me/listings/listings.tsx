@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronRight, CircleCheck, Eye, EllipsisVertical, Pause, Pencil, Play, Share2, Trash2 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -21,6 +22,7 @@ import { money } from "@/lib/filters";
 import { deleteRoom, setRoomStatus } from "@/lib/room-actions";
 import type { Listing, RoomStatus } from "@/lib/rooms";
 import { useLast } from "@/lib/use-last";
+import keys from "../../../../../designs/05-forest/assets/clay/key.png";
 
 const STATUS: Record<RoomStatus, { label: string; look: string }> = { active: { label: "Active", look: "bg-sage" }, paused: { label: "Paused", look: "bg-surface-warm" }, filled: { label: "Filled", look: "bg-surface-soft" } };
 type Change = { status?: RoomStatus; gone?: boolean };
@@ -66,7 +68,7 @@ export function Listings({ listings }: { listings: Listing[] }) {
   if (mine.length === 0 && !party) return <EmptyState art={<ClayArt name="bed" />} title="No rooms posted yet" body="Have a room to fill? It takes about three minutes." action={post} />;
   return (
     <>
-      <ul className="grid gap-4 xl:grid-cols-2 xl:items-start">
+      <ul className="stagger grid gap-4 xl:grid-cols-2 xl:items-start">
         {mine.map((l) => {
           const { room, status, views, hidden } = l, waiting = incoming.filter((r) => r.roomId === room.id).length;
           return (
@@ -109,7 +111,7 @@ export function Listings({ listings }: { listings: Listing[] }) {
       </BottomSheet>
       <BottomSheet open={party !== null} onClose={() => setParty(null)} title="Room filled!" footer={<div className="flex gap-3"><Button variant="secondary" className="flex-1" onClick={() => setParty(null)}>Not now</Button><Link href="/share-story" className={cn(buttonClass(), "flex-1")}>Share your story</Link></div>}>
         <div className="flex flex-col items-center text-center">
-          <div className="py-12"><div className="relative isolate my-12">{party && <Confetti />}<span className="grid size-24 place-items-center rounded-full bg-sage text-ink"><CircleCheck size={48} strokeWidth={1.75} aria-hidden="true" /></span></div></div>
+          <div className="py-12"><div className="relative isolate my-12">{party && <><Confetti /><Image src={keys} alt="" loading="eager" sizes="112px" className="w-28 animate-land" /></>}</div></div>
           <p>Congratulations! How did you find your homie? Your story helps the next person feel sure.</p>
         </div>
       </BottomSheet>

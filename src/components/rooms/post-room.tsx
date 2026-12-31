@@ -1,6 +1,7 @@
 "use client";
 
-import { ChevronRight, CircleCheck, CircleHelp, ClipboardPaste, MapPin, Minus, Plus, TrainFront } from "lucide-react";
+import { ChevronRight, CircleHelp, ClipboardPaste, MapPin, Minus, Plus, TrainFront } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
@@ -28,6 +29,7 @@ import { addRoomPhoto, dropRoomPhoto, publishRoom } from "@/lib/room-actions";
 import { withPost } from "@/lib/read-post";
 import { toRoom, type RoomRow } from "@/lib/room-view";
 import { ABOUT_MAX, FEATURES, fileSrc, firstGap, isWholeKind, KINDS, kindOf, PEOPLE_MAX, PLACE_MAX, readDraft, ROOM_PHOTOS, RULES, rowOf, startTitle, STAY_NAMES, stepsFor, TITLE, wrongIn, type PublishResult, type RoomDraft, type RoomStep } from "@/lib/rooms";
+import house from "../../../designs/05-forest/assets/clay/house.png";
 import { PastePost } from "./paste-post";
 
 const TITLES: Record<RoomStep, string> = { type: "What are you\nrenting out?", place: "Where is it?", details: "The details", photos: "Show it off", household: "Who lives\nthere now?", preview: "Ready to post?" };
@@ -254,7 +256,7 @@ function Dollars({ value, onChange, ...rest }: DollarsProps) {
 function Posted({ draft }: { draft: RoomDraft }) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-[30rem] flex-col items-center justify-center px-(--gutter) py-8 text-center">
-      <div className="pb-12"><div className="relative isolate my-12"><Confetti /><span className="grid size-24 animate-lift place-items-center rounded-full bg-sage"><CircleCheck size={48} strokeWidth={1.75} aria-hidden="true" /></span></div></div>
+      <div className="pb-12"><div className="relative isolate my-12"><Confetti /><Image src={house} alt="" loading="eager" sizes="128px" className="w-32 animate-land" /></div></div>
       <h1 className="text-display leading-tight font-bold">Your room is live</h1>
       <p className="mt-3 text-lead">When someone asks about it, you&apos;ll see them in Chats. You have 48 hours to answer each one.</p>
       <div className="mt-8 grid w-full gap-3">

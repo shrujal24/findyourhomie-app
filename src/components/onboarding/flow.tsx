@@ -2,6 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, useTransition } from "react";
+import { turnOnPush } from "@/components/pwa/push";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/feedback";
 import { addPhoto, removePhoto, saveAbout, saveAboutMe, saveBudget, saveDealBreakers, saveFood, saveHabit, saveIntents, saveLanguages, saveRent, saveRoomWhere, saveWhen, saveWhere, saveWork, setMainPhoto } from "@/lib/onboarding/actions";
@@ -278,7 +279,8 @@ export function NotificationsStep(props: Props) {
   const allow = async () => {
     setAsking(true);
     // Yes or no, it is their choice and the phone remembers it. We only move on.
-    try { await Notification.requestPermission(); } catch { /* Some browsers won't show the question at all. */ }
+    // The last part talks to our server. It can finish while they move on.
+    await Promise.race([turnOnPush(), new Promise((done) => setTimeout(done, 1500))]);
     leave();
   };
   return <NotificationsQuestion onBack={onBack} progress={progress} saving={asking} onAllow={allow} onLater={leave} />;

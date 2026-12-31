@@ -54,7 +54,8 @@ export function HomiePage({ open, onClose, homie, mine, more, safety, footer }: 
                 <h2 id={title} tabIndex={-1} className="flex items-center gap-2 text-display font-bold outline-none"><span className="truncate">{nameAge(homie)}</span>{homie.verified && <Verified />}</h2>
                 <div className="flex items-end justify-between gap-3">
                 <div className="min-w-0">
-                  {homie.headline && <p className="mt-1 text-pretty">{homie.headline}</p>}
+                  {/* A real person's own lines are further down, all of them. */}
+                  {homie.sample && homie.headline && <p className="mt-1 text-pretty">{homie.headline}</p>}
                   <p className="mt-1 flex items-start gap-1 text-body"><MapPin size={18} className="mt-1 shrink-0" aria-hidden="true" />{homie.area}</p>
                 </div>
                 {homie.match !== null && <MatchScore value={homie.match} />}

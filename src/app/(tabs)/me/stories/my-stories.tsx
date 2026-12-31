@@ -43,7 +43,7 @@ export function MyStories({ stories }: { stories: MyStory[] }) {
   if (list.length === 0) return <EmptyState art={<ClayArt name="partyHats" />} title="No stories yet" body="Stories you share, or that name you, show up here." action={share} />;
   return (
     <>
-      <ul className="space-y-4">
+      <ul className="stagger space-y-4">
         {list.map((s) => (
           <li key={s.id} className="rounded-card bg-surface p-4 shadow-card">
             <p className="mb-2 text-small font-semibold text-primary">{state(s)}</p>

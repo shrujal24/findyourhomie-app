@@ -199,3 +199,13 @@ functions that check who is asking. Owners can read and change only their own li
 
 These rules have browser tests that run on the real database scripts, without Supabase: `npm i --no-save @electric-sql/pglite`,
 then `npm run build` and `npm run test:rooms`.
+
+## Phone notifications
+
+1. Paste `supabase/migrations/20261230100000_phone_notifications.sql` into Supabase, SQL Editor, and run it.
+2. Run `npm run push:key`. It adds `PUSH_PRIVATE_KEY` to `.env.local` and never prints it.
+3. Copy that value into Vercel, Environment Variables, as `PUSH_PRIVATE_KEY`, marked Sensitive, then redeploy.
+   Until it is there, the app doesn't offer notifications.
+
+Keep the same key. A new one turns notifications off for everyone until they next open the app. iPhones allow
+notifications only when the app was added to the home screen and opened from there.

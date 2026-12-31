@@ -42,6 +42,45 @@
   /* A sliding pill stretches along its path, then settles. */
   --animate-stretch: stretch var(--motion-base) var(--ease-out);
 
+  /* A clay object drops in, squashes a little and settles. */
+  --animate-land: land calc(var(--motion-slow) * 1.5) var(--ease-out) backwards;
+  /* A bell or a key swings to a rest. */
+  --animate-swing: swing calc(var(--motion-slow) * 1.75) ease-out;
+  /* One happy beat, for something just saved, liked or chosen. */
+  --animate-beat: beat var(--motion-slow) var(--ease-out);
+  /* The first card of a deck is dealt. */
+  --animate-deal: deal var(--motion-slow) var(--ease-glide) backwards;
+  /* Two people come together. */
+  --animate-meet-left: meet-left calc(var(--motion-slow) * 1.5) var(--ease-glide) backwards;
+  --animate-meet-right: meet-right calc(var(--motion-slow) * 1.5) var(--ease-glide) backwards;
+
+  @keyframes land {
+    from { transform: translateY(-26px) rotate(-5deg); }
+    45% { transform: translateY(2px) scale(1.07, 0.92); }
+    72% { transform: translateY(-3px) scale(0.98, 1.03); }
+  }
+  @keyframes swing {
+    from { transform: rotate(0); }
+    18% { transform: rotate(15deg); }
+    38% { transform: rotate(-12deg); }
+    58% { transform: rotate(8deg); }
+    78% { transform: rotate(-4deg); }
+    to { transform: rotate(0); }
+  }
+  @keyframes beat {
+    30% { transform: scale(0.8); }
+    65% { transform: scale(1.22); }
+  }
+  @keyframes deal {
+    from { opacity: 0; transform: translateY(28px) rotate(-2deg) scale(0.97); }
+  }
+  @keyframes meet-left {
+    from { opacity: 0; transform: translateX(-72px) rotate(-14deg); }
+  }
+  @keyframes meet-right {
+    from { opacity: 0; transform: translateX(72px) rotate(14deg); }
+  }
+
   @keyframes stretch {
     40% { transform: scale(1.07, 0.93); }
   }
@@ -403,6 +442,8 @@ html[data-intro] .intro .intro-stage:active .intro-track { animation-play-state:
     radial-gradient(closest-side, color-mix(in srgb, var(--accent) 16%, transparent), transparent) calc(100% + 160px) calc(100% + 130px) / 440px 400px no-repeat,
     var(--canvas);
 }
+/* The confetti waits until the two have met. */
+.moment-party { --after: var(--motion-slow); }
 .moment[open] { animation: rise var(--motion-slow) var(--ease-out) both; }
 .moment::backdrop { background: var(--scrim); }
 @media (min-width: 768px) {

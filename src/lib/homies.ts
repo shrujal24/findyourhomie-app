@@ -20,7 +20,10 @@ export type Row = {
   id: string; name: string; age: number | null; photo: string | null; photo_hue: number | null; areas: string[]; budget_min: number | null; budget_max: number | null;
   food: string[] | null; languages: string[] | null; bedtime: string | null; tidiness: string | null; guests: string | null; smoking: string | null; pets: string | null; work_from: string | null; gender: string | null;
   move_when: string | null; move_date: string | null;
+  /** The first line they finished about themselves, in the deck only. */
+  line_about?: string | null; line?: string | null;
 };
+const LINES: Record<string, string> = { roommate: "I'm the roommate who", sunday: "My perfect Sunday:", meal: "My go-to meal:" };
 export type HomieFeed = {
   /** Real people first, then labelled samples while there are few of them. */
   homies: Homie[];
@@ -57,6 +60,7 @@ export function toHomie(row: Row, me: Living): { homie: Homie; living: Living } 
   return { living: them, homie: {
     id: row.id, name: row.name, age: row.age, area: placeNames(areas), spots: areas.map(spotOf), budget: them.budget, moveIn: moveIn(row),
     match: matchScore(me, them), verified: false, lifestyle: traitsOf(them), habits: them.habits, gender: isGender(row.gender) && row.gender !== "unsaid" ? row.gender : undefined,
+    headline: row.line && row.line_about && LINES[row.line_about] ? `${LINES[row.line_about]} ${row.line}` : undefined,
     photo: file ? { src: `/homie-photo?of=${row.id}&v=${file}`, direct: true, hue: row.photo_hue ?? undefined } : undefined,
   } };
 }

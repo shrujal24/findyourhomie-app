@@ -12,7 +12,7 @@ const b64 = (v) => Buffer.from(JSON.stringify(v)).toString("base64url");
 const NAME = /^[a-z_]+$/;
 
 const SETUP = `create role anon; create role authenticated; create role service_role; create schema auth; create schema storage;
-grant usage on schema auth, storage, public to anon, authenticated;
+grant usage on schema auth, storage, public to anon, authenticated, service_role;
 create table auth.users (id uuid primary key, email text, created_at timestamptz default now(), last_sign_in_at timestamptz);
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.me', true), '')::uuid $$;
 create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
@@ -26,8 +26,8 @@ export async function startDbServer(port) {
   for (const file of readdirSync("supabase/migrations").sort()) await db.exec(readFileSync(`supabase/migrations/${file}`, "utf8"));
   const functions = new Map((await db.query(`select p.proname as name, p.proretset as many, p.prorettype = 'void'::regtype as nothing, coalesce(p.proargnames, '{}') as names, (select coalesce(array_agg(format_type(t, null) order by n), '{}') from unnest(p.proargtypes) with ordinality x(t, n)) as types from pg_proc p where p.pronamespace = 'public'::regnamespace`)).rows.map((f) => [f.name, f]));
   /** Runs something as one person, or as a visitor, with only what their role may do. */
-  const as = (me, sql, values = []) => db.transaction(async (tx) => {
-    await tx.exec(`select set_config('test.me', '${me ?? ""}', true); set local role ${me ? "authenticated" : "anon"}`);
+  const as = (me, sql, values = [], role = me ? "authenticated" : "anon") => db.transaction(async (tx) => {
+    await tx.exec(`select set_config('test.me', '${me ?? ""}', true); set local role ${role}`);
     return (await tx.query(sql, values)).rows;
   });
   const session = (email) => {
@@ -50,7 +50,7 @@ export async function startDbServer(port) {
         const f = functions.get(path.slice(13));
         if (!f) return error(404, "PGRST202", "no such function");
         const given = Object.keys(body), args = given.map((k, i) => { if (!f.names.includes(k)) throw Object.assign(new Error(`no argument ${k}`), { code: "PGRST202" }); return `${k} => $${i + 1}::${f.types[f.names.indexOf(k)]}`; });
-        const rows = await as(me, f.nothing ? `select public.${f.name}(${args}) is null` : `select to_jsonb(f) as j from public.${f.name}(${args}) f`, Object.values(body));
+        const rows = await as(me, f.nothing ? `select public.${f.name}(${args}) is null` : `select to_jsonb(f) as j from public.${f.name}(${args}) f`, Object.values(body), server ? "service_role" : undefined);
         return send(200, f.nothing ? null : f.many ? rows.map((r) => r.j) : (rows[0]?.j ?? null));
       }
       if (path.startsWith("/rest/v1/")) {

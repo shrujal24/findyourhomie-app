@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { call, done, jpegIn, run } from "./call";
 import { isId } from "./chat";
 import { getDb } from "./db";
+import { pushAfter } from "./push";
 import { tidy } from "./onboarding/questions";
 import { STORY_TAGS, STORY_TITLE, storyProblems, storyText, TAG_MAX, type PostStoryResult, type StoryDraft } from "./stories";
 
@@ -25,7 +26,7 @@ export async function postStory(given: StoryDraft, form: FormData): Promise<Post
   }
   const answer = await run(db, "post_story", { new_id: id, heading: tidy(title, STORY_TITLE.max), words: storyText(body), place: city, labels: tags, picture, homie });
   const result = "problem" in answer ? "failed" : (answer.data as PostStoryResult);
-  if (result === "sent") refresh(); else if (picture && result !== "failed") await db.storyPhotos.remove([picture]);
+  if (result === "sent") { refresh(); if (homie) pushAfter("news"); } else if (picture && result !== "failed") await db.storyPhotos.remove([picture]);
   return result;
 }
 export async function likeStory(target: unknown, likes: unknown) { return isId(target) && typeof likes === "boolean" && done("like_story", { target, likes }); }
@@ -36,7 +37,11 @@ async function change(name: string, args: Record<string, unknown>) {
   refresh();
   return true;
 }
-export async function answerStory(target: unknown, yes: unknown) { return typeof yes === "boolean" && change("answer_story", { target, yes }); }
+export async function answerStory(target: unknown, yes: unknown) { 
+  const ok = typeof yes === "boolean" && (await change("answer_story", { target, yes }));
+  if (ok && yes) pushAfter("news");
+  return ok;
+}
 export async function untagStory(target: unknown) { return change("untag_story", { target }); }
 export async function deleteStory(target: unknown) {
   const db = await getDb();

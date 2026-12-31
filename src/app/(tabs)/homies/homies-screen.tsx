@@ -10,9 +10,8 @@ import { HomieSwipeCard } from "@/components/cards/homie-cards";
 import { HomiePage } from "@/components/cards/homie-page";
 import { SwipeDeck } from "@/components/cards/swipe-deck";
 import { useDeck, type SwipeDirection } from "@/components/cards/use-deck";
-import { MatchMoment } from "@/components/chat/match-moment";
 import { SafetySheet } from "@/components/chat/safety-sheet";
-import { dropHomie, sawMatch, syncChats, useChats } from "@/components/chat/store";
+import { celebrate, dropHomie, syncChats, useChats } from "@/components/chat/store";
 import { HappeningCard, HappeningDetails, HappeningSheet, HappeningTicker } from "@/components/happening/feed";
 import { SearchSummary, SideRail } from "@/components/happening/rail";
 import { QuickCard } from "@/components/quick/quick-card";
@@ -26,7 +25,7 @@ import { TryAgain } from "@/components/shell/try-again";
 import { Button, buttonClass } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/feedback";
 import { useToast } from "@/components/ui/toast";
-import { forgetPasses, seeMatch, swipe, undoSwipe } from "@/lib/chat-actions";
+import { forgetPasses, swipe, undoSwipe } from "@/lib/chat-actions";
 import { filterHomies, NO_FILTERS } from "@/lib/filters";
 import { searchHomies } from "@/lib/search";
 import { HAPPENINGS, type Happening } from "@/lib/happening";
@@ -44,7 +43,6 @@ export function HomiesScreen({ homies: given, feed: real }: { homies: Homie[]; f
   const [feed, setFeed] = useState(false);
   const [news, setNews] = useState<Happening | null>(null);
   const [safety, setSafety] = useState<Homie | null>(null);
-  const [moment, setMoment] = useState<{ homie: Homie; chat: string } | null>(null);
   // What the sheets show while they slide away.
   const profile = useLast(open), concern = useLast(safety);
   // People I brought back with Undo, in case a newer deck has already left them out.
@@ -73,7 +71,7 @@ export function HomiesScreen({ homies: given, feed: real }: { homies: Homie[]; f
     const answer = await swipe(h.id, likes).catch(() => ({ result: "failed" }) as const);
     if (answer.result === "match") {
       deck.settle(h.id);
-      setMoment({ homie: h, chat: `/chats/${answer.match}` });
+      celebrate({ homie: h, chat: `/chats/${answer.match}` });
       void syncChats();
       return false;
     }
@@ -121,29 +119,10 @@ export function HomiesScreen({ homies: given, feed: real }: { homies: Homie[]; f
     });
   }
 
-  // Someone I picked earlier has picked me since. Tell me, but never while a finger is down or something is open.
-  const { matches } = useChats();
-  const unseen = matches.find((m) => !m.seen);
-  const waiting = real && !moment && !open && !news && !feed && !safety ? unseen : undefined;
-  const touching = useRef(false);
-  useEffect(() => {
-    const down = () => { touching.current = true; }, up = () => { touching.current = false; };
-    addEventListener("pointerdown", down); addEventListener("pointerup", up); addEventListener("pointercancel", up);
-    return () => { removeEventListener("pointerdown", down); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); };
-  }, []);
-  useEffect(() => {
-    if (!waiting) return;
-    let timer = setTimeout(function show() {
-      // The opening animation counts as busy, and so does any other open sheet.
-      if (touching.current || document.documentElement.dataset.launch !== undefined || document.querySelector("dialog[open]")) { timer = setTimeout(show, 400); return; }
-      setMoment({ homie: waiting.homie, chat: `/chats/${waiting.id}` });
-      deck.settle(waiting.homie.id);
-      sawMatch(waiting.id);
-      void seeMatch(waiting.id).catch(() => {});
-    }, 400);
-    return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per match: the rest is only read when it fires.
-  }, [waiting?.id]);
+  // Someone I matched with elsewhere, such as over a room, leaves the deck.
+  const { matches } = useChats(), matched = matches.map((m) => m.homie.id).join();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the list of matches changes.
+  useEffect(() => { matches.forEach((m) => { if (people.some((h) => h.id === m.homie.id)) deck.settle(m.homie.id); }); }, [matched]);
 
   const nobody = people.length === 0
     ? <NobodyYet feed={real!} />
@@ -218,7 +197,6 @@ export function HomiesScreen({ homies: given, feed: real }: { homies: Homie[]; f
         </>}
       />
       <SafetySheet open={safety !== null} onClose={() => setSafety(null)} person={concern ?? { id: "", name: "" }} onGone={() => { if (concern) { deck.settle(concern.id); dropHomie(concern.id); } }} />
-      <MatchMoment homie={moment?.homie ?? null} chat={moment?.chat ?? "/chats"} me={{ photo: real?.photo, lifestyle: mine }} onClose={() => setMoment(null)} />
       <HappeningSheet open={feed} onClose={() => setFeed(false)} items={HAPPENINGS} sample onOpen={setNews} />
       <HappeningDetails item={news} onClose={() => setNews(null)} />
     </div>

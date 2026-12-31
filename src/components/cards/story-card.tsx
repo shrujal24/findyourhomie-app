@@ -50,7 +50,7 @@ export function StoryCard({ story, visitor = false }: { story: Story; visitor?: 
           {story.tags.length > 0 && <ul className="flex flex-wrap gap-2">{story.tags.map((t) => <li key={t} className="rounded-full bg-surface-soft px-3 py-1 text-small font-medium">{t}</li>)}</ul>}
           <div className="mt-1 flex items-center justify-between">
             <button type="button" aria-pressed={liked} aria-label={`Like ${story.title}`} onClick={() => void like()} className="-ml-2 inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full px-2 font-semibold tabular-nums transition active:scale-90">
-              <Heart size={22} className={cn("transition", liked && "fill-accent")} aria-hidden="true" />
+              <Heart size={22} className={cn("transition", liked && "animate-beat fill-accent")} aria-hidden="true" />
               {story.likes + Number(liked) - Number(was)}
             </button>
             {!story.sample && <span className="flex">{!visitor && !story.mine && <button type="button" aria-label={`Report ${story.title}`} onClick={() => setReport(true)} className={round}><Flag size={19} aria-hidden="true" /></button>}<ShareButton path={`/s/${story.id}`} title={story.title} className={round} /></span>}

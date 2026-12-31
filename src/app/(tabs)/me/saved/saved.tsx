@@ -25,7 +25,7 @@ export function Saved({ rooms }: { rooms: (Room & { open: boolean })[] }) {
   const cover = "absolute inset-0 rounded-card";
   return (
     <>
-      <ul className="grid gap-4 xl:grid-cols-2">
+      <ul className="stagger grid gap-4 xl:grid-cols-2">
         {list.map((r) => (
           <li key={r.id} className="relative flex min-w-0 items-center gap-4 rounded-card bg-surface p-3 shadow-card">
             <Photo alwaysFill photo={r.photo} alt="" sizes="84px" className="size-21 shrink-0 rounded-panel" fallback={<NoRoomPhoto room={r} />} />

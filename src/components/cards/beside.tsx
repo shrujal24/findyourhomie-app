@@ -38,7 +38,7 @@ export function HomieBeside({ homie, mine }: { homie: Homie; mine?: LifestyleId[
       <Chips title="You also share" ids={also} shared />
       <Chips title="Good to know" ids={rest} />
       <HabitList people={[homie.habits]} chips={homie.lifestyle} />
-      {!homie.sample && <HomieMore key={homie.id} homie={homie} nothing={!homie.bio && also.length + rest.length === 0 && <p className="text-ink-soft">{homie.name} hasn&apos;t added more yet.</p>} />}
+      {!homie.sample && <HomieMore key={homie.id} homie={homie} onCard={homie.headline} nothing={!homie.bio && also.length + rest.length === 0 && <p className="text-ink-soft">{homie.name} hasn&apos;t added more yet.</p>} />}
     </Beside>
   );
 }

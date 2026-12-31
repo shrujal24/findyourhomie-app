@@ -280,7 +280,7 @@ async function samples() {
     check("samples: never count as unread", (await empty.page.getByRole("link", { name: /unread/ }).filter({ hasText: "Chats" }).count()) === 0);
     await empty.page.getByRole("link", { name: /Diya/ }).first().click();
     check("samples: the chat says it isn't real, and can't be written in", (await empty.says("This is a sample chat. Diya isn't a real person.")) && (await empty.page.getByRole("textbox").filter({ visible: true }).count()) === 0);
-    const them = add("Real Rhea"), match = supabase.pair(idOf("nobody@example.com"), them);
+    const them = add("Real Rhea"), match = supabase.pair(idOf("nobody@example.com"), them, [idOf("nobody@example.com")]);
     supabase.say(match.id, them, "Hello!");
     await empty.page.goto(`http://localhost:${at}/chats`);
     check("samples: gone with the first real match", (await empty.says("Real Rhea")) && (await empty.page.getByText("Diya").filter({ visible: true }).count()) === 0);

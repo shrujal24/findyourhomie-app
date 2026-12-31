@@ -376,7 +376,7 @@ async function troubles() {
 /** The optional photo, and the Me page that shows the answers. */
 async function photoAndMe() {
   const p = await person("photo@example.com");
-  supabase.profiles.set(p.id, { intents: ["need"], deal_breakers: [], about_meal: "Rajma chawal", areas: ["brampton"], move_when: "soon", stay: "long", budget_min: 800, budget_max: 1000, food: ["veg", "vegan"], languages: ["english"], bedtime: "late", tidiness: "enough", guests: "often", smoking: "neither", pets: "happy", work_from: "mix", name: "Dev", born: "1999-12-31", gender: "man", occupation: "student", workplace: "Humber Polytechnic" });
+  supabase.profiles.set(p.id, { intents: ["need"], deal_breakers: [], about_meal: "Rajma chawal", areas: ["brampton"], move_when: "soon", stay: "long", budget_min: 800, budget_max: 1000, food: ["veg", "vegan"], languages: ["english"], bedtime: "late", tidiness: "enough", guests: "often", smoking: "neither", pets: "happy", work_from: "mix", name: "Dev", born: "2000-01-01", gender: "man", occupation: "student", workplace: "Humber Polytechnic" });
   const { page } = p, input = page.locator("input[type=file]"), row = () => supabase.profiles.get(p.id);
   const picture = (color, size = 2400) => sharp({ create: { width: size, height: size * 0.75, channels: 3, background: color } }).withExif({ IFD0: { Copyright: "secret-place" } }).jpeg().toBuffer();
   const pick = async (buffer, mimeType = "image/jpeg") => { await input.setInputFiles({ name: "me.jpg", mimeType, buffer }); };
@@ -460,7 +460,7 @@ async function finish() {
   const { page } = p;
   // A browser that can ask. The answer is ours, so no real question appears.
   await page.addInitScript(() => { window.Notification = class { static permission = sessionStorage.getItem("asked") ?? "default"; static async requestPermission() { sessionStorage.setItem("asked", "granted"); return (this.permission = "granted"); } }; });
-  supabase.profiles.set(p.id, { intents: ["need"], areas: ["brampton"], budget_min: 800, budget_max: 1000, name: "Dev", born: "1999-12-31", tidiness: "enough", pets: "happy", languages: ["english", "hindi", "gujarati"] });
+  supabase.profiles.set(p.id, { intents: ["need"], areas: ["brampton"], budget_min: 800, budget_max: 1000, name: "Dev", born: "2000-01-01", tidiness: "enough", pets: "happy", languages: ["english", "hindi", "gujarati"] });
   await p.open("/onboarding/deal-breakers");
   check("deal-breakers: starts empty", (await p.picked()) === "" && (await p.says("0 of 3")));
   for (const name of ["Smoke-free home", "Quiet home", "Tidy home"]) await p.box(name).tap();

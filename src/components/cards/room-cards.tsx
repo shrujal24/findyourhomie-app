@@ -35,7 +35,7 @@ function CornerActions({ room, saved, onSave }: Pick<SaveProps, "saved" | "onSav
         onClick={onSave}
         className="grid size-11 place-items-center rounded-full bg-surface text-ink shadow-sticker transition active:scale-90"
       >
-        <Bookmark size={21} className={cn("transition", saved && "fill-accent")} aria-hidden="true" />
+        <Bookmark size={21} className={cn("transition", saved && "animate-beat fill-accent")} aria-hidden="true" />
       </button>
     </div>
   );

@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { dropRequest, syncChats, useChats } from "@/components/chat/store";
+import { offerPush } from "@/components/pwa/push";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Button } from "@/components/ui/button";
 import { PillChoice } from "@/components/ui/chips";
@@ -53,6 +54,7 @@ export function RequestSheet({ room, askWhen = false, onDone, onBack }: Props) {
     if (answer === "sent") {
       onDone({ sent: true });
       setNote("");
+      offerPush();
       void syncChats();
       toast({ tone: "success", text: `Request sent. ${room.owner?.name ?? "The owner"} has 48 hours to answer.`, action: { label: "Undo", onClick: () => void takeBack(room.id).then((ok) => { if (ok) onBack?.(); }) } });
     } else if (answer === "profile") {

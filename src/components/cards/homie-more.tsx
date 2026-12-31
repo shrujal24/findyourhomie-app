@@ -8,7 +8,7 @@ import type { Homie } from "@/lib/types";
 export type More = { photos: string[]; prompts: Prompts };
 
 /** The rest of someone's profile: other photos, and the lines they finished. Loaded only when their profile is open. `nothing` shows if they haven't added any. `given` skips the loading. */
-export function HomieMore({ homie, nothing, given }: { homie: Homie; nothing?: ReactNode; given?: More }) {
+export function HomieMore({ homie, nothing, given, onCard }: { homie: Homie; nothing?: ReactNode; given?: More; /** The line already on the card beside this, so it isn't said twice. */ onCard?: string }) {
   const [found, setMore] = useState<More | null>(null), more = given ?? found, known = Boolean(given);
   useEffect(() => {
     if (known) return;
@@ -18,7 +18,7 @@ export function HomieMore({ homie, nothing, given }: { homie: Homie; nothing?: R
     return () => stop.abort();
   }, [homie.id, known]);
   if (!more) return null;
-  const lines = PROMPTS.filter((p) => more.prompts[p.id]);
+  const lines = PROMPTS.filter((p) => more.prompts[p.id] && !onCard?.endsWith(more.prompts[p.id]!));
   if (lines.length + more.photos.length === 0) return nothing;
   return (
     <>

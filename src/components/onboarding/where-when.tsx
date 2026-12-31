@@ -10,12 +10,12 @@ import { AREA_MAX, COMMUTE_MAX, dayProblem, today, type Moving, type Stay, type 
 import { areaOf, NEARBY, type AreaId } from "@/lib/places";
 import { ChoiceTiles, FIELD } from "./basics";
 import { CitySearch } from "./city-search";
-import armchair from "../../../designs/04-onboarding/assets/quiz/armchair.png";
-import calendar from "../../../designs/04-onboarding/assets/quiz/calendar.png";
+import armchair from "../../../designs/05-forest/assets/clay/armchair.png";
+import calendar from "../../../designs/05-forest/assets/clay/calendar.png";
 import chai from "../../../designs/04-onboarding/assets/quiz/chai.png";
-import clock from "../../../designs/04-onboarding/assets/quiz/clock.png";
-import house from "../../../designs/04-onboarding/assets/house-from-mockup.png";
-import roomKey from "../../../designs/04-onboarding/assets/key-from-mockup.png";
+import clock from "../../../designs/05-forest/assets/clay/clock.png";
+import house from "../../../designs/05-forest/assets/clay/house.png";
+import roomKey from "../../../designs/05-forest/assets/clay/key.png";
 import { Homie } from "./homie";
 import css from "./onboarding.module.css";
 import { Step, Tick, type StepProps } from "./step";

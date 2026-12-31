@@ -82,7 +82,7 @@ export function wrongIn(step: RoomStep, d: RoomDraft, from = today()): Wrong | u
       if (day) return { field: "date", message: day };
       return stay ? undefined : { field: "stay", message: "Pick a length of stay." };
     }
-    case "photos": return d.photos.length ? undefined : { field: "photos", message: "Add at least one photo. Rooms with photos get far more trust." };
+    case "photos": return d.photos.length ? undefined : { field: "photos", message: "Add at least one photo, so people know what to expect." };
     case "household": return isWholeKind(d.kind) || d.people ? undefined : { field: "people", message: "Say how many people live there now." };
     case "preview": {
       const title = tidy(d.title, TITLE.max);

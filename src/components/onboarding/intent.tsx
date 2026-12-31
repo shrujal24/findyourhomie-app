@@ -5,8 +5,8 @@ import { Sparks, Tree } from "@/components/welcome/shapes";
 import { cn } from "@/lib/cn";
 import type { Intent } from "@/lib/onboarding/questions";
 // Cut from the approved mockup until the separate files arrive. Replace these three, and nothing else changes.
-import house from "../../../designs/04-onboarding/assets/house-from-mockup.png";
-import doorKey from "../../../designs/04-onboarding/assets/key-from-mockup.png";
+import house from "../../../designs/05-forest/assets/clay/house.png";
+import doorKey from "../../../designs/05-forest/assets/clay/key.png";
 import mugs from "../../../designs/04-onboarding/assets/mugs-from-mockup.png";
 import skyline from "../../../designs/05-forest/assets/toronto-skyline.svg";
 import { Homie } from "./homie";

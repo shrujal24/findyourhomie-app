@@ -31,6 +31,7 @@ import { InstallSheet } from "@/components/pwa/install-sheet";
 import { Sidebar, TabBar } from "@/components/shell/app-nav";
 import { Neighbourhood } from "@/components/shell/neighbourhood";
 import { Avatar } from "@/components/ui/avatar";
+import { Nobody } from "@/components/ui/nobody";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { AddButton, Button, IconButton } from "@/components/ui/button";
 import { ChipSelect, PillChoice, PillSelect, LifestyleChips } from "@/components/ui/chips";
@@ -445,6 +446,7 @@ function HomieSection() {
         <MatchScore value={94} /><MatchScore value={71} />
       </Demo>
       <Demo name="Avatars: photo, or illustration if there is none" row>{HOMIES.map((h) => <Avatar key={h.id} person={h} size={64} />)}</Demo>
+      <Demo name="Nobody: someone without a photo" row>{["Aarav", "Bela", "Chandni"].map((name) => <Avatar key={name} person={{ name }} size={64} />)}<Avatar person={{ name: "" }} size={64} />{["Aarav", "Bela", "Chandni"].map((name) => <div key={name} className="h-48 w-32 overflow-hidden rounded-panel"><Nobody name={name} high /></div>)}</Demo>
       <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
         <Demo name="Live deck: drag, tap or use arrow keys">
           <div className="h-150 overflow-x-clip px-1">
@@ -471,9 +473,10 @@ const SAID: Bubble[] = [
   { id: "5", seq: null, mine: true, text: "Let's go see it first", photo: null, at: "2026-12-25T09:21:00", state: "failed" },
 ];
 
+const MATCHED = { homie: HOMIES[0], chat: "/chats/sample-diya" }, YES = { ...MATCHED, room: { title: "Sunny room near Sheridan", mine: false } };
 function ChatSection() {
   const toast = useToast();
-  const [match, setMatch] = useState(false);
+  const [match, setMatch] = useState<"match" | "room" | null>(null);
   const [safety, setSafety] = useState(false);
   const [text, setText] = useState("");
   const box = useRef<HTMLTextAreaElement>(null);
@@ -482,14 +485,15 @@ function ChatSection() {
   return (
     <Section title="Chats">
       <Demo name="It's a match, and the safety sheet" row>
-        <Button variant="secondary" onClick={() => setMatch(true)}>Show the match moment</Button>
+        <Button variant="secondary" onClick={() => setMatch("match")}>Show the match moment</Button>
+        <Button variant="secondary" onClick={() => setMatch("room")}>Show a room request with a yes</Button>
         <Button variant="secondary" onClick={() => setSafety(true)}>Unmatch, block or report</Button>
       </Demo>
       <Demo name="Messages: grouped, by day, a photo, a money reminder, not sent">
         <div className="max-w-107 rounded-panel border border-line p-4"><ol>{here && <Bubbles bubbles={SAID} onPhoto={noop} onRetry={noop} onRemove={noop} />}</ol></div>
       </Demo>
       <Demo name="Message box: grows as you type"><div className="max-w-107"><Composer name="Diya" text={text} onText={setText} onSend={() => { setText(""); toast({ text: "Nothing is sent from here." }); }} onPhoto={noop} boxRef={box} /></div></Demo>
-      <MatchMoment homie={match ? HOMIES[0] : null} chat="/chats/sample-diya" me={{}} onClose={() => setMatch(false)} />
+      <MatchMoment moment={match === "room" ? YES : match ? MATCHED : null} me={{}} onClose={() => setMatch(null)} />
       <SafetySheet open={safety} onClose={() => setSafety(false)} person={{ id: "example", name: "Diya" }} match="example" onGone={noop} />
     </Section>
   );

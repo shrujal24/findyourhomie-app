@@ -3,6 +3,7 @@
 import { isId, MESSAGE_MAX, REPORT_MAX, REPORT_REASONS, type SendResult, type SwipeResult } from "./chat";
 import { call, done, jpegIn, run, type Answer } from "./call";
 import { getDb } from "./db";
+import { pushAfter } from "./push";
 
 // Server Actions can be called with anything, so each one checks what it is given. The database checks again, and it
 // alone decides who may do what: none of these can reach someone I haven't matched with.
@@ -10,7 +11,10 @@ import { getDb } from "./db";
 export async function swipe(target: unknown, likes: unknown): Promise<SwipeResult> {
   if (!isId(target) || typeof likes !== "boolean") return { result: "failed" };
   const answer = await call("swipe", { target, likes });
-  return "problem" in answer ? { result: "failed" } : (answer.data as SwipeResult);
+  if ("problem" in answer) return { result: "failed" };
+  const result = answer.data as SwipeResult;
+  if (result.result === "match") pushAfter("news");
+  return result;
 }
 /** "late" means it had already become a match. */
 export async function undoSwipe(target: unknown): Promise<"undone" | "late" | "failed"> {
@@ -59,5 +63,7 @@ export async function sendPhoto(match: unknown, id: unknown, form: FormData): Pr
 function sent(answer: Answer): SendResult {
   if ("problem" in answer) return { ok: false, problem: answer.problem };
   const [row] = answer.data as { seq: number; sent_at: string }[];
-  return row ? { ok: true, seq: row.seq, at: row.sent_at } : { ok: false, problem: "unavailable" };
+  if (!row) return { ok: false, problem: "unavailable" };
+  pushAfter("messages");
+  return { ok: true, seq: row.seq, at: row.sent_at };
 }

@@ -33,7 +33,7 @@ export function VerifyPromo({ onHide }: { onHide?: () => void }) {
     <section aria-labelledby="verify-title" className="relative rounded-panel bg-surface-soft p-4 shadow-card">
       <div className="flex items-start gap-2 pr-8">
         <Verified decorative />
-        <h2 id="verify-title" className="text-body font-semibold">Owners reply faster to verified homies</h2>
+        <h2 id="verify-title" className="text-body font-semibold">Show people you&apos;re really you</h2>
       </div>
       <p className="mt-1 mb-3 text-small">Get the blue tick with a quick ID check. CA$5, one time.</p>
       <Button onClick={() => toast({ text: "ID checks aren't open yet. Nothing was charged." })}>Get verified</Button>

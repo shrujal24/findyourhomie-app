@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { ClayArt } from "@/components/brand/clay-art";
 import { ChatList } from "@/components/chat/chat-list";
 import { useChats } from "@/components/chat/store";
@@ -9,6 +10,8 @@ import { Segmented } from "@/components/ui/segmented";
 
 export function ChatsScreen() {
   const { chatTab: kind, setChatTab: setKind } = useAppState();
+  // A notification about a room leads to that side.
+  useEffect(() => { if (location.hash === "#rooms") { setKind("room"); history.replaceState(history.state, "", location.pathname); } }, [setKind]);
   const { incoming, matches, status } = useChats();
   return (
     <>

@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { keepPush } from "@/components/pwa/push";
 import { clearChats, isVisitor, syncChats, useChats } from "./store";
 
 const IDLE_MS = 15_000;
@@ -13,7 +14,8 @@ const SLOWEST_MS = 60_000;
  * (page scripts never see the session), so it asks our server instead of keeping a live connection open.
  */
 export function ChatSync() {
-  const onList = usePathname() === "/chats", router = useRouter(), { suspended } = useChats();
+  const onList = usePathname() === "/chats", router = useRouter(), { suspended, me } = useChats();
+  useEffect(() => { if (me) void keepPush(me); }, [me]);
   // The database already closes everything to them. This says why.
   useEffect(() => { if (suspended) router.replace("/suspended"); }, [suspended, router]);
   useEffect(() => {

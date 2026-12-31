@@ -1,6 +1,6 @@
 // Basic service worker: shows the offline page when there is no connection.
 // It never caches API data or logged-in pages. Bump VERSION to clear old caches.
-const VERSION = "v3";
+const VERSION = "v4";
 const CACHE = `homie-${VERSION}`;
 const OFFLINE_URL = "/offline";
 const MAX_ENTRIES = 160;
@@ -57,6 +57,46 @@ self.addEventListener("fetch", (event) => {
       })(),
     );
   }
+});
+
+// ---- Phone notifications ----
+
+const openPages = () => self.clients.matchAll({ type: "window", includeUncontrolled: true });
+
+self.addEventListener("push", (event) => {
+  event.waitUntil(
+    (async () => {
+      let note = {};
+      try { note = event.data?.json() ?? {}; } catch {}
+      const pages = await openPages();
+      // The app is open somewhere, so it can fetch what's new right away.
+      pages.forEach((page) => page.postMessage({ type: "news" }));
+      // Looking at the app already: it shows the news itself. Apple stops notifications for apps that stay silent, so there it always shows.
+      const apple = /iPhone|iPad|Macintosh/.test(self.navigator.userAgent) && !/Chrome|Firefox/.test(self.navigator.userAgent);
+      if (!apple && note.tag !== "hello" && pages.some((page) => page.visibilityState === "visible" && page.focused)) return;
+      await self.registration.showNotification(note.title ?? "findyourhomie", {
+        body: note.body ?? "Something new is waiting for you.",
+        icon: "/icons/homie-192.png",
+        tag: note.tag,
+        renotify: Boolean(note.tag),
+        data: { url: typeof note.url === "string" && /^\/(?!\/)/.test(note.url) ? note.url : "/homies" },
+      });
+    })(),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = event.notification.data?.url ?? "/homies";
+  event.waitUntil(
+    (async () => {
+      const [page] = await openPages();
+      if (!page) return self.clients.openWindow(url);
+      // The app moves there by itself, without loading again.
+      page.postMessage({ type: "go", url });
+      await page.focus().catch(() => self.clients.openWindow(url));
+    })(),
+  );
 });
 
 async function store(cache, request, response) {

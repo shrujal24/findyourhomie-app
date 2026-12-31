@@ -3,6 +3,7 @@
 import { Ban, Camera, FileText, HeartHandshake, KeyRound, ListChecks, Mail, Settings2, ShieldCheck, Trash2, Users, type LucideIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { LogOutButton } from "@/components/account/log-out-button";
+import { PushRow } from "@/components/pwa/push-row";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/fields";
@@ -69,6 +70,10 @@ export function Settings({ email, google, admin, blocked, status }: Props) {
           <MenuRow icon={icon(ListChecks)} title="Deal-breakers" note="Up to three must-haves" href="/onboarding/deal-breakers?from=settings" />
           <MenuRow icon={icon(Camera)} title="Photos" href="/onboarding/photo?from=settings" />
         </MenuGroup>
+      </section>
+      <section>
+        <h2 className={heading}>Notifications</h2>
+        <MenuGroup><PushRow /></MenuGroup>
       </section>
       <section>
         <h2 className={heading}>Privacy and safety</h2>

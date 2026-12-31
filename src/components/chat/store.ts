@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 import { PAGE, type ChatFeed, type ChatProblem, type Match, type Message } from "@/lib/chat";
 import { readChat, sendMessage, sendPhoto } from "@/lib/chat-actions";
 import type { LifestyleId } from "@/lib/lifestyle";
-import type { IncomingRequest, SentRequest } from "@/lib/types";
+import type { Homie, IncomingRequest, SentRequest } from "@/lib/types";
 import { newId } from "@/lib/new-id";
 import { shrinkPhoto } from "@/lib/shrink-photo";
 
@@ -27,7 +27,11 @@ type Thread = {
   /** The newest message we have asked for. Not the same as the newest we sent: something of theirs may sit in between. */
   cursor: number;
 };
+/** A match, or a yes to a room request. `room.mine` when I posted the room. */
+export type Celebration = { homie: Homie; chat: string; room?: { title: string; mine: boolean } };
 type State = {
+  /** What is being celebrated right now. */
+  moment: Celebration | null;
   /** "visitor" has no account here, "failed" has never loaded. */
   status: "loading" | "visitor" | "failed" | "ready";
   me: string | null;
@@ -43,7 +47,7 @@ type State = {
   suspended: boolean;
   threads: Record<string, Thread>;
 };
-const EMPTY: State = { status: "loading", me: null, photo: null, mark: "", samples: false, mine: [], matches: [], incoming: [], sent: [], notices: 0, suspended: false, threads: {} };
+const EMPTY: State = { moment: null, status: "loading", me: null, photo: null, mark: "", samples: false, mine: [], matches: [], incoming: [], sent: [], notices: 0, suspended: false, threads: {} };
 
 let state = EMPTY;
 /** Goes up with every change made here, so an answer that was already on its way can't undo it. */
@@ -116,6 +120,7 @@ export function dropRequest(id: string) {
   set({ mark: "", incoming: state.incoming.filter((r) => r.id !== id), sent: state.sent.filter((r) => r.id !== id) });
 }
 export function sawNotices() { version++; set({ mark: "", notices: 0 }); }
+export const celebrate = (moment: Celebration | null) => set({ moment });
 export const sawMatch = (id: string) => patchMatch(id, { seen: true });
 
 export const draftFor = (id: string) => drafts.get(id) ?? "";

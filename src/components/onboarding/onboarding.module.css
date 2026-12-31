@@ -68,7 +68,7 @@
 
 /* One burst of confetti that lands around the photo and stays there. With reduced motion it is simply there. */
 .confetti { position: absolute; z-index: -1; top: 50%; left: 50%; }
-.confetti i { position: absolute; width: 14px; height: 6px; margin: -3px 0 0 -7px; border-radius: 3px; transform: translate(var(--x), var(--y)) rotate(calc(90deg + var(--turn))); animation: burst calc(var(--motion-slow) * 1.5) var(--ease-out) var(--wait) both; }
+.confetti i { position: absolute; width: 14px; height: 6px; margin: -3px 0 0 -7px; border-radius: 3px; transform: translate(var(--x), var(--y)) rotate(calc(90deg + var(--turn))); animation: burst calc(var(--motion-slow) * 1.5) var(--ease-out) calc(var(--after, 0ms) + var(--wait)) both; }
 .confetti i[data-dot] { width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; }
 @keyframes burst { from { opacity: 0; transform: translate(0, 0) scale(0.3); } }
 

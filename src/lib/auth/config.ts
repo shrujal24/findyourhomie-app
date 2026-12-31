@@ -18,6 +18,13 @@ export function googleConfig() {
   return id && secret ? { id, secret } : null;
 }
 
+/** Our signing key for phone notifications. Null until it is set, and then the app doesn't offer them. */
+export function pushConfig() {
+  const config = authConfig(), key = process.env.PUSH_PRIVATE_KEY;
+  // Tests run against a stand-in on this computer, for phones too.
+  return config?.secretKey && key ? { key, url: config.url, secretKey: config.secretKey, local: config.url.startsWith("http://") } : null;
+}
+
 /** Where people land once they are signed in. */
 export const HOME = "/homies";
 /** Where a new account goes first. */

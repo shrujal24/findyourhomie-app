@@ -55,7 +55,7 @@ export function ChatList({ kind, current }: { kind: "homie" | "room"; current?: 
       {fresh.length > 0 && (
         <section className="mt-6">
           <h2 className="text-lead font-semibold">{forRooms ? "Accepted, say hi" : "New matches"}</h2>
-          <ul className="no-scrollbar -mx-(--gutter) mt-3 flex gap-4 overflow-x-auto px-(--gutter) py-1">
+          <ul className="stagger no-scrollbar -mx-(--gutter) mt-3 flex gap-4 overflow-x-auto px-(--gutter) py-1">
             {fresh.map((m) => (
               <li key={m.id} className="shrink-0">
                 <Link href={`/chats/${m.id}`} aria-label={`Say hi to ${m.homie.name}`} className="flex w-20 flex-col items-center gap-2 rounded-panel transition active:scale-95">
@@ -69,7 +69,7 @@ export function ChatList({ kind, current }: { kind: "homie" | "room"; current?: 
       )}
       {forRooms && !search && chats.length > 0 && <h2 className="mt-8 text-lead font-semibold">Room chats</h2>}
       {chats.length > 0 && (
-        <ul aria-label="Chats" className={cn("overflow-hidden rounded-card bg-surface shadow-card", forRooms && !search ? "mt-3" : "mt-6")}>
+        <ul aria-label="Chats" className={cn("stagger overflow-hidden rounded-card bg-surface shadow-card", forRooms && !search ? "mt-3" : "mt-6")}>
           {chats.map((m) => (
             <li key={m.id} className="border-line not-last:border-b">
               <Link href={`/chats/${m.id}`} aria-current={m.id === current ? "page" : undefined} className={cn("flex w-full items-center gap-4 p-4 text-left transition focus-visible:-outline-offset-3", m.id === current ? "bg-surface-soft" : "hover:bg-surface-soft active:bg-surface-soft")}>
@@ -83,7 +83,7 @@ export function ChatList({ kind, current }: { kind: "homie" | "room"; current?: 
                   <span className="flex items-center gap-2">
                     <span className={cn("min-w-0 flex-1 truncate", m.unread ? "font-semibold" : "text-ink-soft")}>{lastWords(m)}</span>
                     {m.unread > 0 && (
-                      <span className="grid h-5.5 min-w-5.5 place-items-center rounded-full bg-accent px-2 text-caption font-bold text-on-accent">{m.unread > 99 ? "99+" : m.unread}<span className="sr-only"> unread</span></span>
+                      <span key={m.unread} className="grid h-5.5 min-w-5.5 animate-beat place-items-center rounded-full bg-accent px-2 text-caption font-bold text-on-accent">{m.unread > 99 ? "99+" : m.unread}<span className="sr-only"> unread</span></span>
                     )}
                   </span>
                 </span>

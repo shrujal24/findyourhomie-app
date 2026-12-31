@@ -34,7 +34,7 @@ export function ProfileFront({ title, lines, photo, seen, more, sample, children
     <>
       <Front
         label={sample ? "Sample profile" : "Profile preview"}
-        picture={<Photo alwaysFill photo={photo ? { src: photo, direct: true, focus: "50% 25%" } : undefined} alt="" sizes="(min-width: 768px) 480px, 100vw" className="size-full" fallback={sample ? <HomieArt look={sample} className="size-full" /> : <Nobody high />} />}
+        picture={<Photo alwaysFill photo={photo ? { src: photo, direct: true, focus: "50% 25%" } : undefined} alt="" sizes="(min-width: 768px) 480px, 100vw" className="size-full" fallback={sample ? <HomieArt look={sample} className="size-full" /> : <Nobody name={seen?.name} high />} />}
         corners={<>
           {seen && <button type="button" aria-label="See my profile as others do" onClick={() => setLooking(true)} className={ON_PHOTO}><Eye size={21} aria-hidden="true" /></button>}
           {sample && <SampleTag />}

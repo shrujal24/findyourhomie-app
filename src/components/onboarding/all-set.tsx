@@ -3,8 +3,9 @@ import Link from "next/link";
 import { buttonClass } from "@/components/ui/button";
 import { Nobody } from "@/components/ui/nobody";
 import { Photo } from "@/components/ui/photo";
+import { HomiePulse } from "@/components/launch/homie-pulse";
 import { cn } from "@/lib/cn";
-import partyHats from "../../../designs/04-onboarding/assets/quiz/party-hats.png";
+import partyHats from "../../../designs/05-forest/assets/clay/party-hats.png";
 import { Confetti } from "./confetti";
 import { Homie } from "./homie";
 import css from "./onboarding.module.css";
@@ -27,7 +28,8 @@ export function AllSet({ profile, home, label = "Start exploring", edit }: { pro
       <section aria-label="Your profile" className="flex flex-col items-center">
         <div className="relative isolate mt-6 mb-8">
           <Confetti />
-          <Photo alwaysFill photo={photo ? { src: photo, direct: true } : undefined} alt="Your main photo" sizes="152px" className="size-38 animate-lift rounded-full" fallback={<Nobody />} />
+          <Photo alwaysFill photo={photo ? { src: photo, direct: true } : undefined} alt="Your main photo" sizes="152px" className="size-38 animate-lift rounded-full" fallback={<Nobody name={title} />} />
+          <span className="absolute -right-1 -bottom-1 rounded-full bg-surface p-1 shadow-sticker"><HomiePulse size={40} tone="light" quick /></span>
         </div>
         {title && <h2 className="max-w-full truncate text-heading font-semibold">{title}</h2>}
         {place && <p className="mt-2 flex max-w-full items-center gap-2 text-lead"><MapPin size={19} className="shrink-0 text-primary" aria-hidden="true" /><span className="truncate">{place}</span></p>}

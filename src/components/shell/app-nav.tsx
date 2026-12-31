@@ -39,9 +39,9 @@ function TabIcon({ tab, face = "size-7" }: { tab: Tab; /** How big my photo is. 
         : tab.picture ? <Photo alwaysFill photo={{ src: tab.picture, direct: true }} alt="" sizes="28px" className={cn(face, "rounded-full transition duration-base")} fallback={<span className="grid size-full place-items-center"><tab.icon size={24} aria-hidden="true" /></span>} />
         : <tab.icon size={24} strokeWidth={2} aria-hidden="true" />}
       {tab.count > 0 && (
-        <span className="absolute -top-1.5 -right-2.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-accent px-1 text-caption leading-none font-bold text-on-accent" aria-hidden="true">{tab.count > 99 ? "99+" : tab.count}</span>
+        <span key={tab.count} className="absolute -top-1.5 -right-2.5 grid animate-beat h-[18px] min-w-[18px] place-items-center rounded-full bg-accent px-1 text-caption leading-none font-bold text-on-accent" aria-hidden="true">{tab.count > 99 ? "99+" : tab.count}</span>
       )}
-      {tab.dot && <span className="absolute -top-0.5 -right-1 size-2.5 rounded-full border-2 border-surface bg-accent" aria-hidden="true" />}
+      {tab.dot && <span className="absolute -top-0.5 -right-1 size-2.5 animate-beat rounded-full border-2 border-surface bg-accent" aria-hidden="true" />}
     </span>
   );
 }
@@ -58,7 +58,7 @@ export function TabBar({ active, inline = false, news }: { active: string; inlin
           return (
             <li key={tab.href} className="min-w-0 flex-1">
               <Link href={tab.href} aria-current={on ? "page" : undefined} className={cn("flex h-14 flex-col items-center justify-center gap-1 rounded-control transition duration-fast active:scale-95")}>
-                <span className={cn("grid h-8 w-12 place-items-center rounded-full transition duration-base", on && "ring-2 ring-accent ring-inset")}><TabIcon tab={tab} /></span>
+                <span className={cn("grid h-8 w-12 place-items-center rounded-full transition duration-base", on && "animate-beat ring-2 ring-accent ring-inset")}><TabIcon tab={tab} /></span>
                 <span className={cn("text-caption leading-none", on ? "font-bold" : "font-medium")}>{tab.label}<span className="sr-only">{srNote(tab)}</span></span>
               </Link>
             </li>

@@ -2,6 +2,18 @@
 
 Look here before building anything. All of these are live, in every state, at `/styleguide`.
 
+## Notifications, celebrations and movement (December 30)
+
+- `PushRow` (Settings), `PushNudge` (above the notifications list) and `PushOffer` (a sheet after a match or a room
+  request, at most every two weeks): `src/components/pwa/`. They say "on" only after a real notification got through.
+- `Moments` shows `MatchMoment` on any tab. Start one with `celebrate({ homie, chat, room? })` from `chat/store.ts`.
+  With a `room` it says "It's a yes.", with the house and key.
+- `HomiePulse quick` plays in half the time, for a moment inside the app.
+- `Nobody name` is a first letter on soft shapes for someone without a photo, or an outline when there is no name.
+- One-shot animations: `animate-land` (clay objects), `animate-swing` (bells, keys), `animate-beat` (just saved, liked
+  or chosen), `animate-deal` (a deck's first card), `animate-meet-left/right` (two people), `stagger` (lists).
+- Clay objects in the new colours: `designs/05-forest/assets/clay/`, made by `scripts/recolour-clay.mjs`.
+
 ## Basics: `src/components/ui`
 
 | Component | Use | Variants and states |

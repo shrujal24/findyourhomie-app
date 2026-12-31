@@ -4,7 +4,7 @@ import { CircleAlert, LoaderCircle, Plus, X } from "lucide-react";
 import { useRef } from "react";
 import { cn } from "@/lib/cn";
 import { PHOTO_COUNT } from "@/lib/onboarding/questions";
-import partyHats from "../../../designs/04-onboarding/assets/quiz/party-hats.png";
+import partyHats from "../../../designs/05-forest/assets/clay/party-hats.png";
 import { Homie } from "./homie";
 import css from "./onboarding.module.css";
 import { Step, type StepProps } from "./step";

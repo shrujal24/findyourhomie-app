@@ -137,7 +137,7 @@ export function SwipeDeck<T extends { id: string }>({ label, deck, renderCard, o
 
   return (
     <div role="group" aria-label={label} onKeyDown={onKeyDown} className={cn("mx-auto flex size-full min-h-0 max-w-105 flex-col", wide ? "lg:max-w-none" : "xl:max-w-115")}>
-      <div className="relative min-h-0 flex-1">
+      <div className="relative min-h-0 flex-1 animate-deal">
         {!current && <div className="absolute inset-0 grid animate-rise overflow-y-auto"><div className="clear-space self-start">{empty}</div></div>}
         {[next, current].map((item) => {
           if (!item) return null;
@@ -202,14 +202,14 @@ export function SwipeActions({ yes, disabled = false, canUndo, onPass, onYes, on
   const solid = "flex rounded-full bg-canvas";
   return (
     <div className="flex shrink-0 items-center justify-center gap-3 pt-6 pb-4 max-xs:gap-2 [@media(max-height:620px)]:pb-2">
-      <span className={solid}><button type="button" aria-label="Undo last swipe" disabled={!canUndo} onClick={onUndo} className={cn(base, "size-12 shrink-0 shadow-sticker border border-line bg-surface text-ink")}>
-        <Undo2 size={21} aria-hidden="true" />
+      <span className={solid}><button type="button" aria-label="Undo last swipe" disabled={!canUndo} onClick={onUndo} className={cn(base, "group size-12 shrink-0 shadow-sticker border border-line bg-surface text-ink")}>
+        <Undo2 size={21} className="transition duration-fast ease-spring group-active:-rotate-45" aria-hidden="true" />
       </button></span>
-      <span className={solid}><button type="button" disabled={disabled} onClick={onPass} className={cn(base, "h-14 shadow-sticker border-2 border-ink bg-surface px-6 max-xs:px-4 xs:min-w-25 text-ink")}>
-        <X size={22} strokeWidth={2.6} aria-hidden="true" />Pass
+      <span className={solid}><button type="button" disabled={disabled} onClick={onPass} className={cn(base, "group h-14 shadow-sticker border-2 border-ink bg-surface px-6 max-xs:px-4 xs:min-w-25 text-ink")}>
+        <X size={22} strokeWidth={2.6} className="transition duration-fast ease-spring group-active:rotate-90" aria-hidden="true" />Pass
       </button></span>
-      <span className={solid}><button type="button" disabled={disabled} onClick={onYes} className={cn(base, "gold-edge h-14 bg-primary px-6 max-xs:px-4 xs:min-w-32 text-on-primary hover:bg-primary-press")}>
-        {yes.icon}{yes.label}
+      <span className={solid}><button type="button" disabled={disabled} onClick={onYes} className={cn(base, "gold-edge group h-14 bg-primary px-6 max-xs:px-4 xs:min-w-32 text-on-primary hover:bg-primary-press")}>
+        <span className="transition duration-fast ease-spring group-active:scale-125 group-active:-rotate-12">{yes.icon}</span>{yes.label}
       </button></span>
     </div>
   );

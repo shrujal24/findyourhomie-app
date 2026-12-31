@@ -18,5 +18,10 @@ aren't kept here, because they show a real person and this repository is public.
 
 ## Still in the old colours
 
-The other clay objects (armchair, backpack, bed and so on), the photos and the three characters. They are illustrations, so they
-were left alone.
+The photos and the three characters. They are illustrations, so they were left alone.
+
+## Recoloured later
+
+The clay objects, on Shrujal's request: teal became forest green, coral became gold. `assets/clay/`, made from the originals by
+`scripts/recolour-clay.mjs`. The chai cups, wine, wood and dog keep their natural colours. The house, keys and mugs are only
+192 px wide and need sharper originals from ChatGPT.

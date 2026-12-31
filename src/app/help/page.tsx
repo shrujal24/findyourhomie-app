@@ -10,12 +10,13 @@ import { getDb } from "@/lib/db";
 export const metadata: Metadata = { title: "Help", description: "Answers and safety tips for finding a room and a homie." };
 
 const QUESTIONS = [
-  ["Who can see my profile?", "People with an account, once you've finished your basics. They see your first name, age, main photo, areas, budget, move-in date and lifestyle answers. Your other photos and the lines about you show on your full profile. Your date of birth, work, commute and email stay private."],
+  ["Who can see my profile?", "People with an account, once you've finished your basics. They see your first name, age, main photo, areas, budget, move-in date, lifestyle answers and one line in your words. Your other photos and lines show on your full profile. Your date of birth, work, commute and email stay private."],
   ["Why can't anyone see me?", "Your profile needs a first name, birthday, what you're looking for, and an area. Your looking status in Me also hides you when it's set to “Found my homie”."],
   ["How do I start a chat?", "Chats open when you and a homie both say yes, or when a room's owner accepts your request."],
   ["How do room requests work?", "Swipe right on a room, or tap Request. The owner has 48 hours to answer. If they don't, it closes. You can ask about 15 rooms a day, and ask about the same one again after 30 days."],
   ["Is my address private?", "Yes. We only ask for a city and a neighbourhood. Share the address in a chat when you're ready."],
   ["What does the match percentage mean?", "How alike your answers are: food, sleep, tidiness, guests, languages, budget and area. It's a start for a conversation, not a promise."],
+  ["How do I get notifications on my phone?", "Open Me, Settings, then turn on Phone notifications. On an iPhone, add the app to your home screen first and open it from there."],
   ["How do I hide or delete my account?", "Open Me, then Looking status to hide. To delete everything for good, open Me, Settings, then Delete my account."],
 ];
 const SAFETY = [

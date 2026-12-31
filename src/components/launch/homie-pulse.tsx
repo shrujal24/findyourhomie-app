@@ -10,9 +10,9 @@ const nth = (n: number) => ({ "--n": n }) as CSSProperties;
  * when it appears. Give it a new `key` to play it again. For emotional moments only: launch, a match, an
  * accepted request, finishing onboarding. It takes up `size`, and the rings reach three times that.
  */
-export function HomiePulse({ size, tone = "forest" }: { size?: number; tone?: "forest" | "light" }) {
+export function HomiePulse({ size, tone = "forest", quick = false }: { size?: number; tone?: "forest" | "light"; /** Twice as fast, for a moment inside the app. */ quick?: boolean }) {
   return (
-    <div aria-hidden="true" className={cn(css.pulse, tone === "light" && css.onLight)} style={size ? ({ "--size": `${size}px` } as CSSProperties) : undefined}>
+    <div aria-hidden="true" className={cn(css.pulse, tone === "light" && css.onLight)} style={{ ...(size && { "--size": `${size}px` }), ...(quick && { "--k": 0.5 }) } as CSSProperties}>
       <i className={css.glow} />
       {[0, 1, 2].map((n) => <i key={n} className={css.ring} style={nth(n)} />)}
       {/* A plain img: this is on screen before the app has started, and it needs no resizing. */}

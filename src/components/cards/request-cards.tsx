@@ -1,9 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { dropRequest, syncChats } from "@/components/chat/store";
+import { celebrate, dropRequest, syncChats } from "@/components/chat/store";
 import { useTakeBack } from "@/components/rooms/ask";
 import { Avatar } from "@/components/ui/avatar";
 import { Button, buttonClass } from "@/components/ui/button";
@@ -11,9 +10,11 @@ import { LifestyleChips } from "@/components/ui/chips";
 import { Countdown } from "@/components/ui/countdown";
 import { Photo } from "@/components/ui/photo";
 import { useToast } from "@/components/ui/toast";
+import { cn } from "@/lib/cn";
 import { compare, money, nameAge } from "@/lib/filters";
 import type { LifestyleId } from "@/lib/lifestyle";
 import { answerRequest } from "@/lib/room-actions";
+import { DURATION } from "@/lib/tokens";
 import type { IncomingRequest, SentRequest } from "@/lib/types";
 import { SampleTag, Verified } from "./homie-cards";
 import { HomiePage } from "./homie-page";
@@ -21,8 +22,9 @@ import { NoRoomPhoto } from "./room-cards";
 
 /** `mine` is my own lifestyle, to show what we share. */
 export function IncomingRequestCard({ request, mine }: { request: IncomingRequest; mine?: LifestyleId[] }) {
-  const toast = useToast(), router = useRouter();
+  const toast = useToast();
   const [busy, setBusy] = useState<"yes" | "no" | null>(null);
+  const [leaving, setLeaving] = useState(false);
   const [profile, setProfile] = useState(false);
   const { homie } = request, shared = compare(homie.lifestyle, mine).shared;
 
@@ -31,15 +33,19 @@ export function IncomingRequestCard({ request, mine }: { request: IncomingReques
     setBusy(yes ? "yes" : "no");
     const { result, ...rest } = await answerRequest(request.id, yes).catch(() => ({ result: "failed" }) as const);
     if (result === "failed") { setBusy(null); return toast({ tone: "error", text: "That didn't send. Check your connection and try again." }); }
+    if (result === "accepted" && "match" in rest) celebrate({ homie, chat: `/chats/${rest.match}`, room: { title: request.listing, mine: true } });
+    // The card slips away first, so the ones below don't jump up under a finger.
+    setLeaving(true);
+    await new Promise((done) => setTimeout(done, DURATION.fast));
     dropRequest(request.id);
     void syncChats();
-    if (result === "accepted" && "match" in rest) toast({ tone: "success", text: `You and ${homie.name} can chat now.`, action: { label: "Say hi", onClick: () => router.push(`/chats/${rest.match}`) } });
-    else toast({ text: result === "gone" ? "That request has closed." : `Declined. We'll let ${homie.name} know kindly.` });
+    if (result === "accepted") return;
+    toast({ text: result === "gone" ? "That request has closed." : `Declined. We'll let ${homie.name} know kindly.` });
   }
 
   const facts = [homie.budget && `${money(homie.budget[0])} to ${money(homie.budget[1])}`, homie.moveIn].filter(Boolean);
   return (
-    <article className="rounded-card bg-surface p-4 shadow-card">
+    <article className={cn("rounded-card bg-surface p-4 shadow-card transition duration-fast", leaving && "scale-95 opacity-0")}>
       <div className="relative flex items-center gap-3 rounded-panel">
         <Avatar person={homie} size={56} />
         <div className="min-w-0 flex-1">
@@ -87,13 +93,13 @@ export function RoomRequests({ incoming, sent, mine }: { incoming: IncomingReque
         <section className="mt-6">
           <h2 className="text-lead font-semibold">Waiting for your answer</h2>
           <p className="mb-3 text-small text-ink-soft">Requests close after 48 hours.</p>
-          <ul className="space-y-4">{incoming.map((r) => <li key={r.id}><IncomingRequestCard request={r} mine={mine} /></li>)}</ul>
+          <ul className="stagger space-y-4">{incoming.map((r) => <li key={r.id}><IncomingRequestCard request={r} mine={mine} /></li>)}</ul>
         </section>
       )}
       {sent.length > 0 && (
         <section className="mt-8">
           <h2 className="mb-3 text-lead font-semibold">Rooms you asked about</h2>
-          <ul className="space-y-3">{sent.map((r) => <li key={r.id}><SentRequestRow request={r} /></li>)}</ul>
+          <ul className="stagger space-y-3">{sent.map((r) => <li key={r.id}><SentRequestRow request={r} /></li>)}</ul>
         </section>
       )}
     </>
