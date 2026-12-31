@@ -1,5 +1,6 @@
 // Turns the teal and coral of our approved clay objects into forest green and gold, and leaves their shape, light and
 // shading alone. The originals in designs/04-onboarding stay as they are; the copies land in designs/05-forest/assets/clay.
+// The house, key and mugs there are newer drawings from ChatGPT, so this leaves them alone.
 // Run it again after replacing an original: node scripts/recolour-clay.mjs
 import { mkdirSync } from "node:fs";
 import sharp from "sharp";
@@ -12,7 +13,7 @@ const DEEP = { hue: 163, light: (l) => l * 0.6, chroma: 0.5 };
 const OBJECTS = [
   ["quiz/armchair", FOREST, GOLD], ["quiz/backpack", FOREST, GOLD], ["quiz/bed", FOREST, GOLD], ["quiz/calendar", FOREST, GOLD], ["quiz/clock", FOREST, GOLD], ["quiz/confetti", FOREST, DEEP],
   ["quiz/desk-and-backpack", FOREST, GOLD], ["quiz/dog", FOREST, null], ["quiz/no-pets", FOREST, GOLD], ["quiz/party-hats", FOREST, LEAF], ["quiz/paw", FOREST, DEEP],
-  ["quiz/spray", FOREST, GOLD], ["quiz/towels", FOREST, GOLD], ["house-from-mockup", FOREST, DEEP], ["key-from-mockup", FOREST, DEEP],
+  ["quiz/spray", FOREST, GOLD], ["quiz/towels", FOREST, GOLD],
 ];
 const TEAL_HUE = 180, CORAL_HUE = 28;
 
@@ -45,7 +46,7 @@ for (const [file, teal, coral] of OBJECTS) {
       break;
     }
   }
-  const name = file.split("/").at(-1).replace("-from-mockup", "");
+  const name = file.split("/").at(-1);
   await sharp(data, { raw: info }).png({ compressionLevel: 9 }).toFile(`${TO}/${name}.png`);
 }
 console.log(`${OBJECTS.length} clay objects recoloured into ${TO}`);

@@ -63,7 +63,7 @@ export function MatchMoment({ moment, me, onClose }: Props) {
           {shared.length > 0 && <LifestyleChips ids={shared} shared size="sm" max={3} className="mt-6 justify-center" />}
         </div>
         <div aria-hidden="true" className="mb-4 flex justify-center [@media(max-height:700px)]:hidden">
-          {room ? <><Image src={house} alt="" loading="eager" sizes="80px" className="w-20 animate-land" /><Image src={keys} alt="" loading="eager" sizes="56px" className="-ml-2 w-14 origin-top animate-swing self-end" /></>
+          {room ? <><Image src={house} alt="" loading="eager" sizes="112px" className="w-28 animate-land" /><Image src={keys} alt="" loading="eager" sizes="72px" className="-ml-3 w-18 origin-top animate-swing self-end" /></>
             : <Image src={partyHats} alt="" loading="eager" sizes="72px" className="w-16 animate-land" />}
         </div>
         <Link href={chat} onClick={onClose} className={buttonClass({ size: "lg", full: true })}><MessageCircle size={22} aria-hidden="true" />Send a message</Link>

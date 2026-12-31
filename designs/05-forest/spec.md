@@ -23,5 +23,5 @@ The photos and the three characters. They are illustrations, so they were left a
 ## Recoloured later
 
 The clay objects, on Shrujal's request: teal became forest green, coral became gold. `assets/clay/`, made from the originals by
-`scripts/recolour-clay.mjs`. The chai cups, wine, wood and dog keep their natural colours. The house, keys and mugs are only
-192 px wide and need sharper originals from ChatGPT.
+`scripts/recolour-clay.mjs`. The chai cups, wine, wood and dog keep their natural colours. The house, key and mugs
+are newer drawings from ChatGPT, supplied by Shrujal on December 30.

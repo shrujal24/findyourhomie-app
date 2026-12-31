@@ -7,7 +7,7 @@ import type { Intent } from "@/lib/onboarding/questions";
 // Cut from the approved mockup until the separate files arrive. Replace these three, and nothing else changes.
 import house from "../../../designs/05-forest/assets/clay/house.png";
 import doorKey from "../../../designs/05-forest/assets/clay/key.png";
-import mugs from "../../../designs/04-onboarding/assets/mugs-from-mockup.png";
+import mugs from "../../../designs/05-forest/assets/clay/mugs.png";
 import skyline from "../../../designs/05-forest/assets/toronto-skyline.svg";
 import { Homie } from "./homie";
 import css from "./onboarding.module.css";

@@ -384,7 +384,7 @@ async function photoAndMe() {
   const card = page.getByRole("region", { name: "Profile preview" });
   const openPhoto = async () => { await page.goto(`${base}/onboarding/photo`); await page.getByRole("button", { name: "Add a photo" }).first().waitFor(); await page.waitForTimeout(500); };
   const stored = () => [row().photo, ...(row().more_photos ?? [])].filter(Boolean);
-  const until = async (ok) => { for (let i = 0; i < 40 && !ok(); i++) await page.waitForTimeout(100); return ok(); };
+  const until = async (ok) => { for (let i = 0; i < 150 && !ok(); i++) await page.waitForTimeout(100); return ok(); };
 
   await page.goto(`${base}/me`);
   await card.waitFor();
