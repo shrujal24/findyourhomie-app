@@ -9,7 +9,7 @@ export function LogoMark({ size = 36, className }: { size?: number; className?: 
 export function Wordmark({ className, onDark = false }: { className?: string; onDark?: boolean }) {
   return (
     <span className={cn("font-display text-[1.375rem] leading-none font-extrabold tracking-[-0.045em]", className)}> {/* design-ok: logo lockup size */}
-      <span className={onDark ? "text-canvas" : "text-primary"}>findyour</span>
+      <span className={onDark ? "text-canvas" : "text-logo"}>findyour</span>
       <span className="text-accent">homie</span>
     </span>
   );

@@ -23,8 +23,8 @@ not a rental board.
 - Files are in `public/brand/`: `findyourhomie-logo.png` is the original at full size, `homie-mark.*` are the sizes the app
   uses. The shape comes from the first, teal logo, kept in `designs/05-forest/`.
 - Never redraw, recolour, stretch or add effects to it. App icons show the h and its heart alone on pure white, without the circle (Shrujal, December 31).
-- Wordmark: Outfit 800, one word, lowercase. On forest green: "findyour" white, "homie" gold. On white: "findyour" forest
-  green, "homie" gold, as on green (Shrujal, December 31). This is for the logo only: other gold text can't be read on white.
+- Wordmark: Outfit 800, one word, lowercase. On forest green: "findyour" white, "homie" gold. On white: "findyour" in the
+  logo green #007D38, "homie" gold (Shrujal, January 1). This is for the logo only: other gold text can't be read on white.
 - The People and Homes intro uses the logo green #007D38 for its heading, chosen tab and Next button (Shrujal, December 31).
 - The welcome headline is the one place for bright green #00A04A ("Good rooms.") and a gold marker stroke behind forest
   green words ("Better roommates."). It is large text only: at small sizes this green is too light to read.

@@ -152,7 +152,7 @@ report the rest.
 | sage | #CBDED3 | Borders, tracks |
 
 - Fonts: Outfit (headings, buttons), DM Sans (body). The wordmark is Outfit 800.
-- Wordmark: "findyour" white + "homie" gold on forest green; forest green + gold on white (Shrujal, December 31). Logo files in `public/brand/`. Never redraw the logo.
+- Wordmark: "findyour" white + "homie" gold on forest green; the logo's green (#007D38) + gold on white (Shrujal, January 1). Logo files in `public/brand/`. Never redraw the logo.
 - Personality: warm, playful, trustworthy, and calm. People first, rooms second. Generous space, few
   elements, nothing added just to fill a gap. Celebrate matches (confetti) but never feel like a dating app.
 - Copy: short, friendly, plain English. Use "homie" sparingly and naturally.
