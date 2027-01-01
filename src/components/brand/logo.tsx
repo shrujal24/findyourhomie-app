@@ -5,12 +5,12 @@ export function LogoMark({ size = 36, className }: { size?: number; className?: 
   return <Image src="/brand/homie-mark.png" alt="" width={size} height={size} priority className={className} />;
 }
 
-/** "homie" is gold on forest green. Gold can't be read on white, so there it takes the green of the logo. */
+/** "homie" is gold everywhere, on white too (Shrujal's choice). Logos are exempt from the contrast rule; other gold text on white isn't. */
 export function Wordmark({ className, onDark = false }: { className?: string; onDark?: boolean }) {
   return (
     <span className={cn("font-display text-[1.375rem] leading-none font-extrabold tracking-[-0.045em]", className)}> {/* design-ok: logo lockup size */}
       <span className={onDark ? "text-canvas" : "text-primary"}>findyour</span>
-      <span className={onDark ? "text-accent" : "text-logo"}>homie</span>
+      <span className="text-accent">homie</span>
     </span>
   );
 }

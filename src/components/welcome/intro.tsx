@@ -10,7 +10,7 @@ const HOMES = [["room-sunny", "Bright room", 850, "simran"], ["apartment", "Whol
 
 /**
  * Shows once each time someone signed out opens the app. It is plain HTML with this small script, not React, so it is there
- * from the first frame and its buttons work before the app's code has loaded. It flips between the tabs until one is chosen.
+ * from the first frame. The heading, chosen tab and button take the logo's green (Shrujal's choice). Its buttons work before the app's code has loaded. It flips between the tabs until one is chosen.
  */
 const SCRIPT = `(function () {
   var html = document.documentElement, KEY = "fyh-intro";
@@ -46,7 +46,7 @@ export function Intro() {
         <Logo size={44} />
         <div className="flex w-full flex-1 shrink-0 flex-col items-center justify-center py-4">
           <div role="radiogroup" aria-label="Show examples of" className="relative grid grid-cols-2 rounded-full border border-line bg-surface p-1 shadow-sticker">
-            <span aria-hidden="true" className="intro-pill absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-full bg-primary" />
+            <span aria-hidden="true" className="intro-pill absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-full bg-logo" />
             {["people", "homes"].map((tab, i) => (
               <label key={tab} className="relative grid min-h-11 min-w-28 cursor-pointer place-items-center rounded-full px-4 font-display font-semibold capitalize transition-colors duration-base has-checked:font-bold has-checked:text-on-primary has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary">
                 <input type="radio" name="intro" value={tab} defaultChecked={i === 0} className="absolute inset-0 size-full cursor-pointer appearance-none rounded-full outline-none" />{tab}
@@ -82,9 +82,9 @@ export function Intro() {
             </div>
           </div>
           <p className="mt-3 text-caption text-ink-soft">Examples, to show you around</p>
-          <h2 id="intro-title" className="mt-4 max-w-xs px-(--gutter) text-heading leading-tight md:max-w-none md:text-display font-bold tracking-tight text-balance">Find your people, or your next home<span className="text-accent">.</span></h2>
+          <h2 id="intro-title" className="mt-4 max-w-xs px-(--gutter) text-heading leading-tight md:max-w-none md:text-display font-bold tracking-tight text-balance text-logo">Find your people, or your next home<span className="text-accent">.</span></h2>
         </div>
-        <div className="w-[76vw] max-w-sm"><button type="button" className={buttonClass({ variant: "primary", size: "lg", full: true })}>Next</button></div>
+        <div className="w-[76vw] max-w-sm"><button type="button" className={`${buttonClass({ variant: "primary", size: "lg", full: true })} bg-logo! hover:brightness-95`}>Next</button></div>
       </section>
       <script dangerouslySetInnerHTML={{ __html: SCRIPT }} />
     </>
