@@ -2,15 +2,17 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { awaitingInstallButton, shouldSuggestInstall } from "./install";
+import { awaitingInstallButton, NEW_VISIT_MS, shouldSuggestInstall } from "./install";
 import { InstallSheet } from "./install-sheet";
 
-const WAIT_MS = 10_000;
+const WAIT_MS = 5000;
+/** The opening animation is longer on a first visit. The page gets a moment of its own after it. */
+const AFTER_LAUNCH_MS = 2500;
 const CALM_MS = 1500;
 /** Never on account forms or onboarding, where it would get in the way of typing. */
 const PLACES = ["/", "/homies", "/rooms", "/chats", "/stories", "/me"];
 
-/** Offers the app on phones, 10 seconds after the site opens, or as soon after as Android's real install button is ready. It sits in the root layout, so changing page doesn't restart the clock. */
+/** Offers the app on phones on every visit to the website, 5 seconds after it opens, or as soon after as Android's real install button is ready. It sits in the root layout, so changing page doesn't restart the clock. */
 export function InstallPrompt() {
   const pathname = usePathname();
   // Remembers the page it opened on, so the Back button closes it too.
@@ -18,7 +20,7 @@ export function InstallPrompt() {
 
   useEffect(() => {
     const phone = window.matchMedia("(pointer: coarse) and (max-width: 767px)");
-    let lastTouch = 0, touching = false, timer = 0;
+    let lastTouch = 0, touching = false, timer = 0, openedAt = Date.now(), launching = openedAt, leftAt = 0;
     const down = () => { touching = true; };
     const up = () => { touching = false; lastTouch = Date.now(); };
 
@@ -26,20 +28,25 @@ export function InstallPrompt() {
     const calm = () =>
       !touching && Date.now() - lastTouch > CALM_MS && !document.hidden && phone.matches
       && PLACES.includes(location.pathname)
-      && document.documentElement.dataset.launch === undefined
+      && Date.now() - openedAt >= WAIT_MS && Date.now() - launching > AFTER_LAUNCH_MS
       && !document.querySelector("dialog[open]")
       && !document.activeElement?.matches("input, textarea, select");
 
     function look() {
-      if (!calm() || awaitingInstallButton()) timer = window.setTimeout(look, 500);
+      if (document.documentElement.dataset.launch !== undefined) launching = Date.now();
+      if (!calm() || awaitingInstallButton()) timer = window.setTimeout(look, 250);
       else if (shouldSuggestInstall()) setOpenOn(location.pathname);
     }
 
-    timer = window.setTimeout(look, WAIT_MS);
+    // Coming back to a tab left open for a while is a new visit too.
+    const seen = () => { if (document.hidden) leftAt = Date.now(); else if (leftAt && Date.now() - leftAt > NEW_VISIT_MS) { clearTimeout(timer); openedAt = Date.now(); look(); } };
+    look();
+    document.addEventListener("visibilitychange", seen);
     const events = [["touchstart", down], ["touchend", up], ["touchcancel", up]] as const;
     events.forEach(([name, run]) => addEventListener(name, run, { passive: true, capture: true }));
     return () => {
       clearTimeout(timer);
+      document.removeEventListener("visibilitychange", seen);
       events.forEach(([name, run]) => removeEventListener(name, run, { capture: true }));
     };
   }, []);

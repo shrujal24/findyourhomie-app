@@ -157,9 +157,8 @@ workplace and room details are never sent. Extra photos and the lines about some
 - "Found my homie" on the Me page takes someone out, and closes their photo to others.
 - Deal-breakers hide people; everything else only ranks (`src/lib/matching.ts`). "Same-gender home" is applied
   inside the database, both ways.
-- Made-up people, each tagged "Sample", keep the deck at 100 until enough real ones join. They live in
+- `SAMPLE_HOMIES=on` in Vercel brings back made-up people, rooms, chats and stories, each tagged "Sample". People keep the deck at 100 until enough real ones join. They live in
   `src/lib/sample-homies.ts`, never in the database. Real people come first, and each takes a sample's place.
-  Set `SAMPLE_HOMIES=off` in Vercel to remove them for signed-in people.
 - Visitors start at Welcome: the five tabs send them there, and `/me/…` or `/chats/…` to Log in (`src/proxy.ts`).
   Shared rooms (`/r/…`) and stories (`/s/…`) do too, and open right after they log in or finish onboarding.
   Only Help, the legal pages and the account screens open for everyone. Without Supabase keys the app runs on samples.
@@ -225,5 +224,5 @@ Production is the `foundation` branch. In this order, so nobody meets a half-wor
    both to this one, with www redirecting to the main address. DNS stays as it is.
 
 Preview and production share one database, so test accounts are real accounts to everyone else. Remove them before inviting
-people. `SAMPLE_HOMIES=off` in Production removes the labelled samples. `MAINTENANCE=on` closes every page. To go back, move the
+people. Samples are off unless `SAMPLE_HOMIES=on`. `MAINTENANCE=on` closes every page. To go back, move the
 domain back to the old project.

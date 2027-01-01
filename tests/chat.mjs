@@ -12,7 +12,7 @@ const start = (port, more) => spawn(process.execPath, ["node_modules/next/dist/b
   env: { ...process.env, SUPABASE_URL: `http://localhost:${PORT + 100}`, SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test", PUSH_PRIVATE_KEY: "", SUPABASE_SECRET_KEY: "sb_secret_test", VERCEL_ENV: "production", ACCOUNT_PREVIEW: "", ...more }, stdio: "ignore",
 });
 const up = async (port) => { for (let i = 0; i < 100 && !(await fetch(`http://localhost:${port}/offline`).then((r) => r.ok, () => false)); i++) await new Promise((r) => setTimeout(r, 200)); };
-const app = start(PORT, { SAMPLE_HOMIES: "off" });
+const app = start(PORT, { SAMPLE_HOMIES: "" });
 const browser = await chromium.launch({ channel: "chrome" });
 let failed = 0;
 const check = (name, ok, detail = "") => { if (!ok) failed++; console.log(`${ok ? "pass" : "FAIL"}  ${name}${ok || detail === "" ? "" : ` (${detail})`}`); };

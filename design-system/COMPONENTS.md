@@ -89,7 +89,7 @@ Look here before building anything. All of these are live, in every state, at `/
 | `PastePost` | Paste a WhatsApp or Facebook post to start a listing. Reads it on the phone (`lib/read-post.ts`), shows what it found, then asks only for the rest |
 | `ProfileFront` | The top of Me: main photo across the phone, round buttons on it, and a sheet that overlaps it with name, facts and strength |
 | `FilterControl`, `PostSheet`, `InstallSheet` | Shared sheets. `InstallSheet` is glass, with a real button or steps to suit the browser |
-| `InstallPrompt` | In the root layout. On phones, offers the app 10 seconds after opening (on Android, once the browser's own install button is ready), on Welcome and the tabs only. Waits for a calm moment; quiet for 7 days after Not now, 90 after Got it |
+| `InstallPrompt` | In the root layout. On phones, offers the app on every visit to the website, 5 seconds after opening (on Android, once the browser's own install button is ready), on Welcome and the tabs only. Waits for a calm moment; once a visit, where half an hour away counts as a new one. "I've already added it" stops it for good |
 | `Neighbourhood` | Faint line drawing behind Homies and Rooms, from 768 px. Discovery screens only, never behind forms or chat |
 | `AppStateProvider`, `useAppState` | Mock state shared by the tabs |
 

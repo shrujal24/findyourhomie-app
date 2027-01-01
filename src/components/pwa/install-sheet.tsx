@@ -5,7 +5,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Button } from "@/components/ui/button";
-import { promptInstall, quietInstall, useInstallMode, type InstallMode } from "./install";
+import { installAdded, promptInstall, useInstallMode, type InstallMode } from "./install";
 
 type Props = { open: boolean; onClose: () => void; preview?: InstallMode };
 
@@ -16,20 +16,22 @@ type Props = { open: boolean; onClose: () => void; preview?: InstallMode };
 export function InstallSheet({ open, onClose, preview }: Props) {
   const detected = useInstallMode();
   const mode = preview ?? detected;
-  // An iPhone never tells us that the app was added, so someone who has read the steps is left alone for longer.
-  const finish = () => { if (!preview) quietInstall(90); onClose(); };
   const title = mode === "installed" ? "You're all set" : "Keep your homies close";
 
   const footer =
     mode === "native" ? (
       <>
-        <Button full size="lg" icon={<Download size={20} aria-hidden="true" />} onClick={() => { finish(); if (!preview) void promptInstall(); }}>
+        <Button full size="lg" icon={<Download size={20} aria-hidden="true" />} onClick={() => { onClose(); if (!preview) void promptInstall(); }}>
           Install app
         </Button>
         <Button variant="ghost" full className="mt-2" onClick={onClose}>Not now</Button>
       </>
     ) : (
-      <Button full size="lg" onClick={finish}>Got it</Button>
+      <>
+        <Button full size="lg" onClick={onClose}>Got it</Button>
+        {/* These browsers can't tell us, so without this we would ask on every visit. */}
+        {mode !== "installed" && mode !== "in-app" && <Button variant="ghost" full className="mt-2" onClick={() => { if (!preview) installAdded(); onClose(); }}>I&apos;ve already added it</Button>}
+      </>
     );
 
   return (

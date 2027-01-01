@@ -62,17 +62,23 @@ export async function promptInstall() {
   notify();
 }
 
-const QUIET_KEY = "fyh-install-quiet-until";
+const ASKED_KEY = "fyh-install-asked", ADDED_KEY = "fyh-install-added";
+/** Coming back after this long counts as a new visit, since phones keep old tabs around for weeks. */
+export const NEW_VISIT_MS = 30 * 60_000;
 
-/** Stops us suggesting it again for a while. False when private browsing blocks storage. */
-export function quietInstall(days: number) {
+/** One offer a visit is enough. False when private browsing blocks storage. */
+export function installAsked() {
   try {
-    const until = Math.max(Number(localStorage.getItem(QUIET_KEY)), Date.now() + days * 86_400_000);
-    localStorage.setItem(QUIET_KEY, String(until));
+    sessionStorage.setItem(ASKED_KEY, String(Date.now()));
     return true;
   } catch {
     return false;
   }
+}
+
+/** An iPhone never tells us that the app was added, so people can say so themselves. We never offer it in this browser again. */
+export function installAdded() {
+  try { localStorage.setItem(ADDED_KEY, "1"); } catch {}
 }
 
 /**
@@ -83,13 +89,13 @@ export function awaitingInstallButton() {
   return getMode() === "manual" && "onbeforeinstallprompt" in window;
 }
 
-/** True at most once every 7 days, and never inside the installed app. */
+/** True once every visit to the website (Shrujal's choice), and never inside the installed app. */
 export function shouldSuggestInstall() {
   if (getMode() === "installed") return false;
   try {
-    if (Number(localStorage.getItem(QUIET_KEY)) > Date.now()) return false;
+    if (localStorage.getItem(ADDED_KEY) || Date.now() - Number(sessionStorage.getItem(ASKED_KEY)) < NEW_VISIT_MS) return false;
   } catch {
     return false;
   }
-  return quietInstall(7);
+  return installAsked();
 }

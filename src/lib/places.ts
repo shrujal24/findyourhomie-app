@@ -89,6 +89,11 @@ export function kmBetween(a: Point, b: Point) {
   return 12742 * Math.asin(Math.sqrt(h));
 }
 
+/** The closest places someone could pick, nearest first. Empty when we have nothing within a reasonable trip. */
+export function areasNear(point: Point, most = 4, within = 80): AreaId[] {
+  return AREAS.map(({ id }) => ({ id, km: kmBetween(point, spotOf(id)) })).filter(({ km }) => km <= within).sort((a, b) => a.km - b.km).slice(0, most).map(({ id }) => id);
+}
+
 /** A home inside the chosen city always counts, even at its edge, so a distance only ever adds places. */
 export function isInPlace(spot: Spot, place: PlaceId, within: Distance) {
   if (!place) return true;

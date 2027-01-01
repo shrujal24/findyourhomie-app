@@ -35,7 +35,7 @@ export default function PrivacyPage() {
       </section>
       <section>
         <h2>Who helps us run it</h2>
-        <p>Supabase stores accounts, data and photos. Vercel runs the website. Resend sends our emails. Google handles Google sign-in. If you turn on phone notifications, they reach you through your browser&apos;s maker, such as Apple or Google. They say who wrote, never what. Some of them may keep data outside Canada. We don&apos;t sell your information, and there are no ads.</p>
+        <p>Supabase stores accounts, data and photos. Vercel runs the website. Resend sends our emails. Google handles Google sign-in. If you turn on phone notifications, they reach you through your browser&apos;s maker, such as Apple or Google. They say who wrote, never what. Some of them may keep data outside Canada. If you let us use your location when you sign up, we never receive it. It only picks, on your phone, which cities to suggest. We don&apos;t sell your information, and there are no ads.</p>
       </section>
       <section>
         <h2>How long, and how to delete it</h2>

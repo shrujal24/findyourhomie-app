@@ -8,9 +8,9 @@ import { areaOf, spotOf, type AreaId } from "./places";
 import type { Homie, HomieLook, SampleHomie } from "./types";
 
 /**
- * Made-up people who fill the Homies deck until enough real ones have joined. They live in the code, never in the
+ * Off unless SAMPLE_HOMIES=on. Made-up people who fill the Homies deck until enough real ones have joined. They live in the code, never in the
  * database, and every one is tagged "Sample". Real people come first and each one takes a sample's place, so the
- * samples are gone once there are DECK_SIZE real people. SAMPLE_HOMIES=off removes them for anyone signed in.
+ * samples are gone once there are DECK_SIZE real people.
  */
 export const DECK_SIZE = 100;
 

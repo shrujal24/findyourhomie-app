@@ -76,8 +76,8 @@ export function asOthersSee(answers: Answers): Homie | undefined {
     moveIn: moveIn({ move_when: moving?.when ?? null, move_date: moving?.date ?? null }), photo: photo ? { src: photo, direct: true } : undefined,
   };
 }
-/** Made-up people fill gaps until enough real ones join. */
-export const showSamples = () => process.env.SAMPLE_HOMIES !== "off";
+/** Made-up people, rooms, chats and stories are off (Shrujal, December 31). SAMPLE_HOMIES=on brings them back, labelled. Happening near you keeps its own. */
+export const showSamples = () => process.env.SAMPLE_HOMIES === "on";
 
 /** Real people for whoever is signed in, best match first. Must-haves hide people; everything else only ranks. */
 export async function loadHomies(): Promise<HomieFeed | { problem: "signed_out" | "not_ready" | "unavailable" }> {

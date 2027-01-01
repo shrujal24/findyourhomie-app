@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, use, useMemo, useState, type ReactNode } from "react";
-import { quietInstall, shouldSuggestInstall } from "@/components/pwa/install";
+import { installAsked, shouldSuggestInstall } from "@/components/pwa/install";
 import { InstallSheet } from "@/components/pwa/install-sheet";
 import { useToast } from "@/components/ui/toast";
 import { NO_FILTERS } from "@/lib/filters";
@@ -67,7 +67,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       lastTab,
       setLastTab,
       openInstall() {
-        quietInstall(7); // They found it themselves, so don't bring it up again.
+        installAsked(); // They found it themselves, so don't bring it up again this visit.
         setSheet("install");
       },
       openPost: () => setSheet("post"),

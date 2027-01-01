@@ -1,15 +1,16 @@
 "use client";
 
-import { MapPin } from "lucide-react";
-import { useId, useRef, useState } from "react";
+import { LocateFixed, MapPin } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { DateField, RangeSlider, TextField } from "@/components/ui/fields";
 import { cn } from "@/lib/cn";
 import { BUDGET, rentProblem, tidyBudget } from "@/lib/onboarding/amounts";
 import { AREA_MAX, COMMUTE_MAX, dayProblem, today, type Moving, type Stay, type When } from "@/lib/onboarding/questions";
-import { areaOf, NEARBY, type AreaId } from "@/lib/places";
+import { areaOf, areasNear, NEARBY, type AreaId } from "@/lib/places";
 import { ChoiceTiles, FIELD } from "./basics";
 import { CitySearch } from "./city-search";
+import { useNearMe } from "./use-near-me";
 import armchair from "../../../designs/05-forest/assets/clay/armchair.png";
 import calendar from "../../../designs/05-forest/assets/clay/calendar.png";
 import chai from "../../../designs/04-onboarding/assets/quiz/chai.png";
@@ -30,6 +31,8 @@ export const PRIVATE_NOTE = "Your exact address stays private.";
 const WHENS: { id: When; label: string }[] = [{ id: "soon", label: "As soon as possible" }, { id: "date", label: "Pick a date" }, { id: "flexible", label: "I'm flexible" }];
 const STAYS: { id: Stay; label: string }[] = [{ id: "short", label: "Under 6 months" }, { id: "medium", label: "6 to 12 months" }, { id: "long", label: "Over a year" }, { id: "unsure", label: "Not sure" }];
 
+const NEAR_ME = { idle: "Use my location", finding: "Finding places near you…", found: "Showing places near you", far: "We're not in your area yet. Search instead.", off: "Location is off for this site. Search instead.", failed: "Couldn't find you. Tap to try again." };
+
 type Frame = Pick<StepProps, "onBack" | "onSkip" | "onContinue" | "saving" | "problem" | "progress" | "label">;
 
 /** One or more places to live, and somewhere they travel to often. */
@@ -40,16 +43,30 @@ export function WhereQuestion({ value, onChange, onContinue, ...step }: Frame & 
   // What someone found by searching stays on show after it is unticked, so nothing vanishes under their finger.
   const [found, setFound] = useState<AreaId[]>([]);
   const { areas } = value;
-  const chips = [...new Set([...NEARBY, ...areas, ...found])];
+  const [offered, setOffered] = useState<AreaId[]>(NEARBY);
+  // Once someone has started picking, places near them are added to the end, so no chip moves under their finger.
+  const touched = useRef(areas.length > 0);
+  const nearMe = useNearMe((point) => {
+    const near = areasNear(point);
+    if (near.length) setOffered((now) => (touched.current ? [...new Set([...now, ...near])] : near));
+    return near.length > 0;
+  });
+  // Asks as soon as the question opens, unless they have already answered it.
+  const { ask } = nearMe;
+  useEffect(() => { if (!touched.current) ask(true); }, [ask]);
+  const chips = [...new Set([...offered, ...areas, ...found])];
   const full = areas.length >= AREA_MAX;
-  const toggle = (area: AreaId) => { onChange({ ...value, areas: areas.includes(area) ? areas.filter((a) => a !== area) : full ? areas : [...areas, area] }); };
+  const toggle = (area: AreaId) => { touched.current = true; onChange({ ...value, areas: areas.includes(area) ? areas.filter((a) => a !== area) : full ? areas : [...areas, area] }); };
   return (
     <Step title={TITLES.where} foot={<Homie beside={house} cheer={areas} />} ready={areas.length > 0} nudge={early && !areas.length ? "Pick at least one place." : full ? `That's the most you can pick: ${AREA_MAX}.` : undefined} onContinue={() => (areas.length ? onContinue() : setEarly(true))} {...step}>
       {() => (
         <div className="grid gap-8">
           <div>
             <CitySearch label="City or area" text={text} onText={setText} taken={areas} onPick={(area) => { setText(""); setFound([...found, area]); if (!areas.includes(area)) toggle(area); }} />
-            <div role="group" aria-label="Places you'd live" className="mt-4 flex flex-wrap gap-3">
+            <button type="button" onClick={() => ask()} disabled={nearMe.state === "finding"} className="mt-1 flex min-h-11 items-center gap-2 rounded-full text-left text-small font-bold text-primary transition duration-fast active:scale-[0.97]">
+              <LocateFixed size={20} className="shrink-0" aria-hidden="true" /><span aria-live="polite">{NEAR_ME[nearMe.state]}</span>
+            </button>
+            <div role="group" aria-label="Places you'd live" className="mt-2 flex flex-wrap gap-3">
               {chips.map((area) => {
                 const on = areas.includes(area);
                 return (

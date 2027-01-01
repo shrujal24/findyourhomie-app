@@ -248,13 +248,21 @@ async function suggestInstall() {
       await offer(page).waitFor({ timeout: 14000 });
       const openedAt = await page.evaluate(() => window.openedAt);
       console.log(`      install offer opened at ${Math.round(openedAt)} ms`);
-      check("install offer: opens on an iPhone, and not before 10 seconds", openedAt >= 10000);
+      check("install offer: opens on an iPhone about 5 seconds in", openedAt >= 5000 && openedAt < 9000, openedAt);
       await pause(page);
       check("install offer: Safari's steps show straight away", await page.getByText("Can't see it?").isVisible());
       await page.getByRole("button", { name: "Got it" }).click();
       await pause(page);
-      const days = await page.evaluate(() => (Number(localStorage.getItem("fyh-install-quiet-until")) - Date.now()) / 864e5);
-      check("install offer: Got it closes it for 90 days", (await sheets(page)) === 0 && Math.round(days) === 90);
+      check("install offer: Got it closes it", (await sheets(page)) === 0);
+      const next = await context.newPage();
+      await next.goto(page.url());
+      check("install offer: a new visit asks again", await offer(next).waitFor({ timeout: 12000 }).then(() => true));
+      await pause(next);
+      await next.getByRole("button", { name: "I've already added it" }).click();
+      const last = await context.newPage();
+      await last.goto(page.url());
+      await pause(last, 9000);
+      check("install offer: never again once they say it's added", (await sheets(last)) === 0);
       await context.close();
     })(),
     (async () => {
@@ -285,10 +293,10 @@ async function suggestInstall() {
       await page.getByRole("button", { name: "Close" }).click();
       await page.reload();
       await pause(page, 13500);
-      check("install offer: closing it keeps it away after a reload", (await sheets(page)) === 0);
-      await page.evaluate(() => localStorage.setItem("fyh-install-quiet-until", String(Date.now() - 1)));
+      check("install offer: closing it keeps it away for this visit, even after a reload", (await sheets(page)) === 0);
+      await page.evaluate(() => sessionStorage.setItem("fyh-install-asked", String(Date.now() - 31 * 60_000)));
       await page.reload();
-      check("install offer: it comes back after 7 days", await offer(page).waitFor({ timeout: 14000 }).then(() => true));
+      check("install offer: it comes back after half an hour", await offer(page).waitFor({ timeout: 14000 }).then(() => true));
       await context.close();
     })(),
     ...[["on a form", "/sign-up", phone], ["on a computer", "/homies", { viewport: { width: 1440, height: 900 } }]].map(async ([where, route, options]) => {

@@ -185,6 +185,30 @@ async function later() {
   await p.context.close();
 }
 
+/** Places near the phone, when it says where it is. */
+async function nearby() {
+  const away = async (email, latitude, longitude) => {
+    const p = await person(email, { geolocation: { latitude, longitude }, permissions: ["geolocation"] });
+    await p.open("/onboarding/where");
+    return p;
+  };
+  const shown = (p) => p.page.locator("input[type=checkbox]:visible").evaluateAll((all) => all.map((el) => el.value).join());
+  const surrey = await away("surrey@example.com", 49.19, -122.85);
+  check("near me: offers the nearest cities without being asked", (await surrey.says("Showing places near you")) && (await shown(surrey)) === "surrey,burnaby,vancouver", await shown(surrey));
+  check("near me: picks nothing for them, and nothing jumps", (await surrey.picked()) === "" && (await surrey.page.evaluate(() => window.shift)) < 0.02, await surrey.page.evaluate(() => window.shift));
+  check("near me: the position is never sent", !JSON.stringify(supabase.log).includes("122.85"));
+  await surrey.context.close();
+  const delhi = await away("delhi@example.com", 28.61, 77.2);
+  check("near me: far away keeps the usual places, and says so", (await delhi.says("We're not in your area yet.")) && (await shown(delhi)) === "brampton,mississauga,etobicoke", await shown(delhi));
+  await delhi.context.close();
+  const no = await person("no@example.com");
+  await no.open("/onboarding/where");
+  check("near me: a no changes nothing", (await no.says("Use my location")) && (await shown(no)) === "brampton,mississauga,etobicoke");
+  await no.page.getByRole("button", { name: "Use my location" }).tap();
+  check("near me: asking again after a no explains it", await no.says("Location is off for this site."));
+  await no.context.close();
+}
+
 const inDays = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
 
 /** Where and budget, for someone looking. Leaves on the food question. */
@@ -560,7 +584,7 @@ async function databaseDown() {
 
 try {
   for (let i = 0; i < 100 && !(await fetch(`${base}/offline`).then((r) => r.ok, () => false)); i++) await new Promise((r) => setTimeout(r, 200));
-  await Promise.all([newPerson(), skipping(), troubles(), photoAndMe(), finish(), roomToFill(), quiz(), later(), keyboard()]);
+  await Promise.all([newPerson(), skipping(), troubles(), photoAndMe(), finish(), roomToFill(), nearby(), quiz(), later(), keyboard()]);
   await databaseDown();
 } finally {
   await browser.close(); app.kill(); supabase.close();
