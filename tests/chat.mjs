@@ -264,7 +264,7 @@ async function talking() {
 
 /** Nobody yet, samples and visitors. */
 async function samples() {
-  const at = PORT + 1, filled = start(at, {});
+  const at = PORT + 1, filled = start(at, { SAMPLE_HOMIES: "on" });
   try {
     const empty = await visit("nobody@example.com", { ...HIDDEN, name: "New" }, { at: "/chats" });
     check("no matches: says so honestly", (await empty.says("No matches yet")) && !/Diya/.test(await empty.page.content()));
