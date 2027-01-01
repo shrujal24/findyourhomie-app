@@ -2,7 +2,7 @@ import type { Answers, Intent } from "./questions";
 
 /**
  * What we ask before someone gets in: only what matching can't work without, plus food and languages, so the very
- * first card already has a match score. Everything else is asked later, when it matters: on a card between swipes
+ * first card already has a match score, and a photo, so others see a face from the start (Shrujal's choice; it can be skipped). Everything else is asked later, when it matters: on a card between swipes
  * (`src/lib/quick-questions.ts`), when asking about a room, when posting one, or on Me, Edit profile.
  * `for` limits a question to people it makes sense for.
  */
@@ -13,9 +13,10 @@ const START = [
   { id: "budget", path: "/onboarding/budget", for: "looking" },
   { id: "food", path: "/onboarding/food", for: "looking" },
   { id: "languages", path: "/onboarding/languages", for: "looking" },
+  { id: "photo", path: "/onboarding/photo" },
   { id: "all-set", path: "/onboarding/all-set" },
 ] as const;
-type LaterId = "work" | "when" | "room-where" | "room-when" | "rent" | "bedtime" | "tidiness" | "guests" | "smoking" | "pets" | "work-from" | "deal-breakers" | "photo" | "about-me" | "notifications";
+type LaterId = "work" | "when" | "room-where" | "room-when" | "rent" | "bedtime" | "tidiness" | "guests" | "smoking" | "pets" | "work-from" | "deal-breakers" | "about-me" | "notifications";
 export type StepId = (typeof START)[number]["id"] | LaterId;
 
 /** Where a question can be opened from, and goes back to, as in `/onboarding/food?from=profile`. Never an address from the link itself. */

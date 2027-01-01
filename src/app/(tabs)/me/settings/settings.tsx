@@ -1,6 +1,6 @@
 "use client";
 
-import { Ban, Camera, FileText, HeartHandshake, KeyRound, ListChecks, Mail, Settings2, ShieldCheck, Trash2, Users, type LucideIcon } from "lucide-react";
+import { Ban, Camera, FileText, HeartHandshake, KeyRound, ListChecks, Mail, Settings2, ShieldCheck, Trash2, UserRound, Users, type LucideIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { LogOutButton } from "@/components/account/log-out-button";
 import { PushRow } from "@/components/pwa/push-row";
@@ -11,11 +11,12 @@ import { MenuGroup, MenuRow } from "@/components/ui/menu";
 import { useToast } from "@/components/ui/toast";
 import { changePassword, deleteAccount } from "@/lib/account-actions";
 import { unblockHomie } from "@/lib/chat-actions";
+import { EmailSheet } from "./email-sheet";
 
-type Props = { email: string; /** Signs in with Google only, so there is no password. */ google: boolean; admin: boolean; blocked: { id: string; name: string }[]; status: ReactNode };
-type Sheet = "password" | "blocked" | "delete";
+type Props = { /** Name and date of birth, as they gave them. */ about: string; email: string; /** Signs in with Google only, so there is no password. */ google: boolean; admin: boolean; blocked: { id: string; name: string }[]; status: ReactNode };
+type Sheet = "email" | "password" | "blocked" | "delete";
 
-export function Settings({ email, google, admin, blocked, status }: Props) {
+export function Settings({ about, email, google, admin, blocked, status }: Props) {
   const toast = useToast();
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -54,9 +55,10 @@ export function Settings({ email, google, admin, blocked, status }: Props) {
   return (
     <div className="space-y-6">
       <section>
-        <h2 className={heading}>Account</h2>
+        <h2 className={heading}>Personal details</h2>
         <MenuGroup>
-          <div className="flex min-h-16 items-center gap-4 px-4 py-2"><span className="grid size-10 shrink-0 place-items-center rounded-control bg-surface-soft">{icon(Mail)}</span><span className="min-w-0 flex-1"><span className="block font-semibold">Email</span><span className="block truncate text-small text-ink-soft">{email}</span></span></div>
+          <MenuRow icon={icon(UserRound)} title="Name, birthday and gender" note={about || undefined} href="/onboarding/about?from=settings" />
+          <MenuRow icon={icon(Mail)} title="Email" note={email} onClick={() => setSheet("email")} />
           {google
             ? <p className="px-4 py-3 text-small text-ink-soft">You sign in with Google, so there&apos;s no password to change here.</p>
             : <MenuRow icon={icon(KeyRound)} title="Change password" onClick={() => setSheet("password")} />}
@@ -88,6 +90,7 @@ export function Settings({ email, google, admin, blocked, status }: Props) {
       <MenuGroup><MenuRow danger icon={icon(Trash2)} title="Delete my account" onClick={() => { setTyped(""); setSheet("delete"); }} /></MenuGroup>
       <LogOutButton />
 
+      <EmailSheet open={sheet === "email"} onClose={() => setSheet(null)} email={email} google={google} />
       <BottomSheet open={sheet === "password"} onClose={() => setSheet(null)} title="Change password" footer={<Button full loading={busy === "password"} onClick={() => void password()}>Email me a code</Button>}>
         <p>We&apos;ll sign you out here and email a six-digit code to <strong className="break-all">{email}</strong>. Enter it, then choose a new password.</p>
       </BottomSheet>

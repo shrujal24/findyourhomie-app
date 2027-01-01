@@ -238,13 +238,16 @@ const PHOTO_STORE = { add: addPhoto, remove: removePhoto, main: setMainPhoto };
 export function PhotosStep(props: Props) {
   const photos = usePhotos(props.saved.photos, PHOTO_STORE);
   const { save, frame, leave, progress } = useStep("photo", props);
+  // Setting up asks for one before moving on. Skip is there for anyone who would rather not yet. Later, in Me, it is just a list to change.
+  const missing = progress !== undefined && photos.items.length === 0;
+  const [early, setEarly] = useState(false);
   const then = <T extends unknown[]>(change: (...args: T) => void) => (...args: T) => { save.clear(); change(...args); };
   return (
     <PhotosQuestion
-      {...frame} progress={progress} items={photos.items} trouble={photos.trouble}
+      {...frame} progress={progress} ready={!missing} nudge={early && missing ? "Add a photo, or skip for now." : undefined} items={photos.items} trouble={photos.trouble}
       onPick={then(photos.pick)} onRetry={then(photos.retry)} onRemove={then(photos.remove)} onMain={then(photos.main)}
       onSkip={leave}
-      onContinue={() => save.run(async () => ((await photos.finish()) ? { ok: true } : { ok: false, problem: "photos" }))}
+      onContinue={() => missing ? setEarly(true) : save.run(async () => ((await photos.finish()) ? { ok: true } : { ok: false, problem: "photos" }))}
     />
   );
 }

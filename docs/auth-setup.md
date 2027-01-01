@@ -34,6 +34,10 @@ In Authentication > Emails > Templates, paste in:
 | --- | --- | --- |
 | Confirm sign up | `supabase/templates/confirm-sign-up.html` | Your findyourhomie code |
 | Reset password | `supabase/templates/reset-password.html` | Reset your findyourhomie password |
+| Change email address | `supabase/templates/change-email.html` | Your code to change your email |
+
+Keep **Secure email change** on (Sign In / Providers > Email). It sends one code to the new address and one to the
+current one, and Settings asks for both. Checked against the real project on 31 December 2026.
 
 ## 4. Google
 

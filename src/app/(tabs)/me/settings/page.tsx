@@ -6,6 +6,7 @@ import { TopBar } from "@/components/shell/top-bar";
 import { getDb } from "@/lib/db";
 import { loadAnswers } from "@/lib/onboarding/answers";
 import { hiddenBecause } from "@/lib/onboarding/visible";
+import { dayLong } from "@/lib/said";
 import { LookingStatusRow } from "../looking-status";
 import { Settings } from "./settings";
 
@@ -23,6 +24,7 @@ async function Mine() {
   const { email, app_metadata: how } = db.claims, status = loaded.answers.status;
   return (
     <Settings
+      about={[loaded.answers.name, loaded.answers.born && `born ${dayLong(loaded.answers.born)}`].filter(Boolean).join(", ")}
       email={typeof email === "string" ? email : ""} google={!(how?.providers as string[] | undefined)?.includes("email")} admin={Boolean(account.data?.admin)} blocked={blocks.data as { id: string; name: string }[]}
       status={<LookingStatusRow saved={status} missing={hiddenBecause({ ...loaded.answers, status: "looking" })} />}
     />

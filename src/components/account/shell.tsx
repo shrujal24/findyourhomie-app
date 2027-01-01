@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { Logo } from "@/components/brand/logo";
 import { StickerChip } from "@/components/ui/chips";
 import { Tower, Tree } from "@/components/welcome/shapes";
-import friends from "../../../designs/01-welcome/assets/characters-welcome.png";
+import friends from "../../../designs/01-welcome/assets/homies-trio.webp";
 import { AccountSwitch } from "./account-switch";
 import { Land, Sky } from "./scene";
 

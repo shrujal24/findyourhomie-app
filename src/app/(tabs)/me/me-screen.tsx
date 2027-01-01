@@ -35,7 +35,8 @@ export function MeScreen({ profile, status, logOut }: { profile: ReactNode; stat
             <MenuRow icon={icon(Bell)} title="Notifications" note="Matches, requests and stories" badge={notices} badgeLabel="new" href="/me/notifications" />
             <MenuRow icon={icon(Settings)} title="Settings" note="Account, privacy and preferences" href="/me/settings" />
             <MenuRow icon={icon(CircleHelp)} title="Help" note="Questions and safety tips" href="/help" />
-            <MenuRow icon={icon(Download)} title="Add to home screen" onClick={openInstall} />
+            {/* Nothing to add when this is the installed app. */}
+            <div className="[@media(display-mode:standalone)]:hidden"><MenuRow icon={icon(Download)} title="Add to home screen" onClick={openInstall} /></div>
           </MenuGroup>
           {logOut}
         </div>

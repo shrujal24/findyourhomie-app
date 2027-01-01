@@ -16,7 +16,7 @@ export function LogOutButton() {
   const go = async () => { setLeaving(true); await leavePush(); setLeaving(false); auth.run(); };
   return (
     <div className="text-center">
-      <Button variant="ghost" loading={leaving || auth.loading} icon={<LogOut size={20} aria-hidden="true" />} onClick={() => void go()}>Log out</Button>
+      <Button variant="ghost" className="text-danger! hover:text-danger!" loading={leaving || auth.loading} icon={<LogOut size={20} aria-hidden="true" />} onClick={() => void go()}>Log out</Button>
       <FormError message={auth.error} />
     </div>
   );

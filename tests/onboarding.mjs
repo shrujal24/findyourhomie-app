@@ -61,7 +61,7 @@ async function newPerson() {
   await looking(p);
   await p.box("Vegetarian").waitFor();
   check("food: starts empty, and the earlier answers are untouched", p.row().intents.join() === "need,together" && p.row().name === "Asha Rani" && p.row().budget_max === 1500);
-  check("start: progress is shown, and there are only six questions", (await p.page.getByRole("progressbar").getAttribute("aria-valuenow")) === "71");
+  check("start: progress is shown, and there are only six questions and a photo", (await p.page.getByRole("progressbar").getAttribute("aria-valuenow")) === "63");
   check("food: nothing is picked", (await p.picked()) === "" && p.row().food === null);
 
   // Picture, words and ring each toggle the same checkbox, once.
@@ -275,7 +275,15 @@ async function quiz() {
   await sheet.waitFor({ state: "hidden" });
   check("languages: an added one joins the others, an unticked one stays on show", (await p.picked()) === "english,gujarati,nepali" && (await p.box("Kannada").isVisible()), await p.picked());
   await p.tap("Continue");
-  check("languages: the last one, then all set", (await p.lands("/onboarding/all-set")) && p.row().languages.join() === "english,gujarati,nepali");
+  check("languages: saved, then on to a photo", (await p.lands("/onboarding/photo")) && p.row().languages.join() === "english,gujarati,nepali");
+  await page.getByRole("button", { name: "Add a photo" }).first().waitFor();
+  await page.waitForTimeout(400);
+  await p.tap("Continue");
+  check("photo: Continue without one says why", (await p.says("Add a photo, or skip for now.")) && page.url().endsWith("/photo"));
+  await page.locator("input[type=file]").setInputFiles({ name: "me.jpg", mimeType: "image/jpeg", buffer: await sharp({ create: { width: 900, height: 700, channels: 3, background: "#208040" } }).jpeg().toBuffer() });
+  await page.getByAltText("Your main photo").waitFor();
+  await p.tap("Continue");
+  check("photo: saved, then all set with it on show", (await p.lands("/onboarding/all-set")) && Boolean(p.row().photo) && await page.getByRole("region", { name: "Your profile" }).locator("img").first().waitFor({ timeout: 5000 }).then(() => true, () => false));
 
   const steps = [["bedtime", "Around midnight", "midnight"], ["tidiness", "Relaxed", "relaxed"], ["guests", "Love hosting", "hosting"], ["smoking", "Neither", "neither"], ["pets", "I have one", "have"], ["work-from", "A mix", "mix"]];
   const tops = [];
@@ -313,7 +321,9 @@ async function roomToFill() {
   supabase.profiles.set(p.id, { intents: ["have"], name: "Dev", born: "1999-12-31", gender: "man", occupation: "working", workplace: null, room_city: "mississauga", room_area: "Cooksville" });
   await p.open("/onboarding/about");
   await p.tap("Continue");
-  check("room: two questions, then on to posting it", (await p.lands("/onboarding/all-set")) && (await page.getByRole("link", { name: "Post my room" }).getAttribute("href")) === "/post-room");
+  check("room: two questions, then a photo", await p.lands("/onboarding/photo"));
+  await p.tap("Skip");
+  check("room: which can be skipped, then on to posting it", (await p.lands("/onboarding/all-set")) && (await page.getByRole("link", { name: "Post my room" }).getAttribute("href")) === "/post-room");
   await p.open("/onboarding/room-where");
   const city = page.getByRole("combobox", { name: "City" });
   await city.waitFor();
@@ -406,7 +416,8 @@ async function photoAndMe() {
   const pick = async (buffer, mimeType = "image/jpeg") => { await input.setInputFiles({ name: "me.jpg", mimeType, buffer }); };
   const main = page.getByAltText("Your main photo"), tile = (n) => page.getByRole("button", { name: `Remove photo ${n}`, exact: true });
   const card = page.getByRole("region", { name: "Profile preview" });
-  const openPhoto = async () => { await page.goto(`${base}/onboarding/photo`); await page.getByRole("button", { name: "Add a photo" }).first().waitFor(); await page.waitForTimeout(500); };
+  const openPhoto = async () => { await page.goto(`${base}/onboarding/photo?from=profile`); await page.getByRole("button", { name: "Add a photo" }).first().waitFor(); await page.waitForTimeout(500); };
+  const mineOf = () => [...supabase.files.keys()].filter((name) => name.startsWith(p.id)).length;
   const stored = () => [row().photo, ...(row().more_photos ?? [])].filter(Boolean);
   const until = async (ok) => { for (let i = 0; i < 150 && !ok(); i++) await page.waitForTimeout(100); return ok(); };
 
@@ -430,7 +441,7 @@ async function photoAndMe() {
   await pick(await picture("#2060c0"));
   check("photos: a failed upload says so on its tile", (await p.says("Upload failed")) && !stored().length);
   await p.tap("Save");
-  check("photos: Save doesn't leave a failed one behind", (await p.says("A photo didn't upload")) && page.url().endsWith("/photo"));
+  check("photos: Save doesn't leave a failed one behind", (await p.says("A photo didn't upload")) && page.url().endsWith("/photo?from=profile"));
   supabase.control.fileFail = false;
   await p.tap("Try again");
   await main.waitFor();
@@ -444,7 +455,7 @@ async function photoAndMe() {
   check("photos: more than six are not taken, and it says so", await p.says("We took the first 5"));
   await until(() => stored().length === 6);
   await page.waitForTimeout(400);
-  check("photos: several at once are all saved, the main one stays", stored().length === 6 && row().photo === first && supabase.files.size === 6 && !(await page.getByRole("button", { name: "Add a photo" }).count()), stored().length);
+  check("photos: several at once are all saved, the main one stays", stored().length === 6 && row().photo === first && mineOf() === 6 && !(await page.getByRole("button", { name: "Add a photo" }).count()), stored().length);
   const third = stored()[2];
   await page.getByRole("button", { name: "Make photo 3 the main one" }).click();
   check("photos: another can be the main one, with its own colour", (await until(() => row().photo === third)) && stored().length === 6 && (row().photo_hue < 40 || row().photo_hue > 330), row().photo_hue);
@@ -474,7 +485,7 @@ async function photoAndMe() {
 
   await openPhoto();
   for (let left = 5; left > 0; left--) { await tile(1).click(); await until(() => stored().length === left - 1); await page.waitForTimeout(100); }
-  check("photos: all can be removed, and the files go too", row().photo === null && row().photo_hue === null && !stored().length && !supabase.files.size, stored().length);
+  check("photos: all can be removed, and the files go too", row().photo === null && row().photo_hue === null && !stored().length && !mineOf(), stored().length);
   await p.context.close();
 }
 
@@ -547,7 +558,7 @@ async function keyboard() {
   check("keyboard: Space picks", (await p.picked()) === "jain");
   check("keyboard: the focused tile is outlined", await p.page.locator("label", { hasText: "Jain" }).evaluate((el) => getComputedStyle(el).outlineStyle === "solid"));
   check("screen reader: the group is named and described", await p.page.getByRole("group", { name: "What do you eat?" }).evaluate((el) => document.getElementById(el.getAttribute("aria-describedby")).textContent === "Pick all that fit."));
-  check("screen reader: progress has a value", (await p.page.getByRole("progressbar").getAttribute("aria-valuenow")) === "71");
+  check("screen reader: progress has a value", (await p.page.getByRole("progressbar").getAttribute("aria-valuenow")) === "63");
   check("reduced motion: nothing animates", await p.page.evaluate(() => document.getAnimations().every((a) => a.effect.getTiming().duration < 1)));
   await p.open("/onboarding");
   await p.page.getByRole("checkbox", { name: /I need a room/ }).focus();

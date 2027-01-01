@@ -1,7 +1,7 @@
 import { ChefHat, Coffee, KeyRound, MessageCircleHeart, Music, Sparkles } from "lucide-react";
 import Image from "next/image";
 import { cn } from "@/lib/cn";
-import homies from "../../../designs/01-welcome/assets/homies-photo.webp";
+import homies from "../../../designs/01-welcome/assets/homies-trio.webp";
 import { Tower, Tree } from "./shapes";
 
 // Things homies share, drawn around the house.
@@ -15,8 +15,8 @@ const DOODLES = [
 ];
 
 /**
- * Housemates in a soft little house, like the one in our logo, with their heads popping out over the roof. It fills the space
- * it is given. To change the photo, swap homies-photo.webp for another cut-out: see-through background, heads near the top.
+ * Our 3D homies in a soft little house, like the one in our logo, with their heads popping out over the roof. It fills the space
+ * it is given. To change them, swap homies-trio.webp for another cut-out: see-through background, heads near the top.
  */
 export function HomiesHouse({ className }: { className?: string }) {
   return (
@@ -32,7 +32,7 @@ export function HomiesHouse({ className }: { className?: string }) {
         </svg>
         {/* The walls hold them in at the sides and the floor. The roof doesn't. */}
         <div className="absolute inset-x-[3.4%] top-0 bottom-[4.6%] overflow-hidden rounded-b-[8cqw]"> {/* design-ok: follows the drawn house */}
-          <Image src={homies} alt="Five housemates laughing together on a sofa" priority sizes="(min-width: 1024px) 48vw, 92vw" className="absolute bottom-0 left-0 h-auto w-full" />
+          <Image src={homies} alt="Three homies laughing together" priority sizes="(min-width: 1024px) 48vw, 92vw" className="absolute bottom-0 left-0 h-auto w-full" />
         </div>
       </div>
     </div>

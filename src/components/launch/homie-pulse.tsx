@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import logo from "../../../public/brand/homie-mark.webp";
+import { TAGLINE } from "@/components/brand/logo";
 import { cn } from "@/lib/cn";
 import css from "./pulse.module.css";
 
@@ -22,13 +23,13 @@ export function HomiePulse({ size, tone = "forest", quick = false }: { size?: nu
   );
 }
 
-/** The splash screen: the logo and our name on solid forest green, nothing else. `SplashScreen` decides when it shows. */
+/** The splash screen: the logo, our name and the line under it on solid forest green, nothing else. `SplashScreen` decides when it shows. */
 export function SplashLayers() {
   return (
     <>
       <div className={css.stage}>
         <div className={css.brand}><HomiePulse /></div>
-        <div className={css.word}><span>findyour<b>homie</b></span></div>
+        <div className={css.word}><span>findyour<b>homie</b></span><p>{TAGLINE}</p></div>
       </div>
       <i className={css.bloom} />
     </>

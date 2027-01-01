@@ -50,7 +50,7 @@ expressive motion. This is a creative balance, not a measure of screen area.
   backgrounds, forms, inputs, errors and the main button are always solid. No full-page glass.
 - **Text and icons on forest green are always white. On gold they are forest green.**
 - **Gold edge** (`gold-edge`) goes round Homie, Request and Post, and nothing else on the same screen competes with it.
-- **No match sticker on cards** (Shrujal's choice). The score shows on a full profile only, in its own bright green
+- **No match sticker on cards** (Shrujal's choice). The score shows on a full profile only, white on its own green
   (`bg-match`), which nothing else may use.
 - **Account screens follow V5** (`designs/02-account/FYH-auth-v5/`): soft green and gold corners, straight chips,
   solid labelled fields, a solid forest green button and the skyline under the form.
@@ -75,7 +75,7 @@ Three tiers, chosen per screen (details in `design-system/DESIGN_SYSTEM.md`):
 | Emotional | Welcome, match, request accepted, listing filled, empty and success states | Premium 3D characters, claymorphism, playful lifestyle stickers, delightful animation |
 
 - Palette everywhere: forest green #052B20, golden yellow #FFB800, white (plus mist #EDF5F0 and sage #CBDED3).
-- "People who live like you do" is the line under the logo: wherever the full logo shows, but not on the splash. In the
+- "People who live like you do" is the line under the logo: wherever the full logo shows, the splash too. In the
   app it is live text (`Tagline` in `logo.tsx`); outside it, use the `logo-*-tagline*` files in `public/brand/`. Not beside the round mark alone.
 - "Good rooms. Better roommates." is the headline on the website, the welcome screen and
   marketing. Functional screens use clear, context-specific headings instead.

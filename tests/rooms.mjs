@@ -225,6 +225,18 @@ async function account() {
   await r.go("/homies"); check("paused: they are told why", (await r.says("Your account is paused", 15_000)) && await r.says("Asked for money before a visit"));
   await x.link("People").click(); await x.page.getByRole("searchbox").fill("rude"); await x.tap("Search"); await x.tap("Restore account"); check("admin: restores it", await x.says("Done.")); await r.go("/suspended"); await r.page.waitForURL("**/homies").catch(() => {}); check("restored: back in", r.page.url().endsWith("/homies"));
   await r.go("/admin"); check("admin: nobody else gets in", (await r.says("Nobody lives here")) && !/Reports to read/.test(await r.page.content()));
+  // Changing the email: a code from each address, and nothing changes before both.
+  const dialog = r.page.locator("dialog[open]"), fresh = "rude.new@example.com", mailOf = async () => (await supabase.rows("select email from auth.users where id = $1", [rude]))[0].email, codeBox = dialog.locator("input[autocomplete='one-time-code']");
+  await r.go("/me/settings"); check("details: name, birthday and email", (await r.says(/^Rude, born [A-Z][a-z]+ \d+, \d{4}$/)) && await r.says("rude@example.com"));
+  await r.page.getByRole("button", { name: /^Email/ }).click(); await dialog.getByLabel("New email").fill("nope"); await r.tap("Send codes"); check("email: a typo is caught", await r.says("Enter a valid email, like name@example.com."));
+  await dialog.getByLabel("New email").fill("rude@example.com"); await r.tap("Send codes"); check("email: the same one is caught", await r.says("That's the email you already use."));
+  await dialog.getByLabel("New email").fill("leaver@example.com"); await r.tap("Send codes"); check("email: one in use can't be taken", await r.says("We can't use that email. Try another one."));
+  await dialog.getByLabel("New email").fill(" Rude.New@example.com "); await r.tap("Send codes"); check("email: asks for the new address's code", await r.says("Check your new email")); check("email: fits a phone", !(await r.wide()));
+  await codeBox.fill("111111"); await r.tap("Continue"); check("email: a wrong code is refused", await r.says(/That code is wrong or has expired/));
+  await codeBox.fill(CODE); await r.tap("Continue"); check("email: then the current address's code, with nothing changed yet", (await r.says("One more code")) && (await mailOf()) === "rude@example.com");
+  await r.page.keyboard.press("Escape"); await r.page.waitForTimeout(500); await r.page.getByRole("button", { name: /^Email/ }).click(); check("email: closing it keeps the step", await r.says("One more code"));
+  await codeBox.fill("654321"); await dialog.getByRole("button", { name: "Change email", exact: true }).click(); check("email: changed after both, and shown", (await r.says("Your email is changed.")) && (await r.says(fresh)) && (await mailOf()) === fresh);
+  await r.go("/me/settings"); check("email: still signed in with the new one", (await r.says(fresh)) && await r.says(/^Rude, born /));
   // Changing a password, then leaving for good.
   await r.go("/me/settings"); await r.page.getByRole("button", { name: /^Change password/ }).click(); await r.tap("Email me a code"); await r.page.waitForURL("**/reset-password"); check("password: goes to the code, signed out", await r.seen(r.page.getByLabel(/code/i)));
   await r.page.locator("input[autocomplete='one-time-code']").first().fill(CODE); await r.tap("Verify code"); await r.page.getByLabel("New password", { exact: true }).fill("masala-and-mango"); await r.tap("Save password");

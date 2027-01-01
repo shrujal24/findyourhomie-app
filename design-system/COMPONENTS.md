@@ -64,7 +64,7 @@ Look here before building anything. All of these are live, in every state, at `/
 | `HabitList` | Quiz answers in full, for a person or a whole home |
 | `IncomingRequestCard`, `RoomRequests`, `SentRequestRow`, `SentRequests` | Room requests, both sides |
 | `StoryCard` | A story |
-| `MatchScore` | The match score in bright green, on a full profile only. Cards don't show a score (Shrujal's choice) |
+| `MatchScore` | The match score, white on green, on a full profile only. Cards don't show a score (Shrujal's choice) |
 | `Fact`, `Verified` | Icon and text pair; verified mark |
 
 ## Happening near you: `src/components/happening`
@@ -103,7 +103,7 @@ photos only, never illustration.
 | Component | Use |
 | --- | --- |
 | `Intro` | People and Homes examples that scroll by themselves, once per app opening for signed-out people, before Welcome (`welcome/intro.tsx`) |
-| `HomiesHouse` | Real housemates in the house from our logo, on the welcome screen. Swap `designs/01-welcome/assets/homies-photo.webp` for another cut-out to change the photo |
+| `HomiesHouse` | Our three 3D homies in the house from our logo, on the welcome screen. They are `designs/01-welcome/assets/homies-trio.webp`, also beside the account forms on computers |
 | `WelcomeGoogle` | Continue with Google, for a screen with no form (`account/google.tsx`) |
 | `Sparks`, `Tree`, `Tower` | Simple shapes for emotional screens |
 | `ComingNext` | Holds the place of onboarding, terms and privacy until they exist |

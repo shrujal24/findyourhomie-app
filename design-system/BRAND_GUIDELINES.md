@@ -9,7 +9,7 @@ not a rental board.
 ## Tagline and philosophy
 
 - **Logo line:** "People who live like you do", no full stop. Under the wordmark wherever the full logo shows, such as the
-  welcome screen, but not the splash. Outfit medium, forest green on light, white on forest green. Left-aligned beside
+  welcome screen and the splash. Outfit medium, forest green on light, white on forest green. Left-aligned beside
   the mark, centred when stacked. The app uses live text, at 12 px or more. For social posts and print, use the five
   `logo-*-tagline*` files in `public/brand/`. Left off the app icon and the round mark alone, where it can't be read.
 - **Headline:** "Good rooms. Better roommates." Used on the website, the welcome screen and all
@@ -42,7 +42,7 @@ a loose "h" with no circle. Those are mistakes, not brand changes. Always use th
 | Mist | #EDF5F0 | Chosen tiles, quiet fills |
 | Sage | #CBDED3 | Borders and tracks |
 
-Green leads. Gold is a line or a small light, never a big fill, so it means something. No gradients, except the bright green one kept for the match score.
+Green leads. Gold is a line or a small light, never a big fill, so it means something. No gradients, except the green one kept for the match score.
 
 ## Characters
 
@@ -57,7 +57,7 @@ imitate them with CSS, SVG or generated 3D. They are illustrations, never shown 
 
 The drawn avatars in the app are a separate thing: a fallback for people without a photo.
 
-The three together: `designs/01-welcome/assets/characters-welcome.png`.
+The three together: `designs/01-welcome/assets/homies-trio.webp`, with the hoodies in our green and gold. `characters-welcome.png` is the original.
 
 **Still needed:** each one alone, waist up, for onboarding and empty states. PNG or WebP with a
 transparent background, at least 1200 px tall.

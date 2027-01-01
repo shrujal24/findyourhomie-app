@@ -80,7 +80,7 @@ Components use roles, never brand names or hex codes. A dark theme will only nee
 | `sage` | Shared traits, open tab in the sidebar |
 | `logo` | The logo's own green, for "homie" on white. Nothing else |
 | `danger` | Errors and steps that end something |
-| `bg-match` | The bright green gradient. Only `MatchScore` |
+| `bg-match` | The match green, close to the logo green. Only `MatchScore` |
 
 Contrast on our main pairs (AA needs 4.5, or 3 for large text and control outlines):
 
@@ -89,7 +89,7 @@ Contrast on our main pairs (AA needs 4.5, or 3 for large text and control outlin
 | ink or primary on white | 15.30 |
 | ink-soft on white, on surface-soft | 6.53, 5.88 |
 | on-accent on accent | 8.82 |
-| ink on the match gradient, at its darkest | 8.09 |
+| white on the match gradient, at its lightest | 4.74 |
 | logo on white | 5.26 |
 | line-strong on white | 3.79 |
 | white on danger | 5.34 |

@@ -7,7 +7,9 @@ import { createServer } from "node:http";
 
 const { PGlite } = await import(process.env.PGLITE ?? "@electric-sql/pglite").catch(() => { console.error("These tests need PGlite: npm i --no-save @electric-sql/pglite"); process.exit(1); });
 export const CODE = "123456";
-const idOf = (email) => createHash("sha256").update(email).digest("hex").replace(/^(.{8})(.{4})(.{4})(.{4})(.{12}).*/, "$1-$2-$3-$4-$5");
+/** Someone who changed their email keeps their id. */
+const moved = new Map(), changing = new Map();
+const idOf = (email) => moved.get(email) ?? createHash("sha256").update(email).digest("hex").replace(/^(.{8})(.{4})(.{4})(.{4})(.{12}).*/, "$1-$2-$3-$4-$5");
 const b64 = (v) => Buffer.from(JSON.stringify(v)).toString("base64url");
 const NAME = /^[a-z_]+$/;
 
@@ -85,6 +87,22 @@ export async function startDbServer(port) {
       if (path === "/auth/v1/token") {
         if (url.searchParams.get("grant_type") === "refresh_token") return send(200, session(body.refresh_token.slice(8)));
         return users.get(body.email) === body.password ? send(200, session(body.email)) : error(400, "invalid_credentials");
+      }
+      if (path === "/auth/v1/verify" && body.type === "email_change") {
+        // As the real project does with "Secure email change" on: both addresses have a code, and only the second one finishes it.
+        const [from, c] = [...changing].find(([old, { to }]) => old === body.email || to === body.email) ?? [];
+        if (!c || body.token !== (body.email === c.to ? CODE : "654321")) return error(403, "otp_expired");
+        c.ok.add(body.email);
+        if (c.ok.size < 2) return send(200, { code: 200, msg: "Confirmation link accepted. Please proceed to confirm link sent to the other email" });
+        moved.set(c.to, idOf(from)); users.set(c.to, users.get(from)); users.delete(from); changing.delete(from);
+        await db.query("update auth.users set email = $1 where id = $2", [c.to, idOf(c.to)]);
+        return send(200, session(c.to));
+      }
+      if (path === "/auth/v1/user" && req.method === "PUT" && body.email) {
+        if (!me) return error(403, "user_not_found");
+        if (users.has(body.email)) return error(422, "email_exists");
+        changing.set(email, { to: body.email, ok: new Set() });
+        return send(200, session(email).user);
       }
       if (path === "/auth/v1/verify") return body.token === CODE ? send(200, session(body.email)) : error(403, "otp_expired");
       if (path === "/auth/v1/user") { if (!me) return error(403, "user_not_found"); if (req.method === "PUT") users.set(email, body.password); return send(200, session(email).user); }

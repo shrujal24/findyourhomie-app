@@ -10,7 +10,7 @@ import css from "./onboarding.module.css";
 import { Step, type StepProps } from "./step";
 import type { PhotoItem } from "./use-photos";
 
-type Props = Pick<StepProps, "onBack" | "onSkip" | "onContinue" | "saving" | "problem" | "progress" | "label"> & {
+type Props = Pick<StepProps, "onBack" | "onSkip" | "onContinue" | "saving" | "problem" | "progress" | "label" | "ready" | "nudge"> & {
   items: PhotoItem[];
   trouble?: string;
   onPick: (files: File[]) => void;

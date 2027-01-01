@@ -5,6 +5,7 @@ import { cookies, headers } from "next/headers";
 import { getAuth } from "./auth/client";
 import { authConfig } from "./auth/config";
 import { EMAIL_COOKIE } from "./auth/cookies";
+import { checkCode, checkEmail, cleanCode, cleanEmail } from "./auth/validate";
 import { call, done, run } from "./call";
 import { getDb } from "./db";
 
@@ -29,6 +30,46 @@ export async function changePassword(): Promise<{ next: string } | { problem: "t
   await auth.signOut({ scope: "local" });
   (await cookies()).set(EMAIL_COOKIE, email, { httpOnly: true, sameSite: "lax", secure: (await headers()).get("x-forwarded-proto") === "https", maxAge: 3600, path: "/" });
   return { next: "/reset-password" };
+}
+
+export type EmailAnswer = { step: "sent" | "current" | "done" } | { problem: "email_invalid" | "same" | "taken" | "wait" | "too_many" | "code_incomplete" | "code_wrong" | "signed_out" | "unavailable" };
+type AuthTrouble = { code?: string; status?: number; message: string; name: string };
+function emailProblem(error: AuthTrouble): EmailAnswer {
+  if (error.code === "email_exists" || error.code === "user_already_exists") return { problem: "taken" };
+  if (error.code === "email_address_invalid" || error.code === "validation_failed") return { problem: "email_invalid" };
+  if (error.code === "otp_expired") return { problem: "code_wrong" };
+  // One email a minute. The address may have changed since the last one, so we can't say a code is on its way.
+  if (error.code === "over_email_send_rate_limit" && /after \d+ second/.test(error.message)) return { problem: "wait" };
+  if (error.status === 429) return { problem: "too_many" };
+  if (["session_not_found", "session_expired", "AuthSessionMissingError"].includes(error.code ?? error.name)) return { problem: "signed_out" };
+  // The kind of error only, never an address.
+  console.error("account: the email was not changed", error.code ?? error.name);
+  return { problem: "unavailable" };
+}
+
+/** Step 1 of changing an email. Supabase sends a code to the new address and another to the current one. Nothing has changed yet. */
+export async function sendEmailCodes(to: unknown): Promise<EmailAnswer> {
+  const email = cleanEmail(to);
+  if (checkEmail(email)) return { problem: "email_invalid" };
+  const [db, auth] = await Promise.all([getDb(), getAuth()]);
+  if ("problem" in db || !auth) return { problem: "problem" in db && db.problem === "signed_out" ? "signed_out" : "unavailable" };
+  if (email === db.claims.email) return { problem: "same" };
+  const { error } = await auth.updateUser({ email });
+  return error ? emailProblem(error) : { step: "sent" };
+}
+
+/** Steps 2 and 3: the code from the new address, then the one from the current address. The email changes after both. */
+export async function confirmEmailCode(from: unknown, to: unknown, typed: unknown): Promise<EmailAnswer> {
+  const email = cleanEmail(to), token = cleanCode(typed);
+  if (checkEmail(email) || (from !== "new" && from !== "current")) return { problem: "unavailable" };
+  if (checkCode(token)) return { problem: "code_incomplete" };
+  const [db, auth] = await Promise.all([getDb(), getAuth()]);
+  if ("problem" in db || !auth || !db.claims.email) return { problem: "problem" in db && db.problem === "signed_out" ? "signed_out" : "unavailable" };
+  const { data, error } = await auth.verifyOtp({ email: from === "new" ? email : String(db.claims.email), token, type: "email_change" });
+  if (error) return emailProblem(error);
+  // A session only comes back once the change is complete.
+  if (data.session) return data.session.user.email === email ? { step: "done" } : { problem: "unavailable" };
+  return from === "new" ? { step: "current" } : { problem: "code_wrong" };
 }
 
 /** Deletes the account, everything in it and every photo. The files go first: Supabase keeps an account that still owns files. */
