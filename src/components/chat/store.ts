@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { PAGE, type ChatFeed, type ChatProblem, type Match, type Message } from "@/lib/chat";
+import { PAGE, type ChatFeed, type ChatProblem, type HomieAsk, type Match, type Message } from "@/lib/chat";
 import { readChat, sendMessage, sendPhoto } from "@/lib/chat-actions";
 import type { LifestyleId } from "@/lib/lifestyle";
 import type { Homie, IncomingRequest, SentRequest } from "@/lib/types";
@@ -43,11 +43,14 @@ type State = {
   matches: Match[];
   incoming: IncomingRequest[];
   sent: SentRequest[];
+  asks: HomieAsk[];
+  /** Requests I have answered here, so the deck doesn't ask about them again. */
+  answered: string[];
   notices: number;
   suspended: boolean;
   threads: Record<string, Thread>;
 };
-const EMPTY: State = { moment: null, status: "loading", me: null, photo: null, mark: "", samples: false, mine: [], matches: [], incoming: [], sent: [], notices: 0, suspended: false, threads: {} };
+const EMPTY: State = { moment: null, status: "loading", me: null, photo: null, mark: "", samples: false, mine: [], matches: [], incoming: [], sent: [], asks: [], answered: [], notices: 0, suspended: false, threads: {} };
 
 let state = EMPTY;
 /** Goes up with every change made here, so an answer that was already on its way can't undo it. */
@@ -95,7 +98,7 @@ async function load(): Promise<boolean> {
     if ("same" in feed) return true;
     // Something changed here while this was on its way, so ask once more.
     if (asked !== version) { set({ mark: "" }); return load(); }
-    set({ ...(state.me && state.me !== feed.me ? EMPTY : {}), status: "ready", me: feed.me, photo: feed.photo, mark: feed.mark, samples: feed.samples, mine: feed.mine, matches: settled(feed.matches), incoming: feed.incoming, sent: feed.sent, notices: feed.notices, suspended: feed.suspended });
+    set({ ...(state.me && state.me !== feed.me ? EMPTY : {}), status: "ready", me: feed.me, photo: feed.photo, mark: feed.mark, samples: feed.samples, mine: feed.mine, matches: settled(feed.matches), incoming: feed.incoming, sent: feed.sent, asks: feed.asks, notices: feed.notices, suspended: feed.suspended });
     return true;
   } catch {
     if (mine === life && state.status === "loading") set({ status: "failed" });
@@ -118,6 +121,19 @@ export const dropHomie = (homie: string) => state.matches.filter((m) => m.homie.
 export function dropRequest(id: string) {
   version++;
   set({ mark: "", incoming: state.incoming.filter((r) => r.id !== id), sent: state.sent.filter((r) => r.id !== id) });
+}
+/** I answered someone who wants to be my homie, here or in the deck. */
+export function answeredAsk(homie: string) {
+  if (!state.asks.some((a) => a.homie.id === homie)) return;
+  version++;
+  set({ mark: "", asks: state.asks.filter((a) => a.homie.id !== homie), answered: [...state.answered, homie] });
+}
+/** I took that answer back. They return with the next answer from our server. False if they weren't waiting for one. */
+export function askAgain(homie: string) {
+  if (!state.answered.includes(homie)) return false;
+  version++;
+  set({ mark: "", answered: state.answered.filter((id) => id !== homie) });
+  return true;
 }
 export function sawNotices() { version++; set({ mark: "", notices: 0 }); }
 export const celebrate = (moment: Celebration | null) => set({ moment });

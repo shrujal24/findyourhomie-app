@@ -6,7 +6,7 @@ type Row = { id: number; kind: NoticeKind; seen: boolean; created_at: string; wh
 
 /** My notifications, the newest first. Asked for each time the page is opened. */
 export async function GET() {
-  const answer = await call("my_notices");
+  const answer = await call("my_notices", { likes: true });
   if ("problem" in answer) return Response.json({ problem: answer.problem }, { status: answer.problem === "signed_out" ? 401 : 503, headers: HEADERS });
   const notices = (answer.data as Row[]).map((r): Notice => ({
     id: r.id, kind: r.kind, seen: r.seen, at: r.created_at, who: r.who_name, chat: r.match_id,

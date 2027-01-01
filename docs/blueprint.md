@@ -45,7 +45,7 @@ The app is built phone-first: a five-tab bottom bar on phones, which becomes a l
 
 | Element | Phone | Tablet and desktop |
 | --- | --- | --- |
-| Bottom tab bar | Homies, Rooms, Chats, Stories, Me | Becomes a left sidebar with the same five items |
+| Bottom tab bar | Homies, Rooms, Chats, Likes, Me (Stories opens from Me) | Becomes a left sidebar with the same five items |
 | Top bar | Logo or page title, notifications bell, filter button where relevant | Same, plus search field |
 | Post button | Floating + button: post a room, post a story, edit homie profile | Button in the sidebar |
 | Badges | Unread count on Chats, new-match dot on Homies | Same |
@@ -207,6 +207,7 @@ These are the pages people hit when something is missing, broken or loading. Eac
 | Listing no longer available | Room filled or removed | See similar rooms |
 | Profile unavailable | User paused, deleted or blocked | Back to deck |
 | Update available | New version deployed | Refresh now |
+| Likes | `/likes`, its own tab | Everyone who tapped Homie on you: Pass or Homie. A yes opens the chat. A pass is never announced |
 | Install app sheet | 5 seconds after opening on a phone, on every visit to the website until it is installed, or after first match or first saved room | iPhone steps (Share, Add to Home Screen) or Android Install button |
 | Enable notifications | After install or first chat | Turn on alerts |
 | Session expired | Logged out | Log in again |

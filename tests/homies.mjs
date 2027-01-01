@@ -164,7 +164,7 @@ async function hiding() {
 
 async function visitors() {
   const { page, context } = await visit();
-  for (const tab of ["homies", "rooms", "chats", "stories", "me"]) {
+  for (const tab of ["homies", "rooms", "chats", "likes", "me"]) {
     await page.goto(`${base}/${tab}`);
     check(`visitors: ${tab} starts at Welcome, with Sign up and Log in`, new URL(page.url()).pathname === "/" && (await page.getByRole("link", { name: "Sign up with email" }).filter({ visible: true }).first().isVisible()) && (await page.getByRole("link", { name: /Log in/ }).filter({ visible: true }).first().isVisible()), page.url());
   }

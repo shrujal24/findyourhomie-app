@@ -1,6 +1,6 @@
 "use client";
 
-import { BedDouble, BookOpen, MessageCircle, Plus, UserRound, Users } from "lucide-react";
+import { BedDouble, Hand, MessageCircle, Plus, UserRound, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
@@ -16,7 +16,7 @@ export const TABS = [
   { href: "/homies", label: "Homies", icon: Users, count: 0, dot: false },
   { href: "/rooms", label: "Rooms", icon: BedDouble, count: 0, dot: false },
   { href: "/chats", label: "Chats", icon: MessageCircle, count: 0, dot: false },
-  { href: "/stories", label: "Stories", icon: BookOpen, count: 0, dot: false },
+  { href: "/likes", label: "Likes", icon: Hand, count: 0, dot: false },
   { href: "/me", label: "Me", icon: UserRound, count: 0, dot: false },
 ];
 
@@ -28,9 +28,9 @@ const TIPS = {
 
 /** `picture` is my main photo, and stands in for the Me icon. "waiting" until we know whether there is one. */
 type Tab = (typeof TABS)[number] & { picture?: string | null };
-/** What's waiting for me: unread messages and room requests, a match I haven't seen, and anything new behind the bell. */
-export type News = { unread: number; match: boolean; notices?: boolean; picture?: string | null };
-const withNews = (news?: News): Tab[] => TABS.map((tab) => (tab.href === "/chats" ? { ...tab, count: news?.unread ?? 0 } : tab.href === "/homies" ? { ...tab, dot: news?.match ?? false } : tab.href === "/me" ? { ...tab, dot: news?.notices ?? false, picture: news?.picture } : tab));
+/** What's waiting for me: unread messages and room requests, people who want to be my homie, a match I haven't seen, and anything new behind the bell. */
+export type News = { unread: number; likes?: number; match: boolean; notices?: boolean; picture?: string | null };
+const withNews = (news?: News): Tab[] => TABS.map((tab) => (tab.href === "/chats" ? { ...tab, count: news?.unread ?? 0 } : tab.href === "/likes" ? { ...tab, count: news?.likes ?? 0 } : tab.href === "/homies" ? { ...tab, dot: news?.match ?? false } : tab.href === "/me" ? { ...tab, dot: news?.notices ?? false, picture: news?.picture } : tab));
 
 function TabIcon({ tab, face = "size-7" }: { tab: Tab; /** How big my photo is. */ face?: string }) {
   return (
@@ -46,7 +46,7 @@ function TabIcon({ tab, face = "size-7" }: { tab: Tab; /** How big my photo is. 
   );
 }
 
-const srNote = (tab: Tab) => (tab.count ? `, ${tab.count} unread` : tab.dot ? (tab.href === "/me" ? ", new notifications" : ", new matches") : "");
+const srNote = (tab: Tab) => (tab.count ? `, ${tab.count} ${tab.href === "/likes" ? "waiting" : "unread"}` : tab.dot ? (tab.href === "/me" ? ", new notifications" : ", new matches") : "");
 
 /** Tab bar on phones and tablets: a white pill with green icons, floating clear of the edges. A thin gold line marks the open tab. */
 export function TabBar({ active, inline = false, news }: { active: string; inline?: boolean; news?: News }) {
@@ -107,15 +107,17 @@ export function AppNav() {
   const pathname = usePathname();
   const { openPost, setLastTab } = useAppState();
   useEffect(() => { if (TABS.some((tab) => tab.href === pathname)) setLastTab(pathname); }, [pathname, setLastTab]);
-  const { matches, incoming, notices, photo, status } = useChats();
-  const news: News = { unread: unreadIn({ matches }) + incoming.length, match: matches.some((m) => !m.seen), notices: notices > 0, picture: status === "loading" ? "waiting" : photo };
+  const { matches, incoming, asks, notices, photo, status } = useChats();
+  const news: News = { unread: unreadIn({ matches }) + incoming.length, likes: asks.length, match: matches.some((m) => !m.seen), notices: notices > 0, picture: status === "loading" ? "waiting" : photo };
+  // Stories open from Me.
+  const active = pathname === "/stories" ? "/me" : pathname;
   return (
     <>
       {/* Outside the sidebar, which would lift it above the page. It is wider, so the light fades out softly. */}
       <div aria-hidden="true" className="sidebar-glow pointer-events-none fixed inset-y-0 left-0 -z-10 hidden w-90 lg:block" />
-      <Sidebar active={pathname} onPost={openPost} news={news} />
+      <Sidebar active={active} onPost={openPost} news={news} />
       {/* An open chat fills a phone's screen, so the message box can sit at the bottom. */}
-      {!pathname.startsWith("/chats/") && <TabBar active={pathname} news={news} />}
+      {!pathname.startsWith("/chats/") && <TabBar active={active} news={news} />}
     </>
   );
 }

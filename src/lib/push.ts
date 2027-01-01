@@ -7,17 +7,18 @@ import { isPushAddress, lock, signature, type Device } from "./web-push";
 
 /** What a phone shows. `url` is where a tap leads, and a newer one with the same `tag` replaces the old. */
 export type PushNote = { title: string; body: string; url: string; tag: string };
-type Row = Device & { kind: "match" | "request" | "accepted" | "story_ask" | "story_yes" | "message"; who: string; room: string | null; about: string; many: number };
+type Row = Device & { kind: "homie" | "match" | "request" | "accepted" | "story_ask" | "story_yes" | "message"; who: string; room: string | null; about: string; many: number };
 
 const CONTACT = "https://findyourhomie.app";
 const DAY = 86_400;
-/** An open chat asks for new messages every 3 seconds, so by now it has read them and the phone can stay quiet. A room request can be undone in that time too. */
+/** An open chat asks for new messages every 3 seconds, so by now it has read them and the phone can stay quiet. A room or homie request can be undone in that time too. */
 const WAIT_MS = 5_000;
 
 /** Names and rooms only. What a message says stays inside the app, off the lock screen. */
 function noteFor({ kind, who, room, about, many }: Row): PushNote {
   switch (kind) {
     case "match": return { title: "It's a match", body: `You and ${who} both said yes. Say hi!`, url: "/chats", tag: about };
+    case "homie": return { title: `${who} wants to be your homie`, body: "See their profile and say yes to chat.", url: "/likes", tag: `homie-${about}` };
     case "request": return { title: `${who} asked about your room`, body: `${room ?? "Your room"}. You have 48 hours to answer.`, url: "/chats#rooms", tag: `${kind}-${about}` };
     case "accepted": return { title: `${who} said yes`, body: `You can chat about ${room ?? "the room"} now.`, url: "/chats#rooms", tag: about };
     case "story_ask": return { title: `${who} tagged you in a story`, body: "Is it OK to share?", url: "/me/stories", tag: `story-${about}` };

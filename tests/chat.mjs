@@ -62,7 +62,7 @@ async function together() {
   const a = await visit("mehul@example.com", { ...LIFE, name: "Mehul", move_when: "date", move_date: "2020-01-01" });
   check("move-in: shows on a real card", (await a.top()) === "Priya, 26" && (await a.page.locator("div:not([inert]) > article").first().innerText()).includes(day), await a.top());
   await a.tap("Homie");
-  check("swipe: says what happens next", await a.says("You picked Priya. If they pick you too, it's a match."));
+  check("swipe: says what happens next", await a.says("We told Priya. If they say yes too, you can chat."));
   check("swipe: is saved", supabase.swipes.get(`${a.id}>${idOf("priya@example.com")}`) === true);
   await a.page.reload();
   check("swipe: they stay gone after a reload", await a.says("No homies to show yet"));
@@ -182,7 +182,7 @@ async function swiping() {
   await settle(w.page);
   check("undo: brings the card back, here and on our server", (await w.top()) === first && !supabase.swipes.has(`${w.id}>${id}`));
   await w.tap("Homie");
-  await w.says("You picked");
+  await w.says(/^(We told|You picked) /);
   await w.page.getByText("Undo", { exact: true }).click();
   await settle(w.page, 900);
   check("undo: works from the message too, straight after one swipe", (await w.top()) === first && !supabase.swipes.has(`${w.id}>${id}`), await w.top());

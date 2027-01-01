@@ -10,7 +10,7 @@ const WAIT_MS = 5000;
 const AFTER_LAUNCH_MS = 2500;
 const CALM_MS = 1500;
 /** Never on account forms or onboarding, where it would get in the way of typing. */
-const PLACES = ["/", "/homies", "/rooms", "/chats", "/stories", "/me"];
+const PLACES = ["/", "/homies", "/rooms", "/chats", "/likes", "/stories", "/me"];
 
 /** Offers the app on phones on every visit to the website, 5 seconds after it opens, or as soon after as Android's real install button is ready. It sits in the root layout, so changing page doesn't restart the clock. */
 export function InstallPrompt() {

@@ -9,7 +9,8 @@ import { toRoom, type RoomRow } from "./room-view";
 type MatchRow = Row & { match_id: string; matched_at: string; seen: boolean; last_body: string | null; last_photo: boolean; last_mine: boolean | null; last_at: string | null; unread: number; room_id: string | null; room_title: string | null; room_price: number | null; room_mine: boolean | null };
 type AskedRow = Row & { request_id: string; room_id: string; room_title: string; note: string | null; asked_at: string };
 type SentRow = { request_id: string; status: "pending" | "accepted" | "closed"; asked_at: string; match_id: string | null; room: RoomRow };
-type Pulse = { fresh: number; unread: number; requests: number; notices: number; suspended: boolean; mark: string };
+type AskRow = Row & { asked_at: string };
+type Pulse = { /** Missing until the script for homie requests has run. */ homies?: string; fresh: number; unread: number; requests: number; notices: number; suspended: boolean; mark: string };
 
 const HOURS_TO_ANSWER = 48;
 const until = (asked: string) => ({ until: new Date(Date.parse(asked) + HOURS_TO_ANSWER * 3_600_000).toISOString() });
@@ -20,16 +21,17 @@ export async function loadChatFeed(db: Db, mark: string | null): Promise<ChatFee
   // Asked every few seconds, so a failure isn't retried here: the next ask is the retry.
   const pulse = await db.rpc("chat_pulse").retry(false);
   if (pulse.error) return failed("the pulse", pulse.error.code);
-  const { fresh, unread, requests, notices, suspended, mark: latest } = pulse.data as Pulse;
-  const now = [latest, fresh, unread, requests, notices, suspended].join("-");
+  const { fresh, unread, requests, homies, notices, suspended, mark: latest } = pulse.data as Pulse;
+  const now = [latest, fresh, unread, requests, homies, notices, suspended].join("-");
   if (now === mark) return { same: true };
-  const [rows, asked, sent, mine] = await Promise.all([db.rpc("my_matches").retry(false), db.rpc("incoming_requests").retry(false), db.rpc("sent_requests").retry(false), loadAnswers(db)]);
-  const wrong = rows.error ?? asked.error ?? sent.error;
+  const [asks, rows, asked, sent, mine] = await Promise.all([homies === undefined ? { data: [], error: null } : db.rpc("homie_requests").retry(false), db.rpc("my_matches").retry(false), db.rpc("incoming_requests").retry(false), db.rpc("sent_requests").retry(false), loadAnswers(db)]);
+  const wrong = asks.error ?? rows.error ?? asked.error ?? sent.error;
   if (wrong) return failed("matches and requests", wrong.code);
   if ("problem" in mine) return null;
   const me = livingFrom(mine.answers);
   return {
     me: db.userId, photo: mine.answers.photos[0] ?? null, mark: now, samples: showSamples(), mine: traitsOf(me), notices, suspended,
+    asks: (asks.data as AskRow[]).map((row) => ({ homie: toHomie(row, me).homie, at: row.asked_at })),
     incoming: (asked.data as AskedRow[]).map((row) => ({ id: row.request_id, homie: toHomie(row, me).homie, roomId: row.room_id, listing: row.room_title, note: row.note, time: until(row.asked_at) })),
     sent: (sent.data as SentRow[]).map((row) => ({ id: row.request_id, room: toRoom(row.room, me), status: row.status, time: until(row.asked_at), chat: row.match_id })),
     matches: (rows.data as MatchRow[]).map((row) => ({

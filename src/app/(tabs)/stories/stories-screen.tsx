@@ -17,7 +17,7 @@ export const STORY_GRID = "grid gap-6 px-(--gutter) pt-1 pb-8 md:grid-cols-2 xl:
 export function StoriesFrame({ children }: { children: ReactNode }) {
   return (
     <>
-      <TopBar title="Stories">
+      <TopBar title="Stories" back={{ href: "/me", label: "Me" }}>
         <Link href="/share-story" aria-label="Share a story" className={cn("grid size-12 shrink-0 place-items-center gold-edge rounded-control bg-primary text-on-primary transition duration-fast hover:bg-primary-press active:scale-90")}><Plus size={25} strokeWidth={2.6} aria-hidden="true" /></Link>
       </TopBar>
       {children}

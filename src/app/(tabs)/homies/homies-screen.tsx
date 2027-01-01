@@ -11,7 +11,7 @@ import { HomiePage } from "@/components/cards/homie-page";
 import { SwipeDeck } from "@/components/cards/swipe-deck";
 import { useDeck, type SwipeDirection } from "@/components/cards/use-deck";
 import { SafetySheet } from "@/components/chat/safety-sheet";
-import { celebrate, dropHomie, syncChats, useChats } from "@/components/chat/store";
+import { answeredAsk, askAgain, celebrate, dropHomie, syncChats, useChats } from "@/components/chat/store";
 import { HappeningCard, HappeningDetails, HappeningSheet, HappeningTicker } from "@/components/happening/feed";
 import { SearchSummary, SideRail } from "@/components/happening/rail";
 import { QuickCard } from "@/components/quick/quick-card";
@@ -77,6 +77,7 @@ export function HomiesScreen({ homies: given, feed: real }: { homies: Homie[]; f
       return false;
     }
     if (takenBack.current.has(h.id)) return false;
+    if (answer.result !== "failed") answeredAsk(h.id);
     if (answer.result === "failed") {
       keep(h);
       deck.restore(h.id);
@@ -85,7 +86,7 @@ export function HomiesScreen({ homies: given, feed: real }: { homies: Homie[]; f
     }
     if (likes) {
       if (answer.result === "gone") toast({ text: `${h.name} isn't looking any more.` });
-      else toast({ text: real.hidden ? `You picked ${h.name}, but they can't see you yet. ${real.hidden.why}` : `You picked ${h.name}. If they pick you too, it's a match.`, action: undo });
+      else toast({ text: real.hidden ? `You picked ${h.name}, but they can't see you yet. ${real.hidden.why}` : `We told ${h.name}. If they say yes too, you can chat.`, action: undo });
     }
     return true;
   }
@@ -96,6 +97,7 @@ export function HomiesScreen({ homies: given, feed: real }: { homies: Homie[]; f
     keep(h);
     takenBack.current.add(h.id);
     const answer = await undoSwipe(h.id).catch(() => "failed" as const);
+    if (answer === "undone" && askAgain(h.id)) void syncChats();
     if (answer === "late") { deck.settle(h.id); void syncChats(); }
     if (answer === "failed") { deck.decide(h.id, direction); toast({ tone: "error", text: "We couldn't undo that. Check your connection and try again." }); }
   }
@@ -121,9 +123,12 @@ export function HomiesScreen({ homies: given, feed: real }: { homies: Homie[]; f
   }
 
   // Someone I matched with elsewhere, such as over a room, leaves the deck.
-  const { matches } = useChats(), matched = matches.map((m) => m.homie.id).join();
+  const { matches, answered } = useChats(), matched = matches.map((m) => m.homie.id).join(), done = answered.join();
   // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the list of matches changes.
   useEffect(() => { matches.forEach((m) => { if (people.some((h) => h.id === m.homie.id)) deck.settle(m.homie.id); }); }, [matched]);
+  // So does anyone I answered in Likes.
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- only when that list changes.
+  useEffect(() => { answered.forEach((id) => { if (people.some((h) => h.id === id) && !deck.has(id)) deck.settle(id); }); }, [done]);
 
   const nobody = people.length === 0
     ? <NobodyYet feed={real!} />

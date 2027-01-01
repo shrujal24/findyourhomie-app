@@ -19,6 +19,7 @@ import type { Notice, NoticeKind } from "@/lib/notices";
 const who = (n: Notice) => n.who ?? "Someone";
 const KINDS: Record<NoticeKind, { icon: LucideIcon; text: (n: Notice) => ReactNode; href: (n: Notice) => string }> = {
   match: { icon: Hand, text: (n) => <>It&apos;s a match with <b>{who(n)}</b>. Say hi!</>, href: (n) => (n.chat ? `/chats/${n.chat}` : "/chats") },
+  homie: { icon: Hand, text: (n) => <><b>{who(n)}</b> wants to be your homie. Say yes to chat.</>, href: () => "/likes" },
   request: { icon: BedDouble, text: (n) => <><b>{who(n)}</b> asked about {n.room?.title ?? "your room"}. You have 48 hours to answer.</>, href: () => "/chats" },
   accepted: { icon: MessageCircle, text: (n) => <><b>{who(n)}</b> said yes about {n.room?.title ?? "the room"}. You can chat now.</>, href: (n) => (n.chat ? `/chats/${n.chat}` : "/chats") },
   closed: { icon: BedDouble, text: (n) => <>{n.room?.title ?? "A room you asked about"} wasn&apos;t a fit this time. There are others.</>, href: () => "/rooms" },
@@ -53,7 +54,7 @@ export function Notifications() {
   if (state === null) return <ListWaiting />;
   if (state === "signed_out") return <PageTrouble problem="signed_out" what="your notifications" />;
   if (state === "failed") return <EmptyState icon={CloudOff} title="We couldn't load your notifications" body="Check your connection and try again." action={<Button variant="secondary" onClick={() => { setState(null); setTries((n) => n + 1); }}>Try again</Button>} />;
-  if (state.length === 0) return <EmptyState art={<ClayArt name="chai" />} title="Nothing new yet" body="Matches, room requests and stories about you show up here." />;
+  if (state.length === 0) return <EmptyState art={<ClayArt name="chai" />} title="Nothing new yet" body="Requests, matches and stories about you show up here." />;
   return (
     <ul className="stagger overflow-hidden rounded-card bg-surface shadow-card">
       {state.map((n) => {

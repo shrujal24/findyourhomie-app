@@ -12,6 +12,7 @@ export const metadata: Metadata = { title: "Help", description: "Answers and saf
 const QUESTIONS = [
   ["Who can see my profile?", "People with an account, once you've finished your basics. They see your first name, age, main photo, areas, budget, move-in date, lifestyle answers and one line in your words. Your other photos and lines show on your full profile. Your date of birth, work, commute and email stay private."],
   ["Why can't anyone see me?", "Your profile needs a first name, birthday, what you're looking for, and an area. Your looking status in Me also hides you when it's set to “Found my homie”."],
+  ["What happens when I tap Homie?", "We tell them, and you show up in their Likes. If they say yes, your chat opens. If you pass on someone, they never hear about it."],
   ["How do I start a chat?", "Chats open when you and a homie both say yes, or when a room's owner accepts your request."],
   ["How do room requests work?", "Swipe right on a room, or tap Request. The owner has 48 hours to answer. If they don't, it closes. You can ask about 15 rooms a day, and ask about the same one again after 30 days."],
   ["Is my address private?", "Yes. We only ask for a city and a neighbourhood. Share the address in a chat when you're ready."],

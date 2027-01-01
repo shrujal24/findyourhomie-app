@@ -23,6 +23,7 @@ export default function PrivacyPage() {
         <h2>What other people see</h2>
         <ul>
           <li>People with an account can see your first name, age, photos, areas, budget, move-in date, lifestyle answers and the lines you write.</li>
+          <li>If you tap Homie on someone, we tell them, so they can say yes. If you pass, we don&apos;t.</li>
           <li>They can filter by gender, but it isn&apos;t shown on your profile.</li>
           <li>Your email, date of birth, workplace and commute are never shown.</li>
           <li>Rooms and stories you post can be opened by anyone with the link. Without an account, a visitor sees the room but not who posted it. Stories show your first name.</li>

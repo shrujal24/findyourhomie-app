@@ -10,10 +10,12 @@ import { pushAfter } from "./push";
 
 export async function swipe(target: unknown, likes: unknown): Promise<SwipeResult> {
   if (!isId(target) || typeof likes !== "boolean") return { result: "failed" };
-  const answer = await call("swipe", { target, likes });
+  const answer = await call("swipe", { target, likes, tell: likes });
   if ("problem" in answer) return { result: "failed" };
   const result = answer.data as SwipeResult;
   if (result.result === "match") pushAfter("news");
+  // They hear about it a moment later, so an Undo leaves no trace.
+  if (result.result === "saved" && likes) pushAfter("news", true);
   return result;
 }
 /** "late" means it had already become a match. */

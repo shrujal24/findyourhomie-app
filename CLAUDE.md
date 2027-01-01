@@ -160,7 +160,7 @@ report the rest.
 ## Mobile-first rules
 
 - Design at 390 x 844 first, then check 320, 375, 430, 768, 1024, 1440. No horizontal scroll ever.
-- Five-tab bottom bar on phones (Homies, Rooms, Chats, Stories, Me); left sidebar from 1024 px up.
+- Five-tab bottom bar on phones (Homies, Rooms, Chats, Likes, Me; Stories opens from Me); left sidebar from 1024 px up.
 - Tap targets at least 44 px; primary actions within thumb reach at the bottom of the screen.
 - Respect safe areas (`env(safe-area-inset-*)`) and the iPhone home indicator.
 - Bottom sheets on phones, dialogs or side panels on desktop.

@@ -11,8 +11,8 @@ const SIGNED_OUT_ONLY = ["/", "/sign-up", "/verify-email", "/create-password", "
 
 /** These save to an account, or show what is in one. */
 const ACCOUNT_ONLY = ["/onboarding", "/post-room", "/share-story", "/admin", "/suspended", "/me", "/chats"];
-/** The five tabs. Visitors start at Welcome, where they can sign up or log in. */
-const TABS = ["/homies", "/rooms", "/chats", "/stories", "/me"];
+/** The five tabs, and Stories. Visitors start at Welcome, where they can sign up or log in. */
+const TABS = ["/homies", "/rooms", "/chats", "/likes", "/stories", "/me"];
 /** Shared rooms and stories do too, and open once they are in. */
 const isShared = (path: string) => /^\/[rs]\//.test(path);
 const LINK_SECONDS = 2 * 60 * 60;

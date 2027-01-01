@@ -111,6 +111,14 @@ try {
   await t.tap("Homie"); await t.tap("Keep swiping"); check("offer: after a match", await offer.waitFor().then(() => true, () => false));
   await offer.getByRole("button", { name: "Turn on notifications" }).click(); check("offer: turns them on", (await t.says("Notifications are on.")) && (await t.device()) === 1);
 
+  // Someone taps Homie on Tara, whose phone is on now.
+  await supabase.add("vera@example.com", { ...LIFE, name: "Vera" }); const v = await person("vera@example.com", "/homies"), asked = () => t.phone.notes.filter((n) => n.title === "Vera wants to be your homie");
+  const told = async () => (await supabase.rows("select 1 from public.notices n join public.profiles p on p.user_id = n.who where n.kind = 'homie' and p.name = 'Vera' and n.to_user = $1", [third])).length > 0;
+  for (let i = 0; i < 5 && !(await told()); i++) { await v.tap("Homie"); await wait(1200); }
+  await v.tap("Undo"); await wait(7000); check("homie: one taken back stays silent", asked().length === 0);
+  for (let i = 0; i < 5 && !(await told()); i++) { await v.tap("Homie"); await wait(1200); }
+  check("homie: their phone rings, and leads to Likes", (await until(() => asked().length === 1)) && asked()[0]?.url === "/likes", JSON.stringify(t.phone.notes));
+
   // After every login: no, then yes the next time.
   await supabase.add("uma@example.com", { ...LIFE, name: "Uma" });
   const u = await person("uma@example.com", "/homies", false), ask = u.page.getByRole("dialog", { name: "Turn on notifications?" }), comes = () => ask.waitFor({ timeout: 9000 }).then(() => true, () => false);

@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, BookOpen, Bookmark, CircleHelp, Download, House, Pencil, Send, Settings, type LucideIcon } from "lucide-react";
+import { Bell, BookOpen, Bookmark, CircleHelp, Download, House, Pencil, PenLine, Send, Settings, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { useChats } from "@/components/chat/store";
 import { useAppState } from "@/components/shell/app-state";
@@ -28,11 +28,12 @@ export function MeScreen({ profile, status, logOut }: { profile: ReactNode; stat
             <MenuRow icon={icon(House)} title="My listings" note="Rooms you've posted" badge={incoming.length} badgeLabel="new requests" href="/me/listings" />
             <MenuRow icon={icon(Send)} title="My requests" note={waiting ? `${waiting} waiting for an answer` : "Rooms you asked about"} href="/chats" onClick={() => setChatTab("room")} />
             <MenuRow icon={icon(Bookmark)} title="Saved" note="Rooms you're thinking about" href="/me/saved" />
-            <MenuRow icon={icon(BookOpen)} title="My stories" note="Shared by you, or about you" href="/me/stories" />
+            <MenuRow icon={icon(BookOpen)} title="Stories" note="How others found their homie" href="/stories" />
+            <MenuRow icon={icon(PenLine)} title="My stories" note="Shared by you, or about you" href="/me/stories" />
           </MenuGroup>
 
           <MenuGroup>
-            <MenuRow icon={icon(Bell)} title="Notifications" note="Matches, requests and stories" badge={notices} badgeLabel="new" href="/me/notifications" />
+            <MenuRow icon={icon(Bell)} title="Notifications" note="Likes, matches, requests and stories" badge={notices} badgeLabel="new" href="/me/notifications" />
             <MenuRow icon={icon(Settings)} title="Settings" note="Account, privacy and preferences" href="/me/settings" />
             <MenuRow icon={icon(CircleHelp)} title="Help" note="Questions and safety tips" href="/help" />
             {/* Nothing to add when this is the installed app. */}

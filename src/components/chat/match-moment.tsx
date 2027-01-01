@@ -74,7 +74,7 @@ export function MatchMoment({ moment, me, onClose }: Props) {
 }
 
 const CALM_MS = 1000;
-const PLACES = ["/homies", "/rooms", "/chats", "/stories", "/me"];
+const PLACES = ["/homies", "/rooms", "/chats", "/likes", "/stories", "/me"];
 
 /** Celebrates on whichever tab I'm on: what I just did, and what someone else said yes to while I was away. */
 export function Moments() {

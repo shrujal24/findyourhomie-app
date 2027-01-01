@@ -15,10 +15,13 @@ export type Match = {
   /** The room it is about, when it began with a room request. `mine` when I posted it. */
   room?: { id: string; title: string; price: number; mine: boolean };
 };
+export type HomieAsk = { homie: Homie; at: string };
 /** `mark` changes whenever there is anything new, so an unchanged one gets a tiny answer. */
 export type ChatFeed = { me: string; /** My main photo, for the Me tab. */ photo: string | null; mark: string; samples: boolean; /** My own stickers, to show what we share. */ mine: LifestyleId[]; matches: Match[];
   /** Room requests waiting for my answer, and the ones I sent. */
   incoming: IncomingRequest[]; sent: SentRequest[];
+  /** People who tapped Homie on me and wait for my answer, the newest first. */
+  asks: HomieAsk[];
   /** How many things are new behind the bell. */
   notices: number; suspended: boolean };
 

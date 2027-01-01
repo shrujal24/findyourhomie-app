@@ -9,7 +9,7 @@ import { useToast } from "@/components/ui/toast";
 import { useChats } from "@/components/chat/store";
 import { askAfterLogin, takeOffer, turnOnPush, usePush } from "./push";
 
-const PLACES = ["/homies", "/rooms", "/chats", "/stories", "/me"];
+const PLACES = ["/homies", "/rooms", "/chats", "/likes", "/stories", "/me"];
 
 /** Turning notifications on from anywhere, with the same words each time. */
 export function useTurnOn() {
