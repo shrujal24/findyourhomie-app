@@ -10,6 +10,8 @@ import { COLOR } from "@/lib/tokens";
 
 export const metadata: Metadata = {
   title: { absolute: "findyourhomie | Good rooms. Better roommates." },
+  alternates: { canonical: "/" },
+  openGraph: { title: "findyourhomie | Good rooms. Better roommates.", description: "Find roommates who match your lifestyle, not just your budget.", url: "/", type: "website", siteName: "findyourhomie", locale: "en_CA" },
   description: "Find roommates who match your lifestyle, not just your budget.",
 };
 

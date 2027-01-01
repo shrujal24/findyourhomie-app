@@ -4,6 +4,8 @@ import { spawn } from "node:child_process";
 import { chromium } from "playwright-core";
 import sharp from "sharp";
 import { CODE, startDbServer } from "./db-server.mjs";
+/** Everyone here was born on January 1, 2000. */
+const AGE = new Date().getUTCFullYear() - 2000;
 
 const PORT = Number(process.env.PORT ?? 3290), base = `http://localhost:${PORT}`;
 const supabase = await startDbServer(PORT + 100);
@@ -153,10 +155,10 @@ async function asking() {
   const first = await top(); await s.tap("Pass"); await s.page.waitForTimeout(900); check("rooms: a pass is kept", (await supabase.rows("select 1 from public.room_passes where user_id = $1", [seeker])).length === 1);
   await s.tap(/undo/i, false); await s.page.waitForTimeout(900); check("rooms: undo brings it back", (await top()) === first && (await supabase.rows("select 1 from public.room_passes")).length === 0, await top());
   // Asking: closing the sheet brings the room back.
-  await s.go(`/r/${room}`); check("room page: shows it, with who posted it", (await s.says("Sunny room")) && (await s.says("Ojas, 26")) && !(await s.wide()));
+  await s.go(`/r/${room}`); check("room page: shows it, with who posted it", (await s.says("Sunny room")) && (await s.says(`Ojas, ${AGE}`)) && !(await s.wide()));
   await s.tap("Ask about this room"); await s.page.getByRole("textbox", { name: /few words/ }).fill("Hi! I make great chai."); await s.tap("Send request");
   check("ask: says it was sent", await s.says("Request sent. Ojas has 48 hours to answer.")); check("room page: remembers", await s.says(/They have 48 hours/));
-  await o.tap(/^Rooms/, false); check("ask: the owner sees it", (await o.says("Hi! I make great chai.", 12_000)) && (await o.says("Sana, 26")) && await o.says(/4[78]h \d+m left/));
+  await o.tap(/^Rooms/, false); check("ask: the owner sees it", (await o.says("Hi! I make great chai.", 12_000)) && (await o.says(`Sana, ${AGE}`)) && await o.says(/4[78]h \d+m left/));
   await o.page.getByRole("button", { name: "See Sana's profile" }).click(); check("ask: no private details", !/Secret|2000/.test(await o.page.locator("dialog[open]").innerText())); await o.page.keyboard.press("Escape"); await o.page.waitForTimeout(400);
   await o.tap("Accept Sana"); check("answer: says yes", (await o.says("It's a yes")) && await o.says(/You and Sana can chat about Sunny room now/)); await o.link("Send a message").click(); await o.page.waitForURL("**/chats/*");
   check("chat: shows the room, and room questions", (await o.says("Sunny room")) && await o.says("Hi! When would you like to see the room?"));
@@ -165,7 +167,7 @@ async function asking() {
   await s.go(`/r/${room}`); check("room page: says they said yes", await s.says("They said yes. Open chat"));
   // A whole place hides age and lifestyle.
   await s.go(`/r/${house}`); await s.tap("Ask about this room"); await s.tap("Send request"); await s.says(/Request sent/); await o.go("/chats"); await o.tap(/^Rooms/, false); await o.says("Whole house", 12_000);
-  const card = o.page.locator("article", { hasText: "For Whole house" }); check("ask: a whole place hides age and lifestyle", !/, 26|Vegetarian|Gujarati|match/i.test(await card.innerText()), await card.innerText().catch(() => "none"));
+  const card = o.page.locator("article", { hasText: "For Whole house" }); check("ask: a whole place hides age and lifestyle", !/, \d\d|Vegetarian|Gujarati|match/i.test(await card.innerText()), await card.innerText().catch(() => "none"));
   await o.tap("Decline Sana"); check("answer: a kind no", await o.says("Declined. We'll let Sana know kindly."));
   await s.go("/homies"); const bell = s.page.getByRole("link", { name: /^Notifications/ }).filter({ visible: true }), fresh = s.page.getByRole("link", { name: /^Notifications, \d+ new$/ }).filter({ visible: true });
   await fresh.waitFor({ timeout: 8000 }).catch(() => {}); check("bell: counts what's new", await fresh.isVisible());

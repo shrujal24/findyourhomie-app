@@ -209,3 +209,21 @@ then `npm run build` and `npm run test:rooms`.
 
 Keep the same key. A new one turns notifications off for everyone until they next open the app. iPhones allow
 notifications only when the app was added to the home screen and opened from there.
+
+## Going live on findyourhomie.app
+
+Production is the `foundation` branch. In this order, so nobody meets a half-working sign-in:
+
+1. **Google Cloud**, the same OAuth client: add `https://findyourhomie.app/auth/callback/google` and
+   `https://findyourhomie-app.vercel.app/auth/callback/google` to the redirect URIs. Keep the others.
+2. **Supabase** > Authentication > URL Configuration: set the Site URL to `https://findyourhomie.app` and add
+   `https://findyourhomie.app/auth/callback` to the redirect URLs. Keep the others.
+3. **Vercel** > this project > Environment Variables: add Production to all six (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`,
+   `SUPABASE_SECRET_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `PUSH_PRIVATE_KEY`). Then deploy production again.
+4. Test on `https://findyourhomie-app.vercel.app`: sign up, log in, Google, a room, a message, a notification.
+5. **Move the domain** in Vercel: remove `findyourhomie.app` and `www.findyourhomie.app` from the coming-soon project, then add
+   both to this one, with www redirecting to the main address. DNS stays as it is.
+
+Preview and production share one database, so test accounts are real accounts to everyone else. Remove them before inviting
+people. `SAMPLE_HOMIES=off` in Production removes the labelled samples. `MAINTENANCE=on` closes every page. To go back, move the
+domain back to the old project.

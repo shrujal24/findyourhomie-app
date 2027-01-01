@@ -6,6 +6,7 @@ import { InstallPrompt } from "@/components/pwa/install-prompt";
 import { LoginWatch } from "@/components/pwa/push-offer";
 import { ServiceWorker } from "@/components/pwa/service-worker";
 import { ToastProvider } from "@/components/ui/toast";
+import { SITE } from "@/lib/site";
 import { STARTUP_IMAGES } from "@/lib/startup-images";
 import { COLOR } from "@/lib/tokens";
 import "./globals.css";
@@ -15,6 +16,9 @@ const outfit = Outfit({ variable: "--font-outfit", subsets: ["latin"] });
 const dmSans = DM_Sans({ variable: "--font-dm-sans", subsets: ["latin"] });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE),
+  openGraph: { type: "website", siteName: "findyourhomie", locale: "en_CA" },
+  twitter: { card: "summary_large_image" },
   title: { default: "findyourhomie", template: "%s | findyourhomie" },
   description: "Find rooms, and people who live like you do.",
   applicationName: "findyourhomie",

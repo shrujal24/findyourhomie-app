@@ -31,6 +31,11 @@ await Promise.all([
   sharp(LOGO).resize(444, 444).webp({ quality: 90, alphaQuality: 100, effort: 6 }).toFile("public/brand/homie-mark.webp"),
 ]);
 
+// The picture people see when someone shares our link.
+const shared = await sharp("public/brand/logo-horizontal-tagline-dark.png").trim().resize(840, 400, { fit: "inside" }).png().toBuffer();
+await sharp({ create: { width: 1200, height: 630, channels: 3, background: forest } }).composite([{ input: shared }]).png({ compressionLevel: 9 }).toFile("src/app/opengraph-image.png");
+writeFileSync("src/app/opengraph-image.alt.txt", "findyourhomie. People who live like you do.");
+
 // iPhones and iPads show a white screen while an installed app starts, unless it has a picture of exactly the
 // right size. These are flat forest green, the splash screen's first frame. Width, height, pixel ratio.
 const SCREENS = [[320, 568, 2], [375, 667, 2], [414, 736, 3], [375, 812, 3], [390, 844, 3], [393, 852, 3], [402, 874, 3], [414, 896, 2], [414, 896, 3], [420, 912, 3], [428, 926, 3], [430, 932, 3], [440, 956, 3], [744, 1133, 2], [768, 1024, 2], [810, 1080, 2], [820, 1180, 2], [834, 1194, 2], [1024, 1366, 2]];
